@@ -16,7 +16,7 @@ Yuki is a Minecraft anti-cheat plugin built on top of GrimAC, incorporating dete
 
 - **Prediction Engine**: Full simulation of client movement, physics, fluids, and vehicles
 - **Comprehensive Checks**: 200+ checks across Movement, Combat, Player, Scaffold, Chat, and MultiActions categories
-- **Multi-Version Support**: Supports Minecraft 1.13 - 1.21+, compatible with ViaVersion protocol translation
+- **Multi-Version Support**: Supports Minecraft 1.8 through the latest version (bundled PacketEvents 2.14.0, covering 1.8.8 ~ 26.3), compatible with ViaVersion protocol translation
 - **Multi-Language**: Built-in Chinese and English language packs
 - **Platform Abstraction**: Platform-agnostic API layer (AntiCheatUser, EventBus) for easy extension to Velocity and other proxies
 - **Storage Abstraction**: Supports SQLite, MySQL, H2, and MongoDB with BackendRegistry for custom backends
@@ -29,10 +29,17 @@ Yuki is a Minecraft anti-cheat plugin built on top of GrimAC, incorporating dete
 
 | Dependency | Version |
 |------------|---------|
-| Java | 21+ |
-| Minecraft | 1.13+ |
+| Java | 17+ |
+| Minecraft | 1.8 ~ latest |
 | Server | Paper / Spigot (Paper recommended) |
-| PacketEvents | Bundled (2.13.0) |
+| PacketEvents | Bundled (2.14.0) |
+
+> **About the Java version**: Yuki itself is compiled for Java 17, so **the JVM running the server must be Java 17 or newer**.
+> Old servers below 1.17 officially support only up to Java 16; in practice **Spigot / PandaSpigot 1.8.8 and Spigot 1.9.4 start and run fine on Java 17**,
+> but Paper 1.16.5 and older ship a hard Java check in the launcher (`Only up to Java 16 is supported`) — use the matching Spigot build for those.
+> 1.20.5+ requires Java 21+, and 26.1+ requires Java 25+ (that is a server requirement, unrelated to Yuki).
+
+**Verified to start without errors**: PandaSpigot 1.8.8, Spigot 1.9.4, Paper 1.12.2, Paper 1.17.1, Paper 1.20.4, Paper 1.20.6, Paper 1.21.7, Paper 1.21.11, Paper 26.3.
 
 ## Installation
 
@@ -194,8 +201,8 @@ By default, only the SQLite driver is bundled. To include additional drivers:
 
 ## Tech Stack
 
-- **Java 21** + **Gradle** (Shadow plugin)
-- **PacketEvents 2.13.0**: Packet listening and protocol handling
+- **Java 17** + **Gradle** (Shadow plugin)
+- **PacketEvents 2.14.0**: Packet listening and protocol handling
 - **Kyori Adventure**: Text component handling
 - **ORMLite**: ORM mapping
 - **HikariCP**: Connection pooling
@@ -204,13 +211,16 @@ By default, only the SQLite driver is bundled. To include additional drivers:
 
 ## Acknowledgements
 
-- [GrimAC](https://github.com/GrimAnticheat/Grim) - Prediction engine base architecture
+This project builds on the following open-source projects and teams, all of which are **actively maintained** — following upstream is the best way to pick up new detections and compatibility fixes:
+
+- [GrimAC](https://github.com/GrimAnticheat/Grim) - Prediction engine base architecture (primary upstream)
+- [Intave](https://github.com/intave/Intave) - Detection concept and implementation references (closed-source commercial plugin; the GitHub repo hosts issues and docs only)
 - [PacketEvents](https://github.com/retrooper/packetevents) - Packet event framework
 - Matrix / Vulcan / Medusa / Karhu / Hawk / Raven - Detection concept references
 
 ## License
 
-This project is for educational and research purposes only.
+This project is derived from [GrimAC](https://github.com/GrimAnticheat/Grim) (GPL-3.0) and is therefore distributed under the **GNU General Public License v3.0**. See [LICENSE](./LICENSE).
 
 ## Links
 
