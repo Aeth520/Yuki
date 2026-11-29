@@ -55,8 +55,11 @@ public final class BukkitPlatform implements Platform {
             majorVersion = Integer.parseInt(javaVersion.split("\\.")[0]);
         }
 
-        if (majorVersion < 21) {
-            LogUtils.consolePrefixed("&cYou are using Java &e" + javaVersion + "&c. Yuki requires Java 21 or higher.");
+        // 与 build.gradle.kts 的编译目标（Java 17）保持一致：
+        // 1.8 - 1.16 时代的服务端常跑 Java 8/11/16，1.17+ 服务端常跑 Java 17/21。
+        // 只要运行环境 >= 17 即可加载本插件（class 文件版本 61）。
+        if (majorVersion < 17) {
+            LogUtils.consolePrefixed("&cYou are using Java &e" + javaVersion + "&c. Yuki requires Java 17 or higher.");
             LogUtils.consolePrefixed("&cThe plugin will disable in 3 seconds!");
             return false;
         }

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "cn.aetheris.yuki"
-version = "26.7.1"
+version = "26.8.1"
 description = "An AntiCheat Plugin | Powered By Aetheris"
 
 var devBuild = true
@@ -45,7 +45,7 @@ repositories {
 
 dependencies {
     // 运行时需要的库（打包进 shadowJar，使构建产物自包含）
-    implementation(files("packetevents-spigot-2.13.0.jar"))
+    implementation(files("packetevents-spigot-2.14.0.jar"))
     implementation("fr.mrmicky:FastInv:3.1.1")
     implementation("com.alibaba:QLExpress:3.3.4")
     implementation("net.kyori:adventure-text-serializer-plain:4.23.0")
@@ -79,14 +79,21 @@ dependencies {
     // 服务器提供或可选 hook（运行时由服务器 classpath 提供）
     compileOnly("com.google.guava:guava:33.4.8-jre")
     compileOnly("com.google.code.findbugs:jsr305:3.0.2") // javax.annotation.Nullable
-    compileOnly("org.slf4j:slf4j-api:2.0.17") // 服务器提供 SLF4J API + provider，不打包进 jar 避免冲突
+    // SLF4J 必须随插件打包并 relocate：1.8–1.17 的服务端完全不提供 org.slf4j，
+    // 而 HikariCP 6.x / ORMLite / PacketEvents 在类加载期就会引用 LoggerFactory。
+    // 1.18+ 的 Paper 自带 slf4j 2.x，relocate 后可避免与服务器版本冲突（如旧版只有 1.7 API）。
+    implementation("org.slf4j:slf4j-api:2.0.17")
+    // 老服务端（1.8–1.17）没有 SLF4J provider，补一个 jdk14 实现（转 java.util.logging，
+    // 正好被 Spigot 的日志系统接管），避免 "No SLF4J providers were found" 与日志丢失。
+    implementation("org.slf4j:slf4j-jdk14:2.0.17")
     compileOnly("net.md-5:bungeecord-api:1.21-R0.3")
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("org.jetbrains:annotations:24.1.0")
     compileOnly("org.geysermc.floodgate:api:2.2.4-SNAPSHOT")
     compileOnly("io.netty:netty-all:4.1.85.Final")
     compileOnly(files("ViaVersion-5.10.1-SNAPSHOT.jar"))
-    compileOnly("io.lumine:Mythic-Dist:5.6.1")
+    // MythicMobs 通过反射接入（见 util/hook/MythicMobsReflect），不依赖其编译期 API，
+    // 既避免 lumine 仓库不稳定导致的构建失败，也兼容 MythicMobs 4.x/5.x 的 API 差异。
     compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
 
     // Manifold 编译期处理器
@@ -171,8 +178,13 @@ tasks.shadowJar {
     relocate("org.h2", "cn.aetheris.libs.org.h2")
     relocate("org.xerial", "cn.aetheris.libs.org.xerial")
     relocate("com.ql.util", "cn.aetheris.libs.com.ql.util")
+    relocate("org.slf4j", "cn.aetheris.libs.org.slf4j")
     mergeServiceFiles()
     exclude("assets/mappings") // Exclude new PE mappings folder
-    exclude("META-INF/**") // 排除签名和 MRJAR 版本化类文件，避免冲突
-    exclude("org/slf4j/**") // 排除传递依赖打入的 slf4j-api，运行时由服务器提供完整 SLF4J（API + provider），避免 NOP 警告
+    // 只排除签名与 MRJAR 版本化产物；不能再整段排除 META-INF/**，
+    // 否则 slf4j 的 META-INF/services 服务发现文件会丢失，provider 无法加载。
+    exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+    exclude("META-INF/versions/**")
+    exclude("META-INF/maven/**")
+    exclude("META-INF/INDEX.LIST")
 }

@@ -7,8 +7,10 @@ import cn.aetheris.yuki.core.plugin.init.HookInit;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aetheris.yuki.math.MathUtil;
+import cn.aetheris.yuki.protocol.nms.BlockStateIds;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgeBlockChanges;
@@ -18,14 +20,14 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ResyncWorldUtil {
 
-    static Map<BlockData, Integer> blockDataToId = new ConcurrentHashMap<>();
+    /** 方块状态字符串 → 全局 id 缓存。1.13 以下不使用，故键类型用 String 以免加载 BlockData 类。 */
+    static Map<String, Integer> blockDataToId = new ConcurrentHashMap<>();
 
     public static void resyncPosition(PlayerData player, Vector3i pos) {
         resyncPositions(player, pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
@@ -50,10 +52,9 @@ public final class ResyncWorldUtil {
             final int blockId;
 
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-                
-                blockId = blockDataToId.computeIfAbsent(block.getBlockData(), data -> WrappedBlockState.getByString(Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion(), data.getAsString(false)).getGlobalId());
+                blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
             } else {
-                blockId = (block.getType().getId() << 4) | block.getData();
+                blockId = BlockStateIds.legacyId(block);
             }
 
             HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerBlockChange(pos, blockId));
@@ -135,10 +136,9 @@ public final class ResyncWorldUtil {
                                             int blockId;
 
                                             if (flat) {
-                                                
-                                                blockId = blockDataToId.computeIfAbsent(block.getBlockData(), data -> WrappedBlockState.getByString(Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion(), data.getAsString(false)).getGlobalId());
+                                                blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
                                             } else {
-                                                blockId = (block.getType().getId() << 4) | block.getData();
+                                                blockId = BlockStateIds.legacyId(block);
                                             }
 
                                             encodedBlocks[blockIndex++] = new WrapperPlayServerMultiBlockChange.EncodedBlock(blockId, currX, currY | (currChunkY << 4), currZ);

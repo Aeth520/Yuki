@@ -1,11 +1,13 @@
 package cn.aetheris.yuki.listener.bukkit;
 
 import cn.aetheris.yuki.PluginLoader;
+import cn.aetheris.yuki.Yuki;
 import cn.aetheris.yuki.check.util.exempts.types.ExemptType;
 import cn.aetheris.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aetheris.yuki.functionality.ConfigManager;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.util.message.LogUtils;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import org.bukkit.Location;
@@ -74,7 +76,10 @@ public class PlayerElytraListener extends AbstractListener {
         }
 
         boolean isUsingFirework = false;
-        if (player.isHandRaised()) {
+        // HumanEntity#isHandRaised 是 1.13+ API；1.9-1.12 上调用会抛 NoSuchMethodError。
+        // 方法引用是惰性解析的，所以只要不执行到就不会影响类加载。
+        if (Yuki.getInstance().getPacketEventsManager().getServerVersion()
+                .isNewerThanOrEquals(ServerVersion.V_1_13) && player.isHandRaised()) {
             boolean mainHandFirework = data.getInventory().getItemInHand(InteractionHand.MAIN_HAND).getType() == ItemTypes.FIREWORK_ROCKET;
             boolean offHandFirework = data.getInventory().getItemInHand(InteractionHand.OFF_HAND).getType() == ItemTypes.FIREWORK_ROCKET;
             isUsingFirework = mainHandFirework || offHandFirework;
