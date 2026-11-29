@@ -40,17 +40,18 @@ output:
     # 关闭警报消息：用于指示监控已停止的提示文本。
     # 默认值: "&e结束监控..."
     disable: "&e结束监控..."
-    # 警报标识符：用于在警报消息中显示一个警示符号。
-    # 默认值: "&c⚠&f"
-    expsymbol: "&c⚠&f"
+    # 警报标识符：标记实验性检查的符号，紧贴在检查名后显示。
+    # 默认值: "&c✱"
+    expsymbol: "&c✱"
     # 警报格式配置：定义不同场景下的警报消息模板。
+    # 可用变量: %vl% 当前VL | %max_vl% 该检查最高惩罚阈值(VL达到此值执行最终惩罚)
     format:
       # 普通警报格式：用于常规检测失败时的警报消息模板。
-      # 默认值: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
-      normal: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
+      # 默认值: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      normal: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
       # 代理警报格式：用于代理模式下的警报消息模板。
-      # 默认值: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
-      proxy: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
+      # 默认值: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      proxy: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
 
   ##############################################
   # 详细信息
@@ -68,8 +69,9 @@ output:
   ##############################################
   # 配置鼠标悬停时显示的详细信息文本，支持多行显示。
   hover: |-
-    &b✦ Ping: &f%mix_ping% &7(&fLag=&c%lagging%&7 | &c%move_lagging%&7)
-    &b✦ TPS: &f%tps% | &bVer: &f%brand% %version%
+    &b✦ Ping: &f%mix_ping% &7(&fT=&c%transaction_ping%&7 K=&c%keepalive_ping%&7)
+    &b✦ TPS: &f%tps% | &bWorld: &f%world%
+    &b✦ VL: &f%vl%&8/&f%max_vl% &7(+&c%add%&7) | &bUUID: &f%uuid%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
     &b✦ 检查描述:
     &f%description%
@@ -77,15 +79,15 @@ output:
     &b✦ 详细数据:
     &f%verbose%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
-    &b✦ &c点击击毙玩家 &f%player%
+    &b✦ &e点击观察玩家 &f%player%
 
 ##############################################
 # 踢出公告信息
 ##############################################
 broadcast: |-
   &7&m--------------------------------------------------
-  &c&l✗ &b&lKARHU CHEAT DETECTION
-  &fKarhu &7has removed a player from the network due to cheating
+  &c&l✗ &b&l%anticheat% CHEAT DETECTION
+  &f%anticheat% &7has removed &f%player% &7from the network due to cheating
   &7&m--------------------------------------------------
 #  §7§m--------------------------------------------------
 #  §c§l✗ §bLON&fANTICHEAT §bCHEAT DETECTION

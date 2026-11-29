@@ -419,8 +419,11 @@ KillAuraM:
 # VelocityA check: Detects abnormal knockback data.
 VelocityA:
   # strictness: Detection strictness, options: "strict" / "balanced" / "lenient" / "chaos".
+  # balanced: detects cheats reducing knockback by >=2.5% (catches 97.5% velocity)
+  # lenient: detects cheats reducing knockback by >=5% (reliably catches 90% velocity)
+  # strict: GrimAC-level strictness, requires a complete uncertainty model, false positive risk
   # Default: "balanced"
-  strictness: "lenient"
+  strictness: "balanced"
   # Used to fix false positives caused by 1.17+ client not being at the same position as actual
   # Experimental, this may cause some bypasses or vulnerabilities
   temp-fixed-sync: false
@@ -483,9 +486,42 @@ Reach:
   # Default: false
   tolerant-box-moving: false
   # ray-trace-blacklist: Blocks ignored during raytrace, used for ReachE
+  # Note: Bukkit Material enum differs per server version. Keep BOTH legacy names
+  # (1.8-1.12) and modern names (1.13+); each server parses only the entries it
+  # knows, unknown ones warn once and are skipped harmlessly.
   ray-trace-blacklist:
+    # --- Legacy names (1.8-1.12 servers) ---
     - FENCE
     - GATE
+    - NETHER_FENCE
+    # --- Modern names (1.13+ servers) ---
+    - OAK_FENCE
+    - SPRUCE_FENCE
+    - BIRCH_FENCE
+    - JUNGLE_FENCE
+    - ACACIA_FENCE
+    - DARK_OAK_FENCE
+    - MANGROVE_FENCE
+    - CHERRY_FENCE
+    - PALE_OAK_FENCE
+    - BAMBOO_FENCE
+    - CRIMSON_FENCE
+    - WARPED_FENCE
+    - NETHER_BRICK_FENCE
+    - OAK_FENCE_GATE
+    - SPRUCE_FENCE_GATE
+    - BIRCH_FENCE_GATE
+    - JUNGLE_FENCE_GATE
+    - ACACIA_FENCE_GATE
+    - DARK_OAK_FENCE_GATE
+    - MANGROVE_FENCE_GATE
+    - CHERRY_FENCE_GATE
+    - PALE_OAK_FENCE_GATE
+    - BAMBOO_FENCE_GATE
+    - CRIMSON_FENCE_GATE
+    - WARPED_FENCE_GATE
+    - IRON_BARS
+    - GLASS_PANE
   # entity-blacklist: Entities to ignore
   entity-blacklist:
     - BAT
@@ -494,7 +530,7 @@ Reach:
     - BOAT
     - SQUID
     - ELDER_GUARDIAN
-    - SLMIE
+    - SLIME
     - HORSE
     - ARMOR_STAND
     - GUARDIAN
@@ -748,12 +784,6 @@ ChatC:
   # Default: 100
   min-interval: 100
 
-# ChatD check: Detects 1.19+ chat packets missing signatures or with abnormal signatures
-ChatD:
-  # enabled: Whether to enable this check
-  # Default: true
-  enabled: true
-
 ##############################################
 # MultiActions Checks
 ##############################################
@@ -782,6 +812,4 @@ MultiActionsE:
 MultiActionsF:
   enabled: true
 
-# MultiActionsG check: Detects item switching and use-item within the same tick
-MultiActionsG:
-  enabled: true
+
