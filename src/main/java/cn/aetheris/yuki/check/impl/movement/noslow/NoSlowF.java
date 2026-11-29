@@ -151,29 +151,34 @@ public final class NoSlowF extends Check implements PostPredictionCheck {
             moveSpeed *= 1.3;
         }
 
-        
-        double friction = player.getFriction();
-        if (player.inWeb) {
-            friction *= 0.25;
-        }
-
         double actuallyMoveSpeed = player.getDeltaXZ();
 
         double move = player.packetStateData.isSlowedByUsingItem() ? 0.2 : 1;
-        double expectedMoveSpeed = player.getLastDeltaXZ() * friction + tryPlayerMove(move, move, moveSpeed);
+        double inputSpeed = tryPlayerMove(move, move, moveSpeed);
 
-        if (player.isLastOnGround() && !player.onGround)
-            expectedMoveSpeed += 0.2; 
+        double expectedMoveSpeed;
+        if (player.inWeb) {
+            // vanilla 网中物理: 水平速度 = (惯性×摩擦 + 输入) × 0.25, 输入项也必须乘 0.25;
+            // 原模型只给惯性乘 0.25 而漏了输入项, expected 系统性高估约 0.75×输入,
+            // 导致正常玩家 actual 恒低于 expected(moreSpeed=0), 正向检测失效
+            expectedMoveSpeed = (player.getLastDeltaXZ() * player.getFriction() + inputSpeed) * 0.25;
+        } else {
+            expectedMoveSpeed = player.getLastDeltaXZ() * player.getFriction() + inputSpeed;
+        }
 
-        
+        // 网中跳跃被压制, 不做跳跃加速补偿
+        if (player.isLastOnGround() && !player.onGround && !player.inWeb)
+            expectedMoveSpeed += 0.2;
+
+
         double moreSpeed = Math.max(actuallyMoveSpeed - expectedMoveSpeed, 0);
 
-        
+
         webTick = player.inWeb ? webTick + 1 : 0;
         if (player.inWeb) {
-            final double max = getMax();
-            
-            if (((moreSpeed > (webTick <= 10 ? 0.2 : 0.035) && player.getDeltaY() < 0.00001) || Math.abs(actuallyMoveSpeed - expectedMoveSpeed) < max) && velocityTick >= 10) {
+            // 网中 NoSlow 的速度增益 ≈ 0.8×输入×0.25 ≈ 0.02, 阈值须低于此值才能检测;
+            // 正常玩家(模型修正后)偏差只剩浮点误差(<0.01), 0.02 阈值 + desyncedTick 连续 6 tick 累积防偶发
+            if (moreSpeed > (webTick <= 10 ? 0.2 : 0.02) && player.getDeltaY() < 0.00001 && velocityTick >= 10) {
                 if (time() - lastFlag1 < 200L) {
                     return;
                 }
@@ -185,7 +190,7 @@ public final class NoSlowF extends Check implements PostPredictionCheck {
                     return;
                 }
                 if (desyncedTick++ > 5) {
-                    if (check.flagAndAlert(String.format("(MathLine)\ne= %.3f\na= %.3f\ndiff= %.3f\nj= %s\nms= %.3f\ndy= %.3f\ndxz= %.3f\nlimit= %.5f", expectedMoveSpeed, actuallyMoveSpeed, Math.abs(actuallyMoveSpeed - expectedMoveSpeed), player.getPredictedVelocity().isJump(), moreSpeed, player.getDeltaY(), player.getDeltaXZ(), max))) {
+                    if (check.flagAndAlert(String.format("(MathLine)\ne= %.3f\na= %.3f\ndiff= %.3f\nj= %s\nms= %.3f\ndy= %.3f\ndxz= %.3f\nvt= %d\nwt= %d", expectedMoveSpeed, actuallyMoveSpeed, Math.abs(actuallyMoveSpeed - expectedMoveSpeed), player.getPredictedVelocity().isJump(), moreSpeed, player.getDeltaY(), player.getDeltaXZ(), velocityTick, webTick))) {
                         player.getSetbackTeleportUtil().executeViolationSetback();
                     }
                     lastFlag1 = time();
@@ -219,24 +224,5 @@ public final class NoSlowF extends Check implements PostPredictionCheck {
                 speedSpikeTick = Math.max(0, speedSpikeTick - 1);
             }
         }
-    }
-
-    private double getMax() {
-        double max = 0.0325;
-        if (player.getDeltaXZ() > 0.00001 && webTick <= 10) {
-            max = 0.002;
-        }
-        if (player.getDeltaY() > 0.00001 && player.getY() > player.getLastY()) {
-            max = 0.0285;
-        } else if (player.getY() < player.getLastY() || player.isLastJumping()) {
-            if (webTick <= 6) {
-                max = 0.0005;
-            } else if (player.getDeltaXZ() > 0.00001) {
-                max = 0.013;
-            } else {
-                max = 0.019;
-            }
-        }
-        return max;
     }
 }

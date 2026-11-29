@@ -37,7 +37,8 @@ public final class AimS extends Check implements RotationCheck {
             double deltaPitch = update.getProcessor().getDeltaPitch();
             double gcdValue = MathUtil.getGCDValueStatistic(0.5) * 3;
             rotations.add(new Pair2<>(deltaYaw, deltaPitch));
-            rotationsG.add(new Pair2<>((int) (deltaYaw / gcdValue), (int) (deltaYaw / gcdValue)));
+            // 原来两项都写 deltaYaw, yG 恒等于 xG, 方差相等导致判定条件永假
+            rotationsG.add(new Pair2<>((int) (deltaYaw / gcdValue), (int) (deltaPitch / gcdValue)));
             if (rotations.isFull()) {
                 List<Double> x = new ArrayList<>(), y = new ArrayList<>();
                 List<Integer> xG = new ArrayList<>(), yG = new ArrayList<>();

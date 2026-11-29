@@ -31,7 +31,7 @@ public final class AutoClickerK extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
-            if (isExempt(ExemptType.INTERACT) && !unSupportClient) {
+            if (!isExempt(ExemptType.INTERACT) && !unSupportClient) {
                 cps++;
             } else {
                 buffer = 0;

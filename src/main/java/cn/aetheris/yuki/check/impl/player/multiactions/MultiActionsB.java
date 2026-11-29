@@ -7,6 +7,7 @@ import cn.aetheris.yuki.check.type.PacketCheck;
 import cn.aetheris.yuki.player.PlayerData;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 
 @CheckData(name = "MultiActionsB", type = CheckType.MULTIACTIONS, configName = "MultiActionsB", description = "Attack + Switch same tick")
@@ -27,7 +28,12 @@ public final class MultiActionsB extends Check implements PacketCheck {
             return;
         }
 
-        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+        // 只把真正攻击实体 (INTERACT_ENTITY + ATTACK) 计为攻击,
+        // 挥臂动画 (ANIMATION) 会伴随物品使用(如扔雪球)发送, 不能作为攻击依据
+        if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
+            WrapperPlayClientInteractEntity wrapper = new WrapperPlayClientInteractEntity(event);
+            if (wrapper.getAction() != WrapperPlayClientInteractEntity.InteractAction.ATTACK) return;
+
             if (lastSwitchTick == tickCount) {
                 flagAndAlert("attack+switch");
             }

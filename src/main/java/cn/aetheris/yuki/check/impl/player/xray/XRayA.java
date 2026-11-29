@@ -105,7 +105,6 @@ public final class XRayA extends Check implements PacketCheck {
             if (!havingCheck) return;
             List<Vector3i> currentBlocks = new ArrayList<>(miningBlocksPos);
             miningBlocksPos.clear();
-            lastCluster = null;
 
             double[] center1 = cluster.getCenter();
             double[] center2 = lastCluster.getCenter();
@@ -236,7 +235,8 @@ public final class XRayA extends Check implements PacketCheck {
         double dot = dotProduct(v1, v2);
         double norm1 = Math.sqrt(dotProduct(v1, v1));
         double norm2 = Math.sqrt(dotProduct(v2, v2));
-        return Math.acos(dot / (norm1 * norm2));
+        if (norm1 == 0 || norm2 == 0) return Math.PI / 2;
+        return Math.acos(Math.min(1, Math.max(-1, dot / (norm1 * norm2))));
     }
 
     @Override

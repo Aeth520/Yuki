@@ -80,7 +80,8 @@ public final class AnalysisF extends Check implements RotationCheck {
 
         this.rawRotations.add(new Vec2d(player.getYaw(), player.getPitch()));
         final List<Vec2d> rotations = this.rawRotations;
-        final Set<Double> yaws = new HashSet<>();
+        // 必须用 List: Set 会把相同的帧间变化量去重, 导致均值系统性偏低
+        final List<Double> yaws = new LinkedList<>();
 
         if (!(this.rawRotations.size() >= 20)) {
             return;
@@ -121,7 +122,7 @@ public final class AnalysisF extends Check implements RotationCheck {
             }
             if (robotized != 0) robotizedStack.add(robotized);
             oldYawResult = yaw;
-
+            oldPitchResult = rotation.getY();
         }
 
 

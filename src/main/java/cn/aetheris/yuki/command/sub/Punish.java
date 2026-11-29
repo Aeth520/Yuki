@@ -62,7 +62,13 @@ public class Punish extends AbstractCommand {
                 false);
 
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            // %yuki_placeholder_<key>% 的列表值展开后含多行, 按顺序逐条执行
+            for (String line : command.split("\n")) {
+                String finalCmd = line.trim();
+                if (!finalCmd.isEmpty()) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
+                }
+            }
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.punish.message"));
             target.getWorld().strikeLightningEffect(target.getLocation().clone());
         });

@@ -167,7 +167,8 @@ public final class RotateProcessor extends Check implements RotationCheck {
         this.lastDeltaYaw = deltaYaw;
         this.lastDeltaPitch = deltaPitch;
 
-        this.deltaYaw = Math.abs(yaw - lastYaw);
+        // yaw 差值必须处理 360° 环绕: 179 -> -179 实际只转了 2°, 直接相减会得到 358°
+        this.deltaYaw = Math.abs(MagicValue(yaw, lastYaw));
         this.deltaPitch = Math.abs(MagicValue(pitch, lastPitch));
 
         this.lastPitchAccel = pitchAccel;
@@ -176,8 +177,9 @@ public final class RotateProcessor extends Check implements RotationCheck {
         this.yawAccel = Math.abs(deltaYaw - lastDeltaYaw);
         this.pitchAccel = Math.abs(deltaPitch - lastDeltaPitch);
 
-        this.expectedYaw = deltaYaw * 1.073742f + (float) (deltaYaw + 0.15);
-        this.expectedPitch = deltaPitch * 1.073742f - (float) (deltaPitch - 0.15);
+        // 原公式把 delta 一并包进强转, 展开 deltaYaw*2.074+0.15 / deltaPitch*0.074+0.15, 特征共线失真
+        this.expectedYaw = deltaYaw * 1.073742f + 0.15f;
+        this.expectedPitch = deltaPitch * 1.073742f - 0.15f;
 
         this.pitchDiff = Math.abs(deltaPitch - expectedPitch);
         this.yawDiff = Math.abs(deltaYaw - expectedYaw);
@@ -190,8 +192,7 @@ public final class RotateProcessor extends Check implements RotationCheck {
         this.fuckedPredictedPitch = Math.abs(deltaPitch - pitchDiff);
         this.fuckedPredictedYaw = Math.abs(deltaYaw - yawDiff);
 
-        while (yawSamples.size() >= 120) yawSamples.clear();
-        while (pitchSamples.size() >= 120) pitchSamples.clear();
+        // EvictingList 已自动驱逐到 SAMPLE_WINDOW=100, size 永远达不到 120, 原 while 清空是死代码
 
         yawSamples.add(Math.abs(deltaYaw));
         pitchSamples.add(Math.abs(deltaPitch));
@@ -205,12 +206,13 @@ public final class RotateProcessor extends Check implements RotationCheck {
                 optimalYaw = playerLoc.setDirection(targetVec.subtract(playerLoc.toVector())).getYaw() % 360.0F;
             }
         }
-        divisorX = MathUtil.gcd(deltaPitch, lastYaw);
+        // GCD 灵敏度检测的对象是连续 delta 的最小步长, 必须用 delta 配对, 不可用绝对角度
+        divisorX = MathUtil.gcd(deltaYaw, lastDeltaYaw);
         if (deltaYaw > 0 && deltaYaw < 5 && divisorX > MathUtil.MINIMUM_DIVISOR) {
             yawMode.add(divisorX);
         }
 
-        divisorY = MathUtil.gcd(deltaPitch, lastPitch);
+        divisorY = MathUtil.gcd(deltaPitch, lastDeltaPitch);
         if (deltaPitch > 0 && deltaPitch < 5 && divisorY > MathUtil.MINIMUM_DIVISOR) {
             pitchMode.add(divisorY);
         }

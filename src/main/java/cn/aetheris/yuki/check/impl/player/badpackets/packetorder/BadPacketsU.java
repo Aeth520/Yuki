@@ -21,10 +21,11 @@ public final class BadPacketsU extends Check implements PostPredictionCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (isFlying(event.getPacketType())) {
+            // 豁免(交互/飞行)时应跳过检查, 原来的 !isExempt 写反导致只对豁免玩家检查
             if (player.getLocationData() == null
                     || player.getLastLocationData() == null
                     || !player.onGround
-                    || !isExempt(ExemptType.INTERACT, ExemptType.FLYING)) return;
+                    || isExempt(ExemptType.INTERACT, ExemptType.FLYING)) return;
             final double dif = yMap - player.getLocationData().getY();
             final int d = (int) (dif * 100);
             if ((dif > 0 && dif < 0.2) && (d != 98 && d != 99 && d != 97)) {

@@ -51,13 +51,13 @@ public final class TimerC extends Check implements PacketCheck {
                                 rewardBufferAndVL();
                                 player.mitigateDamage();
                             }
-                            lastFlying = time();
                         }
                     }
                 } else {
                     rewardVL();
                 }
             }
+            lastFlying = time();
         }
     }
 }

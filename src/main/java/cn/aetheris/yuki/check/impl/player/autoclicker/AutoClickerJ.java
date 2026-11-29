@@ -64,7 +64,7 @@ public final class AutoClickerJ extends Check implements PacketCheck {
             }
             swing = false;
             ++ticks;
-        } else if (event.getPacketType() == PacketType.Play.Client.ANIMATION && isExempt(ExemptType.INVALID_GAMEMODE, ExemptType.INTERACT)) {
+        } else if (event.getPacketType() == PacketType.Play.Client.ANIMATION && !isExempt(ExemptType.INVALID_GAMEMODE, ExemptType.INTERACT)) {
             if (!dbc.hasTimeElapsed(30)) {
                 dc++;
             }
