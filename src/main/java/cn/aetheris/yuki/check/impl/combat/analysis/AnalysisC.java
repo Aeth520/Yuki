@@ -68,6 +68,10 @@ public class AnalysisC extends Check implements RotationCheck {
             return;
 
         rotation.add(rotationUpdate.getDelta());
+        // 长时间战斗时 rotation 无上限增长, 裁剪到 100 (保持 >= 80 的分析门槛满足)
+        if (rotation.size() > 120) {
+            rotation.subList(0, rotation.size() - 100).clear();
+        }
 
         if (player.calculateSensitivity() < 40) {
             rotation.clear();
@@ -524,8 +528,9 @@ public class AnalysisC extends Check implements RotationCheck {
     private double pearson(List<Float> x, List<Float> y) {
         if (x.size() != y.size() || x.size() < 2) return 0;
         double meanX = MathUtil.getAverage(x), meanY = MathUtil.getAverage(y), cov = 0, varX = 0, varY = 0;
+        // 原来差值用绝对值而均值是带符号均值, 两者不同源导致协方差失真
         for (int i = 0; i < x.size(); i++) {
-            double dx = Math.abs(x.get(i)) - meanX, dy = Math.abs(y.get(i)) - meanY;
+            double dx = x.get(i) - meanX, dy = y.get(i) - meanY;
             cov += dx * dy;
             varX += dx * dx;
             varY += dy * dy;

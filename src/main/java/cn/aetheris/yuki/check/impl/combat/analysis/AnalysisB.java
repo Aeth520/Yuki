@@ -121,7 +121,9 @@ public class AnalysisB extends Check implements RotationCheck {
         double cMean = MathUtil.exponentialWeightedMean(consistencyScores);
         double dStd = MathUtil.stdDev(discreteScores, MathUtil.mean(discreteScores));
 
-        double timeFactor = 1.0 - ((time() - player.getLastAttack()) / (double) 300L);
+        // 原方向反了: 刚攻击时(timeFactor≈1)阈值反而升到 2.18 倍, 恰好在最该检测的时刻永不触发;
+        // 改为攻击后阈值最低(基准), 随时间推移升高
+        double timeFactor = Math.min(1.0, Math.max(0.0, (time() - player.getLastAttack()) / (double) 300L));
         return cMean > (CONSISTENCY_THRESHOLD * (1.0 + timeFactor * DYNAMIC_CONSISTENCY_FACTOR))
                 && dStd < (DISCRETE_ADAPTIVE_FACTOR * dStd + 0.15);
     }

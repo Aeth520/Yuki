@@ -121,13 +121,17 @@ public final class MovementValidation extends Check implements PostPredictionChe
         boolean isImmediateSetback = currentOffset >= immediateSetbackThreshold;
         boolean isThresholdExceeded = currentOffset >= threshold;
         if (isThresholdExceeded || isImmediateSetback) {
+            // 通知 SetbackTeleportUtil 本 tick 偏移异常, 阻止干净位置更新
+            player.getSetbackTeleportUtil().notifyPredictionOffset(currentOffset);
+            
             lastReduce = time();
             if (!flag()) {
                 return;
             }
 
             advantageGained += currentOffset;
-            boolean isSetback = advantageGained >= maxAdvantage || isImmediateSetback;
+            boolean isSetback = advantageGained >= maxAdvantage || isImmediateSetback
+                    || player.getSetbackTeleportUtil().shouldAdvantageSetback();
             giveOffsetLenienceNextTick(currentOffset);
             if (isSetback) {
                 player.getSetbackTeleportUtil().executeViolationSetback();
@@ -177,6 +181,8 @@ public final class MovementValidation extends Check implements PostPredictionChe
             }
             advantageGained = Math.min(advantageGained, maxCeiling);
         } else {
+            // 预测干净, 通知 SetbackTeleportUtil 可以更新干净位置
+            player.getSetbackTeleportUtil().notifyPredictionOffset(0);
             advantageGained *= setbackDecayMultiplier;
             if (time() - lastReduce < 500L) {
                 return;
@@ -323,7 +329,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             case "strict" -> 0.055;
             case "lenient" -> 0.155;
             case "chaos" -> 0.553;
-            default -> 0.06;
+            default -> 0.08;
         };
         maxAdvantage = silent ? Double.MAX_VALUE : special ? Double.MAX_VALUE : switch (strictness) {
             case "strict" -> 1.35;
@@ -341,7 +347,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             case "strict" -> 0.012;
             case "lenient" -> 0.0395;
             case "chaos" -> 0.355;
-            default -> 0.08;
+            default -> 0.04;
         };
     }
 
@@ -372,13 +378,13 @@ public final class MovementValidation extends Check implements PostPredictionChe
             case "strict" -> 0.012;
             case "lenient" -> 0.0395;
             case "chaos" -> 0.355;
-            default -> 0.08;
+            default -> 0.04;
         };
         immediateSetbackThreshold = silent ? Double.MAX_VALUE : special ? 1.05 : switch (strictness) {
             case "strict" -> 0.055;
             case "lenient" -> 0.155;
             case "chaos" -> 0.553;
-            default -> 0.06;
+            default -> 0.08;
         };
         maxAdvantage = silent ? Double.MAX_VALUE : special ? Double.MAX_VALUE : switch (strictness) {
             case "strict" -> 1.35;

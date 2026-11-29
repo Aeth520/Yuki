@@ -8,6 +8,7 @@ import cn.aetheris.yuki.player.PlayerData;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 
@@ -29,7 +30,12 @@ public final class MultiActionsD extends Check implements PacketCheck {
             return;
         }
 
-        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+        if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
+            // 只把真正攻击实体 (INTERACT_ENTITY + ATTACK) 计为攻击,
+            // 挥臂动画 (ANIMATION) 会伴随物品使用/挖掘发送, 不能作为攻击依据
+            WrapperPlayClientInteractEntity wrapper = new WrapperPlayClientInteractEntity(event);
+            if (wrapper.getAction() != WrapperPlayClientInteractEntity.InteractAction.ATTACK) return;
+
             if (lastDropTick == tickCount) {
                 flagAndAlert("attack+drop");
             }

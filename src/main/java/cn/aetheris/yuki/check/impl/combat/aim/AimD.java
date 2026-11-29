@@ -60,7 +60,8 @@ public final class AimD extends Check implements RotationCheck {
         if (isExempt(ExemptType.RESPAWN, ExemptType.TELEPORT)) {
             stack.clear();
         }
-        if (player.getRotateProcessor().getDeltaYaw() > 40 || player.getRotateProcessor().getDeltaPitch() > 45) {
+        // 只跳过接近 360° 的环绕; 原来 deltaYaw>40 就返回, 快照式自瞄的大旋转帧正好被跳过
+        if (player.getRotateProcessor().getDeltaYaw() > 170 || player.getRotateProcessor().getDeltaPitch() > 170) {
             return;
         }
         if (stack.size() != 3) return;

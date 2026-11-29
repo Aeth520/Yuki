@@ -84,7 +84,7 @@ public final class AnalysisA extends Check implements RotationCheck {
         RotateProcessor rp = up.getProcessor();
         double dY = rp.getDeltaYaw(), dP = rp.getDeltaPitch();
 
-        if (Math.abs(dY) >= 18 || Math.abs(dP) >= 20 || Math.abs(dP) > 8
+        if (Math.abs(dY) >= 18 || Math.abs(dP) >= 20
                 || player.predictedVelocity.isJump()) {
             buffer *= 0.85;
             return;
@@ -94,7 +94,8 @@ public final class AnalysisA extends Check implements RotationCheck {
             return;
         }
 
-        if (player.getTarget().getPossibleCollisionBoxes().distance(player.boundingBox) > 0.85) {
+        // 原 0.85 格只覆盖"贴脸"场景, PvP 常规距离 2-4 格全被排除, 检查基本不运行
+        if (player.getTarget().getPossibleCollisionBoxes().distance(player.boundingBox) > 4.0) {
             return;
         }
 

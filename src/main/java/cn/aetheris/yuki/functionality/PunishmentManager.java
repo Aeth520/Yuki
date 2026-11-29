@@ -243,6 +243,22 @@ public final class PunishmentManager {
                     LogUtils.setback("&b " + player.getName() + "&7 has been setback for [setback] (&bPunishment&7)");
                 }
             }
+            case "[shuffle]" -> {
+                check.shuffleHotbar();
+                LogUtils.setback("&b " + player.getName() + "&7 has been shuffled for [shuffle] (&bPunishment&7)");
+            }
+            case "[reset-use]" -> {
+                if (player.getBukkitPlayer() != null) {
+                    check.resetPlayerUseItem(player.getBukkitPlayer());
+                    LogUtils.setback("&b " + player.getName() + "&7 has been reset-use for [reset-use] (&bPunishment&7)");
+                }
+            }
+            case "[close-inventory]" -> {
+                if (player.getBukkitPlayer() != null) {
+                    player.getUser().closeInventory();
+                    LogUtils.setback("&b " + player.getName() + "&7 has been close-inventory for [close-inventory] (&bPunishment&7)");
+                }
+            }
             default -> {
                 sentDebug = executeExtendedCommand(command, rawCmd, cmd, check, testMode, sentDebug);
             }
@@ -286,10 +302,20 @@ public final class PunishmentManager {
             String randomKey = FakeAntiCheatUtils.getRandomName();
             String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);
             String antiCheatName = FakeAntiCheatUtils.getName(randomKey);
-            Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd
-                    .replace("%anticheat_color%", colorCode)
-                    .replace("%anticheat%", antiCheatName)
-                    .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()))));
+            // %yuki_placeholder_<key>% 的列表值展开后含多行, 按顺序逐条执行
+            Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
+                String expanded = cmd
+                        .replace("%anticheat_color%", colorCode)
+                        .replace("%anticheat%", antiCheatName);
+                for (String line : expanded.split("\n")) {
+                    String finalCmd = line
+                            .trim()
+                            .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()));
+                    if (!finalCmd.isEmpty()) {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
+                    }
+                }
+            });
 
             String broadcast = PluginLoader.INSTANCE.getLangManager()
                     .i18nWithoutPrefix(PluginLoader.INSTANCE.getLangManager().format("broadcast"))

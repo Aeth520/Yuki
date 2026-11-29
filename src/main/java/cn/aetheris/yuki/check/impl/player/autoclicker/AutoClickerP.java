@@ -36,7 +36,7 @@ public final class AutoClickerP extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
-            boolean valid = isExempt(ExemptType.INTERACT);
+            boolean valid = !isExempt(ExemptType.INTERACT);
             if (player.getClientVersion().isNewerThan(ClientVersion.V_1_8)) {
                 if (delay < 10 && valid && player.elapsedMS(event.getTimestamp(), player.getLastFlying()) <= 70L) {
                     delays.add(delay);

@@ -30,13 +30,14 @@ public final class AutoClickerO extends Check implements PacketCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
+        // 版本门必须在采样前: 1.17+ 客户端若先采样再 return, samples 只进不出无限增长
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)) {
+            return;
+        }
+
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
             if (flying < 10 && !isExempt(ExemptType.INTERACT)) {
                 samples.add(flying);
-            }
-
-            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)) {
-                return;
             }
 
             if (samples.size() == 1000) {

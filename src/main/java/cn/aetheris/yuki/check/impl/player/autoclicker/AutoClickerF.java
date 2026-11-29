@@ -34,7 +34,11 @@ public final class AutoClickerF extends Check implements PacketCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
+            if (!isExempt(ExemptType.TELEPORT)) {
+                ++flying;
+            }
+        } else if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
             if (!isExempt(ExemptType.INTERACT)) {
                 if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
                     if (flying > 10 && player.elapsedMS(event.getTimestamp(), player.lastFlying) <= 70L) {
@@ -60,12 +64,8 @@ public final class AutoClickerF extends Check implements PacketCheck {
                         }
                         samples.clear();
                     }
-                    flying = 0;
-                } else if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
-                    if (!isExempt(ExemptType.TELEPORT)) {
-                        ++flying;
-                    }
                 }
+                flying = 0;
             }
         }
     }

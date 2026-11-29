@@ -64,14 +64,6 @@ public class AutoTotemB extends InventoryCheck {
                 ItemStack cursor = bukkitPlayer.getItemOnCursor();
                 if (cursor.getType().toString().contains("TOTEM")) {
                     int currentSlot = clickType.getSlot();
-                    long currentTime = time();
-                    long lastTotemSwitchTime = 0;
-                    long diff = Math.abs(currentTime - lastTotemSwitchTime);
-
-
-                    if (bukkitPlayer.getOpenInventory().getType() != InventoryType.PLAYER) {
-                        return;
-                    }
 
                     switchSlots.add(currentSlot);
                     if (switchSlots.size() >= 3) {
@@ -98,16 +90,6 @@ public class AutoTotemB extends InventoryCheck {
     private boolean isMechanicalSwitch(List<Integer> slots) {
         for (int i = 0; i < slots.size() - 1; i++) {
             if (slots.get(i) + 1 != slots.get(i + 1)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean isPattern(List<Long> timeIntervals) {
-        long firstInterval = timeIntervals.get(0);
-        for (int i = 1; i < timeIntervals.size(); i++) {
-            if (Math.abs(timeIntervals.get(i) - firstInterval) > 100) {
                 return false;
             }
         }

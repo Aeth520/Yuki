@@ -55,12 +55,12 @@ public final class AutoClickerN extends Check implements PacketCheck {
 
                         delays.clear();
                     }
-
-                    delay = 0;
                 }
-            } else if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
-                ++delay;
+
+                delay = 0;
             }
+        } else if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
+            ++delay;
         }
     }
 }

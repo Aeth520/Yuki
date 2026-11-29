@@ -106,10 +106,19 @@ public final class AimW extends Check implements RotationCheck {
     /**
      * A vanilla mouse delta must satisfy {@code |delta - round(delta / step) * step| < eps}
      * (near 0 or near step after modulo).
+     *
+     * <p>The reverse-engineered sensitivity itself carries ~1-3% error (GCD estimation
+     * from finite samples), and that error is amplified linearly by the implied mouse
+     * count: a 20-count delta with a 1.5% step error drifts 0.3 quantum off the grid,
+     * far beyond any fixed epsilon. The tolerance must therefore scale with the
+     * implied count, not stay a fixed fraction of one quantum.</p>
      */
     private static boolean isOnGrid(double delta, double step, double eps) {
-        final double remainder = delta % step;
-        return remainder < eps || (step - remainder) < eps;
+        final double count = delta / step;
+        final double nearest = Math.round(count);
+        // absolute floor (sub-quantum float noise) + relative tolerance (sens error, 2.5%)
+        final double allowedCounts = Math.max(eps / step, 0.025 * Math.max(nearest, 1.0));
+        return Math.abs(count - nearest) <= allowedCounts;
     }
 
     private boolean updateIsInvalid(RotationUpdate u) {

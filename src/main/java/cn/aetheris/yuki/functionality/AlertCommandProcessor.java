@@ -4,8 +4,13 @@ import cn.aetheris.yuki.PluginLoader;
 import cn.aetheris.yuki.api.AbstractCheck;
 import cn.aetheris.yuki.check.Check;
 import cn.aetheris.yuki.player.PlayerData;
+import cn.aetheris.yuki.util.encrypt.AESUtil;
+import cn.aetheris.yuki.util.fake.FakeAntiCheatUtils;
 import cn.aetheris.yuki.util.message.LogUtils;
 import github.scarsz.configuralize.DynamicConfig;
+
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 /**
  * Handles alert message rendering and command execution for punishment groups.
@@ -40,6 +45,7 @@ public final class AlertCommandProcessor {
                 .replace("%add%", String.format("%.1f", Math.abs(check.lastViolations - check.violations)))
                 .replace("%verbose%", verbose)
                 .replace("%description%", check.getDescription())
+                .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()))
                 .replace("%exp%", check.getExperimental() ? experimentalSymbol : ""));
         return PluginLoader.INSTANCE.getExternalAPI().replaceVariables(player, result, true);
     }
@@ -49,9 +55,22 @@ public final class AlertCommandProcessor {
         String details = String.join("\n", info);
         line = line.replace("%description%", check.getDescription())
                 .replace("%check_name%", check.getCheckName())
+                .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()))
                 .replace("%info%", details.isEmpty() ? "None provided" : details)
-                .replace("%verbose%", verbose);
+                .replace("%verbose%", formatVerbose(verbose));
         return PluginLoader.INSTANCE.getExternalAPI().replaceVariables(player, line, true);
+    }
+
+    /**
+     * Formats raw verbose data into aligned, prefixed lines to match the hover style.
+     */
+    private String formatVerbose(String verbose) {
+        if (verbose == null || verbose.isBlank()) return "&7N/A";
+        return Arrays.stream(verbose.split("\n"))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(line -> "&7» &f" + line)
+                .collect(Collectors.joining("\n"));
     }
 
     public String getExperimentalSymbol() {
