@@ -75,3 +75,14 @@ folia-*.jar
 anticheat/
 # AES key file (generated at runtime, must not be committed)
 aes.key
+# 本地测试服目录 / 临时分析产物
+.tmp/
+.smoke/
+.compat-tmp/
+.grim.json
+.intave.json
+__pycache__/
+*.pyc
+# 构建输入 jar 必须入库，显式取消忽略（保持可复现构建）
+!packetevents-spigot-2.14.0.jar
+!ViaVersion-5.10.1-SNAPSHOT.jar
