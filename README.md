@@ -16,7 +16,7 @@ Yuki 是一款基于 GrimAC 二次开发的 Minecraft 反作弊插件，融合�
 
 - **预测引擎**：完整模拟客户端移动、物理、流体、载具等行为
 - **丰富检查**：覆盖移动、战斗、玩家、搭建、聊天、MultiActions 等六大类共 200+ 项检查
-- **多版本支持**：支持 1.13 - 1.21+ 服务端，兼容 ViaVersion 协议转换
+- **多版本支持**：支持 1.8 - 最新版本服务端（内置 PacketEvents 2.14.0，覆盖 1.8.8 ~ 26.3），兼容 ViaVersion 协议转换
 - **多语言**：内置中文和英文两种语言包
 - **平台抽象**：平台无关的 API 层（AntiCheatUser、EventBus），便于扩展到 Velocity 等代理端
 - **存储抽象**：支持 SQLite、MySQL、H2、MongoDB，可通过 BackendRegistry 注册自定义后端
@@ -29,10 +29,17 @@ Yuki 是一款基于 GrimAC 二次开发的 Minecraft 反作弊插件，融合�
 
 | 依赖 | 版本 |
 |------|------|
-| Java | 21+ |
-| Minecraft | 1.13+ |
+| Java | 17+ |
+| Minecraft | 1.8 ~ 最新版本 |
 | 服务端 | Paper / Spigot（推荐 Paper） |
-| PacketEvents | 内置（2.13.0） |
+| PacketEvents | 内置（2.14.0） |
+
+> **关于 Java 版本**：Yuki 自身以 Java 17 编译，因此**运行服务端的 JVM 必须是 Java 17 或更高**。
+> 1.17 以下的老服务端官方只支持到 Java 16，实测 **Spigot / PandaSpigot 1.8.8、Spigot 1.9.4 用 Java 17 启动可以正常运行**；
+> 但 Paper 1.16.5 及更早版本带有启动器的硬性 Java 版本检查（`Only up to Java 16 is supported`），这类服务端请改用对应的 Spigot 端。
+> 1.20.5+ 需 Java 21+，26.1+ 需 Java 25+（这是服务端本身的要求，与 Yuki 无关）。
+
+**已实测启动通过的服务端**：PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2、Paper 1.17.1、Paper 1.20.4、Paper 1.20.6、Paper 1.21.7、Paper 1.21.11、Paper 26.3（均无异常日志）。
 
 ## 安装
 
@@ -194,8 +201,8 @@ cd Yuki
 
 ## 技术架构
 
-- **Java 21** + **Gradle**（Shadow 插件）
-- **PacketEvents 2.13.0**：数据包监听与协议处理
+- **Java 17** + **Gradle**（Shadow 插件）
+- **PacketEvents 2.14.0**：数据包监听与协议处理
 - **Kyori Adventure**：文本组件处理
 - **ORMLite**：ORM 映射
 - **HikariCP**：连接池
@@ -204,13 +211,16 @@ cd Yuki
 
 ## 致谢
 
-- [GrimAC](https://github.com/GrimAnticheat/Grim) - 预测引擎基础架构
+本项目站在以下开源项目与团队的肩上，它们都在**持续更新**，建议同时关注上游的最新检测与兼容性修复：
+
+- [GrimAC](https://github.com/GrimAnticheat/Grim) - 预测引擎基础架构（本项目的主要上游）
+- [Intave](https://github.com/intave/Intave) - 检测理念与实现思路参考（闭源商业插件，GitHub 仓库仅用于 issue 与文档）
 - [PacketEvents](https://github.com/retrooper/packetevents) - 数据包事件框架
 - Matrix / Vulcan / Medusa / Karhu / Hawk / Raven - 检测理念参考
 
 ## 许可证
 
-本项目仅供学习和研究使用。
+本项目基于 [GrimAC](https://github.com/GrimAnticheat/Grim)（GPL-3.0）二次开发，因此整体以 **GNU General Public License v3.0** 发布，详见 [LICENSE](./LICENSE)。
 
 ## 链接
 
