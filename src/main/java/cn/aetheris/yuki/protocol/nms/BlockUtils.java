@@ -11,7 +11,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 
 public class BlockUtils {
 
@@ -30,6 +29,8 @@ public class BlockUtils {
 
             final boolean isNewVersion = Yuki.getInstance().getPacketEventsManager()
                     .getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
+            final com.github.retrooper.packetevents.protocol.player.ClientVersion clientVersion =
+                    Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
 
             final int minChunkX = (px - radius) >> 4;
             final int maxChunkX = (px + radius) >> 4;
@@ -55,10 +56,9 @@ public class BlockUtils {
                             WrapperPlayServerBlockChange blockChange;
 
                             if (isNewVersion) {
-                                BlockData blockData = block.getBlockData();
                                 blockChange = new WrapperPlayServerBlockChange(
                                         position,
-                                        blockData.getMaterial().getId()
+                                        BlockStateIds.idFor(block, clientVersion)
                                 );
                             } else {
                                 int combined = (block.getType().getId() << 4) | (block.getData() & 0xF);
