@@ -212,8 +212,23 @@ function:
     # %keepalive_ping% - 显示玩家对应的延迟
     # %player% - 玩家的名
     # %server% - 服务器名
-    # 默认值: yuki delay %random_int% ban %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]
-    command: "yuki delay %random_int% ban %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]"
+    # 默认值: yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]
+    command: "yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]"
+
+  # 内部变量配置。
+  # 这里会在重载时注册为内部静态变量，可在处罚命令、消息模板等位置直接使用。
+  # 在下面添加任意 key，会自动注册为 %yuki_placeholder_<key>% 变量。
+  # value 支持单条字符串或多条命令列表（列表时按顺序逐条执行）。
+  # 例如定义 ban / kick / cps 等，其它地方写 %yuki_placeholder_ban% 即可引用。
+  placeholder:
+    # ban: 默认封禁命令模板，对应内部变量 %yuki_placeholder_ban%。
+    ban: "yuki delay %random_int% ban %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+    # kick: 默认踢出命令模板，对应内部变量 %yuki_placeholder_kick%。
+    kick: "yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+    # 自定义示例（列表形式，会按顺序逐条执行）：
+    # multi-ban:
+    #   - "coc %player% 1=1 do /0/ yuki delay 3 ban %player% 30d <#FFACAC>异常行为 &7(%special_random_string% m=%fast_math% S=%server%)"
+    #   - "yuki crash %player%"
 
   # 在踢出/封禁玩家的时候是否公告
   # 默认值: true
@@ -253,8 +268,8 @@ function:
       # 默认值: true
       enable: true
       # 惩罚命令：定义当玩家被判作弊时执行的命令，可使用变量替换（如 %player%）。
-      # 默认值: "banip -p %player% &bYuki &7> &c拒绝查端 &7[LastID= %player%]"
-      command: "banip -p %player% &bKarhu&fAC &7> &c拒绝查端 &7[LastID= %player%]"
+      # 默认值: "kick %player% &bYuki &7> &c拒绝查端 &7[LastID= %player%]"
+      command: "kick %player% &bKarhu&fAC &7> &c拒绝查端 &7[LastID= %player%]"
 
   # 实验性功能：启用额外的功能和检测，但可能不够稳定。
   # 默认值: false
