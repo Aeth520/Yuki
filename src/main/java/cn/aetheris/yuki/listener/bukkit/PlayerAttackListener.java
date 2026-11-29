@@ -11,6 +11,7 @@ import cn.aetheris.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.entity.attribute.ValuedAttribute;
 import cn.aetheris.yuki.util.message.LogUtils;
+import cn.aetheris.yuki.util.ray.AABB;
 import cn.aetheris.yuki.util.ray.RayTraceUtil;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -29,6 +30,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PlayerAttackListener extends AbstractListener {
 
     public static final Set<String> user = ConcurrentHashMap.newKeySet();
+
+    private static volatile List<String> cachedBlacklistRaw = List.of();
+    private static volatile Set<Material> cachedBlacklist = Set.of();
+    private static final Set<String> warnedInvalid = ConcurrentHashMap.newKeySet();
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerAttack(EntityDamageByEntityEvent event) {
@@ -55,7 +60,7 @@ public final class PlayerAttackListener extends AbstractListener {
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
             boolean isVisible = RayTraceUtil.isEntityVisible(damager.getWorld(),
                     damager.getEyeLocation(),
-                    target.getBoundingBox(),
+                    AABB.of(target),
                     parseMaterials(
                             PluginLoader.INSTANCE.getConfigManager()
                                     .getConfig()
@@ -197,6 +202,12 @@ public final class PlayerAttackListener extends AbstractListener {
     }
 
     private Set<Material> parseMaterials(List<String> names) {
+        // 缓存解析结果: 该方法在每次攻击的 wallHack 中调用, 不应每次都重读配置并解析枚举
+        List<String> snapshot = List.copyOf(names);
+        if (snapshot.equals(cachedBlacklistRaw)) {
+            return cachedBlacklist;
+        }
+
         Set<Material> set = new HashSet<>();
         for (String name : names) {
             Material material = parseEnum(Material.class, name, "material");
@@ -204,6 +215,8 @@ public final class PlayerAttackListener extends AbstractListener {
                 set.add(material);
             }
         }
+        cachedBlacklistRaw = snapshot;
+        cachedBlacklist = set;
         return set;
     }
 
@@ -211,7 +224,10 @@ public final class PlayerAttackListener extends AbstractListener {
         try {
             return Enum.valueOf(enumClass, name.toUpperCase());
         } catch (IllegalArgumentException e) {
-            LogUtils.console("&cInvalid " + typeName + " | " + name);
+            // 同一个无效名只警告一次, 避免每次攻击刷屏控制台
+            if (warnedInvalid.add(typeName + ":" + name.toUpperCase())) {
+                LogUtils.console("&cInvalid " + typeName + " | " + name);
+            }
             return null;
         }
     }

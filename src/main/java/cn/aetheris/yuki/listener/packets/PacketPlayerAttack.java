@@ -21,7 +21,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
-import io.lumine.mythic.bukkit.MythicBukkit;
+import cn.aetheris.yuki.util.hook.MythicMobsReflect;
 
 public class PacketPlayerAttack extends AbstractPacketListener {
 
@@ -74,11 +74,11 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                 org.bukkit.inventory.ItemStack mythicItem = null;
 
                 if (HookInit.getMythicMobsHook().isEnabled()) {
-                    if (MythicBukkit.inst().getItemManager().isMythicItem(main)) {
+                    if (MythicMobsReflect.isMythicItem(main)) {
                         mythicItem = main;
                     }
 
-                    if (off != null && MythicBukkit.inst().getItemManager().isMythicItem(off)) {
+                    if (off != null && MythicMobsReflect.isMythicItem(off)) {
                         mythicItem = off;
                     }
 

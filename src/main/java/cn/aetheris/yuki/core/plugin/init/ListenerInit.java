@@ -40,8 +40,12 @@ public final class ListenerInit implements Init {
         listeners.forEach(listener -> Bukkit.getPluginManager().registerEvents(listener, Yuki.getInstance()));
 
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            Bukkit.getPluginManager().registerEvents(new PlayerInventoryListener(), plugin);
             Bukkit.getPluginManager().registerEvents(new PlayerElytraListener(), plugin);
+        }
+        // EntityResurrectEvent 与双持装备 API 需要 1.11+：
+        // 1.9/1.10 注册该监听器会在类加载阶段抛 NoClassDefFoundError。
+        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_11)) {
+            Bukkit.getPluginManager().registerEvents(new PlayerInventoryListener(), plugin);
         }
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
             Bukkit.getPluginManager().registerEvents(new PlayerUseTridentListener(), plugin);
