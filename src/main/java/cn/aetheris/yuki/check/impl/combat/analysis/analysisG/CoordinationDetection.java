@@ -54,10 +54,14 @@ public class CoordinationDetection implements StatisticalDetectionStrategy {
     }
 
     private double[] calculateAccelerations(Queue<RotationSample> samples, boolean isYaw) {
-        double[] accels = new double[30 - 2];
         RotationSample[] sampleArray = samples.toArray(new RotationSample[0]);
+        // 队列容量 50, 原来固定取索引 [0,30) 的最旧 30 个样本, 分析滞后 20 tick;
+        // 改为取最新的 30 个
+        int n = sampleArray.length;
+        int start = n - (30 - 2);
+        double[] accels = new double[30 - 2];
 
-        for (int i = 2; i < 30; i++) {
+        for (int i = start + 2; i < n; i++) {
             double vel1 = isYaw ? sampleArray[i - 1].deltaYaw : sampleArray[i - 1].deltaPitch;
             double vel0 = isYaw ? sampleArray[i - 2].deltaYaw : sampleArray[i - 2].deltaPitch;
             long time1 = sampleArray[i - 1].timestamp;
@@ -66,7 +70,7 @@ public class CoordinationDetection implements StatisticalDetectionStrategy {
             double dt = (time1 - time0) / 1000.0;
             if (dt == 0) dt = 0.001;
 
-            accels[i - 2] = (vel1 - vel0) / dt;
+            accels[i - start - 2] = (vel1 - vel0) / dt;
         }
         return accels;
     }

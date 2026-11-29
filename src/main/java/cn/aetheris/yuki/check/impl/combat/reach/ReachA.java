@@ -59,6 +59,12 @@ public final class ReachA extends Check implements PacketCheck {
         if (!player.bypass && event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             WrapperPlayClientInteractEntity action = new WrapperPlayClientInteractEntity(event);
 
+            // 只有 ATTACK 才是攻击, INTERACT/INTERACT_AT 是右键交互(喂食/交易/骑乘),
+            // 不能进入攻击队列做 reach/hitbox 判定
+            if (action.getAction() != WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
+                return;
+            }
+
             if (isExempt(ExemptType.INVALID_GAMEMODE, ExemptType.GSIT_ACTION)) {
                 return;
             }

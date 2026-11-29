@@ -193,7 +193,7 @@ public final class ScaffoldB extends BlockPlaceCheck {
 
             checkBuffer1 = Math.max(0, buffer1 - 0.08);
             checkBuffer2 = Math.max(0, checkBuffer2 - 0.17);
-            checkBuffer3 = Math.max(0, checkBuffer2 - 0.17);
+            checkBuffer3 = Math.max(0, checkBuffer3 - 0.17);
 
             
             buffer1 = Math.max(0, buffer1 - 0.2);
@@ -219,7 +219,7 @@ public final class ScaffoldB extends BlockPlaceCheck {
                 surfaces.remove(0);
             }
             while (failed.size() > 300) {
-                surfaces.remove(0);
+                failed.remove(0);
             }
         } else if (event.getPacketType() == PacketType.Play.Client.ENTITY_ACTION) {
             WrapperPlayClientEntityAction action = new WrapperPlayClientEntityAction(event);
@@ -241,7 +241,7 @@ public final class ScaffoldB extends BlockPlaceCheck {
                         }
                     } else {
                         buffer -= 0.2;
-                        if (buffer1 < 0) {
+                        if (buffer < 0) {
                             buffer = 0;
                         }
                     }
@@ -301,7 +301,7 @@ public final class ScaffoldB extends BlockPlaceCheck {
                     }
                 }
             } else {
-                checkBuffer1 = Math.max(0, buffer1 - 0.1);
+                checkBuffer1 = Math.max(0, checkBuffer1 - 0.1);
             }
 
             if (!sides.isEmpty() && possibility > 0.5 && lastJump > 5) {

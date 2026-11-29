@@ -74,6 +74,12 @@ public final class ModelLoader {
                 warn("Model '" + fileName + "' has empty weights, using defaults");
                 return new LogisticRegressionModel(defaultWeights, defaultBias);
             }
+            // 权重数必须与特征维度一致, 否则推理时数组越界或静默漏算
+            if (weights.length != defaultWeights.length) {
+                warn("Model '" + fileName + "' has " + weights.length + " weights but expected "
+                        + defaultWeights.length + ", using defaults");
+                return new LogisticRegressionModel(defaultWeights, defaultBias);
+            }
             return new LogisticRegressionModel(weights, bias);
         } catch (Exception e) {
             warn("Failed to load model '" + fileName + "': " + e.getMessage() + ", using defaults");

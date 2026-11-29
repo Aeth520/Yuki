@@ -11,15 +11,21 @@ public class CorrelationAnalysis implements StatisticalDetectionStrategy {
     private final Queue<Double> yawVelocities = new ArrayDeque<>(50);
     private final Queue<Double> pitchVelocities = new ArrayDeque<>(50);
     double buffer = 0;
+    private long lastTime = 0;
 
     @Override
     public void detect(PlayerData profile, DetectionContext context) {
         double deltaYaw = context.getDeltaYaw();
         double deltaPitch = context.getDeltaPitch();
-        long deltaTime = System.currentTimeMillis();
 
-        double yawVelocity = deltaTime > 0 ? deltaYaw / (deltaTime / 1000.0) : 0;
-        double pitchVelocity = deltaTime > 0 ? deltaPitch / (deltaTime / 1000.0) : 0;
+        // 计算与上一次采样之间的真实时间差, 不能把绝对墙钟时间当作时间差
+        long now = System.currentTimeMillis();
+        long deltaTime = lastTime == 0 ? 50L : now - lastTime;
+        lastTime = now;
+        if (deltaTime <= 0) deltaTime = 50L;
+
+        double yawVelocity = deltaYaw / (deltaTime / 1000.0);
+        double pitchVelocity = deltaPitch / (deltaTime / 1000.0);
 
         yawVelocities.add(yawVelocity);
         pitchVelocities.add(pitchVelocity);

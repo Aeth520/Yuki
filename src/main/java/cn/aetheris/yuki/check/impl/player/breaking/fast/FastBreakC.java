@@ -49,8 +49,6 @@ public final class FastBreakC extends Check implements PacketCheck {
             long packetDelta = time() - lastPacketDelta;
             if (packetDelta >= 1000L) {
                 lastPacketDelta = time();
-                if (count >= 60) {
-                }
                 count = 0;
             }
             if (digType.getAction() == DiggingAction.FINISHED_DIGGING) {
@@ -62,8 +60,8 @@ public final class FastBreakC extends Check implements PacketCheck {
             } else if (buffer++ > 3) {
                 if (flagAndAlert("t= Nuker"
                         + "\ndt= " + digType.getAction()
-                        + "\nx= " + player.yaw
-                        + "\ny= " + player.pitch) && shouldModifyPackets()) {
+                        + "\nyaw= " + player.yaw
+                        + "\npitch= " + player.pitch) && shouldModifyPackets()) {
                     event.setCancelled(true);
                     player.onPacketCancel();
                     ResyncWorldUtil.resyncPosition(player, digType.getBlockPosition(), digType.getSequence());

@@ -99,9 +99,6 @@ public final class ElytraK extends Check implements PostPredictionCheck {
                 setback = false;
             }
         }
-        if (isTickPacket(event.getPacketType())) {
-            elytraTicks = 0;
-        }
     }
 
     @Override

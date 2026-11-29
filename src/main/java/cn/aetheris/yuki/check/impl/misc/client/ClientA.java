@@ -6,6 +6,7 @@ import cn.aetheris.yuki.check.CheckData;
 import cn.aetheris.yuki.check.type.PacketCheck;
 import cn.aetheris.yuki.player.PlayerData;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 
 import java.util.Map;
 import java.util.StringJoiner;
@@ -31,7 +32,6 @@ public final class ClientA extends Check implements PacketCheck {
             Map.entry("NNfMC", "ETB2"),
             Map.entry("enjoytheban", "ETB3")
     );
-    private final StringJoiner joiner = new StringJoiner(" ");
     private boolean shouldCheckMeteor;
 
     public ClientA(PlayerData player) {
@@ -41,6 +41,12 @@ public final class ClientA extends Check implements PacketCheck {
     @Override
 
     public void onPacketReceive(PacketReceiveEvent event) {
+        // 品牌通过 PLUGIN_MESSAGE(minecraft:brand) 传递, 加入时只发一次;
+        // 不加过滤会在每个包上重复累积 joiner(内存无限增长)并刷 flag
+        if (event.getPacketType() != PacketType.Play.Client.PLUGIN_MESSAGE) return;
+
+        // 局部变量, 避免实例字段跨包累积
+        final StringJoiner joiner = new StringJoiner(" ");
         String brand = player.getBrand();
 
         if (BRAND_MAP.containsKey(brand)) {

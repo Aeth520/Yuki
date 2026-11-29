@@ -78,13 +78,13 @@ public final class PacketMitigation extends Check implements PacketCheck {
         if (!fakeLagTimer.hasTimeElapsed(20)) {
             fakeLagCount++;
             if (fakeLagCount >= 2 && fakeLagMitigate) {
-                fakeLagCount = 0;
                 fakeLagDecisionBuffer++;
                 if (fakeLagDecisionBuffer > 7) {
-                    
+
                     executeSetback();
                     LogUtils.setback("&b " + player.getName() + "&7 has been setback for timer-range &7(c=&b" + fakeLagCount + "&7)");
                 }
+                fakeLagCount = 0;
             } else {
                 decay = true;
             }
@@ -104,8 +104,9 @@ public final class PacketMitigation extends Check implements PacketCheck {
             if (lastSetBackTimer.hasTimeElapsed(SETBACK_COOLDOWN_MS)) {
                 LogUtils.setback("&b " + player.getName() + "&7 has been setback for delay packet &7(t=&b" + lastSetBackTimer.getTime() + "&7)");
                 executeSetback();
+                // reset 必须在回退执行后: 放在 if 外会被每个 flying 包重置, 150ms 冷却永远到不了
+                lastSetBackTimer.reset();
             }
-            lastSetBackTimer.reset();
 
         }
 
@@ -114,6 +115,7 @@ public final class PacketMitigation extends Check implements PacketCheck {
         } else {
             isBufferingTransactions.set(false);
             shouldCancelActions.set(false);
+            bufferedPacketCount = 0;
         }
     }
 

@@ -12,8 +12,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCh
 @CheckData(name = "SpamA (Client)", configName = "SpamA", description = "Sent Invalid Client Message", type = CheckType.SPAM, decay = 1.0)
 public final class SpamA extends Check implements PacketCheck {
 
-    private double buffer2;
-
     public SpamA(PlayerData player) {
         super(player);
     }
@@ -32,11 +30,7 @@ public final class SpamA extends Check implements PacketCheck {
         } else if (msg.contains("SilenceFix Best The Config Free") || msg.contains("895367254")) {
             punishment(event, "SilenceFix");
         } else if (msg.equals("Meteor on Crack!")) {
-            if (buffer2++ > 6) {
-                punishment(event, "Meteor");
-            } else {
-                buffer2 = Math.max(buffer2 - getDecay(), 0);
-            }
+            punishment(event, "Meteor");
         } else if (msg.contains("get Flux @Flux.today")) {
             punishment(event, "FluxClient" + "\nmessage= " + message.getMessage());
         } else if (msg.contains("[欣欣公益") && msg.contains("免费获取点击右边的代码")) {

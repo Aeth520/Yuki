@@ -52,7 +52,7 @@ public final class ScaffoldE extends BlockPlaceCheck {
         final ItemStack item = place.getItemStack();
 
         if (min > maxReach * maxReach) {
-            if (onlyCrystal && (player.getInventory().getItemInHand(InteractionHand.OFF_HAND) != ItemTypes.END_CRYSTAL || player.getInventory().getItemInHand(InteractionHand.OFF_HAND) != ItemTypes.END_CRYSTAL)) {
+            if (onlyCrystal && (player.getInventory().getItemInHand(InteractionHand.MAIN_HAND) != ItemTypes.END_CRYSTAL || player.getInventory().getItemInHand(InteractionHand.OFF_HAND) != ItemTypes.END_CRYSTAL)) {
                 return;
             }
             if (flagAndAlert("d= " + Math.sqrt(min) + "\nm= " + maxReach + "\ni= " + item.getType().getName()) && shouldCancel()) {

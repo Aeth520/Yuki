@@ -49,9 +49,9 @@ public final class AutoClickerG extends Check implements PacketCheck {
 
                     delay = 0;
                 }
-            } else if (isFlying(event.getPacketType())) {
-                ++delay;
             }
+        } else if (isFlying(event.getPacketType())) {
+            ++delay;
         }
     }
 }

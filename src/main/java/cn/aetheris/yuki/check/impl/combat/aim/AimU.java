@@ -49,7 +49,9 @@ public final class AimU extends Check implements RotationCheck {
             return;
         }
 
-        if (player.getTarget() != null && (player.getTarget() != EntityTypes.PLAYER || player.getTarget() != player.getLastTarget())) {
+        // 原来 getTarget() != EntityTypes.PLAYER 是实体与类型常量比较恒为 true,
+        // 只要有目标就清空样本, 100 样本永远攒不满
+        if (player.getTarget() != null && (player.getTarget().getType() != EntityTypes.PLAYER || player.getTarget() != player.getLastTarget())) {
             sample.clear();
             return;
         }

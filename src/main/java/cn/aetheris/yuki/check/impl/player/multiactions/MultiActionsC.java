@@ -14,7 +14,6 @@ public final class MultiActionsC extends Check implements PacketCheck {
 
     private long tickCount = 0;
     private long lastUseTick = -1;
-    private long lastPlaceTick = -1;
 
     public MultiActionsC(PlayerData player) {
         super(player);
@@ -27,16 +26,15 @@ public final class MultiActionsC extends Check implements PacketCheck {
             return;
         }
 
+        // vanilla 右键的合法顺序: 先 PLAYER_BLOCK_PLACEMENT(USE_ITEM_ON),
+        // 方块不可交互时同 tick 紧跟 USE_ITEM(使用手中物品), 因此 PLACE→USE 不判违规,
+        // 只判 USE 先于 PLACE 的反常顺序
         if (event.getPacketType() == PacketType.Play.Client.USE_ITEM) {
-            if (lastPlaceTick == tickCount) {
-                flagAndAlert("use+place");
-            }
             lastUseTick = tickCount;
         } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             if (lastUseTick == tickCount) {
                 flagAndAlert("use+place");
             }
-            lastPlaceTick = tickCount;
         }
     }
 }

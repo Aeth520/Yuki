@@ -125,11 +125,13 @@ public class PredictionEngine {
             }
 
             if (clientVelAfterInput.isKnockback()) {
-                player.checkManager.getKnockbackHandler().handlePredictionAnalysis(Math.sqrt(player.uncertaintyHandler.reduceOffset(resultAccuracy)));
+                // reduceOffset 的扣减量是线性量纲, 必须先开方再扣减;
+                // 原来扣在平方距离上会把线性 ~0.1-0.17 以下的偏移全部清零, 击退作弊在不确定性源附近直接免疫
+                player.checkManager.getKnockbackHandler().handlePredictionAnalysis(player.uncertaintyHandler.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if (clientVelAfterInput.isExplosion()) {
-                player.checkManager.getExplosionHandler().handlePredictionAnalysis(Math.sqrt(player.uncertaintyHandler.reduceOffset(resultAccuracy)));
+                player.checkManager.getExplosionHandler().handlePredictionAnalysis(player.uncertaintyHandler.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             
@@ -151,7 +153,7 @@ public class PredictionEngine {
             
             
             if (player.packetStateData.isSlowedByUsingItem() && !clientVelAfterInput.isFlipItem()) {
-                player.checkManager.getNoSlow().handlePredictionAnalysis(Math.sqrt(player.uncertaintyHandler.reduceOffset(resultAccuracy)));
+                player.checkManager.getNoSlow().handlePredictionAnalysis(player.uncertaintyHandler.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if (player.checkManager.getKnockbackHandler().shouldIgnoreForPrediction(clientVelAfterInput) ||

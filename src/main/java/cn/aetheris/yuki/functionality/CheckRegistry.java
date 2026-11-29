@@ -30,6 +30,7 @@ import cn.aetheris.yuki.check.impl.movement.vehicle.nosaddle.*;
 import cn.aetheris.yuki.check.impl.player.airplace.AirPlaceA;
 import cn.aetheris.yuki.check.impl.player.autoclicker.*;
 import cn.aetheris.yuki.check.impl.player.autoclicker.bad.*;
+import cn.aetheris.yuki.check.impl.player.autototem.*;
 import cn.aetheris.yuki.check.impl.player.badpackets.*;
 import cn.aetheris.yuki.check.impl.player.badpackets.bad.*;
 import cn.aetheris.yuki.check.impl.player.badpackets.packetorder.*;
@@ -83,7 +84,7 @@ public final class CheckRegistry {
 
     private static final Class<?>[] PACKET_CHECK_CLASSES = {
         // Reach
-        ReachA.class, ReachB.class, ReachC.class, ReachD.class,
+        ReachA.class, ReachB.class, ReachC.class, ReachD.class, ReachE.class,
         // Packet handlers
         PacketEntityReplication.class, PayloadHandler.class, PacketChangeGameState.class,
         CompensatedInventory.class, AbilitiesHandler.class, PacketWorldBorder.class,
@@ -95,7 +96,7 @@ public final class CheckRegistry {
         // Client
         ClientA.class,
         // Chat
-        ChatA.class, ChatB.class, ChatC.class, ChatD.class,
+        ChatA.class, ChatB.class, ChatC.class,
         // Impossible
         ImpossibleB.class, ImpossibleC.class, ImpossibleD.class, ImpossibleE.class,
         ImpossibleF.class, ImpossibleG.class, ImpossibleH.class, ImpossibleI.class,
@@ -114,13 +115,15 @@ public final class CheckRegistry {
         InventoryH.class, InventoryE.class, InventoryF.class, InventoryG.class,
         InventoryI.class, InventoryJ.class, InventoryK.class, InventoryL.class,
         InventoryM.class, InventoryN.class, BadPacketsG.class,
+        // AutoTotem
+        AutoTotemA.class, AutoTotemB.class, AutoTotemC.class,
         // AutoClicker
         AutoClickerS.class, AutoClickerT.class,
         AutoClickerA.class, AutoClickerB.class, AutoClickerC.class, AutoClickerD.class,
         AutoClickerE.class, AutoClickerF.class, AutoClickerG.class, AutoClickerH.class,
         AutoClickerI.class, AutoClickerJ.class, AutoClickerK.class, AutoClickerL.class,
         AutoClickerM.class, AutoClickerN.class, AutoClickerO.class, AutoClickerP.class,
-        AutoClickerQ.class, AutoClickerR.class,
+        AutoClickerQ.class,
         // KillAura
         KillAuraA.class, KillAuraB.class, KillAuraC.class, KillAuraD.class,
         KillAuraE.class, KillAuraF.class, KillAuraG.class, KillAuraH.class,
@@ -133,14 +136,12 @@ public final class CheckRegistry {
         // BadPackets
         BadPacketsA.class, BadPacketsAA.class, BadPacketsB.class,
         BadPacketsD.class, BadPacketsE.class, BadPacketsH.class,
-        BadPacketsY.class,
         // Mitigation
         PacketMitigation.class, MetaDataHider.class, EquipmentHider.class,
         CancelHandler.class,
         // MultiActions
         MultiActionsA.class, MultiActionsB.class, MultiActionsC.class,
         MultiActionsD.class, MultiActionsE.class, MultiActionsF.class,
-        MultiActionsG.class,
     };
 
     private static final Class<?>[] PRE_VIA_PACKET_CLASSES = {
@@ -154,7 +155,7 @@ public final class CheckRegistry {
         ImpossibleA.class,
         TimerA.class, TimerAA.class, TimerB.class, TimerD.class,
         AutoBlockA.class, AutoBlockB.class, AutoBlockC.class, AutoBlockD.class,
-        AutoBlockE.class, AutoBlockF.class, AutoBlockG.class,
+        AutoBlockF.class, AutoBlockG.class,
         NoSlowB.class, NoSlowG.class,
         BaritoneB.class, BaritoneC.class, BaritoneD.class,
         BadPacketsO.class, BadPacketsW.class, BadPacketsL.class,
@@ -171,7 +172,7 @@ public final class CheckRegistry {
         RotateProcessor.class,
         Cinematic.class,
         RotationDebugHandler.class,
-        AimA.class, AimC.class, AimD.class, AimE.class, AimF.class,
+        AimA.class, AimB.class, AimC.class, AimD.class, AimE.class, AimF.class,
         AimG.class, AimH.class, AimI.class, AimJ.class, AimK.class,
         AimL.class, AimM.class, AimN.class, AimO.class, AimP.class,
         AimQ.class, AimR.class, AimS.class, AimT.class, AimU.class,
@@ -228,7 +229,7 @@ public final class CheckRegistry {
 
     private static final Class<?>[] BLOCK_BREAK_CLASSES = {
         FastBreakA.class,
-        InvalidBreakA.class, PositionBreakA.class,
+        InvalidBreakA.class, PositionBreakA.class, PositionBreakB.class,
         FarBreakA.class,
         WrongBreakA.class, WrongBreakB.class, WrongBreakC.class,
         NoSwingBreakA.class, MultiBreakA.class,

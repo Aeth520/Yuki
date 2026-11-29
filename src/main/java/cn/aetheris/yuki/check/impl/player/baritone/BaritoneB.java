@@ -24,7 +24,7 @@ public final class BaritoneB extends Check implements PacketCheck {
             WrapperPlayClientPlayerDigging digType = new WrapperPlayClientPlayerDigging(event);
 
             if (digType.getAction() != DiggingAction.CANCELLED_DIGGING
-                    || digType.getAction() != DiggingAction.FINISHED_DIGGING) return;
+                    && digType.getAction() != DiggingAction.FINISHED_DIGGING) return;
 
             final double pitch = player.pitch;
             final double lastPitch = player.lastPitch;

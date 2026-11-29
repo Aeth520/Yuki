@@ -279,19 +279,12 @@ public final class BlinkA extends Check implements PacketCheck {
     }
 
     private boolean onVoid(PacketLocation loc) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18)) {
-            for (int y = loc.getBlockY(); y >= -70; y--) {
-                final StateType type = player.getCompensatedWorld().getBlock(loc.toVector()).getType();
-                if (!type.isAir()) {
-                    return false;
-                }
-            }
-        } else {
-            for (int y = loc.getBlockY(); y >= 0; y--) {
-                final StateType type = player.getCompensatedWorld().getBlock(loc.toVector()).getType();
-                if (!type.isAir()) {
-                    return false;
-                }
+        // 向下逐格扫描, 必须用循环变量 y 构造坐标, 否则永远只检查玩家所在的那一格
+        final int minY = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? -70 : 0;
+        for (int y = loc.getBlockY(); y >= minY; y--) {
+            final StateType type = player.getCompensatedWorld().getBlock(loc.getBlockX(), y, loc.getBlockZ()).getType();
+            if (!type.isAir()) {
+                return false;
             }
         }
         return true;

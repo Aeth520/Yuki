@@ -34,7 +34,8 @@ public final class AimP extends Check implements RotationCheck {
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        if (!rotationUpdate.isCinematic2()) {
+        // 与其他 Aim 检查一致: 电影视角时跳过; 原来的 ! 写反导致只在电影视角运行
+        if (rotationUpdate.isCinematic2()) {
             return;
         }
         checkType1(rotationUpdate);

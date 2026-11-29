@@ -47,7 +47,7 @@ public final class AutoClickerC extends Check implements PacketCheck {
             samples.add(acceleration);
         }
 
-        if (samples.size() == 20) {
+        if (samples.size() >= 20) {
             long distinctCount = samples.stream().distinct().count();
             long duplicates = samples.size() - distinctCount;
 
@@ -66,8 +66,9 @@ public final class AutoClickerC extends Check implements PacketCheck {
                 }
             }
 
-            lastDelay = delay;
-            lastArmAnimation = now;
+            samples.clear();
         }
+        lastDelay = delay;
+        lastArmAnimation = now;
     }
 }

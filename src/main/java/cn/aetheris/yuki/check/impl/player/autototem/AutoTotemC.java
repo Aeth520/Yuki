@@ -1,6 +1,7 @@
 package cn.aetheris.yuki.check.impl.player.autototem;
 
 import cn.aetheris.yuki.Yuki;
+import cn.aetheris.yuki.api.enums.CheckType;
 import cn.aetheris.yuki.check.CheckData;
 import cn.aetheris.yuki.check.type.InventoryCheck;
 import cn.aetheris.yuki.player.PlayerData;
@@ -21,10 +22,12 @@ import java.util.List;
 @CheckData(name = "AutoTotemC (Pattern)",
         configName = "AutoTotemC",
         decay = 0.54,
+        type = CheckType.AUTOTOTEM,
         experimental = true)
 public class AutoTotemC extends InventoryCheck {
 
     private final List<Long> timeIntervals = new ArrayList<>();
+    private long lastSwitchTime = 0;
 
     public AutoTotemC(@NotNull PlayerData player) {
         super(player);
@@ -63,16 +66,14 @@ public class AutoTotemC extends InventoryCheck {
                 if (cursor.getType().toString().contains("TOTEM")) {
                     long currentTime = time();
 
-                    if (bukkitPlayer.getOpenInventory().getType() != InventoryType.PLAYER) {
-                        return;
+                    // 时间戳与间隔必须分开存放, 否则基准值会取到时间戳导致判定恒假
+                    if (lastSwitchTime != 0) {
+                        timeIntervals.add(currentTime - lastSwitchTime);
                     }
+                    lastSwitchTime = currentTime;
 
-                    if (!timeIntervals.isEmpty()) {
-                        long timeInterval = currentTime - timeIntervals.get(timeIntervals.size() - 1);
-                        timeIntervals.add(timeInterval);
-
-                        if (timeIntervals.size() >= 3 && isPattern(timeIntervals)) {
-
+                    if (timeIntervals.size() >= 3) {
+                        if (isPattern(timeIntervals)) {
                             if (flagAndAlert("(Pattern)\ntimes= " + Arrays.toString(timeIntervals.toArray()))) {
                                 event.setCancelled(true);
                                 closeInventory();
@@ -80,8 +81,10 @@ public class AutoTotemC extends InventoryCheck {
                                 player.getInventory().requiresRefresh = true;
                             }
                         }
+                        // 一个采样窗口结束, 重新开始, 避免列表无限增长
+                        timeIntervals.clear();
+                        lastSwitchTime = 0;
                     }
-                    timeIntervals.add(currentTime);
                 }
             }
         }

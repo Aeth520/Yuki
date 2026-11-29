@@ -60,10 +60,12 @@ public class FrictionDetection implements AimDetectionStrategy {
         }
         if (flagged) {
             if (buffer1++ > 2) {
-
-
-
-
+                // 原来 flag 体是空的, 减速异常检测永不产生告警
+                context.flagDetection(this, String.format(
+                        "friction stop y: %.1f -> %.1f, dY= %.1f, dP= %.1f",
+                        lastYawVelocity, currentYawVelocity, decelerationYaw, decelerationPitch
+                ));
+                buffer1 -= 1;
             }
         } else {
             buffer1 = Math.max(buffer1 - 0.02, 0);
@@ -75,10 +77,9 @@ public class FrictionDetection implements AimDetectionStrategy {
                     pitchVelocities.stream().mapToDouble(Double::doubleValue).toArray()
             );
 
-
-
-
-            if (Math.abs(correlation) < (senv > 80 ? -0.1 : -0.4)) {
+            // 原来 Math.abs(correlation) < 负数 恒假, 该路径完全失效;
+            // 高速旋转时两轴相关性接近 ±1 表示轴线被机器锁死联动, 人手极少出现
+            if (Math.abs(correlation) > (senv > 80 ? 0.95 : 0.90)) {
                 buffer2 += 1.2;
                 if (buffer2 > 6) {
                     buffer2 -= 2;

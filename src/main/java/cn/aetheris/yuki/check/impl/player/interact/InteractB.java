@@ -65,10 +65,11 @@ public final class InteractB extends Check implements BlockBreakCheck {
     }
 
     private BlockFace getDirection(Location blockLoc) {
-        if (blockLoc.add(0.0, 0.0, 1.0).getBlock().getType().toString().contains("BED")) return BlockFace.SOUTH;
-        if (blockLoc.add(-1.0, 0.0, 0.0).getBlock().getType().toString().contains("BED")) return BlockFace.WEST;
-        if (blockLoc.add(0.0, 0.0, -1.0).getBlock().getType().toString().contains("BED")) return BlockFace.NORTH;
-        if (blockLoc.add(1.0, 0.0, 0.0).getBlock().getType().toString().contains("BED")) return BlockFace.EAST;
+        // Location.add 会原地修改自身, 必须 clone 后再偏移, 否则后续检查坐标累加漂移
+        if (blockLoc.clone().add(0.0, 0.0, 1.0).getBlock().getType().toString().contains("BED")) return BlockFace.SOUTH;
+        if (blockLoc.clone().add(-1.0, 0.0, 0.0).getBlock().getType().toString().contains("BED")) return BlockFace.WEST;
+        if (blockLoc.clone().add(0.0, 0.0, -1.0).getBlock().getType().toString().contains("BED")) return BlockFace.NORTH;
+        if (blockLoc.clone().add(1.0, 0.0, 0.0).getBlock().getType().toString().contains("BED")) return BlockFace.EAST;
 
         return null;
     }
@@ -77,52 +78,52 @@ public final class InteractB extends Check implements BlockBreakCheck {
     private List<Material> getAdjacentBlocks(Location blockLoc, BlockFace direction) {
         return switch (direction) {
             case SOUTH -> Arrays.asList(
-                    blockLoc.add(0.0, -1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, -1.0, 1.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, 2.0).getBlock().getType(),
-                    blockLoc.add(0.0, 1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, 1.0, 1.0).getBlock().getType()
+                    blockLoc.clone().add(0.0, -1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, -1.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, 2.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 1.0, 1.0).getBlock().getType()
             );
             case NORTH -> Arrays.asList(
-                    blockLoc.add(0.0, -1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, -1.0, -1.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, -2.0).getBlock().getType(),
-                    blockLoc.add(0.0, 1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, 1.0, -1.0).getBlock().getType()
+                    blockLoc.clone().add(0.0, -1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, -1.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, -2.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 1.0, -1.0).getBlock().getType()
             );
             case EAST -> Arrays.asList(
-                    blockLoc.add(0.0, -1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(1.0, -1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(2.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, 1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(1.0, 1.0, 0.0).getBlock().getType()
+                    blockLoc.clone().add(0.0, -1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, -1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(2.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 1.0, 0.0).getBlock().getType()
             );
             case WEST -> Arrays.asList(
-                    blockLoc.add(0.0, -1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(-1.0, -1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(1.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(0.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, 1.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 0.0, -1.0).getBlock().getType(),
-                    blockLoc.add(-2.0, 0.0, 0.0).getBlock().getType(),
-                    blockLoc.add(0.0, 1.0, 0.0).getBlock().getType(),
-                    blockLoc.add(-1.0, 1.0, 0.0).getBlock().getType()
+                    blockLoc.clone().add(0.0, -1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, -1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(1.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, 1.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 0.0, -1.0).getBlock().getType(),
+                    blockLoc.clone().add(-2.0, 0.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(0.0, 1.0, 0.0).getBlock().getType(),
+                    blockLoc.clone().add(-1.0, 1.0, 0.0).getBlock().getType()
             );
             default -> null;
         };

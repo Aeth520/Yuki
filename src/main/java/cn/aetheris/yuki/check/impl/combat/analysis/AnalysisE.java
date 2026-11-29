@@ -426,7 +426,6 @@ public final class AnalysisE extends Check implements RotationCheck {
         bufferSpikesRapid = decayBuffer(bufferSpikesRapid, factor, threshold);
         bufferSpikesMega = decayBuffer(bufferSpikesMega, factor, threshold);
         bufferSpikesVariance = decayBuffer(bufferSpikesVariance, factor, threshold);
-        bufferSpikesOutlier = decayBuffer(bufferSpikesOutlier, factor, threshold);
         bufferMicroSpikes = decayBuffer(bufferMicroSpikes, factor, threshold);
         rewardVL();
     }

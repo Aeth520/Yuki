@@ -50,11 +50,16 @@ public class AccelerationDetection implements StatisticalDetectionStrategy {
             if (buffer < 0) buffer = 0;
         }
 
+        // 原来条件是 z>4 || !largeMove, "没有大动作"也计数会对静止玩家累积;
+        // 改为仅在真实大加速度出现且 Z 分数极端(离群 snap)时计数
         boolean largeMove = yawAccels.stream().anyMatch(a -> a > 10) || pitchAccels.stream().anyMatch(a -> a > 10);
-        if (pitchZScore > 4 || yawZScore > 4 || !largeMove) {
+        if ((pitchZScore > 4 || yawZScore > 4) && largeMove) {
             buffer2++;
-            if (buffer2 >= 2) ;
-            
+            if (buffer2 >= 3) {
+                // 原来 flag 体是空语句, 该模式永不产生告警
+                context.flagDetection(this, String.format("Pattern #2\n%s", debug));
+                buffer2 -= 1;
+            }
         } else {
             buffer2 -= 0.1;
             if (buffer2 < 0) buffer2 = 0;
@@ -63,8 +68,11 @@ public class AccelerationDetection implements StatisticalDetectionStrategy {
         double scoreZ2Pitch = Math.abs(pitchMean) * pitchZScore;
         if (scoreZ2Yaw < 5 && scoreZ2Pitch < 5 && Math.abs(yawMean) > 2 && Math.abs(pitchMean) > 2) {
             buffer3++;
-            if (buffer3 >= 4) ;
-            
+            if (buffer3 >= 4) {
+                // 原来 flag 体是空语句, 该模式永不产生告警
+                context.flagDetection(this, String.format("Pattern #3\n%s", debug));
+                buffer3 -= 1;
+            }
         } else {
             buffer3 -= 0.2;
             if (buffer3 < 0) buffer3 = 0;

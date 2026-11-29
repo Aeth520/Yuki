@@ -57,8 +57,15 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     public final ConcurrentLinkedQueue<TeleportData> pendingTeleports = new ConcurrentLinkedQueue<>();
     private final Random random = new Random();
     
-    
-    
+    // 干净位置追踪: 只在预测偏移量低于阈值时更新, 确保 setback 回退到真正干净的位置
+    // 不再每 tick 无条件更新为当前坐标
+    private double lastPredictionOffset = Double.MAX_VALUE;
+    private double cleanPositionThreshold = 0.001;
+    private double advantageDecayMultiplier = 0.999;
+    private int ticksSinceCleanPosition = 0;
+    private double advantageGained = 0;
+    private double maxAdvantageGained = 1.0;
+    private double immediateSetbackOffset = 0.1;
     
     public boolean hasAcceptedSpawnTeleport = false;
     
@@ -82,21 +89,50 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         
         Vector3dm afterTickFriction = player.clientVelocity.clone();
 
-        
+        // 基于预测偏移量判断本 tick 是否干净
+        boolean thisTickClean = lastPredictionOffset < cleanPositionThreshold;
         
         if (predictionComplete.getData().getSetback() != null) {
-            
+            // 刚发生 setback, 重置追踪
             if (cheatVehicleInterpolationDelay > 0) cheatVehicleInterpolationDelay = 10;
-            
             lastKnownGoodPosition = new SetbackPosWithVector(new Vector3d(player.x, player.y, player.z), afterTickFriction);
+            ticksSinceCleanPosition = 0;
+            advantageGained = 0;
         } else if (requiredSetBack == null || requiredSetBack.isComplete()) {
             cheatVehicleInterpolationDelay--;
             
-            
-            lastKnownGoodPosition = new SetbackPosWithVector(new Vector3d(player.x, player.y, player.z), afterTickFriction);
+            if (thisTickClean) {
+                // 预测干净, 更新干净位置
+                lastKnownGoodPosition = new SetbackPosWithVector(new Vector3d(player.x, player.y, player.z), afterTickFriction);
+                ticksSinceCleanPosition = 0;
+                advantageGained *= advantageDecayMultiplier;
+            } else {
+                // 预测偏移, 保留上一个干净位置, 累积优势
+                ticksSinceCleanPosition++;
+                advantageGained += lastPredictionOffset;
+                if (advantageGained > maxAdvantageGained * 4) {
+                    advantageGained = maxAdvantageGained * 4; // 上限防止无限累积
+                }
+            }
         }
 
         if (requiredSetBack != null) requiredSetBack.tick();
+    }
+
+    /**
+     * 由 MovementValidation 在计算完预测偏移量后调用,
+     * 用于通知 SetbackTeleportUtil 本 tick 的预测质量.
+     */
+    public void notifyPredictionOffset(double offset) {
+        this.lastPredictionOffset = offset;
+    }
+
+    /**
+     * 判断是否应该基于累积优势触发 setback.
+     * 当优势累积超过阈值, 或单次偏移超过立即 setback 阈值时返回 true.
+     */
+    public boolean shouldAdvantageSetback() {
+        return advantageGained >= maxAdvantageGained || lastPredictionOffset >= immediateSetbackOffset;
     }
 
     public void executeForceResync() {

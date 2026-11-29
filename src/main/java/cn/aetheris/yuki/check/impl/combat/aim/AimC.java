@@ -7,7 +7,6 @@ import cn.aetheris.yuki.check.type.RotationCheck;
 import cn.aetheris.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.util.update.RotationUpdate;
-import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 
 @CheckData(
         name = "AimC (Anomaly)",
@@ -35,7 +34,8 @@ public final class AimC extends Check implements RotationCheck {
         float yaw = processor.getYaw();
         float lastYaw = processor.getLastYaw();
 
-        if (player.getTarget() == null || player.getTarget().getType() == EntityTypes.PLAYER) return;
+        // 原来把玩家目标直接排除, 导致 PvP 杀戮光环完全不在检测范围内, 只查怪物
+        if (player.getTarget() == null) return;
 
         if (player.getTarget() != player.getLastTarget()) {
             buffer = Math.max(0, buffer - getDecay());

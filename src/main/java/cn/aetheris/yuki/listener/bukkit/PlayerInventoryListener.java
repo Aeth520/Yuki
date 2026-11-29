@@ -29,6 +29,10 @@ public class PlayerInventoryListener extends AbstractListener {
         PlayerTotemState state = getOrCreateState(player);
         EntityEquipment equipment = player.getEquipment();
 
+        // 事件在图腾被消耗前触发, 此时快照双手物品作为"复活前状态"
+        state.preResurrectOffhand = equipment.getItemInOffHand().clone();
+        state.preResurrectMainhand = equipment.getItemInMainHand().clone();
+
         Bukkit.getScheduler().runTaskLater(Yuki.getInstance(), () ->
                 checkTotemConsumption(player, state, equipment), 3L);
     }

@@ -104,13 +104,15 @@ public final class VehicleFlyB extends Check implements PacketCheck {
                     PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
-            if (deltaY > 0.85 && jump.isPresent() && jump.getAsInt() < 1) {
+            // 玩家跳跃上限 0.42 + 0.1*JB等级, deltaY>0.85 需 JB VI(amplifier 5) 以上才可能合法
+            if (deltaY > 0.85 && (!jump.isPresent() || jump.getAsInt() < 5)) {
                 if (flagAndAlert("(ChangeY)\ndy= " + deltaY)) {
                     setbackIfAboveSetbackVL();
                     PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
-            if (deltaY > 0.45 && deltaY == lastDeltaY && jump.isPresent() && jump.getAsInt() < 0) {
+            // 连续两 tick deltaY 精确相等是悬浮/直线上升特征, 正常抛物线必然衰减
+            if (deltaY > 0.45 && deltaY == lastDeltaY) {
                 if (flagAndAlert("(SmoothY)\ndy= " + deltaY)) {
                     setbackIfAboveSetbackVL();
                     PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
