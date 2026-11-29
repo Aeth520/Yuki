@@ -42,20 +42,20 @@ output:
     # Alert message indicating that monitoring has been disabled.
     # Default: "&eMonitoring stopped..."
     disable: "&eMonitoring stopped..."
-    # Alert symbol: A symbol used within alert messages.
-    # Alert symbol: A symbol used within alert messages.
-    # Default: "&c⚠&f"
-    expsymbol: "&c⚠&f"
+    # Alert symbol: Marks experimental checks, shown right after the check name.
+    # Default: "&c✱"
+    expsymbol: "&c✱"
     # Alert format configuration: Defines alert message templates for different scenarios.
+    # Variables: %vl% current VL | %max_vl% max punishment threshold for this check (final punishment executes at this VL)
     format:
       # Normal alert format: Alert message template for standard detections.
       # Normal alert format for standard detections.
-      # Default: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
-      normal: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
+      # Default: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      normal: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
       # Proxy alert format: Alert message template for proxy mode.
       # Proxy alert format for cases when proxy is used.
-      # Default: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
-      proxy: "&3⚠ &f%player% &7failed &3%check_name% &8» &f%exp% &7VL&8: &3%vl%"
+      # Default: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      proxy: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
 
   ##############################################
   # Verbose
@@ -75,8 +75,9 @@ output:
   ##############################################
   # Configure the detailed hover text displayed when the mouse hovers over a message.
   hover: |-
-    &b✦ Ping: &f%mix_ping% &7(&fLag=&c%lagging%&7 | &c%move_lagging%&7)
-    &b✦ TPS: &f%tps% | &bVer: &f%brand% %version%
+    &b✦ Ping: &f%mix_ping% &7(&fT=&c%transaction_ping%&7 K=&c%keepalive_ping%&7)
+    &b✦ TPS: &f%tps% | &bWorld: &f%world%
+    &b✦ VL: &f%vl%&8/&f%max_vl% &7(+&c%add%&7) | &bUUID: &f%uuid%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
     &b✦ Check Description:
     &f%description%
@@ -84,15 +85,15 @@ output:
     &b✦ Verbose Data:
     &f%verbose%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
-    &b✦ &cClick to kill player &f%player%
+    &b✦ &eClick to spectate player &f%player%
 
 ##############################################
 # Kick Broadcast Messages
 ##############################################
 broadcast: |-
   &7&m--------------------------------------------------
-  &c&l✗ &b&lKARHU CHEAT DETECTION
-  &fKarhu &7has removed a player from the network due to cheating
+  &c&l✗ &b&l%anticheat% CHEAT DETECTION
+  &f%anticheat% &7has removed &f%player% &7from the network due to cheating
   &7&m--------------------------------------------------
 #  §7§m--------------------------------------------------
 #  §c§l✗ §bLON&fANTICHEAT §bCHEAT DETECTION

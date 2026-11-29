@@ -418,8 +418,11 @@ KillAuraM:
 # VelocityA 检查：检测击退数据是否异常。
 VelocityA:
   # strictness: 检测严格度，可选 "strict" / "balanced" / "lenient" / "chaos"。
+  # balanced: 可检出削减 ≥2.5% 击退的作弊 (97.5% velocity 也能抓)
+  # lenient: 可检出削减 ≥5% 击退的作弊 (90% velocity 稳定检出)
+  # strict: GrimAC 级严格度, 需要完整不确定性模型支持, 有误判风险
   # 默认值: "balanced"
-  strictness: "lenient"
+  strictness: "balanced"
   # 用于修复1.17+的客户端和实际不在同一位置导致的误判
   # 实验性，这可能会导致一些绕过或者一些漏洞
   temp-fixed-sync: false
@@ -482,9 +485,41 @@ Reach:
   # 默认值: false
   tolerant-box-moving: false
   # ray-trace-blacklist: 在raytrace时忽略的方块，用于ReachE
+  # 注意: Bukkit 的 Material 枚举随服务器版本变化, 必须同时包含旧版名(1.8-1.12)和现代名(1.13+),
+  # 各版本服务器只解析自己认识的条目, 不认识的仅警告一次后跳过, 无副作用
   ray-trace-blacklist:
+    # --- 旧版名 (1.8-1.12 服务器) ---
     - FENCE
     - GATE
+    - NETHER_FENCE
+    # --- 现代名 (1.13+ 服务器) ---
+    - OAK_FENCE
+    - SPRUCE_FENCE
+    - BIRCH_FENCE
+    - JUNGLE_FENCE
+    - ACACIA_FENCE
+    - DARK_OAK_FENCE
+    - MANGROVE_FENCE
+    - CHERRY_FENCE
+    - PALE_OAK_FENCE
+    - BAMBOO_FENCE
+    - CRIMSON_FENCE
+    - WARPED_FENCE
+    - NETHER_BRICK_FENCE
+    - OAK_FENCE_GATE
+    - SPRUCE_FENCE_GATE
+    - BIRCH_FENCE_GATE
+    - JUNGLE_FENCE_GATE
+    - ACACIA_FENCE_GATE
+    - DARK_OAK_FENCE_GATE
+    - MANGROVE_FENCE_GATE
+    - CHERRY_FENCE_GATE
+    - PALE_OAK_FENCE_GATE
+    - BAMBOO_FENCE_GATE
+    - CRIMSON_FENCE_GATE
+    - WARPED_FENCE_GATE
+    - IRON_BARS
+    - GLASS_PANE
   # entity-blacklist: 忽略的实体
   entity-blacklist:
     - BAT
@@ -493,7 +528,7 @@ Reach:
     - BOAT
     - SQUID
     - ELDER_GUARDIAN
-    - SLMIE
+    - SLIME
     - HORSE
     - ARMOR_STAND
     - GUARDIAN
@@ -747,12 +782,6 @@ ChatC:
   # 默认值: 100
   min-interval: 100
 
-# ChatD 检查：检测 1.19+ 聊天包缺少签名或签名异常
-ChatD:
-  # enabled: 是否启用此检查
-  # 默认值: true
-  enabled: true
-
 ##############################################
 # MultiActions 检查
 ##############################################
@@ -781,6 +810,4 @@ MultiActionsE:
 MultiActionsF:
   enabled: true
 
-# MultiActionsG 检查：检测同一 tick 内切换物品和使用物品
-MultiActionsG:
-  enabled: true
+

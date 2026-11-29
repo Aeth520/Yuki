@@ -213,8 +213,23 @@ function:
     # %keepalive_ping% - shows the player's ping
     # %player% - player name
     # %server% - server name
-    # Default: yuki delay %random_int% ban %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]
-    command: "yuki delay %random_int% ban %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]"
+    # Default: yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]
+    command: "yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-LiK108 S=%server%]"
+
+  # Internal variable configuration.
+  # Registered as internal static variables on reload, usable in punishment commands and message templates.
+  # Add any key below and it is auto-registered as a %yuki_placeholder_<key>% variable.
+  # Value supports a single string or a list of commands (lists execute sequentially in order).
+  # e.g. define ban / kick / cps, then reference %yuki_placeholder_ban% anywhere.
+  placeholder:
+    # ban: default ban command template, maps to %yuki_placeholder_ban%.
+    ban: "yuki delay %random_int% ban %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+    # kick: default kick command template, maps to %yuki_placeholder_kick%.
+    kick: "yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+    # Custom example (list form, executed sequentially):
+    # multi-ban:
+    #   - "coc %player% 1=1 do /0/ yuki delay 3 ban %player% 30d <#FFACAC>Unfair Advantage &7(%special_random_string% m=%fast_math% S=%server%)"
+    #   - "yuki crash %player%"
 
   # Whether to broadcast when kicking/banning players
   # Default: true
@@ -254,8 +269,8 @@ function:
       # Default: true
       enable: true
       # Punishment command: Define the command executed when a player is detected cheating; supports variable replacement (e.g., %player%).
-      # Default: "banip -p %player% &bYuki &7> &cRefusedInspection &7[LastID= %player%]"
-      command: "banip -p %player% &bKarhu&fAC &7> &cRefusedInspection &7[LastID= %player%]"
+      # Default: "kick %player% &bYuki &7> &cRefusedInspection &7[LastID= %player%]"
+      command: "kick %player% &bKarhu&fAC &7> &cRefusedInspection &7[LastID= %player%]"
 
   # Experimental features: Enable additional functionalities and detection features, which might be unstable.
   # Default: false

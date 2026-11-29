@@ -1,1361 +1,1581 @@
 # ******************************************************************************************************************************
-#                     Punishment Configuration
+#  ███    ██     ███████     ██   ██      ██████      ██
+#  ████   ██     ██          ██  ██      ██    ██     ██
+#  ██ ██  ██     █████       █████       ██    ██     ██
+#  ██  ██ ██     ██          ██  ██      ██    ██
+#  ██   ████     ███████     ██   ██      ██████      ██
 # ******************************************************************************************************************************
-# %check_name% - Check name
-# %vl% - Violation count
-# %max_vl% - Maximum violation count for detection
-# %add% - Added violation count
-# %verbose% - Additional info
+##############################################
+# Punishment Configuration
+# This file defines what yuki should do after checks reach certain VL ranges.
+# The layout and detail are intentionally kept aligned with the Chinese edition.
+##############################################
+# %check_name% - Check display name
+# %vl% - Current violations
+# %max_vl% - Display max violations for the check
+# %add% - Violations added by the current flag
+# %verbose% - Extra detail text
 # %player% - Player name
 # %uuid% - Player UUID
 # %description% - Check description
-# %cps% - Player clicks per second
-# %last_cps% - Player's previous click count
-# %random_int% - Random integer 1-10
+# %cps% - Current CPS
+# %last_cps% - Previous CPS sample
+# %random_int% - Random integer from 1 to 10
 # %random_string% - Random short string
-# %anticheat% - Random anticheat name
-# %anticheat_color% - The theme color corresponding to the previous random anticheat
-# %world% - The world the player is in
-# %mix_ping% - Shows the player's mixed ping, i.e., real ping / normal ping, for example: "30 / 100" where the former is real ping and the latter is normal ping
-# %transaction_ping% - Shows the player's real ping
-# %keepalive_ping% - Shows the player's ping
-# %fast_math% - Detects whether the target has FastMath enabled (this affects Yuki's detection accuracy)
-# %special_random_string% - Encrypted random content + check name
-# [alert] - Special command for alerts
-# [save] - Save VL to database
-# [setback] - Setback player
+# %anticheat% - Random anti-cheat branding name
+# %anticheat_color% - Color code matching the random anti-cheat name
+# %world% - Player world name
+# %mix_ping% - Mixed ping display, usually transaction ping / keepalive ping
+# %transaction_ping% - Transaction ping used by the anti-cheat timing pipeline
+# %keepalive_ping% - Regular keepalive ping
+# %fast_math% - Whether the target appears to use non-vanilla math behaviour
+# %special_random_string% - Encrypted random content tied to the check name
+# %yuki_placeholder_ban% - Internal variable loaded from function.placeholder.ban
+# %yuki_placeholder_kick% - Internal variable loaded from function.placeholder.kick
+# %yuki_placeholder_<key>% - Custom variable loaded from function.placeholder.<key> (string or list)
+# [alert] - Special built-in alert action
+# [save] - Saves VL to the database
+# [setback] - Sets the player back
+# [shuffle] - Shuffles the player's hotbar
+# [reset-use] - Resets the player's current item-use state
+# [close-inventory] - Forces the player's current inventory to close
 #
-# Some descriptions
+# Special prefixes inside `checks`:
+# $ = exact check-name match instead of prefix matching
+# ! = inverse/remove match from the current group
+# * = wildcard-style suffix, usually used at the end to match a whole prefix range
 #
-# `remove-violations-after`: The time (in seconds) to clear all VL (violations).
+# Examples:
+# - "KillAura"       -> matches all checks starting with KillAura
+# - "$KillAuraC"     -> matches only the exact check named KillAuraC
+# - "!KillAuraB"     -> removes checks starting with KillAuraB from the current group
+# - "Aim*"           -> matches all checks starting with Aim
+# - "!$AimY"         -> removes only the exact AimY check from the current group
 #
-# Format in command execution:
-# number:number
-# The first number indicates the VL at which the specified command is executed,
-# The second number indicates how many VL increments after that VL to repeat the command.
+# Built-in command examples:
+# - "5:1 [alert] &f%player% &3Suspicious Behaviour"
+# - "5:1 [save]"
+# - "10:0 [setback]"
+# - "8:2 [shuffle]"
+# - "6:2 [reset-use]"
+# - "6:2 [close-inventory]"
+#
+# Notes
+#
+# remove-violations-after: time in seconds before this group's stored VL is cleared.
+#
+# Command format:
+# first_number:repeat_number command
+# The first number is the VL required before the command can run.
+# The second number is how many extra VL must be added before the command runs again.
 #
 # Example:
 # 70:20 yuki mitigate %player% rotate
-# Explanation:
-# When the player's VL reaches 70, execute the command `yuki mitigate %player% rotate`.
-# Then every time the player's VL increases by 20, execute the command again.
+# Meaning:
+# Run `yuki mitigate %player% rotate` when VL reaches 70,
+# then run it again every 20 VL after that.
+
 Punishments:
 
-  #Movement
   MovementValidation:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "MovementValidation"
     commands:
-      - "20:10 [alert]"
-      - "50:20 yuki mitigate %player% rotate"
+      - "20:10 [alert] &f%player% &3Movement Incorrect"
+      - "30:5 [save]"
       - "60:10 yuki mitigate %player% damage"
-      - "70:5 [save]"
-      - "90:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-%special_random_string% m= %fast_math% S=%server%]"
+      - "90:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   GroundSpoofA:
-    remove-violations-after: 100 #original 300
+    remove-violations-after: 150
     checks:
       - "GroundSpoofA"
     commands:
       - "5:1 [save]"
-      - "10:5 [alert]"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF2 S=%server%]"
+      - "10:5 [alert] &f%player% &3Movement Incorrect"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   GroundSpoofB:
-    remove-violations-after: 15 #original 300
+    remove-violations-after: 150
     checks:
       - "GroundSpoofB"
     commands:
-      - "15:5 [alert]"
+      - "15:5 [alert] &f%player% &3Movement Incorrect"
       - "20:5 [save]"
-      - "80:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF21 S=%server%]"
+      - "80:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   GroundSpoofC:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
       - "GroundSpoofC"
     commands:
-      - "5:5 [alert]"
-      - "5:5 [save]"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF22 S=%server%]"
+      - "8:5 [alert] &f%player% &3Movement Incorrect"
+      - "8:5 [save]"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SprintA:
-    remove-violations-after: 40 #original 300
+  WaterOffsetHandler:
+    remove-violations-after: 150
     checks:
-      - "SprintA"
+      - "JesusA"
     commands:
-      - "5:5 [alert]"
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
       - "5:5 [save]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF3 S=%server%]"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  JumpA:
+    remove-violations-after: 150
+    checks:
+      - "JumpA" # HighJump
+    commands:
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
+      - "5:5 [save]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  JumpB:
+    remove-violations-after: 150
+    checks:
+      - "JumpB" # LowJump
+    commands:
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
+      - "5:5 [save]"
+      - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSlowA:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSlowA"
     commands:
       - "10:5 [save]"
-      - "20:5 [alert]"
-      - "60:10 yuki mitigate %player% rotate"
-      - "80:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF4 S=%server%]"
+      - "20:5 [alert] &f%player% &3Movement Incorrect"
+      - "70:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSlowB:
-    remove-violations-after: 8 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSlowB"
     commands:
       - "1:1 [save]"
-      - "3:1 [alert]"
-      - "8:5 yuki mitigate %player% rotate"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF41 &eInvalidSneak&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Movement Incorrect"
+      - "6:5 yuki mitigate %player% rotate"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSlowC:
-    remove-violations-after: 15 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSlowC"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF42 &eInvalidWalkSpeed&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSlowD:
-    remove-violations-after: 15 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSlowD"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "35:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF43 &eInvalidWalkSpeed&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSlowE:
-    remove-violations-after: 150 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSlowE"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF44 &eInvalidWalk&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSlowF:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSlowF"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF45 S=%server%]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowG:
-    remove-violations-after: 60 #original 300
+  NoWebA:
+    remove-violations-after: 150
     checks:
-      - "NoSlowG"
+      - "NoWebA"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF46 S=%server%]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  NoWebB:
+    remove-violations-after: 150
+    checks:
+      - "NoWebB"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSaddleA:
-    remove-violations-after: 120 #original 300
+    remove-violations-after: 150
     checks:
       - "NoSaddleA"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Movement Incorrect"
       - "1:1 [save]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF5 S=%server%]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  NoSaddleB:
+    remove-violations-after: 150
+    checks:
+      - "!NoSaddleB"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VehicleFlyA:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
       - "VehicleFlyA"
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF6 S=%server%]"
+      - "5:3 [alert] &f%player% &3Movement Incorrect"
+      - "5:3 [save]"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VehicleFlyB:
-    remove-violations-after: 10 #original 300
+    remove-violations-after: 150
     checks:
       - "VehicleFlyB"
     commands:
-      - "10:1 [alert]"
-      - "10:1 [save]"
-      - "50:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF61 &cOFFSETREDUCE?&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Movement Incorrect"
+      - "3:1 [save]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  VehicleFlyC:
+    remove-violations-after: 150
+    checks:
+      - "VehicleFlyC"
+    commands:
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "5:1 [save]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  VehicleFlyD:
+    remove-violations-after: 150
+    checks:
+      - "VehicleFlyD"
+    commands:
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "5:1 [save]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  VehicleFlyE:
+    remove-violations-after: 150
+    checks:
+      - "VehicleFlyE"
+    commands:
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "5:1 [save]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraA:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraA" #Gliding
+      - "ElytraA"
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Movement Incorrect"
+      - "3:1 [save]"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraB:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraB" #Jump
+      - "ElytraB" # Offset
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "5:1 [save]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF71 S=%server%]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraC:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraC" #frequenlty
+      - "ElytraC" # flying
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF72 S=%server%]"
+      - "1:1 [alert] &f%player% &3Movement Incorrect"
+      - "1:1 [save]"
+      - "2:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraD:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraD" #DSync
+      - "ElytraD" # Spoof
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF73 S=%server%]"
+      - "3:1 [alert] &f%player% &3Movement Incorrect"
+      - "3:1 [save]"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraE:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraE" #flying spoof
+      - "ElytraE" # Invalid motion change
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF74 S=%server%]"
+      - "10:1 [alert] &f%player% &3Movement Incorrect"
+      - "10:1 [save]"
+      - "15:5 [setback]"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraF:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraF" #onGround
+      - "ElytraF" # Down
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "5:1 [save]"
-      - "35:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF75 S=%server%]"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraG:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraG" #levitation
+      - "ElytraG" # Target
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF76 S=%server%]"
+      - "5:1 [alert] &f%player% &3Movement Incorrect"
+      - "5:1 [save]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraH:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraH" #vehicle spoof
+      - "ElytraH" # Exploit
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "10:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF77 S=%server%]"
+      - "3:1 [alert] &f%player% &3Movement Incorrect"
+      - "3:1 [save]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraI:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
-      - "ElytraI" #water
+      - "ElytraI"
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "20:5 [setback]"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF78 S=%server%]"
+      - "4:1 [alert] &f%player% &3Movement Incorrect"
+      - "4:1 [save]"
+      - "10:2 [setback]"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraJ:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
       - "ElytraJ"
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "10:5 [setback]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF79 S=%server%]"
+      - "4:1 [alert] &f%player% &3Movement Incorrect"
+      - "4:1 [save]"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraK:
-    remove-violations-after: 25 #original 300
+  PhaseA:
+    remove-violations-after: 150
     checks:
-      - "ElytraK"
+      - "PhaseA"
     commands:
-      - "10:1 [alert]"
-      - "10:1 [save]"
-      - "15:5 [setback]"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiIIF791 &cWat the fucking Diff?&7 S=%server%]"
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
+      - "5:5 [save]"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  #Combat
+  SpeedA:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "SpeedA"
+    commands:
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
+      - "5:5 [save]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SpeedB:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "SpeedB"
+    commands:
+      - "8:5 [alert] &f%player% &3Movement Incorrect"
+      - "8:5 [save]"
+      - "45:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SpeedC:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "SpeedC"
+    commands:
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
+      - "5:5 [save]"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SpeedD:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "SpeedD"
+    commands:
+      - "3:3 [alert] &f%player% &3Movement Incorrect"
+      - "3:3 [save]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SpeedE:
+    remove-violations-after: 150
+    checks:
+      - "SpeedE"
+    commands:
+      - "5:5 [alert] &f%player% &3Movement Incorrect"
+      - "5:5 [save]"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  GravityA:
+    remove-violations-after: 150
+    checks:
+      - "GravityA"
+    commands:
+      - "5:2 [alert] &f%player% &3Movement Incorrect"
+      - "5:2 [save]"
+      - "15:3 [setback]"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  GravityB:
+    remove-violations-after: 150
+    checks:
+      - "GravityB"
+    commands:
+      - "5:2 [alert] &f%player% &3Movement Incorrect"
+      - "5:2 [save]"
+      - "12:3 [setback]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  Aim1:
+    remove-violations-after: 150
+    checks:
+      - "Aim1"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "3:2 yuki mitigate %player% damage"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
   SmoothChange:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "AimA"
     commands:
       - "3:1 [save]"
-      - "3:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW1 S=%server%]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidRotation:
-    remove-violations-after: 20 #original 300
+    remove-violations-after: 150
     checks:
       - "AimB"
     commands:
-      - "8:1 [save]"
-      - "10:1 [alert]"
-  #      - "25:0 yuki mitigate %player% rotate"
-  #      - "30:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW11 &eLMFAO&7 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki mitigate %player% rotate"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnomalyRotation:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
       - "AimC"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki mitigate %player% rotate"
-      - "18:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW12 &eWeird&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki mitigate %player% rotate"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FactorAnalysis:
-    remove-violations-after: 40 #original 300
+  LongTermAnalysis:
+    remove-violations-after: 150
     checks:
-      - "AimD"
+      - "AimD" # 10 / 10
     commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW13 S=%server%]"
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SnapRotation:
-    remove-violations-after: 15 #original 300
+    remove-violations-after: 150
     checks:
       - "AimE"
     commands:
       - "3:1 [save]"
-      - "3:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW14 &eStats&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AimConstantX:
-    remove-violations-after: 60 #original 300
+    remove-violations-after: 150
     checks:
       - "AimF"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW15 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AimConstantY:
-    remove-violations-after: 60 #original 300
+    remove-violations-after: 150
     checks:
       - "AimG"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW16 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AimStaticX:
-    remove-violations-after: 30 #original 300
+  AimOutliers:
+    remove-violations-after: 150
     checks:
       - "AimH"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki mitigate %player% rotate"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW17 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki mitigate %player% rotate"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   invalidGCD:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AimI"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "6:0 yuki mitigate %player% rotate"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW18 &cStupid?&7 S=%server%]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  #Min Title: Divisor
-  DivisorXRotation:
-    remove-violations-after: 50 #original 300
+  InvalidDistinctRotation:
+    remove-violations-after: 150
     checks:
       - "AimJ"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki mitigate %player% rotate"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW19 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki mitigate %player% rotate"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   GenericRotation:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
       - "AimK"
     commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "7:0 yuki mitigate %player% rotate"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW191 &cGeneric&7 S=%server%]"
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  DynamicRotation:
-    remove-violations-after: 25 #original 300
+  InvalidAim:
+    remove-violations-after: 150
     checks:
       - "AimL"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 yuki mitigate %player% resetitem"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW192 &aDynamic&7 S=%server%]"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidRowChange:
-    remove-violations-after: 60 #original 300
+    remove-violations-after: 150
     checks:
       - "AimM"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 [save]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW193 &e1.8.9?&7 S=%server%]"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ConsistentRotation:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AimN"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW194 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   WeirdRotate:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AimO"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW195 &cWeird&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "2:1 yuki mitigate %player% damage"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ConsistentRotation#2:
-    remove-violations-after: 30 #original 300
+  BasicAnalysis:
+    remove-violations-after: 150
     checks:
       - "AimP"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW196 &cConsistent&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SimpleRotation:
-    remove-violations-after: 40 #original 300
+  SimpleRotationAnalysis:
+    remove-violations-after: 150
     checks:
       - "AimQ"
     commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW197 &eHeuristic&7 S=%server%]"
+      - "8:1 [save]"
+      - "8:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  StaticY:
-    remove-violations-after: 30 #original 300
+  InvalidSnap:
+    remove-violations-after: 150
     checks:
       - "AimR"
     commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW198 &eStatic&7 S=%server%]"
+      - "6:1 [save]"
+      - "6:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   Mechanical:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AimS"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW199 &cMAX?&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   Inconsistent:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AimT"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW1991 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidPattern:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AimU"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW1992 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidYChange:
-    remove-violations-after: 30 #original 300
+  ClientMakeMistake:
+    remove-violations-after: 150
     checks:
       - "AimV"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "7:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW1993 S=%server%]"
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SensitivityGrid:
-    remove-violations-after: 40 #original 300
+  InvalidDistinct:
+    remove-violations-after: 150
     checks:
       - "AimW"
     commands:
       - "1:1 [save]"
-      - "3:1 [alert]"
-      - "10:0 yuki mitigate %player% damage"
-      - "14:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW1994 &cSensGrid&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  PatternAnalysis:
+    remove-violations-after: 150
+    checks:
+      - "AimX"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:1 yuki mitigate %player% damage"
+      - "37:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ComplexAnalysis:
+    remove-violations-after: 150
+    checks:
+      - "AimY"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:2 yuki mitigate %player% damage"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AimZ:
+    remove-violations-after: 150
+    checks:
+      - "AimZ"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:2 yuki mitigate %player% damage"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlockA:
-    remove-violations-after: 50 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoBlockA"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW2 &eInvalidInteract&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlockB:
-    remove-violations-after: 60 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoBlockB" #Ticks
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:5 yuki mitigate %player% rotate"
-      - "14:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW21 &ePacketTicks&7 S=%server%]"
+      - "14:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlockC:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoBlockC"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW22 &dOrder&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlockD:
-    remove-violations-after: 20 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoBlockD"
     commands:
-      - "5:1 [save]"
-      - "5:5 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW23 S=%server%]"
+      - "3:1 [save]"
+      - "3:5 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlockE:
-    remove-violations-after: 20 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoBlockE"
     commands:
       - "1:1 [save]"
-      - "1:5 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW23 S=%server%]"
-
-  AutoBlockF:
-    remove-violations-after: 20 #original 300
-    checks:
-      - "!AutoBlockF"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW24 S=%server%]"
-
-  AutoBlockG:
-    remove-violations-after: 40 #original 300
-    checks:
-      - "AutoBlockG" # over 1 tick
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW25 S=%server%]"
+      - "1:5 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlock1:
-    remove-violations-after: 80 #original 300
+    remove-violations-after: 150
     checks:
-      - "AutoBlock1" #BadPlacement
+      - "AutoBlock1"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW26 &eUseItem&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlock2:
-    remove-violations-after: 80 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoBlock2"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW27 &eInteract&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlock3:
-    remove-violations-after: 80 #original 300
-    checks:
-      - "AutoBlock3"
-    commands:
-      - "1:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW28 &eAttack&7 S=%server%]"
-
-  AutoBlock4:
-    remove-violations-after: 80 #original 300
-    checks:
-      - "AutoBlock4"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "15:5 yuki mitigate %player% delay %random_int% bane_ shuffle"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW29 &eAttack&7 S=%server%]"
-
-  AttackAction:
-    remove-violations-after: 50 #original 300
+  InvalidGCDChange:
+    remove-violations-after: 150
     checks:
       - "KillAuraA"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW3 &cAction&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki mitigate %player% damage"
 
   KillAuraB:
-    remove-violations-after: 80 #original 300
+    remove-violations-after: 150
     checks:
       - "KillAuraB"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW31 &eAdvancedMulti&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidLostPacket:
-    remove-violations-after: 30 #original 300
+  AdvancedWallHit:
+    remove-violations-after: 150
     checks:
-      - "KillAuraC" # by contributor
+      - "KillAuraC"
     commands:
       - "8:5 [save]"
-      - "8:5 [alert]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW32 S=%server%]"
+      - "8:5 [alert] &f%player% &3Fighting Suspiciously"
+      - "28:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ProtocolCheck:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "KillAuraD"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW33 &eProtocol&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSwing:
-    remove-violations-after: 120 #original 300
+    remove-violations-after: 150
     checks:
       - "KillAuraE"
     commands:
       - "3:1 [save]"
-      - "3:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW34 &cPacketSpoof?&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  KeepSprint:
-    remove-violations-after: 60 #original 300
-    checks:
-      - "KillAuraF"
-    commands:
-      - "10:1 [save]"
-      - "8:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW35 S=%server%]"
 
   InvalidAccuracy:
-    remove-violations-after: 45 #original 300
+    remove-violations-after: 150
     checks:
       - "KillAuraG"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "4:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW36 &cHighet&7 S=%server%]"
+      - "2:1 [save]"
+      - "2:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  LockTarget:
-    remove-violations-after: 100 #original 300
+  LockAura:
+    remove-violations-after: 150
     checks:
       - "KillAuraH"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW37 &aLock&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidAccel:
-    remove-violations-after: 15 #original 300
-    checks:
-      - "KillAuraI"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW38 &bAccel&7 S=%server%]"
 
   DelaySummary:
-    remove-violations-after: 100 #original 300
+    remove-violations-after: 150
     checks:
       - "KillAuraJ"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "2:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW39 &2InvalidAttack&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "3:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  LowClickDelay:
-    remove-violations-after: 40 #original 300
+  SimpleBacktrack:
+    remove-violations-after: 150
     checks:
       - "KillAuraK"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW391 &cClickAction&7 S=%server%]"
-
-  InvalidFrequency:
-    remove-violations-after: 40 #original 300
-    checks:
-      - "KillAuraL"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW392 S=%server%]"
-
-  backtrack:
-    remove-violations-after: 40 #original 300
-    checks:
-      - "KillAuraM"
-    commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW393 &cBAD WIFI?&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "28:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  KillAuraNPC:
+    remove-violations-after: 150 #原40
+    checks:
+      - "KillAuraF"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   Reach:
-    remove-violations-after: 120 #original 300
+    remove-violations-after: 150
     checks:
       - "ReachA"
     commands:
       - "1:1 [save]"
-      - "2:1 [alert]"
+      - "2:1 [alert] &f%player% &3Fighting Suspiciously"
       - "3:0 yuki mitigate %player% damage"
       - "6:0 yuki mitigate %player% rotate"
-      - "7:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW4 S=%server%]"
+      - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ReachEntity:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "ReachB"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 yuki mitigate %player% damage"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW41 S=%server%]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   HitBoxPlayer:
-    remove-violations-after: 60 #original 300
+    remove-violations-after: 150
     checks:
       - "ReachC"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 yuki mitigate %player% damage"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW42 S=%server%]"
+      - "23:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   HitBoxEntity:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "ReachD"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "10:1 yuki mitigate %player% damage"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW43 S=%server%]"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  WallHit:
-    remove-violations-after: 30 #original 300
+  ReachRaytrace:
+    remove-violations-after: 150
     checks:
-      - "ReachE"
+      - "ReachE" # Attack through walls (raytrace)
     commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "8:1 yuki mitigate %player% damage"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW44 S=%server%]"
+      - "1:1 [save]"
+      - "2:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "3:0 yuki mitigate %player% damage"
+      - "6:0 yuki mitigate %player% rotate"
+      - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VelocityA:
-    remove-violations-after: 90 #original 300
+    remove-violations-after: 150
     checks:
       - "VelocityA" # hor/vert
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 [save]"
-      - "23:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW6 &eIgnoring Vert/Hor&7 S=%server%]"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VelocityB:
-    remove-violations-after: 90 #original 300
+    remove-violations-after: 150
     checks:
       - "VelocityB" # false some time
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW61 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VelocityC:
-    remove-violations-after: 100 #original 100
+    remove-violations-after: 150
     checks:
       - "VelocityC" # jump reset mitigate
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW62 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VelocityD:
-    remove-violations-after: 60 #original 100
-    checks:
-      - "VelocityD"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW63 S=%server%]"
 
   VelocityE:
-    remove-violations-after: 30 #original 100
+    remove-violations-after: 150
     checks:
       - "VelocityE"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW64 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  VelocityD:
+    remove-violations-after: 150
+    checks:
+      - "VelocityD"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisA:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisA"
     commands:
       - "3:1 [save]"
-      - "3:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisB:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisB"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "6:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW71 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "4:1 yuki mitigate %player% damage"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisC:
-    remove-violations-after: 25 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisC"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW72 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "6:1 yuki mitigate %player% damage"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisD:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisD"
     commands:
       - "3:1 [save]"
-      - "3:1 [alert]"
-      - "12:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW73 S=%server%]"
+      - "3:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisE:
-    remove-violations-after: 17 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisE"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "15:1 yuki mitigate %player% reducedamage"
-      - "20:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW74 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:1 yuki mitigate %player% damage"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisF:
-    remove-violations-after: 15 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisF"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "20:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW75 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisG:
-    remove-violations-after: 60 #original 100
+    remove-violations-after: 150
     checks:
       - "AnalysisG"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "15:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color% &7[%random_string%-GFLOW75 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AnalysisH:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "AnalysisH"
     commands:
-      - "3:1 [save]"
-      - "3:1 [alert]"
-      - "12:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW8 S=%server%]"
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "4:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  #Misc
-  PacketOrder:
-    remove-violations-after: 300 #original 300
+  Post:
+    remove-violations-after: 150
     checks:
       - "Post"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "3:0 yuki mitigate %player% rotate"
       - "5:0 yuki mitigate %player% rotate"
-      - "6:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-MC1 &c!Pre&7 S=%server%]"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  #player
   HighCPS:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerA"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "6:0 kick %player% &5Neko&dWorks &7> CPS超过%cps% [ S=%server% ]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "6:0 kick %player% &3Karhu&fAC &7> &fCPS exceeded: %cps% [ S=%server% ]"
 
   RepeatedClicks:
-    remove-violations-after: 35 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerB"
     commands:
       - "2:1 [save]"
-      - "2:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L12 &cInvalidSTD&7 S=%server%]"
+      - "2:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  RepeatedClicks#2:
-    remove-violations-after: 25 #original 300
+  FeatureClicker:
+    remove-violations-after: 150
     checks:
       - "AutoClickerC"
     commands:
-      - "2:1 [save]"
-      - "1:1 [alert]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L13 S=%server%]"
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  LowDeviation:
-    remove-violations-after: 25 #original 300
+  ImpossibleConsistency:
+    remove-violations-after: 150
     checks:
       - "AutoClickerD"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L14 &eDeviation&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidKurtosis:
-    remove-violations-after: 40 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerE"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L15 &eKurtosis&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AVGClick:
-    remove-violations-after: 60 #original 300
+  ClickPatternSimilarity:
+    remove-violations-after: 150
     checks:
       - "AutoClickerF"
     commands:
       - "1:1 [save]"
-      - "8:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L16 &aAVG&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "14:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   noRandomization:
-    remove-violations-after: 30 #original 300
+    remove-violations-after: 150
     checks:
-      - "AutoClickerG" #Skidded From AutoClickerI for karhu anticheat
+      - "AutoClickerG" # Skidded From AutoClickerI for karhu anticheat
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "6:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L17 &aImpossibleCPS&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  Ratio:
-    remove-violations-after: 15 #original 300
+  MangoClicker:
+    remove-violations-after: 150
     checks:
       - "AutoClickerH"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-    #  - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L18 S=%server%]"
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   PoorRandomization:
-    remove-violations-after: 80 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerI"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L19 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   CPSAvg:
-    remove-violations-after: 10 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerJ"
     commands:
       - "1:1 [save]"
-      - "8:1 [alert]"
-    #  - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L191 S=%server%]
+      - "8:1 [alert] &f%player% &3Fighting Suspiciously"
 
   Negatives:
-    remove-violations-after: 12 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerK"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "16:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L192 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SQRTFlow:
-    remove-violations-after: 20 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerL"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L193 &cSqrt-Sdev&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   Consistency:
-    remove-violations-after: 20 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerM"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L194 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BadRandomization:
-    remove-violations-after: 43 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerN"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L195 S=%server%]"
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   Consistency#2:
-    remove-violations-after: 43 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerO"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "13:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L196 S=%server%]"
+      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "13:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidOscillation:
-    remove-violations-after: 35 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerP"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L197 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   RecordedAutoClicker:
-    remove-violations-after: 70 #original 300
+    remove-violations-after: 150
     checks:
       - "AutoClickerQ"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L198 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ChiSquareClick:
-    remove-violations-after: 50 #original 300
-    checks:
-      - "AutoClickerR"
-    commands:
-      - "1:1 [save]"
-      - "3:1 [alert]"
-      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1995 S=%server%]"
-
-  InvalidTicks:
-    remove-violations-after: 40 #original 300
+  HurClickAnalysis:
+    remove-violations-after: 150
     checks:
       - "AutoClickerS"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L199 S=%server%]"
-
-  BadPacketsSwing:
-    remove-violations-after: 25 #original 300
-    checks:
-      - "AutoClickerT"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1991 S=%server%]"
-
-  InvalidInventoryPackets:
-    remove-violations-after: 60
-    checks:
-      - "BadPacketsW"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2 S=%server%]"
+      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidPitchChange:
-    remove-violations-after: 30
+    remove-violations-after: 150
     checks:
-      - "BadPacketsX"
+      - "BadPackets1"
     commands:
       - "3:1 [save]"
-      - "3:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L21 S=%server%]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidPosChange:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
-      - "BadPacketsY"
+      - "BadPackets2"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L22 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SentInvalidWindow:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets3"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InvalidInteract-HitBoxs:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets4"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InvalidInteract-At:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets5"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InvalidAirStuck:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets6"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InvalidUseItem:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets7"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InvalidViaPacket:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets8"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  BadThreshold:
+    remove-violations-after: 150
+    checks:
+      - "BadPackets9"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   FastSwitch:
-    remove-violations-after: 15
+    remove-violations-after: 150
     checks:
       - "BadPacketsA"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:2 yuki mitigate %player% delay %random_int% bane_ shuffle"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L23 &eInvalidSlot&7 S=%server%]"
-
-  AutoTool:
-    remove-violations-after: 40
-    checks:
-      - "BadPacketsAA"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "5:1 yuki mitigate %player% delay %random_int% bane_ shuffle"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L24 &eInvalidSlot#2&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:2 yuki mitigate %player% shuffle"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   EntityID:
-    remove-violations-after: 400
+    remove-violations-after: 150
     checks:
       - "BadPacketsB"
     commands:
-      - "1:1 [alert]"
-      - "6:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L25 &cInvalidEntityID&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 yuki setback %player%"
 
   ActionPacketOrder:
-    remove-violations-after: 60
+    remove-violations-after: 150
     checks:
       - "BadPacketsC"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L26 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   HackedClientTAB:
-    remove-violations-after: 25
+    remove-violations-after: 150
     checks:
       - "BadPacketsD"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "5:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L27 &aTAB&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InvalidClickAction:
+    remove-violations-after: 150
+    checks:
+      - "BadPacketsE"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SkippingHandInteract:
-    remove-violations-after: 25
+    remove-violations-after: 150
     checks:
       - "BadPacketsF"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L28 &aSkipping?&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   MissedInteract:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "BadPacketsG"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L29 &eInvalidInteract&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidInteract:
-    remove-violations-after: 80
+  BadPacketsH:
+    remove-violations-after: 150
     checks:
       - "BadPacketsH"
     commands:
-      - "1:1 [alert]"
-      - "50:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L291 &eInvalidInteract#2&7 S=%server%]"
+      - "5:5 [alert] &f%player% &3Invalid Protocol"
+      - "5:1 [save]"
+      - "50:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BigSwitch:
-    remove-violations-after: 40
+    remove-violations-after: 150
     checks:
       - "BadPacketsI"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "2:1 yuki mitigate %player% delay %random_int% bane_ shuffle"
-      - "3:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L292 &dInvalidSwitch&7 S=%server%]"
+      - "2:1 yuki mitigate %player% shuffle"
+      - "3:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   JumpBoostSpoofer:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "BadPacketsJ"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "5:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L293 &cSpoofPot&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   C0FOrder:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "BadPacketsK"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L294 &cC0F&7 S=%server%]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidPosition:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "BadPacketsL"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L295 &eInvalidPositon&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidItem:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "BadPacketsM"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "6:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L296 &eInvalidItem&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   EntityID#2:
-    remove-violations-after: 400
+    remove-violations-after: 150
     checks:
       - "BadPacketsN"
     commands:
-      - "1:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L297 &cInvalidEntityID#2&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 yuki setback %player%"
 
   C0FOrder#2:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "BadPacketsO"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "20:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L298 &aWhy Skip?&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  MovementShit:
-    remove-violations-after: 80
+  FlyingDisabler:
+    remove-violations-after: 150
     checks:
       - "BadPacketsP"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L299 &cLost? Why?&7 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InteractedEntity:
-    remove-violations-after: 80
+    remove-violations-after: 150
     checks:
       - "BadPacketsQ"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2991 &eInteractedEntity&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidEntityAction:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "BadPacketsR"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2992 &eEntityACTION&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  MovementUnSync:
-    remove-violations-after: 60
+  InvalidPacketSent:
+    remove-violations-after: 150
     checks:
       - "BadPacketsS"
     commands:
-      - "5:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2993 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidSprint:
-    remove-violations-after: 60
+  InvalidEntityActionGather:
+    remove-violations-after: 150
     checks:
       - "BadPacketsT"
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2994 S=%server%]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ConsistentY:
-    remove-violations-after: 60
+  HighVersionPacket:
+    remove-violations-after: 150
     checks:
       - "BadPacketsU"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "3:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2995 &cInvalidYStats&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:1 [save]"
+      - "10:0 [setback]"
 
   InvalidSwitchItem:
-    remove-violations-after: 60
+    remove-violations-after: 150
     checks:
       - "BadPacketsV"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2996 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnimationOrder:
-    remove-violations-after: 60
+  PitchChangeDisabler:
+    remove-violations-after: 150
     checks:
-      - "BadPacketsZ"
+      - "BadPacketsW"
     commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L2997 S=%server%]"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  HandDrep:
+    remove-violations-after: 150
+    checks:
+      - "BadPacketsX"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  BadPacketsY:
+    remove-violations-after: 150
+    checks:
+      - "BadPacketsY"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BaritoneA:
-    remove-violations-after: 80
+    remove-violations-after: 150
     checks:
       - "BaritoneA"
     commands:
       - "1:1 [save]"
-      - "8:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "20:0 yuki mitigate %player% rotate"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L3 S=%server%]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BaritoneB:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "BaritoneB"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:5 yuki mitigate %player% rotate"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L31 S=%server%]"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BaritoneC:
-    remove-violations-after: 40
+    remove-violations-after: 150
     checks:
       - "BaritoneC"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki mitigate %player% rotate"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L32 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:5 yuki mitigate %player% rotate"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BaritoneD:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "BaritoneD"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:5 yuki mitigate %player% rotate"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L33 S=%server%]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  BaritoneE:
+    remove-violations-after: 150
+    checks:
+      - "BaritoneE"
+    commands:
+      - "1:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:5 yuki mitigate %player% rotate"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  BaritoneF:
+    remove-violations-after: 150
+    checks:
+      - "BaritoneF"
+    commands:
+      - "1:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:5 yuki mitigate %player% rotate"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  BaritoneG:
+    remove-violations-after: 150
+    checks:
+      - "BaritoneG"
+    commands:
+      - "1:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:5 yuki mitigate %player% rotate"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ServerCrasher:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
       - "CrashA"
       - "CrashB"
@@ -1369,56 +1589,43 @@ Punishments:
       - "CrashJ"
       - "CrashK"
       - "CrashL"
-      - "CrashM"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L4 &4ServerCrasher?&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ServerExploit:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
       - "ExploitA"
       - "ExploitB"
       - "ExploitC"
-      - "ExploitD"
-      - "ExploitF"
-      - "ExploitG"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L42 &eSentExploit?&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   TridentDupe:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
-      - "ExploitE"
+      - "ExploitD"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "3:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L421 &eSentExploit?&7 S=%server%]"
-
-  NoSaddleB:
-    remove-violations-after: 80
-    checks:
-      - "NoSaddleB"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "5:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L5 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "2:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ImpossibleVehicleDisabler:
-    remove-violations-after: 20
+    remove-violations-after: 150
     checks:
       - "ImpossibleD"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "8:1 [setback]"
-      - "12:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L6 &cDisabler?&7 S=%server%]"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   Impossibles:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
       - "ImpossibleA"
       - "ImpossibleB"
@@ -1426,653 +1633,986 @@ Punishments:
       - "ImpossibleE"
       - "ImpossibleF"
       - "ImpossibleG"
-      - "ImpossibleH"
+      - "ImpossibleI"
+      - "ImpossibleL"
+      - "ImpossibleM"
+      - "ImpossibleN"
+      - "ImpossibleO"
       - "ImpossibleJ"
-      - "ImpossibleK"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L61 %check_name% &ePacketSpoofed&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ImpossibleAction:
-    remove-violations-after: 15
+    remove-violations-after: 150
     checks:
-      - "ImpossibleL"
+      - "ImpossibleK"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "10:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L62 S=%server%]"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ImpossibleMotion:
-    remove-violations-after: 25
+  ImpossibleKaOrder:
+    remove-violations-after: 150 #原15
     checks:
-      - "ImpossibleI"
+      - "ImpossibleH"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      # - "5:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L63 S=%server%]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   PredictionInventoryJump:
-    remove-violations-after: 70
+    remove-violations-after: 150
     checks:
       - "InventoryA"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L7 S=%server%]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   PredictionInventoryMove:
-    remove-violations-after: 45
+    remove-violations-after: 150
     checks:
       - "InventoryB"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L71 S=%server%]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InventoryDig:
-    remove-violations-after: 35
+    remove-violations-after: 150
     checks:
       - "InventoryC"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L72 S=%server%]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InventoryPlacement:
-    remove-violations-after: 15
+    remove-violations-after: 150
     checks:
       - "InventoryD"
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
-      - "16:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L73 S=%server%]"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InventoryNotOpen:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "InventoryE"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L74 &eAuto&7 S=%server%]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InventoryAction:
-    remove-violations-after: 25
+    remove-violations-after: 150
     checks:
       - "InventoryF"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L75 &eAction&7 S=%server%]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InventoryMove:
-    remove-violations-after: 80
+    remove-violations-after: 150
     checks:
       - "InventoryG"
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L76 &eInvalidWalk&7 S=%server%]"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InventoryAttack:
-    remove-violations-after: 20
+    remove-violations-after: 150
     checks:
       - "InventoryH"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L77 S=%server%]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   HeadInventoryMove:
-    remove-violations-after: 45
+    remove-violations-after: 150
     checks:
       - "InventoryI"
     commands:
-      - "1:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L78 S=%server%]"
+      - "8:5 [close-inventory]"
+      - "12:0 [shuffle]"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidInventoryAction:
-    remove-violations-after: 45
+    remove-violations-after: 150
     checks:
       - "InventoryJ"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L79 S=%server%]"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidChangeItemWhileInvOpen:
-    remove-violations-after: 45
+    remove-violations-after: 150
     checks:
       - "InventoryK"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "6:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L791 S=%server%]"
+      - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  container:
-    remove-violations-after: 45
+  InventoryRefillPattern:
+    remove-violations-after: 150
     checks:
       - "InventoryL"
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "6:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L792 S=%server%]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ChestStealer:
-    remove-violations-after: 30
+    remove-violations-after: 150
     checks:
       - "InventoryM"
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "10:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L793 &c?&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FastClickInventory:
-    remove-violations-after: 30
+  AdvancedChestStealer:
+    remove-violations-after: 150
     checks:
       - "InventoryN"
     commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "12:0 yuki delay 5 kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L794 S=%server%]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  DuplicatePing:
-    remove-violations-after: 114514
+  PacketPingSpoof:
+    remove-violations-after: 150
     checks:
       - "PingSpoofA"
     commands:
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L8 S=%server%]"
+      - "3:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidPing:
-    remove-violations-after: 114514
+  MathPingSpoof:
+    remove-violations-after: 150
     checks:
       - "PingSpoofB"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L81 S=%server%]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
 
-  MathSpoofPing:
-    remove-violations-after: 50
+  DelayHeuristic:
+    remove-violations-after: 150
     checks:
-      - "PingSpoofC"
+      - "LagAssistA"
     commands:
-      - "5:1 [alert]"
-      - "10:1 [save]"
-      - "60:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L82 &e您延迟异常!&7 S=%server%]"
-
-  PacketPingSpoof:
-    remove-violations-after: 50
-    checks:
-      - "PingSpoofD"
-    commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "10:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L83 S=%server%]"
-
-  FeaturedPingSpoof:
-    remove-violations-after: 35
-    checks:
-      - "PingSpoofE"
-    commands:
-      - "1:1 [alert]"
-      - "1:1 [save]"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L84 &cBAD?&7 S=%server%]"
+      - "5:3 [alert] &f%player% &3Invalid Protocol"
+      - "5:3 [save]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidPingDiff:
-    remove-violations-after: 35
+    remove-violations-after: 150
     checks:
-      - "PingSpoofE"
+      - "LagAssistB"
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L85 S=%server%]"
+      - "6:2 yuki mitigate %player% damage"
 
-  InvalidPlacement:
-    remove-violations-after: 114514
+  InvalidPingChange:
+    remove-violations-after: 150
     checks:
-      - "ScaffoldH"
+      - "LagAssistC"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L91 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:1 [save]"
+      - "6:2 yuki mitigate %player% damage"
 
-  InvalidPlacementFace:
-    remove-violations-after: 114514
+  TransactionBurst:
+    remove-violations-after: 150
     checks:
-      - "ScaffoldI"
+      - "LagAssistD"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "5:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L92 S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "5:1 [save]"
+      - "7:1 yuki mitigate %player% damage"
+
+  QueuePingSpike:
+    remove-violations-after: 150
+    checks:
+      - "LagAssistI"
+    commands:
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "6:1 yuki mitigate %player% damage"
+
+  LagAssistE:
+    remove-violations-after: 150
+    checks:
+      - "LagAssistE"
+    commands:
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "4:1 yuki mitigate %player% damage"
+
+  LagAssistF:
+    remove-violations-after: 150
+    checks:
+      - "LagAssistF"
+    commands:
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "6:1 yuki mitigate %player% damage"
+
+  LagAssistG:
+    remove-violations-after: 150
+    checks:
+      - "LagAssistG"
+    commands:
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  LagAssistH:
+    remove-violations-after: 150 #原50
+    checks:
+      - "LagAssistH"
+    commands:
+      - "2:1 [alert] &f%player% &3Invalid Protocol"
+      - "2:1 [save]"
+      - "8:1 yuki mitigate %player% damage"
+
+  LagAssistJ:
+    remove-violations-after: 150
+    checks:
+      - "LagAssistJ"
+    commands:
+      - "2:1 [alert] &f%player% &3Invalid Protocol"
+      - "2:1 [save]"
+      - "6:1 yuki mitigate %player% damage"
+
+  LagAssistK:
+    remove-violations-after: 150
+    checks:
+      - "LagAssistK"
+    commands:
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "3:1 [save]"
+      - "6:1 yuki mitigate %player% damage"
+
+  FabricatedPlace:
+    remove-violations-after: 150
+    checks:
+      - "Scaffold1"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidExpandPlacement:
-    remove-violations-after: 30
+    remove-violations-after: 150
     checks:
-      - "ScaffoldJ"
+      - "Scaffold2"
     commands:
       - "8:1 [save]"
-      - "5:1 [alert]"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L93 &eExpand&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidCursorPos:
-    remove-violations-after: 30
+  Scaffold3:
+    remove-violations-after: 150
     checks:
-      - "ScaffoldK"
+      - "Scaffold3"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "5:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L93 &cCursor&7 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  PostRotate:
-    remove-violations-after: 40
+  ScaffoldA:
+    remove-violations-after: 150
     checks:
       - "ScaffoldA"
     commands:
-      - "5:1 [alert]"
-      - "25:0 yuki mitigate %player% rotate"
-      - "30:0 yuki mitigate %player% rotate"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1013 &cBadPlacement&7 S=%server%]"
+      - "1:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "1:1 [save]"
+      - "4:1 yuki mitigate %player% rotate"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   BridgeAnalysis:
-    remove-violations-after: 20
+    remove-violations-after: 150
     checks:
       - "ScaffoldB"
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "5:1 [save]"
-      - "20:5 yuki mitigate %player% rotate"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1014 S=%server%]"
+      - "15:5 yuki mitigate %player% rotate"
+      - "17:1 yuki mitigate %player% damage"
+      - "28:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FarPlace:
-    remove-violations-after: 40
-    checks:
-      - "ScaffoldE"
-    commands:
-      - "5:1 [alert]"
-      - "10:1 [save]"
-      - "15:10 yuki mitigate %player% rotate"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L10 S=%server%]"
-
-  FabricatedPlace:
-    remove-violations-after: 80
+  InvalidSneakPattern:
+    remove-violations-after: 150
     checks:
       - "ScaffoldC"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:5 yuki mitigate %player% rotate"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1012 S=%server%]"
+      - "1:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "6:3 yuki mitigate %player% rotate"
+      - "9:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   MultiPlace:
-    remove-violations-after: 40
+    remove-violations-after: 150
     checks:
       - "ScaffoldD"
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1015 &eMulti&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "5:1 yuki mitigate %player% rotate"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  FarPlace:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldE"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "6:3 yuki mitigate %player% rotate"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SnapPlace:
-    remove-violations-after: 40
+    remove-violations-after: 150
     checks:
       - "ScaffoldF"
     commands:
-      - "5:1 [alert]"
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "5:1 [save]"
-      - "8:0 yuki mitigate %player% rotate"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1016 &cAAC&7 S=%server%]"
+      - "5:1 yuki mitigate %player% rotate"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidPosPlace:
-    remove-violations-after: 40
+    remove-violations-after: 150
     checks:
       - "ScaffoldG"
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "15:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1017 &cLB&7 S=%server%]"
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "3:1 yuki mitigate %player% rotate"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AirPlaceA:
-    remove-violations-after: 35
+  InvalidRotChange:
+    remove-violations-after: 150
     checks:
-      - "AirPlaceA"
+      - "ScaffoldH"
     commands:
-      - "1:1 [save]"
-      - "5:1 [alert]"
-      - "10:5 yuki mitigate %player% rotate"
-      - "10:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L101 S=%server%]"
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "6:3 yuki mitigate %player% rotate"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NormalTimer:
-    remove-violations-after: 60
+  BigRotChange:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldI"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "6:3 yuki mitigate %player% rotate"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldOffsetHandler:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldJ"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "6:1 yuki mitigate %player% rotate"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  DownwardScaffold:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldK"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "5:1 yuki mitigate %player% rotate"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldL:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldL"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldM:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldM"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldN:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "ScaffoldN"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldO:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "ScaffoldO"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldP:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "ScaffoldP"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldQ:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldQ"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldR:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldR"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ScaffoldS:
+    remove-violations-after: 150
+    checks:
+      - "ScaffoldS"
+    commands:
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "3:1 [save]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  TimerA:
+    remove-violations-after: 150
     checks:
       - "TimerA"
     commands:
-      - "10:1 [alert]"
+      - "10:1 [alert] &f%player% &3Game Timer Incorrect"
       - "20:1 [save]"
       - "40:20 yuki mitigate %player% rotate"
-      - "150:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L102 S=%server%]"
+      - "150:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  TimerAA:
-    remove-violations-after: 60
+  TimerBalanceLimit:
+    remove-violations-after: 150
     checks:
-      - "TimerAA"
+      - "TimerBalance"
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "10:1 yuki mitigate %player% rotate"
-      - "50:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1021 S=%server%]"
+      - "10:1 [alert] &f%player% &3Invalid Protocol"
+      - "20:1 [save]"
+      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VehicleTimer:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "TimerB"
     commands:
+      - "10:1 [alert] &f%player% &3Invalid Protocol"
       - "15:1 [save]"
-      - "5:5 [alert]"
-      - "10:10 yuki mitigate %player% rotate"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1022 S=%server%]"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SlowDownTimer:
-    remove-violations-after: 20
+    remove-violations-after: 150
     checks:
       - "TimerC"
     commands:
-      - "1:1 [alert]"
-      - "100:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1023 S=%server%]"
-
-  AVGTimer:
-    remove-violations-after: 60
-    checks:
-      - "TimerD"
-    commands:
-      - "1:1 [save]"
-      - "5:1 [alert]"
-      - "20:10 [setback]"
-      - "35:5 yuki mitigate %player% rotate"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1024 S=%server%]"
-
-  TimerMitigate:
-    remove-violations-after: 30
-    checks:
-      - "TimerMitigate"
-    commands:
-      - "1:1 [save]"
-      - "5:1 [alert]"
-      - "20:10 [setback]"
-      - "20:5 yuki mitigate %player% rotate"
-      - "40:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1025 S=%server%]"
-
-  InteractA:
-    remove-violations-after: 30
-    checks:
-      - "InteractA"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L103 &eInvalidDigPacket&7 S=%server%]"
-
-  InteractB:
-    remove-violations-after: 30
-    checks:
-      - "InteractB"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1031 S=%server%]"
+      - "10:5 [alert] &f%player% &3Invalid Protocol"
+      - "10:1 [save]"
+      - "100:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   FastBreakA:
-    remove-violations-after: 90
+    remove-violations-after: 150
     checks:
       - "FastBreakA"
     commands:
-      - "1:1 [save]"
-      - "5:1 [alert]"
-      - "120:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L104 &eSpeedEdit&7 S=%server%]"
+      - "10:5 [save]"
+      - "10:5 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "60:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   FastBreakB:
-    remove-violations-after: 200
+    remove-violations-after: 150
     checks:
       - "FastBreakB"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "10:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1041 &eSpeedEdit&7 S=%server%]"
+      - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   FastBreakC:
-    remove-violations-after: 200
+    remove-violations-after: 150
     checks:
       - "FastBreakC"
     commands:
-      - "1:1 [save]"
-      - "5:1 [alert]"
-      - "10:0 yuki mitigate %player% rotate"
-      - "15:0 yuki mitigate %player% rotate"
-      - "30:0 yuki mitigate %player% rotate"
-      - "55:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1042 &eSpeedEdit#2&7 S=%server%]"
+      - "5:2 [save]"
+      - "10:3 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "25:5 [setback]"
+      - "50:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   FarBreakA:
-    remove-violations-after: 30
+    remove-violations-after: 150
     checks:
       - "FarBreakA"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "8:1 [setback]"
       - "10:5 yuki mitigate %player% rotate"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L105 S=%server%]"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   PositionBreakA:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "PositionBreakA"
     commands:
       - "5:1 [save]"
-      - "1:1 [alert]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "20:5 yuki mitigate %player% rotate"
-      - "30:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L106 S=%server%]"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   PositionBreakB:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
-      - "PositionBreakB"
+      - "PositionBreakB" # Nuker
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InteractA:
+    remove-violations-after: 150
+    checks:
+      - "InteractA"
     commands:
       - "5:1 [save]"
-      - "1:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1061 S=%server%]"
+      - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InteractB:
+    remove-violations-after: 150
+    checks:
+      - "InteractB"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InteractC:
+    remove-violations-after: 150
+    checks:
+      - "InteractC"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InteractD:
+    remove-violations-after: 150
+    checks:
+      - "InteractD"
+    commands:
+      - "1:1 [save]"
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "8:5 yuki mitigate %player% rotate"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InteractE:
+    remove-violations-after: 150 #原 100
+    checks:
+      - "InteractE"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  InteractF:
+    remove-violations-after: 150
+    checks:
+      - "InteractF"
+    commands:
+      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "5:1 [save]"
+      - "25:5 yuki mitigate %player% rotate"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AbortBreak:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "WrongBreakA"
     commands:
-      - "10:1 [save]"
-      - "5:1 [alert]"
-      - "20:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L107 S=%server%]"
+      - "1:1 [save]"
+      - "1:5 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AirBreak:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "WrongBreakB"
     commands:
-      - "7:1 [save]"
-      - "5:1 [alert]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1071 S=%server%]"
+      - "3:1 [save]"
+      - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoBreakDelay:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "WrongBreakC"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "3:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1072 S=%server%]"
+      - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "3:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  ManyActionWithDig:
+    remove-violations-after: 150
+    checks:
+      - "WrongBreakD"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSwingBreak:
-    remove-violations-after: 50
+    remove-violations-after: 150
     checks:
       - "NoSwingBreakA"
     commands:
       - "1:1 [save]"
-      - "5:1 [alert]"
-      - "25:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1073 S=%server%]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidBreak:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
       - "InvalidBreakA"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% banip %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L1074 S=%server%]"
+      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[X8AF0L1075 S=%server%]"
 
-  FastPlace:
-    remove-violations-after: 30
+  MultiBreak:
+    remove-violations-after: 150
+    checks:
+      - "MultiBreakA"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Breaking Block Suspiciously"
+      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[X8AF0L1075 S=%server%]"
+
+  FastPlaceA:
+    remove-violations-after: 150
     checks:
       - "FastPlaceA"
     commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  FastPlaceB:
+    remove-violations-after: 150
+    checks:
+      - "FastPlaceB"
+    commands:
+      - "2:1 [save]"
+      - "2:1 [alert] &f%player% &3Placing Block Suspiciously"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemA:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemA" # limit
+    commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-X8AF0L108 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemB:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemB" # dev
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemC:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemC" # Outlier
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemD:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemD" # Invalid
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemE:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemE" # Heuristic
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemF:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemF"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemG:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemG"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemH:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemH"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoTotemI:
+    remove-violations-after: 150
+    checks:
+      - "AutoTotemI"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoCrystalA:
+    remove-violations-after: 150
+    checks:
+      - "AutoCrystalA"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoCrystalB:
+    remove-violations-after: 150
+    checks:
+      - "AutoCrystalB"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoCrystalC:
+    remove-violations-after: 150
+    checks:
+      - "AutoCrystalC"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoAnchorA:
+    remove-violations-after: 150
+    checks:
+      - "AutoAnchorA"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  AutoAnchorB:
+    remove-violations-after: 150
+    checks:
+      - "AutoAnchorB"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  HitSelectA:
+    remove-violations-after: 150
+    checks:
+      - "HitSelectA"
+    commands:
+      - "5:1 [save]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  HitSelectB:
+    remove-violations-after: 150
+    checks:
+      - "HitSelectB"
+    commands:
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   XRayA:
-    remove-violations-after: 120
+    remove-violations-after: 150
     checks:
       - "XRayA"
     commands:
-      - "5:1 [alert]"
-      - "5:1 [save]"
-      - "12:0 yuki delay %random_int% kick %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-GFLOW109 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  XRayB:
+    remove-violations-after: 150
+    checks:
+      - "XRayB"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  XRayC:
+    remove-violations-after: 150
+    checks:
+      - "XRayC"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  XRayD:
+    remove-violations-after: 150
+    checks:
+      - "XRayD"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  XRayE:
+    remove-violations-after: 150
+    checks:
+      - "XRayE"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  XRayF:
+    remove-violations-after: 150
+    checks:
+      - "XRayF"
+    commands:
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:1 [save]"
+      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   InvalidClientBoard:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
       - "ClientA"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-oOoOo1 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SpoofClient:
+    remove-violations-after: 150
+    checks:
+      - "ClientB"
+    commands:
+      - "1:1 [save]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
 
   SpamA:
-    remove-violations-after: 114514
+    remove-violations-after: 150
     checks:
       - "SpamA"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-oOoOo2 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SpamB:
-    remove-violations-after: 10
+    remove-violations-after: 150
     checks:
       - "SpamB"
     commands:
       - "1:1 [save]"
-      - "1:1 [alert]"
-      - "12:0 mute %player% 3d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-oOoOo21 S=%server%]"
+      - "1:1 [alert] &f%player% &3Invalid Protocol"
+      - "8:0 mute %player% 3d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% S=%server%]"
 
   BlinkA:
-    remove-violations-after: 30
+    remove-violations-after: 150
     checks:
       - "BlinkA"
     commands:
       - "5:1 [save]"
-      - "5:1 [alert]"
-      - "40:0 yuki delay 5 kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-IiI1iAa S=%server%]"
+      - "5:1 [alert] &f%player% &3Invalid Protocol"
+      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  #Chat
-  ChatA:
-    remove-violations-after: 114514
+  BlinkB:
+    remove-violations-after: 150
     checks:
-      - "ChatA"
+      - "BlinkB"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-CHAT1 &cInvalidLength&7 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "13:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ChatB:
-    remove-violations-after: 30
+  BlinkC:
+    remove-violations-after: 150
     checks:
-      - "ChatB"
+      - "BlinkC"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% mute %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-CHAT2 &eSpamChat&7 S=%server%]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ChatC:
-    remove-violations-after: 30
+  BlinkD:
+    remove-violations-after: 150
     checks:
-      - "ChatC"
+      - "BlinkD"
     commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "8:0 yuki delay %random_int% mute %player% 1h %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-CHAT3 &eSpamCommand&7 S=%server%]"
-
-  ChatD:
-    remove-violations-after: 114514
-    checks:
-      - "ChatD"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-      - "1:0 yuki delay %random_int% kick %player% 7d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%random_string%-CHAT4 &cInvalidSignature&7 S=%server%]"
-
-  #MultiActions
-  MultiActionsA:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsA"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-
-  MultiActionsB:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsB"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-
-  MultiActionsC:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsC"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-
-  MultiActionsD:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsD"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-
-  MultiActionsE:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsE"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-
-  MultiActionsF:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsF"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
-
-  MultiActionsG:
-    remove-violations-after: 30
-    checks:
-      - "MultiActionsG"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert]"
+      - "3:1 [save]"
+      - "3:1 [alert] &f%player% &3Invalid Protocol"
+      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
