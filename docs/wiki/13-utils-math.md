@@ -159,7 +159,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 > `util/bukkit/*`（`Injector`、`CompatibleChannelInjector`、`ForkedSpigotPacketEventsAPI`）
 > 曾是自研的 Netty 通道注入层，用于在分叉服务端上替换 PacketEvents 的注入器。
 > 现已统一由 PacketEvents 自身的 `SpigotPacketEventsBuilder` 完成注入，这三个类全仓无引用，
-> 属于死代码，已在 26.12.1 之后删除。需要自定义注入时请参考
+> 属于死代码，已在 26.12.2 中删除。需要自定义注入时请参考
 > [`functionality/PacketEventsManager`](../../src/main/java/cn/aetheris/yuki/functionality/PacketEventsManager.java)。
 
 `BukkitPlatform.checkJavaVersion()` 在启动早期强制要求 Java 17+，不满足则拒绝加载。
