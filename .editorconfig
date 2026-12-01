@@ -1,0 +1,31 @@
+# https://editorconfig.org
+# 与 .gitattributes 保持一致：仓库内统一 LF 行尾，避免跨平台产生整文件 diff。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json}]
+indent_size = 2
+
+[*.md]
+# 文档里的行尾空格是有意义的（Markdown 硬换行），不要裁剪
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.{jar,zip,png,jpg,jpeg,gif,ico,dll,so,dylib,nbt}]
+# 二进制文件不参与文本规则
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[Makefile]
+indent_style = tab
