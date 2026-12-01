@@ -9,7 +9,7 @@ group = "cn.aetheris.yuki"
 version = "26.8.1"
 description = "An AntiCheat Plugin | Powered By Aetheris"
 
-var devBuild = true
+var devBuild = false
 
 if (devBuild) {
     println("WARNING: Using dev build, don't leak it")
