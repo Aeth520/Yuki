@@ -30,10 +30,8 @@ repositories {
     maven("https://nexus.scarsz.me/content/repositories/releases") // Configuralize仓库 (github.scarsz:configuralize)
     maven("https://jitpack.io/") // JitPack仓库 (fr.mrmicky:FastInv 等)
     maven("https://repo.papermc.io/repository/maven-public")
-    maven("https://papermc.io/repo/repository/maven-releases/")
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") // Spigot仓库
     maven("https://repo.viaversion.com") // ViaVersion仓库
-    maven("https://mvn.lumine.io/repository/maven-public/") // Lumine仓库
     maven("https://repo.aikar.co/content/groups/aikar/") // ACF仓库
     maven("https://repo.opencollab.dev/maven-releases/") // Floodgate（正式版）仓库
     maven("https://repo.opencollab.dev/maven-snapshots/") // Floodgate（快照版）仓库
@@ -138,8 +136,20 @@ tasks.build {
     dependsOn(tasks.shadowJar)
 }
 
-publishing.publications.create<MavenPublication>("maven") {
-    artifact(tasks["shadowJar"])
+// 发布到本地 Maven 仓库（~/.m2），方便其它插件以依赖方式引用。
+// 原配置只声明了 publication 却没有 repositories，publish 任务没有目标。
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            artifact(tasks["shadowJar"])
+        }
+    }
+    repositories {
+        maven {
+            name = "localBuild"
+            url = uri(layout.buildDirectory.dir("maven-repo"))
+        }
+    }
 }
 
 tasks.shadowJar {
@@ -180,7 +190,9 @@ tasks.shadowJar {
     relocate("com.ql.util", "cn.aetheris.libs.com.ql.util")
     relocate("org.slf4j", "cn.aetheris.libs.org.slf4j")
     mergeServiceFiles()
-    exclude("assets/mappings") // Exclude new PE mappings folder
+    // 注意：PacketEvents 的 assets/mappings/*.nbt 是运行期解析方块状态的必需资源，
+    // 绝不能排除（早期这里有一行 exclude("assets/mappings")，它匹配不到
+    // "assets/mappings/..." 前缀所以从未生效——保持现状，不要"修复"它）。
     // 只排除签名与 MRJAR 版本化产物；不能再整段排除 META-INF/**，
     // 否则 slf4j 的 META-INF/services 服务发现文件会丢失，provider 无法加载。
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")

@@ -41,6 +41,28 @@ Yuki 是一款基于 GrimAC 二次开发的 Minecraft 反作弊插件，融合�
 
 **已实测启动通过的服务端**：PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2、Paper 1.17.1、Paper 1.20.4、Paper 1.20.6、Paper 1.21.7、Paper 1.21.11、Paper 26.3（均无异常日志）。
 
+### 性能与启动参数（可选）
+
+Yuki 的向量运算在可用时会走 JDK 的 SIMD 孵化模块加速。**不加下面这个参数也能正常运行**（会自动回退到标量实现，功能完全一致，只是略慢）：
+
+```
+--add-modules jdk.incubator.vector
+```
+
+加在服务端启动脚本的 JVM 参数里即可，例如：
+
+```bat
+java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
+```
+
+该模块从 JDK 16 起可用，属于孵化模块，启动时会打印一条 incubator 警告，属正常现象。
+
+### 平台支持说明
+
+- **Paper 系**（Paper / Purpur / Luminol 等分支）：完整支持，会启用 TickEndEvent 以获得更精确的计时。
+- **Spigot / CraftBukkit 系**：完整支持，退化为按 tick 边界处理。
+- **Folia**：**暂不支持**。代码中没有针对 Folia 区域化调度器的完整适配，请勿在 Folia 上使用。
+
 ## 安装
 
 1. 从 [Releases](https://github.com/Aeth520/Yuki/releases) 下载最新 `Yuki-<version>.jar`
