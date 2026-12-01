@@ -144,14 +144,18 @@ flowchart TD
 
 ## 7. 流体与方块效果
 
-| 包/类 | 作用 |
-|-------|------|
-| `predictionengine.fluid.EntityFluidInteractionFactory` | 按实体类型选择流体交互 |
-| `DefaultEntityFluidInteraction` / `StriderEntityFluidInteraction` | 普通实体 / 炽足兽（岩浆行走） |
-| `predictionengine.blockeffects.BlockEffectsFactory` | 按版本选择方块效果解析器 |
-| `DefaultBlockEffectsResolver` / `BlockEffectsResolverV1_21_6` | 方块效果（甜浆果、蛛网、气泡柱、粉雪等） |
-| `CompensatedGeysers` | 喷泉/气泡柱效果 |
-| `blockeffects.CompensatedGeysers` 与 `block/physics/*`（在 `protocol.nms` 侧） | 具体物理参数 |
+> 早期版本这里曾有 `predictionengine.fluid.*`（`EntityFluidInteraction` 系列）与
+> `predictionengine.blockeffects.*`（`BlockEffectsResolver` 系列）两套抽象，但它们从未被接入
+> 预测主流程，属于死代码，已在 26.12.1 之后删除。**当前的真实实现是内联的**：
+
+| 位置 | 作用 |
+|------|------|
+| [`PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing`](../../src/main/java/cn/aetheris/yuki/predictionengine/PlayerBaseTick.java) | 水中/岩浆状态与流体推动（`>= V_1_13` 走 Modern，否则 Legacy） |
+| [`Collisions.onInsideBlock`](../../src/main/java/cn/aetheris/yuki/protocol/nms/Collisions.java) | 方块内效果内联实现：蛛网、甜浆果、粉雪、灵魂沙、岩浆、气泡柱、蜂蜜块等 |
+| `block/physics/*`（在 `protocol.nms` 侧） | 具体物理参数 |
+
+如果需要按版本区分方块效果（例如对齐 Grim 的 `BlockEffectsResolverV1_21_10` 分段上限），
+应当在 `Collisions.onInsideBlock` / `applyEffectsFromBlocks` 内做版本分档，而不是恢复上述已删除的包。
 
 ## 8. 回退系统：`SetbackTeleportUtil`
 
