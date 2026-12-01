@@ -3,7 +3,7 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
-## [Unreleased]
+## [26.12.2] - 2026-12-01
 
 ### 变更
 - 仓库整理：新增 GitHub Actions CI（JDK 17 编译 + shadowJar + 产物校验与上传）、`.editorconfig`、

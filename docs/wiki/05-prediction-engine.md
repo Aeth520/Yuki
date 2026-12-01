@@ -146,7 +146,7 @@ flowchart TD
 
 > 早期版本这里曾有 `predictionengine.fluid.*`（`EntityFluidInteraction` 系列）与
 > `predictionengine.blockeffects.*`（`BlockEffectsResolver` 系列）两套抽象，但它们从未被接入
-> 预测主流程，属于死代码，已在 26.12.1 之后删除。**当前的真实实现是内联的**：
+> 预测主流程，属于死代码，已在 26.12.2 中删除。**当前的真实实现是内联的**：
 
 | 位置 | 作用 |
 |------|------|
