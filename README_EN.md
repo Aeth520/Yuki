@@ -41,6 +41,28 @@ Yuki is a Minecraft anti-cheat plugin built on top of GrimAC, incorporating dete
 
 **Verified to start without errors**: PandaSpigot 1.8.8, Spigot 1.9.4, Paper 1.12.2, Paper 1.17.1, Paper 1.20.4, Paper 1.20.6, Paper 1.21.7, Paper 1.21.11, Paper 26.3.
 
+### Performance and JVM flags (optional)
+
+Yuki uses JDK's SIMD incubator module for vector math when it is available. **It runs fine without the flag below** (it falls back to a scalar implementation — identical behaviour, just slightly slower):
+
+```
+--add-modules jdk.incubator.vector
+```
+
+Add it to the JVM arguments of your start script, for example:
+
+```bat
+java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
+```
+
+The module is available since JDK 16 and is an incubator module, so you will see an incubator warning at startup — that is expected.
+
+### Platform support
+
+- **Paper family** (Paper / Purpur / Luminol and forks): fully supported; TickEndEvent is used for more precise timing.
+- **Spigot / CraftBukkit family**: fully supported, falling back to tick-boundary handling.
+- **Folia**: **not supported**. The code has no complete adaptation to Folia's regionised scheduler; do not use it on Folia.
+
 ## Installation
 
 1. Download the latest `Yuki-<version>.jar` from [Releases](https://github.com/Aeth520/Yuki/releases)
