@@ -5,7 +5,6 @@ import cn.aetheris.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.data.util.Pair;
 import cn.aetheris.yuki.data.player.RotationData;
-import cn.aetheris.yuki.math.MathUtil;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -151,7 +150,9 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             }
 
             player.sendTransaction();
-            player.pendingRotations.add(new RotationData(packet.getYaw(), MathUtil.clamp(packet.getPitch() % 360F, -90F, 90F), player.getLastTransactionSent()));
+            // 按客户端版本归一化 pitch：1.21.9 起服务端先 clamp 再 setXRot，不能再对 pitch 取余。
+            player.pendingRotations.add(RotationData.fromServer(player.getClientVersion(), packet.getYaw(),
+                    packet.getPitch(), packet.isRelativePitch(), player.getLastTransactionSent()));
             event.getTasksAfterSend().add(player::sendTransaction);
         }
 

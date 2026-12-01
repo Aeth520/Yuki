@@ -551,20 +551,34 @@ public final class Collisions {
 
     
     public static void applyEffectsFromBlocks(PlayerData player) {
+        // 1.21.10+ 起，Mojang 把「方块内效果」的遍历改成了分段 + 上限模型（BlockCollisions.axisStepOrder +
+        // 16 次分段预算，用尽后只对终点再做一次检查）。服务端据此不会因为单 tick 位移过大而遍历无限方块，
+        // 客户端也同样不会；如果反作弊这边无上限地遍历，极端移动包会让 checkInsideBlocks 的方块数失控，
+        // 既拖慢主线程，也让「客户端实际只检查了 16 段」的语义对不上，产生误判。
+        // 旧版本（<= 1.21.8）没有这个上限，保持原来的全量遍历以免改变既有判定行为。
+        final boolean capped = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_9);
+
         for (PlayerData.Movement movement : player.finalMovementsThisTick) {
             Vector3d from = movement.from();
             Vector3d to = movement.to().subtract(movement.from());
+            int iterationCount = 16;
+
             if (movement.axisIndependant() && to.lengthSquared() > 0.0) {
                 for (Axis axis : Collisions.axisStepOrder(to)) {
                     double value = axis.choose(to.getX(), to.getY(), to.getZ());
                     if (value != 0.0) {
                         Vector3d vector = Collisions.relative(from, axis.getPositive(), value);
-                        Collisions.checkInsideBlocks(player, from, vector);
+                        iterationCount -= Collisions.checkInsideBlocks(player, from, vector, capped ? iterationCount : Integer.MAX_VALUE);
                         from = vector;
                     }
                 }
             } else {
-                Collisions.checkInsideBlocks(player, movement.from(), movement.to());
+                iterationCount -= Collisions.checkInsideBlocks(player, movement.from(), movement.to(), capped ? 16 : Integer.MAX_VALUE);
+            }
+
+            if (capped && iterationCount <= 0) {
+                // 预算用尽：与客户端一致，只对终点位置补做一次检查
+                Collisions.checkInsideBlocks(player, movement.to(), movement.to(), 1);
             }
         }
 
@@ -572,10 +586,24 @@ public final class Collisions {
     }
 
     public static void checkInsideBlocks(PlayerData player, Vector3d from, Vector3d to) {
+        Collisions.checkInsideBlocks(player, from, to, Integer.MAX_VALUE);
+    }
+
+    /**
+     * @param limit 本次最多检查多少个方块；{@link Integer#MAX_VALUE} 表示不限制（1.21.8 及更早的行为）。
+     * @return 实际检查的方块数量（含被跳过空气格），供调用方扣减分段预算。
+     */
+    public static int checkInsideBlocks(PlayerData player, Vector3d from, Vector3d to, int limit) {
         SimpleCollisionBox boundingBox = (player.getClientVersion() == ClientVersion.V_1_21_2 ?
                 player.boundingBox.copy() : GetBoundingBox.getCollisionBoxForPlayer(player, to.x, to.y, to.z)).expand(-1.0E-5F);
 
+        int checked = 0;
         for (Vector3i blockPos : Collisions.boxTraverseBlocks(player, from, to, boundingBox)) {
+            if (checked >= limit) {
+                break;
+            }
+            checked++;
+
             WrappedBlockState blockState = player.compensatedWorld.getBlock(blockPos);
             StateType blockType = blockState.getType();
 
@@ -587,6 +615,8 @@ public final class Collisions {
                 Collisions.onInsideBlock(player, blockType, blockState, blockPos.x, blockPos.y, blockPos.z);
             }
         }
+
+        return checked;
     }
 
     public static Optional<Vector3d> clip(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Vector3d start, Vector3d end) {
