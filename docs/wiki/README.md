@@ -2,7 +2,7 @@
 
 Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，架构血统来自 **GrimAC**，同时融合了 Matrix、Vulcan、Medusa、Karhu、Hawk、Raven、Intave 的检测思路。插件以「数据包驱动的世界镜像 + 客户端移动预测引擎 + 注解式检查注册」为核心，覆盖移动、战斗、玩家行为、搭建/破坏、杂项等 260+ 个检查实现类。
 
-> 本 Wiki 基于仓库当前源码（`version = 26.12.3`）静态分析生成，只描述代码中真实存在的结构。
+> 本 Wiki 基于仓库当前源码（`version = 26.12.4`）静态分析生成，只描述代码中真实存在的结构。
 
 ---
 
@@ -11,7 +11,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，架构血�
 | 维度 | 事实 |
 |------|------|
 | 插件主类 | `cn.aetheris.yuki.Yuki`（`plugin.yml` 中 `main`） |
-| 插件名 / 版本 | `Yuki` / `26.12.3`（`build.gradle.kts` 的 `version`） |
+| 插件名 / 版本 | `Yuki` / `26.12.4`（`build.gradle.kts` 的 `version`） |
 | `api-version` | `1.13`（跨版本兼容写法，勿改） |
 | 加载阶段 | `load: POSTWORLD` |
 | 构建工具 | Gradle（Kotlin DSL）+ Shadow + Lombok + Manifold |
@@ -19,7 +19,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，架构血�
 | 运行要求 | Java 17+（`BukkitPlatform.checkJavaVersion()` 硬性校验） |
 | 数据包框架 | PacketEvents 2.14.0（内置并 shadow 打包，支持 1.8.8 ~ 26.3） |
 | 源码规模 | `src/main/java` 下 **752** 个 `.java` 文件 |
-| 检查实现规模 | `check/impl` 下 **265** 个类（combat 80 / player 146 / movement 27 / misc 11 / bedrock 1） |
+| 检查实现规模 | `check/impl` 下 **267** 个类（combat 80 / player 146 / movement 29 / misc 11 / bedrock 1） |
 | 版本支持 | README 与代码门控均为 1.8–最新（ViaVersion/ViaBackwards/Geyser 混合流量）；已实测启动 1.8.8 / 1.9.4 / 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 / 1.21.11 / 26.3 |
 | 单元测试 | 无，编译通过即视为构建验证 |
 
@@ -54,8 +54,8 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，架构血�
 .\gradlew.bat build -x test --console=plain -q
 
 # 产物
-# build/libs/Yuki-26.12.3.jar        （可部署的 shadowJar）
-# build/libs/Yuki-26.12.3-plain.jar  （未重定位的普通 jar）
+# build/libs/Yuki-26.12.4.jar        （可部署的 shadowJar）
+# build/libs/Yuki-26.12.4-plain.jar  （未重定位的普通 jar）
 ```
 
 打包额外数据库驱动：

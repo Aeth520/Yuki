@@ -193,10 +193,10 @@ public final class CheckManager {
     public void onPacketReceive(final PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
         packetChecks.forEachValue(consumer);
-        preViaPacketChecks.forEachValue(consumer);
         postPredictionCheck.forEachValue(consumer);
-        preViaPostPredictionChecks.forEachValue(consumer);
         blockPlaceCheck.forEachValue(consumer);
+        // pre-via 桶由 onPreViaPacketReceive 单独派发；此处不再重复，
+        // 否则 SpamA / BadPacketsJ,K,N,Q,I 每包会被调用两次，buffer 翻倍。
     }
 
     public void onPreViaPacketReceive(final PacketReceiveEvent packet) {

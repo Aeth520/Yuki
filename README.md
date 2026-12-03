@@ -117,7 +117,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 - **Elytra**（鞘翅）：A-K，检测飞行作弊
 - **GroundSpoof**（地面欺骗）：A-C
 - **NoSlow**（无减速）：A-G
-- **Sprint**（疾跑）：A
+- **Sprint**（疾跑）：A-C（水中 / 撞墙 / 滑翔）
 - **Vehicle**（载具）：Fly A-B、NoSaddle A-B
 - **MovementValidation**（移动验证）
 
