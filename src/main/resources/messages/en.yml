@@ -243,7 +243,6 @@ commands:
       &b✦ Version: &f%version%
       &b✦ Server Name: &f%server%
       &b✦ Server Version: &f%server_version%
-      &b✦ Is Folia: &f%folia%
       &b✦ Advanced API Support: &f%support_adventure%
       &b✦ Using VIA: &f%via%
       &b✦ Memory Usage: &f%memory%

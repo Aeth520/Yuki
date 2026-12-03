@@ -59,9 +59,10 @@ The module is available since JDK 16 and is an incubator module, so you will see
 
 ### Platform support
 
-- **Paper family** (Paper / Purpur / Luminol and forks): fully supported; TickEndEvent is used for more precise timing.
+- **Paper family** (Paper / Purpur and forks): fully supported; TickEndEvent is used for more precise timing.
 - **Spigot / CraftBukkit family**: fully supported, falling back to tick-boundary handling.
-- **Folia**: **not supported**. The code has no complete adaptation to Folia's regionised scheduler; do not use it on Folia.
+
+This plugin is built on the single-main-thread Bukkit scheduling model; do not run it on servers that use regionised multi-threaded scheduling.
 
 ## Installation
 

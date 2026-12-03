@@ -59,9 +59,10 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 
 ### 平台支持说明
 
-- **Paper 系**（Paper / Purpur / Luminol 等分支）：完整支持，会启用 TickEndEvent 以获得更精确的计时。
+- **Paper 系**（Paper / Purpur 等分支）：完整支持，会启用 TickEndEvent 以获得更精确的计时。
 - **Spigot / CraftBukkit 系**：完整支持，退化为按 tick 边界处理。
-- **Folia**：**暂不支持**。代码中没有针对 Folia 区域化调度器的完整适配，请勿在 Folia 上使用。
+
+本插件基于单一主线程的 Bukkit 调度模型实现，请勿在采用区域化多线程调度的服务端上运行。
 
 ## 安装
 

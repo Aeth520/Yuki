@@ -384,9 +384,6 @@ discord:
 
 ##############################################
 hooks:
-  # Luminol (Folia) TPS support: Whether to enable TPS support provided by the Luminol plugin.
-  # Default: false
-  luminol: false
   # MythicMobs plugin support: Whether to enable integration with the MythicMobs plugin.
   # This requires a restart of the anticheat to take effect
   # Default: false
