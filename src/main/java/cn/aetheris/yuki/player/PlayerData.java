@@ -89,7 +89,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -1140,13 +1139,12 @@ public class PlayerData implements PlayerAPI {
         return exemptProcessor.isExempt(ExemptType.NFPGAY) ? !TimeUtils.elapsed(artemisLastDelayedFlyingPacket, 250L) && !moving : !TimeUtils.elapsed(artemisLastDelayedFlyingPacket, 250L);
     }
 
-    @SneakyThrows
     @Override
     public double getTPS() {
         if (bukkitPlayer == null) {
             return 0;
         }
-        return PaperUtils.getTPS(bukkitPlayer.getLocation(), false).get();
+        return PaperUtils.getTPS();
     }
 
     @Override

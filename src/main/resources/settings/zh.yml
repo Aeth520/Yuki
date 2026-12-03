@@ -381,9 +381,6 @@ discord:
 
 ##############################################
 hooks:
-  # Luminol (Folia) TPS 支持：是否启用 Luminol 插件提供的 TPS 支持。
-  # 默认值: false
-  luminol: false
   # MythicMobs 插件支持：是否启用 MythicMobs 插件的集成。
   # 此项需要重启反作弊才生效
   # 默认值: false
