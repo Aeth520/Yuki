@@ -29,7 +29,6 @@ public final class Info extends AbstractCommand {
                 .replace("%server%", PluginLoader.INSTANCE.getExternalAPI().getServerName())
                 .replace("%packetevents%", PacketEvents.getAPI().getVersion().toString())
                 .replace("%memory%", getMemoryUsage())
-                .replace("%folia%", "false")
                 .replace("%support_adventure%", PaperUtils.isNativeSupportAdventureApi() + "")
                 .replace("%via%", HookInit.getViaPluginHook().isEnabled() + "")
                 .replace("%server_version%", Yuki.getInstance().getPacketEventsManager().getServerVersion().name())

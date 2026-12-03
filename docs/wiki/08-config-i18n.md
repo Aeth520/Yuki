@@ -81,7 +81,6 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 | `highPingKick` / `highPingThreshold` / `highPingDuration` | `function.transaction.kick-high-ping.*` | 高延迟踢出 |
 | `hookMythicMobs` | `hooks.mythicmobs` | |
 | `hookGeyser*` | `hooks.geyser.*` | `enable/brand/api/uuid/bungee` |
-| `hookFoliaTPS` | `hooks.luminol` | |
 | `hookMyPet` / `hook7yPay` / `hookWorldGuard` | `hooks.mypet` / `hooks.7-pay` / `hooks.world-guard` | |
 | `mitigate*` | `mitigates.*` | 缓解策略（攻击、无减速、无效破坏、位置、鞘翅、三叉戟、击退、视觉、自动图腾、背包） |
 
@@ -96,7 +95,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 | `sync` | `enable`、`movement.*`、`vehicles.*` |
 | `function` | `transaction.*`、`lag-track.*`、`command-blocker.*`、`config-refresh.*`、`command-punish.*`、`placeholder.*`、`kick-broadcast`、`fix-duplicate-command-punish`、`ignore-elytra`、`knock-back.*`、`freeze.*`、`experimental`、`develop.*`、`limit.*` |
 | `discord` | `enabled`、`webhook-url`、`username`、`avatar-url` |
-| `hooks` | `luminol`、`mythicmobs`、`7-pay`、`world-guard`、`geyser.*` |
+| `hooks` | `mythicmobs`、`7-pay`、`world-guard`、`geyser.*` |
 | `mitigates` | 各类缓解开关 |
 | `features` | `checks.*`、`performance.monitor`、`discord.webhook`、`dump.diagnostic` |
 

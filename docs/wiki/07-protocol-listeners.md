@@ -181,7 +181,7 @@ onPacketReceive(event)
 | `PlayerChatListener` | 同步聊天（旧版本） |
 | `PlayerConsumeListener` | 消耗物品（吃/喝） |
 | `PluginDisableListener` | 其他插件卸载时清理 hook |
-| `ServerFreezeListener` | 服务器冻结（Folia/Paper） |
+| `ServerFreezeListener` | 服务器冻结（Paper） |
 
 版本门控：
 
@@ -245,6 +245,6 @@ Netty I/O 线程
 由此产生的硬约束（与 [AGENT.md](../../AGENT.md) 一致）：
 
 - 检查逻辑运行在 Netty 线程，**禁止直接调用 Bukkit API**（除少数线程安全方法）。
-- 需要主线程操作时使用调度器（`Bukkit.getScheduler().runTask(...)`），Folia 环境需使用平台抽象。
+- 需要主线程操作时使用调度器（`Bukkit.getScheduler().runTask(...)`）。
 - 事件默认异步（`YukiCancellableEvent.super(true)`），事件处理器不得假设主线程。
 - 发包顺序与 transaction 对应关系是预测正确性的前提，前置监听器必须在 `LOWEST` 优先级完成状态修正。

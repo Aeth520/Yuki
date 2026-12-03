@@ -3,6 +3,23 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [26.12.3] - 2026-12-03
+
+### 变更
+- **移除全部 Folia 支持残留**。项目从未真正适配 Folia 的区域化调度器（`folia-supported`
+  未声明、调度仍走单一主线程的 Bukkit 调度器），保留的半成品只会让人误以为可用。
+  - 删除 `PaperUtils.getTPS(Location, boolean isFolia)` 的 Folia 分支（含 `getRegionTPS`
+    反射与 `runTask` 包装），改为单一的 `PaperUtils.getTPS()`，内部走
+    `SpigotReflectionUtil.getTPS()`，Paper 与 Spigot 通用。
+  - 删除 `ConfigManager.hookFoliaTPS` 字段与 `hooks.luminol` 配置读取（该字段此前无任何读取点，
+    属死配置）；同步删除 `settings/zh.yml`、`settings/en.yml` 中的 `hooks.luminol` 项。
+  - 删除 `/yuki info` 的 `%folia%` 占位符与 `messages/{zh,en}.yml` 中对应的
+    `是否是Folia` / `Is Folia` 行（该值此前硬编码为 `false`）。
+  - 服务端类型检测日志不再列出 Luminol。
+- 文档同步：README / README_EN 平台支持说明改为「Paper 系 / Spigot 系完整支持」并注明
+  「请勿在采用区域化多线程调度的服务端上运行」；`docs/wiki` 中 `hookFoliaTPS`、
+  `hooks.luminol`、`ServerFreezeListener`、`folia-*.jar` 等相关描述一并清理。
+
 ## [26.12.2] - 2026-12-01
 
 ### 变更
@@ -21,7 +38,7 @@
 
 ### 文档
 - README / README_EN 补充 SIMD 启动参数（`--add-modules jdk.incubator.vector`，不加也可运行）
-  与平台支持说明（Paper 系 / Spigot 系完整支持，**Folia 不支持**）。
+  与平台支持说明（Paper 系 / Spigot 系完整支持）。
 
 ## [26.12.1] - 2026-12-01
 

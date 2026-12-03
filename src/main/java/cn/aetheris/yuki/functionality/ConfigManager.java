@@ -41,7 +41,7 @@ public final class ConfigManager {
             mitigateVisualMetaData, mitigateAutoTotem, mitigateInventory;
 
     private boolean hookMythicMobs, hookGeyser, hookGeyserBrand, hookGeyserAPI, hookGeyserUUID,
-            hookGeyserBungee, hookFoliaTPS, hookMyPet, hook7yPay, hookWorldGuard;
+            hookGeyserBungee, hookMyPet, hook7yPay, hookWorldGuard;
 
     public ConfigManager() {
         settingsFile = new File(Yuki.getInstance().getDataFolder(), "settings.yml");
@@ -134,7 +134,6 @@ public final class ConfigManager {
         hookGeyserUUID = config.getBooleanElse("hooks.geyser.uuid", false);
         hookGeyserBungee = config.getBooleanElse("hooks.geyser.bungee", false);
         hookGeyser = config.getBooleanElse("hooks.geyser.enable", false);
-        hookFoliaTPS = config.getBooleanElse("hooks.luminol", false);
         hookMyPet = config.getBooleanElse("hooks.mypet", false);
         hook7yPay = config.getBooleanElse("hooks.7-pay", false);
         hookWorldGuard = config.getBooleanElse("hooks.world-guard", false);

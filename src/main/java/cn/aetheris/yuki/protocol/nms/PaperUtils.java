@@ -4,7 +4,6 @@ import cn.aetheris.yuki.Yuki;
 import cn.aetheris.yuki.util.message.LogUtils;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -14,13 +13,9 @@ import org.bukkit.event.Listener;
 
 import java.lang.reflect.Method;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class PaperUtils {
 
-    private static final AtomicReference<Double> tpsResult = new AtomicReference<>(null);
-    private static final long lastRefreshTime = 0;
-    private static volatile double cachedTps = 20.0;
     public static boolean PAPER;
     public static boolean TICK_END_EVENT;
     private static Boolean nativeSupportAdventureApi;
@@ -28,7 +23,7 @@ public final class PaperUtils {
     public static void register() {
         PAPER = detectPaper();
         TICK_END_EVENT = ReflectionUtils.hasClass("com.destroystokyo.paper.event.server.ServerTickEndEvent");
-        LogUtils.consolePrefixed("&7服务端类型检测：&e" + (PAPER ? "Paper 系（含 Paper/Purpur/Luminol 等分支）" : "Spigot/CraftBukkit 系")
+        LogUtils.consolePrefixed("&7服务端类型检测：&e" + (PAPER ? "Paper 系（含 Paper/Purpur 等分支）" : "Spigot/CraftBukkit 系")
                 + "&7，TickEndEvent：&e" + (TICK_END_EVENT ? "可用" : "不可用"));
     }
 
@@ -53,34 +48,6 @@ public final class PaperUtils {
                 || ReflectionUtils.hasClass("io.papermc.paper.configuration.Configuration")
                 || ReflectionUtils.hasClass("io.papermc.paper.configuration.ServerConfiguration");
     }
-
-    private static void refreshTps() {
-        double[] tps = rawTps();
-        if (tps != null && tps.length > 0) {
-            cachedTps = tps[0];
-        }
-    }
-
-    /**
-     * 反射读取 {@code Bukkit.getTPS()}。
-     * <p>
-     * 该方法只有 Paper 系才有，直接调用会让插件在 Spigot/CraftBukkit 上抛
-     * {@code NoSuchMethodError}，因此统一走反射。
-     */
-    private static double[] rawTps() {
-        try {
-            Method method = org.bukkit.Bukkit.class.getMethod("getTPS");
-            Object value = method.invoke(null);
-            return value instanceof double[] ? (double[]) value : null;
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    public static double getCachedTps() {
-        return cachedTps;
-    }
-
 
     @SuppressWarnings("unchecked")
     public static boolean registerTickEndEvent(Listener listener, Runnable runnable) {
@@ -154,32 +121,14 @@ public final class PaperUtils {
         return nativeSupportAdventureApi;
     }
 
-    public static CompletableFuture<Double> getTPS(Location loc, boolean isFolia) {
-        CompletableFuture<Double> future = new CompletableFuture<>();
-
-        if (isFolia) {
-            Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-                try {
-                    Method getTPSMethod = Bukkit.getServer().getClass().getMethod(
-                            Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_21_1)
-                                    ? "getRegionTPS" : "getTPS", Location.class);
-
-                    double[] tps = (double[]) getTPSMethod.invoke(Bukkit.getServer(), loc);
-
-                    if (tps != null && tps.length > 0) {
-                        future.complete(tps[0]);
-                    }
-                } catch (Exception ignored) {
-                    double[] bukkitTps = rawTps();
-                    if (bukkitTps != null && bukkitTps.length > 0) future.complete(bukkitTps[0]);
-                }
-            });
-        } else {
-            double tps = SpigotReflectionUtil.getTPS();
-            future.complete(tps);
-        }
-
-        return future;
+    /**
+     * 读取当前服务端 TPS。
+     * <p>
+     * 走 PacketEvents 的 {@link SpigotReflectionUtil#getTPS()}，同时兼容
+     * Paper 与 Spigot/CraftBukkit，无需区分服务端类型。
+     */
+    public static double getTPS() {
+        return SpigotReflectionUtil.getTPS();
     }
 
 }

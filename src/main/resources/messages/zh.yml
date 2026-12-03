@@ -227,7 +227,6 @@ commands:
       &b✦ 版本: &f%version%
       &b✦ 服务器名: &f%server%
       &b✦ 服务器版本: &f%server_version%
-      &b✦ 是否是Folia: &f%folia%
       &b✦ 是否支持高级API: &f%support_adventure%
       &b✦ 是否使用via &f%via%
       &b✦ 内存使用: &f%memory%

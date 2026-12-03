@@ -3,7 +3,7 @@ package cn.aetheris.yuki.platform;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Abstraction over the hosting platform (Bukkit, Folia, Velocity, ...).
+ * Abstraction over the hosting platform (Bukkit / Spigot / Paper family).
  * <p>
  * Keeps platform-specific lifecycle, logging and player management
  * out of the core plugin classes so the engine can be ported to other
