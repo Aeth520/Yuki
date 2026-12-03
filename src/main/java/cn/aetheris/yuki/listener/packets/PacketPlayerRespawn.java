@@ -72,10 +72,13 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
 
             player.sendTransaction();
 
-            if (health.getFood() == 20) { 
-                player.latencyUtils.addRealTimeTask(player.lastTransactionReceived.get(), () -> player.food = 20);
-            } else { 
-                player.latencyUtils.addRealTimeTask(player.lastTransactionReceived.get() + 1, () -> player.food = health.getFood());
+            // 食物值必须绑定在本次发出的 transaction 上（lastTransactionSent），
+            // 而不是上一个已收到的（lastTransactionReceived），否则高延迟玩家会在
+            // 饥饿值下降时被 SprintA 误判为"饥饿却仍在冲刺"。
+            if (health.getFood() == 20) {
+                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.food = 20);
+            } else {
+                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.food = health.getFood());
             }
 
             if (health.getHealth() <= 0) {

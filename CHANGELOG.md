@@ -3,6 +3,31 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [26.12.4] - 2026-12-03
+
+### 新增
+- **SprintB (Wall)**：撞墙时仍在冲刺。判定 `wasHardHorizontalCollision && !startedSprintingThisTick
+  && !isNearGlitchyBlock && !inVehicle() && !lastVehicleSwitch.hasOccurredSince(0)
+  && (!wasTouchingWater || clientVersion < 1.13) && wasLastPredictionCompleteChecked`，
+  冲刺则 setback，否则 reward。移植自 GrimAC `SprintE`。
+- **SprintC (Gliding)**：滑翔时仍在冲刺。仅 1.21.4+ 生效（该版本起客户端才会在滑翔时保留
+  冲刺状态），`wasGliding && isGliding` 时冲刺即 flag。移植自 GrimAC `SprintF`。
+- `checks/` 与 `punishments/` 增加 `SprintB`、`SprintC` 两个 punish group（`SprintA` 此前
+  未在 `punishments.yml` 中登记，实际从未启用，本次一并补上）。
+
+### 修复
+- **高延迟下 SprintA 误判**：`PacketPlayerRespawn` 把进食后的 `food` 值挂在
+  `lastTransactionReceived` 上，应挂在 `lastTransactionSent` 上（移植 GrimAC `4ba5f53d9b`）。
+  否则玩家饥饿值下降时，真实时间线与事务线错位，SprintA 会把正常行为判成异常。
+- **回弹击退导致的 Post 误判**：`MovementCheckRunner` 在判定是否重置 0.03 不确定性时，
+  未排除「插件自己下发的 setback 击退」。新增 `VectorData.isSetbackKb(PlayerData)`
+  （1.9–1.21.1 生效），命中时不重置，避免回弹落地前一 tick 误触发 Post
+  （移植 GrimAC `7af5d67962`）。
+- **pre-via 检查被重复派发**：`CheckManager.onPacketReceive` 同时派发了 `preViaPacketChecks`
+  与 `preViaPostPredictionChecks`，而 `onPreViaPacketReceive` 已经派发过同一批检查。
+  结果是 `SpamA`、`BadPacketsJ/K/N/Q/I` 每个数据包会被调用两次，`buffer` 翻倍、误判概率上升。
+  现从 `onPacketReceive` 中移除这两个桶（pre-via 阶段由独立监听器负责）。
+
 ## [26.12.3] - 2026-12-03
 
 ### 变更
