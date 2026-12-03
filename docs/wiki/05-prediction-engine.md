@@ -49,6 +49,10 @@ flowchart TD
 - **边缘卡角（edge stuck）**：沿 NE/NW/SE/SW 四方向做 `maybeBackOffFromEdge`，把卡角方向写入 `uncertaintyHandler.lastStuck*`，避免把服务端碰撞修正误判为作弊。
 - **0.03 容差**：1.13+ 客户端存在 0.03 微小位移，预测会加入专门候选速度并调整包围盒。
 - **偏移与回退**：预测完成后比较实际位移，超过阈值时由具体检查 `flag`，必要时 `SetbackTeleportUtil` 回退。
+- **0.03 不确定性的重置条件**（26.12.4 起）：`player.skippedTickInActualMovement || !wasChecked`
+  之外，新增排除「本 tick 的预测击退其实是插件自己下发的 setback 回弹」
+  （`player.couldSkipTick && predictedVelocity.isKnockback() && !predictedVelocity.isSetbackKb(player)`）。
+  否则 1.9–1.21.1 的玩家在击退落地前一 tick 往回走时会被 Post 误判。
 
 ## 3. 预测管线（`predictionengine.predictions`）
 

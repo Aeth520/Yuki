@@ -25,6 +25,8 @@ import cn.aetheris.yuki.check.impl.movement.groundspoof.*;
 import cn.aetheris.yuki.check.impl.movement.noslow.*;
 import cn.aetheris.yuki.check.impl.movement.movementvalidation.MovementValidation;
 import cn.aetheris.yuki.check.impl.movement.sprint.SprintA;
+import cn.aetheris.yuki.check.impl.movement.sprint.SprintB;
+import cn.aetheris.yuki.check.impl.movement.sprint.SprintC;
 import cn.aetheris.yuki.check.impl.movement.vehicle.fly.*;
 import cn.aetheris.yuki.check.impl.movement.vehicle.nosaddle.*;
 import cn.aetheris.yuki.check.impl.player.airplace.AirPlaceA;
@@ -205,7 +207,7 @@ public final class CheckRegistry {
         PostCheck.class,
         GroundSpoofB.class, GroundSpoofC.class,
         MovementValidation.class,
-        SprintA.class,
+        SprintA.class, SprintB.class, SprintC.class,
         NoSlowA.class,
         GhostBlockDetector.class,
         PredictionDebugHandler.class,

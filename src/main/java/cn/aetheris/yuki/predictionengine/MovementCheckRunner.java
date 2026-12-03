@@ -546,7 +546,12 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         if (player.getSetbackTeleportUtil().blockOffsets) this.offset = 0;
 
-        if (player.skippedTickInActualMovement || !this.wasChecked)
+        // 若本 tick 的击退是插件自己下发的回弹，客户端在收到之前可能已经按原速度移动过，
+        // 此时不应保留 0.03 的不确定性，否则 1.9-1.21.1 会在回弹落地前一 tick 误触发 Post。
+        final boolean hiddenBeforeKnockback = this.wasChecked && player.couldSkipTick
+                && player.predictedVelocity.isKnockback() && !player.predictedVelocity.isSetbackKb(player);
+
+        if (player.skippedTickInActualMovement || !this.wasChecked || hiddenBeforeKnockback)
             player.uncertaintyHandler.lastPointThree.reset();
 
         player.checkManager.onPredictionFinish(new PredictionComplete(this.offset, update, this.wasChecked));

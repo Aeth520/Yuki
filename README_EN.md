@@ -117,7 +117,7 @@ Main command: `/yuki` (alias `/yk`)
 - **Elytra**: A-K, detects flight cheats
 - **GroundSpoof**: A-C
 - **NoSlow**: A-G
-- **Sprint**: A
+- **Sprint**: A-C (in water / wall collision / gliding)
 - **Vehicle**: Fly A-B, NoSaddle A-B
 - **MovementValidation**
 

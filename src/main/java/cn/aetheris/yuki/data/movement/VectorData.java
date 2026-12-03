@@ -1,6 +1,7 @@
 package cn.aetheris.yuki.data.movement;
 
 import cn.aetheris.yuki.math.vector.Vector3dm;
+import cn.aetheris.yuki.player.PlayerData;
 import lombok.Getter;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
@@ -46,6 +47,20 @@ public class VectorData {
         this.vector = vector;
         this.vectorType = vectorType;
         addVectorType(vectorType);
+    }
+
+    /**
+     * 本 tick 的击退是否是插件自己下发的回弹（setback）产生的。
+     * <p>
+     * 回弹击退是服务端强制产生的位移，客户端在收到之前那一 tick 可能已经按原速度移动过了，
+     * 因此不能拿它去惩罚玩家（参见 Grim 上游 #3051）。
+     */
+    public boolean isSetbackKb(final PlayerData player) {
+        if (!isKnockback) {
+            return false;
+        }
+        final VelocityData velocityData = firstBreadKb ? player.firstBreadKB : player.likelyKB;
+        return velocityData != null && velocityData.isSetback;
     }
 
     public VectorData returnNewModified(VectorType type) {

@@ -196,6 +196,33 @@ Punishments:
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
+  SprintA:
+    remove-violations-after: 150 #原60
+    checks:
+      - "SprintA"
+    commands:
+      - "5:1 [save]"
+      - "10:5 [alert] &f%player% &3Movement Incorrect"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SprintB:
+    remove-violations-after: 150 #原60
+    checks:
+      - "SprintB"
+    commands:
+      - "5:1 [save]"
+      - "10:5 [alert] &f%player% &3Movement Incorrect"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  SprintC:
+    remove-violations-after: 150 #原60
+    checks:
+      - "SprintC"
+    commands:
+      - "5:1 [save]"
+      - "10:5 [alert] &f%player% &3Movement Incorrect"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
   NoWebA:
     remove-violations-after: 150 #原45
     checks:

@@ -131,7 +131,7 @@ flowchart TD
 
 | 方法 | 调用管线 |
 |------|----------|
-| `onPacketReceive` | packetChecks + preViaPacket + postPrediction + preViaPostPrediction + blockPlace |
+| `onPacketReceive` | packetChecks + postPrediction + blockPlace |
 | `onPreViaPacketReceive` | preViaPacket + preViaPostPrediction + blockBreak |
 | `onPrePredictionReceivePacket` | prePrediction + blockBreak |
 | `onPacketSend` / `onPreViaPacketSend` | 对应包的发送回调 |
@@ -141,6 +141,10 @@ flowchart TD
 | `onPredictionFinish` | postPrediction + blockPlace + preViaPostPrediction |
 | `onBlockPlace` / `onPostFlyingBlockPlace` | blockPlaceCheck |
 | `onBlockBreak` / `onPostFlyingBlockBreak` | blockBreakCheck |
+
+> **注意**：pre-via 检查（`SpamA`、`BadPacketsJ/K/N/Q/I` 等）只由 `onPreViaPacketReceive` /
+> `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
+> 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
 `CheckManager` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCompensatedCooldown()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
 
@@ -160,7 +164,7 @@ flowchart TD
 | 杂项 | `CLIENT, SPAM, CHAT` |
 | 其它 | `BEDROCK, NONE` |
 
-`check/impl` 下的实际分布：combat 80、player 146、movement 27、misc 11、bedrock 1（共 265 个实现类）。
+`check/impl` 下的实际分布：combat 80、player 146、movement 29、misc 11、bedrock 1（共 267 个实现类）。
 
 ## 7. 检查工具（`check/util`）
 
@@ -199,6 +203,10 @@ flowchart TD
 3. 在 `CheckRegistry` 对应数组注册（决定管线）；
 4. `checks/zh.yml` 与 `checks/en.yml` 同步加配置段；
 5. 如需惩罚，`punishments/zh.yml` 与 `punishments/en.yml` 同步加 `checks` 引用（可按名称子串匹配）。
+
+> **常见陷阱**：`PunishmentManager` 只会把 `punishments.yml` 中**被某个 group 引用到**的检查
+> `setEnabled(true)`。只在 `CheckRegistry` 注册、却忘了在 `punishments.yml` 登记的检查会永远
+> `isEnabled() == false`，既不检测也不报错。`SprintA` 在 26.12.4 之前就是这种状态。
 
 删除检查需同时删除源码、注册项与两份惩罚配置，避免残留。
 
