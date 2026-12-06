@@ -93,7 +93,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 | `language` | `zh` / `en` |
 | `output` | `alerts.console`、`verbose.console`、`client-brand.should-kick/ignores`、`spectators.*` |
 | `sync` | `enable`、`movement.*`、`vehicles.*` |
-| `function` | `transaction.*`、`lag-track.*`、`command-blocker.*`、`config-refresh.*`、`command-punish.*`、`placeholder.*`、`kick-broadcast`、`fix-duplicate-command-punish`、`ignore-elytra`、`knock-back.*`、`freeze.*`、`experimental`、`develop.*`、`limit.*` |
+| `function` | `transaction.*`、`lag-track.*`、`command-blocker.*`、`config-refresh.*`、`command-punish.*`、`placeholder.*`、`kick-broadcast`、`fix-duplicate-command-punish`、`ignore-elytra`、`knock-back.*`、`freeze.*`、`experimental`、`develop.*`、`limit.*`、`performance.*` |
 | `discord` | `enabled`、`webhook-url`、`username`、`avatar-url` |
 | `hooks` | `mythicmobs`、`7-pay`、`world-guard`、`geyser.*` |
 | `mitigates` | 各类缓解开关 |

@@ -12,7 +12,7 @@
 | 编译目标 | Java 17（`build.gradle.kts` 的 `sourceCompatibility/targetCompatibility`） |
 | 运行时 | **Java 17+**（`BukkitPlatform.checkJavaVersion()` 硬性校验，低于 17 会在 3 秒后自动卸载插件） |
 | 服务端 | Paper / Spigot（`api-version: 1.13`，`load: POSTWORLD`） |
-| 插件版本 | `26.12.6` |
+| 插件版本 | `26.12.7` |
 
 `java.version` 解析同时兼容 `1.x` 与 `x.y.z` 两种格式；`majorVersion < 17` 即判定不满足。
 
@@ -32,8 +32,8 @@
 
 | 文件 | 说明 |
 |------|------|
-| `build/libs/Yuki-26.12.6.jar` | shadowJar，**部署用**（依赖已重定位进包） |
-| `build/libs/Yuki-26.12.6-plain.jar` | 普通 jar（`archiveClassifier = "plain"`），不含依赖重定位 |
+| `build/libs/Yuki-26.12.7.jar` | shadowJar，**部署用**（依赖已重定位进包） |
+| `build/libs/Yuki-26.12.7-plain.jar` | 普通 jar（`archiveClassifier = "plain"`），不含依赖重定位 |
 
 `tasks.build` 依赖 `shadowJar`，因此 `build` 一定会产出可部署 jar。
 
@@ -98,7 +98,7 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 
 ## 5. 部署步骤
 
-1. 将 `Yuki-26.12.6.jar` 放入服务端 `plugins/`。
+1. 将 `Yuki-26.12.7.jar` 放入服务端 `plugins/`。
 2. 启动服务器，首次启动会生成 `plugins/Yuki/`：
    ```
    plugins/Yuki/
@@ -127,10 +127,11 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 | 步骤 | 命令 | 预期 |
 |------|------|------|
 | 插件启用 | 控制台 | 打印 Logo 与各 Manager 初始化日志 |
-| 版本信息 | `/yuki info` | 显示 `26.12.6`、Java、服务端版本 |
+| 版本信息 | `/yuki info` | 显示 `26.12.7`、Java、服务端版本 |
 | 检查加载 | `/yuki controlcheck`（补全） | 能看到检查的配置名列表 |
 | 告警 | `/yuki alerts` | 切换后能收到告警 |
 | 性能 | `/yuki perf` | 输出 TPS/MSPT 与最慢检查 |
+| 面板 | `/yuki gui` | 打开反作弊面板，可按分类浏览与切换检查 |
 | 存储 | `/yuki history <玩家>` | 有 `[save]` 记录时可查到 |
 | 诊断 | `/yuki dump` | 生成 JSON 诊断文件 |
 
@@ -192,7 +193,15 @@ Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故
 
 ### 插件列表泄露
 
-`function.command-blocker.*` 可拦截包含反作弊插件名的命令，并注入 `fake-plugins-add` 伪插件名。
+`function.command-blocker.*` 可拦截包含反作弊插件名的命令，并注入 `fake-plugins-add` 伪插件名。`function.command-blocker.hide-declare-commands`（默认开）会直接从 `DECLARE_COMMANDS` 命令树里摘除本插件节点——客户端 `/` 补全基于这棵树，只过滤 `TAB_COMPLETE` 响应并不足以隐藏命令名。
+
+### 大服性能
+
+可见实体很多时，移动预测里「未建模实体偏差」的补偿会失真。`function.performance.enable` 开启后，玩家附近实体数超过 `function.performance.max-entities`（默认 80）时，该补偿项按 `function.performance.tolerance`（默认 1.5）放宽；未开启或未达阈值时行为与原先一致，检查判定阈值不受影响。
+
+### 面板
+
+`/yuki gui`（`yuki.commands.gui`）按移动 / 战斗 / 玩家 / 杂项分类浏览检查，左键切换启用状态、右键重置违规值与缓冲区。外观由 `menu/zh.yml`、`menu/en.yml` 定义，文件缺失或损坏时回退内置默认值。
 
 ---
 
@@ -208,6 +217,6 @@ Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故
 
 1. `devBuild = false`（去除泄露警告）。
 2. `.\gradlew.bat clean build`。
-3. 校验 `build/libs/Yuki-26.12.6.jar` 内 `plugin.yml` 的 `version` 已展开为 `26.12.6`。
+3. 校验 `build/libs/Yuki-26.12.7.jar` 内 `plugin.yml` 的 `version` 已展开为 `26.12.7`。
 4. 在测试服验证：启动日志无报错、`/yuki info`、`/yuki perf`、一次 `[save]` 落库、一次告警显示。
 5. 附带说明「默认仅 SQLite 驱动；需要 MySQL/MongoDB 请使用对应构建参数」。

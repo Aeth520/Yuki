@@ -57,6 +57,7 @@ public final class MainCommand implements TabExecutor {
         registerSubCommand("discordtest", new DiscordTest());
         registerSubCommand("dump", new Dump());
         registerSubCommand("features", new Features());
+        registerSubCommand("gui", new Gui());
     }
 
     @Override

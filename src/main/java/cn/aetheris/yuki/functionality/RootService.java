@@ -59,6 +59,7 @@ public final class RootService {
 
     private void initPlayerContext() {
         PluginLoader.INSTANCE.playerDataManager = new PlayerDataManager();
+        PluginLoader.INSTANCE.guiManager = new cn.aetheris.yuki.gui.GuiManager();
     }
 
     // --- Phase 5: Commands, listeners, hooks, ticks ---
