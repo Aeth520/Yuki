@@ -223,6 +223,15 @@ Punishments:
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
+  SprintD:
+    remove-violations-after: 150
+    checks:
+      - "SprintD"
+    commands:
+      - "5:1 [save]"
+      - "10:5 [alert] &f%player% &3Movement Incorrect"
+      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
   NoWebA:
     remove-violations-after: 150
     checks:
@@ -2147,6 +2156,16 @@ Punishments:
     remove-violations-after: 150
     checks:
       - "TimerA"
+    commands:
+      - "10:1 [alert] &f%player% &3Game Timer Incorrect"
+      - "20:1 [save]"
+      - "40:20 yuki mitigate %player% rotate"
+      - "150:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
+
+  NegativeTimer:
+    remove-violations-after: 150
+    checks:
+      - "NegativeTimer"
     commands:
       - "10:1 [alert] &f%player% &3Game Timer Incorrect"
       - "20:1 [save]"

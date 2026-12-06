@@ -164,7 +164,7 @@ flowchart TD
 | 杂项 | `CLIENT, SPAM, CHAT` |
 | 其它 | `BEDROCK, NONE` |
 
-`check/impl` 下的实际分布：combat 80、player 146、movement 29、misc 11、bedrock 1（共 267 个实现类）。
+`check/impl` 下的实际分布：combat 80、player 148、movement 30、misc 11、bedrock 1（共 270 个实现类）。
 
 ## 7. 检查工具（`check/util`）
 

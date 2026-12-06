@@ -27,6 +27,7 @@ import cn.aetheris.yuki.check.impl.movement.movementvalidation.MovementValidatio
 import cn.aetheris.yuki.check.impl.movement.sprint.SprintA;
 import cn.aetheris.yuki.check.impl.movement.sprint.SprintB;
 import cn.aetheris.yuki.check.impl.movement.sprint.SprintC;
+import cn.aetheris.yuki.check.impl.movement.sprint.SprintD;
 import cn.aetheris.yuki.check.impl.movement.vehicle.fly.*;
 import cn.aetheris.yuki.check.impl.movement.vehicle.nosaddle.*;
 import cn.aetheris.yuki.check.impl.player.airplace.AirPlaceA;
@@ -207,7 +208,8 @@ public final class CheckRegistry {
         PostCheck.class,
         GroundSpoofB.class, GroundSpoofC.class,
         MovementValidation.class,
-        SprintA.class, SprintB.class, SprintC.class,
+        SprintA.class, SprintB.class, SprintC.class, SprintD.class,
+        NegativeTimer.class,
         NoSlowA.class,
         GhostBlockDetector.class,
         PredictionDebugHandler.class,
@@ -227,6 +229,7 @@ public final class CheckRegistry {
         ScaffoldE.class, ScaffoldF.class, ScaffoldG.class,
         BadPacketsX.class,
         FastPlaceA.class,
+        AutoAnchorA.class,
     };
 
     private static final Class<?>[] BLOCK_BREAK_CLASSES = {

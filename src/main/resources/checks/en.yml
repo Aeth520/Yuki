@@ -618,6 +618,27 @@ TimerD:
     # Default: 1.07
     normal: 1.07
 
+# NegativeTimer check: Detects timer regression where movement packets are sent slower than the client tick rate.
+NegativeTimer:
+  # setback-vl: Offset value, -1 disables setback.
+  # Default: -1
+  setback-vl: -1
+  # drift: Allowed clock drift in milliseconds. Much larger than the positive timer check to avoid false positives from jitter.
+  # Default: 1200
+  drift: 1200
+
+# SprintD check: Detects sprinting while blinded (vanilla clients cancel sprint when blindness is applied).
+SprintD:
+  # setback-vl: Offset value.
+  # Default: 5
+  setback-vl: 5
+  # min-ticks: Consecutive ticks of "blind + sprinting" required before counting a violation, filters out state leftovers right after blindness starts.
+  # Default: 3
+  min-ticks: 3
+  # flag-interval-ms: Minimum interval between two flags, prevents a continuous behaviour from spamming violations.
+  # Default: 500
+  flag-interval-ms: 500
+
 # InventoryM check: Detects abnormal player inventory operations (swap, quick-move, throw).
 InventoryM:
   # mitigate: Whether to punish players when abnormal behavior is detected, such as canceling player packets and restoring player inventory
@@ -705,6 +726,18 @@ FastPlaceA:
   # limit: How many blocks the player can place within the above time
   # Default: 20
   limit: 20
+
+# AutoAnchorA check: Detects automation that charges a respawn anchor immediately after placing it.
+AutoAnchorA:
+  # instant-charge-ms: Minimum human reaction time between placing the anchor and charging it; below this is treated as machine input.
+  # Default: 25
+  instant-charge-ms: 25
+  # pairing-window-ms: Pairing window between placing and charging; longer gaps are treated as unrelated actions.
+  # Default: 3000
+  pairing-window-ms: 3000
+  # cancel-vl: Violation level required before cancelling the block placement.
+  # Default: 5
+  cancel-vl: 5
 
 # XRay check: Detects players using illegal mods such as auto-mining and illegal resource packs for precise block mining
 XRayA:

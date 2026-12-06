@@ -83,6 +83,8 @@ aes.key
 .intave.json
 __pycache__/
 *.pyc
-# 构建输入 jar 必须入库，显式取消忽略（保持可复现构建）
+# 仓库根目录下的 jar 一律不入库，仅白名单中的构建输入例外（保持可复现构建）
+/*.jar
 !packetevents-spigot-2.14.0.jar
 !ViaVersion-5.10.1-SNAPSHOT.jar
+*.jar.part
