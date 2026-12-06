@@ -1,7 +1,7 @@
 package cn.aetheris.yuki.check.util.exempts;
 
 /**
- * Three-tier exempt routine, inspired by a third-party anticheat.
+ * Three-tier exempt routine.
  * <ul>
  *   <li>NONE — check runs normally</li>
  *   <li>FULL — skip all processing for this check</li>

@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.Set;
 
 /**
- * Immutable exempt configuration for a single check, inspired by a third-party anticheat's exempt record.
+ * Immutable exempt configuration for a single check.
  */
 public record ExemptConfig(
     ExemptRoutine routine,

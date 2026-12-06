@@ -1,7 +1,7 @@
 package cn.aetheris.yuki.check.util.exempts;
 
 /**
- * Dynamic condition for exempt evaluation, inspired by a third-party anticheat's external condition.
+ * Dynamic condition for exempt evaluation.
  * Evaluated per-check, per-packet to determine if the check should be skipped.
  */
 @FunctionalInterface
