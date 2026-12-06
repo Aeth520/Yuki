@@ -616,6 +616,27 @@ TimerD:
     # 默认值: 1.07
     normal: 1.07
 
+# NegativeTimer 检查：检测移动包发送速率低于客户端 tick 的计时倒退行为
+NegativeTimer:
+  # setback-vl: 偏移值，-1 表示不进行回弹。
+  # 默认值: -1
+  setback-vl: -1
+  # drift: 允许的时钟漂移，单位毫秒。默认值远大于正向计时检查，避免网络抖动误判。
+  # 默认值: 1200
+  drift: 1200
+
+# SprintD 检查：检测失明效果下仍保持冲刺的行为（原版客户端在获得失明时会取消冲刺）
+SprintD:
+  # setback-vl: 偏移值。
+  # 默认值: 5
+  setback-vl: 5
+  # min-ticks: 连续多少个 tick 处于「失明 + 冲刺」才计入违规，用于排除失明刚生效时的状态残留。
+  # 默认值: 3
+  min-ticks: 3
+  # flag-interval-ms: 两次标记之间的最小间隔，避免持续行为刷出巨量 VL。
+  # 默认值: 500
+  flag-interval-ms: 500
+
 # InventoryM 检查：检测玩家物品操作（交换、快速移动、丢弃）是否异常。
 InventoryM:
   # mitigate: 是否在检查到玩家异常的时候惩罚玩家如撤销玩家的发包和还原玩家的背包等
@@ -703,6 +724,18 @@ FastPlaceA:
   # limit: 在上面的时间中玩家所能放置多少个方块
   # 默认值: 20
   limit: 20
+
+# AutoAnchorA 检查：检测放置重生锚后立即用萤石充能的自动化行为
+AutoAnchorA:
+  # instant-charge-ms: 放锚到充能的最短人类反应时间，低于该值判定为机器操作。
+  # 默认值: 25
+  instant-charge-ms: 25
+  # pairing-window-ms: 放锚与充能的配对窗口，超过该时间视为两次无关操作。
+  # 默认值: 3000
+  pairing-window-ms: 3000
+  # cancel-vl: 达到该违规等级后取消方块放置。
+  # 默认值: 5
+  cancel-vl: 5
 
 # XRay 检查：检测玩家使用了不合法的模组如自动挖矿和使用了不合法的材质包进行精确的挖掘方块
 XRayA:

@@ -20,7 +20,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 
 ```
                  ┌────────────────────────────┐
-                 │        Yuki-26.12.4.jar     │
+                 │        Yuki-26.12.5.jar     │
                  │  cn.aetheris.yuki.*        │
                  │  cn.aetheris.libs.*  (重定位)│
                  └────────────┬───────────────┘
@@ -321,7 +321,7 @@ exclude("org/slf4j/**")             // 由服务器提供完整 SLF4J
 ### 15.10.6 产物关系
 
 ```kotlin
-tasks.jar { archiveClassifier.set("plain") }   // Yuki-26.12.4-plain.jar
+tasks.jar { archiveClassifier.set("plain") }   // Yuki-26.12.5-plain.jar
 tasks.build { dependsOn(tasks.shadowJar) }     // build 触发 shadowJar
 tasks.shadowJar {
     archiveFileName.set("Yuki-${project.version}.jar") // 固定名，不含 classifier
@@ -332,9 +332,9 @@ publishing.publications.create<MavenPublication>("maven") { artifact(tasks["shad
 
 | 文件 | 用途 | 是否可部署 |
 |------|------|------------|
-| `build/libs/Yuki-26.12.4.jar` | shadowJar，全部依赖内置并重定位 | **是**，唯一部署产物 |
-| `build/libs/Yuki-26.12.4-plain.jar` | 普通 jar，仅插件自身类 | 否（缺依赖） |
-| `build/libs/Yuki-26.12.4-sources.jar`（若开启） | 源码 | 否 |
+| `build/libs/Yuki-26.12.5.jar` | shadowJar，全部依赖内置并重定位 | **是**，唯一部署产物 |
+| `build/libs/Yuki-26.12.5-plain.jar` | 普通 jar，仅插件自身类 | 否（缺依赖） |
+| `build/libs/Yuki-26.12.5-sources.jar`（若开启） | 源码 | 否 |
 
 `paperweight-mappings-namespace: mojang` 仅声明映射命名空间，用于 Paper 生态工具链识别，不影响 Bukkit 加载。
 
@@ -380,7 +380,7 @@ cn.aetheris.yuki
 
 | 现象 | 可能原因 | 处理 |
 |------|----------|------|
-| `NoClassDefFoundError: cn/aetheris/libs/...` | shadowJar 未重新构建，或部署了 `-plain.jar` | 重新 `shadowJar`，确认部署文件名为 `Yuki-26.12.4.jar` |
+| `NoClassDefFoundError: cn/aetheris/libs/...` | shadowJar 未重新构建，或部署了 `-plain.jar` | 重新 `shadowJar`，确认部署文件名为 `Yuki-26.12.5.jar` |
 | `ClassCastException` 涉及 `org.yaml.snakeyaml` | 服务器或其他插件带了旧版 snakeyaml，未被重定位 | 确认使用的是 shadowJar 而非 plain jar |
 | `ServiceLoader` 找不到 JDBC 驱动 | `mergeServiceFiles()` 未生效或驱动未打包 | 检查 `-PdbDrivers` 是否包含目标驱动；确认 `META-INF/services` 合并 |
 | 控制台 `SLF4J: No SLF4J providers were found` | jar 内混入第二份 SLF4J API | 确认 `exclude("org/slf4j/**")` 生效，清理构建缓存重打包 |

@@ -3,6 +3,33 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [26.12.5] - 2026-12-06
+
+### 新增
+- **SprintD (Blindness)**：失明状态下保持冲刺。原版客户端获得失明效果后会在每个 tick 的
+  `LivingEntity#aiStep` 中清除冲刺，因此失明期间持续 `isSprinting` 说明客户端跳过了该状态限制。
+  与 `NoSlowE` 互补——`NoSlowE` 只覆盖 1.17 以前，本检查从 1.17 起接管，两者合起来覆盖全版本
+  且不重复计数。为排除效果刚生效时的状态残留，要求连续 4 个 tick 成立才计入 `buffer`，
+  任一次不成立即清零。
+- **NegativeTimer**：负计时器（计时倒退）检测。常规计时作弊让客户端「跑得更快」，本检查针对
+  相反方向：客户端故意把移动包发得比 50ms 的客户端 tick 更慢，使服务端累计的移动包数量落后于
+  真实时间，后续再突然加速时余额仍然安全，从而绕过正向计时检测。以真实时间为余额锚点，
+  每个 tick 包 `+50ms`；若余额比「玩家已知时钟 − 允许漂移」还落后则标记。由于无法在收包时
+  判断玩家是否处于稳定 tick，检测放在预测完成之后，并在 0.03 不确定窗口或预测未完成时
+  把余额重置回当前时间。`drift` 默认 1200ms（正向计时检查的 10 倍），`setback-vl: -1` 不回弹。
+- **AutoAnchorA (Instant)**：重生锚即时充能检测。正常玩家放锚后需要用萤石右键充能，中间必然
+  有人为反应时间；作弊客户端可在同一 tick 内完成「放锚 → 充能 → 引爆」。判定放锚到充能的
+  间隔低于人类反应下限（`instant-charge-ms`，默认 25ms）。锚的放置走方块放置主路径
+  （`onBlockPlace`），充能属于消耗型使用只触发 `onPostFlyingBlockPlace`，因此两个钩子都实现。
+  配对窗口默认 3000ms，超过则视为两次无关操作。
+- `checks/` 与 `punishments/` 增加 `SprintD`、`NegativeTimer`、`AutoAnchorA` 三个 punish group
+  与配置段（`AutoAnchorA` 的 punish group 此前已预留但无实现，本次补齐实现）。
+
+### 变更
+- 检查实现类总数 267 → 270（`check/impl` 下 combat 80 / player 148 / movement 30 / misc 11 / bedrock 1）。
+- `.gitignore` 改为「仓库根目录下的 jar 一律忽略，仅白名单中的构建输入例外」，避免把本地
+  第三方二进制误提交。
+
 ## [26.12.4] - 2026-12-03
 
 ### 新增
