@@ -465,6 +465,29 @@ public class PredictionEngine {
         return Double.compare(a.vector.distanceSquared(player.actualMovement), b.vector.distanceSquared(player.actualMovement));
     }
 
+    /**
+     * 性能模式下的实体偏差放宽倍率。
+     *
+     * <p>实体数量超过阈值时，未建模实体带来的偏差补偿会按倍率放宽；未开启性能模式
+     * 或实体数量未达阈值时恒为 1.0，即与原始行为完全一致。</p>
+     */
+    private static double entityUncertaintyFactor(PlayerData player) {
+        final cn.aetheris.yuki.functionality.ConfigManager configManager =
+                cn.aetheris.yuki.PluginLoader.INSTANCE.getConfigManager();
+        if (configManager == null || !configManager.isPerformanceMode()) {
+            return 1.0;
+        }
+        final int maxEntities = configManager.getPerformanceMaxEntities();
+        if (maxEntities <= 0) {
+            return 1.0;
+        }
+        final int visibleEntities = player.compensatedEntities.entityMap.size();
+        if (visibleEntities <= maxEntities) {
+            return 1.0;
+        }
+        return Math.max(1.0, configManager.getPerformanceTolerance());
+    }
+
     public Vector3dm handleStartingVelocityUncertainty(PlayerData player, VectorData vector, Vector3dm targetVec) {
         double avgColliding = Collections.max(player.uncertaintyHandler.collidingEntities);
 
@@ -516,7 +539,8 @@ public class PredictionEngine {
         
         
         
-        Vector3dm uncertainty = new Vector3dm(avgColliding * 0.08, additionVertical, avgColliding * 0.08);
+        final double entityFactor = entityUncertaintyFactor(player);
+        Vector3dm uncertainty = new Vector3dm(avgColliding * 0.08 * entityFactor, additionVertical, avgColliding * 0.08 * entityFactor);
 
         Vector3dm min = new Vector3dm(player.uncertaintyHandler.xNegativeUncertainty - additionHorizontal, -bonusY + player.uncertaintyHandler.yNegativeUncertainty, player.uncertaintyHandler.zNegativeUncertainty - additionHorizontal);
         Vector3dm max = new Vector3dm(player.uncertaintyHandler.xPositiveUncertainty + additionHorizontal, bonusY + player.uncertaintyHandler.yPositiveUncertainty, player.uncertaintyHandler.zPositiveUncertainty + additionHorizontal);

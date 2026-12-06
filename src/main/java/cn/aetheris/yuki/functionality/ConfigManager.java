@@ -43,6 +43,11 @@ public final class ConfigManager {
     private boolean hookMythicMobs, hookGeyser, hookGeyserBrand, hookGeyserAPI, hookGeyserUUID,
             hookGeyserBungee, hookMyPet, hook7yPay, hookWorldGuard;
 
+    /** 性能模式：实体过多时放宽移动预测的实体偏差补偿。 */
+    private boolean performanceMode;
+    private double performanceTolerance = 1.5;
+    private int performanceMaxEntities = 80;
+
     public ConfigManager() {
         settingsFile = new File(Yuki.getInstance().getDataFolder(), "settings.yml");
         messagesFile = new File(Yuki.getInstance().getDataFolder(), "messages.yml");
@@ -166,6 +171,10 @@ public final class ConfigManager {
         mitigateVisualMetaData = config.getBooleanElse("mitigates.visual.meta.enable", false) && mitigateVisual;
         mitigateAutoTotem = config.getBooleanElse("mitigates.auto-totem", false);
         mitigateInventory = config.getBooleanElse("mitigates.inventory", false);
+
+        performanceMode = config.getBooleanElse("function.performance.enable", false);
+        performanceTolerance = Math.max(1.0, config.getDoubleElse("function.performance.tolerance", 1.5));
+        performanceMaxEntities = Math.max(0, config.getIntElse("function.performance.max-entities", 80));
     }
 
     public boolean isIgnoredClient(String brand) {

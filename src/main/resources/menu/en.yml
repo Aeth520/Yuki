@@ -1,0 +1,83 @@
+# ******************************************************************************************************************************
+#                     Anticheat Panel
+# This file defines the titles, sizes, icons and texts of the GUI opened by /yuki gui.
+# All texts support & color codes; item names must exist in both Minecraft 1.8 and newer versions.
+# Missing keys fall back to built-in defaults, so a broken file will not affect the anticheat.
+##############################################
+
+main:
+  # Main menu title
+  title: "&3Yuki &8» &fAnticheat Panel"
+  # Main menu size, must be a multiple of 9, range 9-54
+  size: 27
+  items:
+    movement:
+      slot: 10
+      material: LEATHER_BOOTS
+      name: "&bMovement"
+      lore:
+        - "&7Flight, speed, phase, sprint and more"
+        - ""
+        - "&7Enabled &a%enabled% &7/ &f%total%"
+        - "&eClick to view"
+    combat:
+      slot: 12
+      material: IRON_SWORD
+      name: "&cCombat"
+      lore:
+        - "&7Aim, reach, velocity and more"
+        - ""
+        - "&7Enabled &a%enabled% &7/ &f%total%"
+        - "&eClick to view"
+    player:
+      slot: 14
+      material: PLAYER_HEAD
+      name: "&ePlayer"
+      lore:
+        - "&7Autoclicker, inventory, timer and more"
+        - ""
+        - "&7Enabled &a%enabled% &7/ &f%total%"
+        - "&eClick to view"
+    misc:
+      slot: 16
+      material: BOOK
+      name: "&aMisc"
+      lore:
+        - "&7Client, chat, spam and more"
+        - ""
+        - "&7Enabled &a%enabled% &7/ &f%total%"
+        - "&eClick to view"
+
+checks:
+  # Category page title, variables: %category% %page% %pages%
+  title: "&3Yuki &8» &f%category% &7(%page%/%pages%)"
+  # Category page size, must be a multiple of 9, range 27-54
+  size: 54
+  # Slots used for check items; leave empty to use the first (size - 9) slots
+  content-slots: []
+  item:
+    material: PAPER
+    # Variables: %config_name% %check_name% %type% %status% %violations% %max_vl% %buffer% %description%
+    lore:
+      - "&8%config_name%"
+      - ""
+      - "&7Type &f%type%"
+      - "&7Status %status%"
+      - "&7Violations &f%violations% &7/ &f%max_vl%"
+      - "&7Buffer &f%buffer%"
+      - ""
+      - "&eLeft click &7to toggle this check"
+      - "&eRight click &7to reset violations"
+  controls:
+    back:
+      slot: 45
+      material: ARROW
+      name: "&cBack"
+    prev:
+      slot: 48
+      material: ARROW
+      name: "&ePrevious"
+    next:
+      slot: 50
+      material: ARROW
+      name: "&eNext"

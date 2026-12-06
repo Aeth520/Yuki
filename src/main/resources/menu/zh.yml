@@ -1,0 +1,83 @@
+# ******************************************************************************************************************************
+#                     反作弊面板
+# 本文件定义 /yuki gui 打开的图形界面的标题、尺寸、图标与文本。
+# 所有文本支持 & 颜色代码；物品名称需使用 Minecraft 1.8 与高版本都存在的材质名。
+# 缺失的键会自动回退到内置默认值，本文件损坏不会影响反作弊正常工作。
+##############################################
+
+main:
+  # 主菜单标题
+  title: "&3Yuki &8» &f反作弊面板"
+  # 主菜单尺寸，必须是 9 的倍数，范围 9-54
+  size: 27
+  items:
+    movement:
+      slot: 10
+      material: LEATHER_BOOTS
+      name: "&b移动检测"
+      lore:
+        - "&7覆盖飞行、加速、穿墙、冲刺等"
+        - ""
+        - "&7已启用 &a%enabled% &7/ &f%total%"
+        - "&e点击查看"
+    combat:
+      slot: 12
+      material: IRON_SWORD
+      name: "&c战斗检测"
+      lore:
+        - "&7覆盖瞄准、攻击距离、击退等"
+        - ""
+        - "&7已启用 &a%enabled% &7/ &f%total%"
+        - "&e点击查看"
+    player:
+      slot: 14
+      material: PLAYER_HEAD
+      name: "&e玩家检测"
+      lore:
+        - "&7覆盖自动点击、背包、计时等"
+        - ""
+        - "&7已启用 &a%enabled% &7/ &f%total%"
+        - "&e点击查看"
+    misc:
+      slot: 16
+      material: BOOK
+      name: "&a杂项检测"
+      lore:
+        - "&7覆盖客户端、聊天、刷屏等"
+        - ""
+        - "&7已启用 &a%enabled% &7/ &f%total%"
+        - "&e点击查看"
+
+checks:
+  # 分类页标题，可用变量：%category% %page% %pages%
+  title: "&3Yuki &8» &f%category% &7(%page%/%pages%)"
+  # 分类页尺寸，必须是 9 的倍数，范围 27-54
+  size: 54
+  # 检查物品所在的槽位列表；留空则自动使用前 (size - 9) 个槽位
+  content-slots: []
+  item:
+    material: PAPER
+    # 可用变量：%config_name% %check_name% %type% %status% %violations% %max_vl% %buffer% %description%
+    lore:
+      - "&8%config_name%"
+      - ""
+      - "&7类型 &f%type%"
+      - "&7状态 %status%"
+      - "&7违规值 &f%violations% &7/ &f%max_vl%"
+      - "&7缓冲 &f%buffer%"
+      - ""
+      - "&e左键 &7切换该检查"
+      - "&e右键 &7重置违规值"
+  controls:
+    back:
+      slot: 45
+      material: ARROW
+      name: "&c返回"
+    prev:
+      slot: 48
+      material: ARROW
+      name: "&e上一页"
+    next:
+      slot: 50
+      material: ARROW
+      name: "&e下一页"

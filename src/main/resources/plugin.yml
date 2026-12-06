@@ -42,6 +42,7 @@ permissions:
       yuki.commands.punish: true
       yuki.commands.features: true
       yuki.commands.perf: true
+      yuki.commands.gui: true
       yuki.commands.log: true
       yuki.commands.info: true
 
@@ -102,6 +103,10 @@ permissions:
 
   yuki.commands.features:
     description: Toggle features
+    default: op
+
+  yuki.commands.gui:
+    description: Open the anticheat panel
     default: op
 
   yuki.commands.perf:

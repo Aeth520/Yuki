@@ -32,7 +32,8 @@ public final class ListenerInit implements Init {
                 new PlayerChatListener(),
                 new PlayerConsumeListener(),
                 new PluginDisableListener(),
-                new ServerFreezeListener()
+                new ServerFreezeListener(),
+                new GuiListener()
         );
 
         listeners.forEach(listener -> Bukkit.getPluginManager().registerEvents(listener, Yuki.getInstance()));

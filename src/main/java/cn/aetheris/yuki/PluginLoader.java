@@ -31,6 +31,7 @@ public final class PluginLoader {
     public TickManager tickManager;
     public ModerationManager moderationManager;
     public PlayerDataManager playerDataManager;
+    public cn.aetheris.yuki.gui.GuiManager guiManager;
     public InitManager initManager;
     @Setter
     GeyserManager geyserManager;

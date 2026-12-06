@@ -385,6 +385,22 @@ function:
       # Default: 500
       fireworkboost: 500
 
+  # Performance mode
+  # On large or low-end servers, too many entities can make the movement prediction's
+  # "unmodelled entity deviation" compensation ineffective. When enabled, the compensation
+  # is relaxed by a multiplier once the number of nearby entities exceeds the threshold.
+  # Only movement-side checks are affected.
+  performance:
+    # Whether to enable performance mode
+    # Default: false
+    enable: false
+    # Deviation tolerance multiplier: 1.0 matches vanilla, higher values are more lenient
+    # Default: 1.5
+    tolerance: 1.5
+    # Trigger threshold: relaxation only applies when nearby visible entities exceed this value
+    # Default: 80
+    max-entities: 80
+
 ##############################################
 # Hooks Configuration
 # Define integration support with other plugins or platforms.
