@@ -10,8 +10,8 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Base class for all Yuki cancellable events, inspired by a third-party anticheat's cancellable event.
- * Integrates Intave's {@link Reaction} system for granular control while maintaining
+ * Base class for all Yuki cancellable events.
+ * Integrates the {@link Reaction} system for granular control while maintaining
  * backward compatibility with {@link Cancellable}.
  */
 public abstract class YukiCancellableEvent extends Event implements Cancellable {

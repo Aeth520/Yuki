@@ -10,7 +10,7 @@ import java.util.function.Function;
 /**
  * Per-player unified exemption decision point.
  * Consolidates all exemption checks — bypass, permission, TPS, ExemptType, ExemptConfig —
- * into a single evaluation chain, inspired by Intave patterns.
+ * into a single evaluation chain.
  */
 public final class ExemptProcessor {
 
