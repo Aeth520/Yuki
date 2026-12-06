@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "cn.aetheris.yuki"
-version = "26.12.7"
+version = "26.12.8"
 description = "An AntiCheat Plugin | Powered By Aetheris"
 
 var devBuild = false
@@ -50,7 +50,11 @@ dependencies {
     implementation("net.kyori:adventure-text-serializer-legacy:4.23.0")
     implementation("net.kyori:adventure-api:4.23.0")
     implementation("org.apache.commons:commons-lang3:3.18.0")
-    implementation("it.unimi.dsi:fastutil:8.5.15")
+    // 只用 fastutil-core：全量 fastutil 会带上 12000+ 个未使用的 class（解压后约 58MB、
+    // 压缩后约 20MB）。本插件实际只用到 doubles/ints/longs/objects 几个族，
+    // 全部包含在 fastutil-core 内。注意 fastutil-core 不含 float 专用 Set
+    // （FloatSet/FloatArraySet），Collisions#collectStepHeights 已改为不依赖它。
+    implementation("it.unimi.dsi:fastutil-core:8.5.15")
     implementation("commons-lang:commons-lang:2.6")
     implementation("org.apache.commons:commons-math3:3.6.1")
     implementation("com.zaxxer:HikariCP:6.3.0")
@@ -199,4 +203,22 @@ tasks.shadowJar {
     exclude("META-INF/versions/**")
     exclude("META-INF/maven/**")
     exclude("META-INF/INDEX.LIST")
+    // sqlite-jdbc 自带 24 个平台的 native 库（解压后约 24MB、压缩后约 13MB）。
+    // 这里只保留主流服务端平台，其余全部剔除：
+    //   保留  Linux x86_64 / aarch64、Linux-Musl x86_64、Windows x86_64、macOS x86_64 / aarch64
+    //   剔除  Android、FreeBSD、ppc64、riscv64、32 位 x86/arm、Windows arm
+    // 若需要其它平台，去掉对应的 exclude 行即可。
+    exclude("org/sqlite/native/Linux-Android/**")
+    exclude("org/sqlite/native/FreeBSD/**")
+    exclude("org/sqlite/native/Linux/ppc64/**")
+    exclude("org/sqlite/native/Linux/riscv64/**")
+    exclude("org/sqlite/native/Linux/arm/**")
+    exclude("org/sqlite/native/Linux/armv6/**")
+    exclude("org/sqlite/native/Linux/armv7/**")
+    exclude("org/sqlite/native/Linux/x86/**")
+    exclude("org/sqlite/native/Linux-Musl/x86/**")
+    exclude("org/sqlite/native/Linux-Musl/aarch64/**")
+    exclude("org/sqlite/native/Windows/aarch64/**")
+    exclude("org/sqlite/native/Windows/armv7/**")
+    exclude("org/sqlite/native/Windows/x86/**")
 }

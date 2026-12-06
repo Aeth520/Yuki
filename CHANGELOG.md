@@ -3,6 +3,22 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [26.12.8] - 2026-12-06
+
+### 变更
+- **构建产物瘦身（49.4 MB → 22.7 MB）**：
+  - `fastutil` 由全量包改为 `fastutil-core`。全量包内含 12000 余个按类型族拆分的集合类，
+    其中绝大部分从未被引用；本插件只使用 `doubles` / `ints` / `longs` / `objects` 四族，
+    全部包含在 core 内。core 不提供 float 专用 Set，`Collisions#collectStepHeights` 的
+    步高候选收集已改为小数组线性去重，语义与原先一致（候选数量级为个位数）。
+  - `sqlite-jdbc` 的本地库只保留实际部署平台：`Linux/x86_64`、`Linux/aarch64`、
+    `Linux-Musl/x86_64`、`Windows/x86_64`、`Mac/x86_64`、`Mac/aarch64`。其余 Android、
+    FreeBSD、Linux 32 位与 ARMv6/v7、ppc64、riscv64、Windows x86/ARM 的本地库在打包时排除。
+    在这些平台上使用 SQLite 后端需要自行构建包含对应本地库的版本。
+
+### 兼容性
+- 已在 1.8.8、1.21.8、26.3 三个服务端实测启动通过，SQLite 后端正常初始化，无异常。
+
 ## [26.12.7] - 2026-12-06
 
 ### 新增

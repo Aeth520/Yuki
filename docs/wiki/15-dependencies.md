@@ -20,7 +20,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 
 ```
                  ┌────────────────────────────┐
-                 │        Yuki-26.12.7.jar     │
+                 │        Yuki-26.12.8.jar     │
                  │  cn.aetheris.yuki.*        │
                  │  cn.aetheris.libs.*  (重定位)│
                  └────────────┬───────────────┘
@@ -51,7 +51,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 | `net.kyori:adventure-text-serializer-plain` | 4.23.0 | 纯文本序列化 | 消息输出 |
 | `net.kyori:adventure-text-serializer-legacy` | 4.23.0 | `§` 传统颜色码序列化 | 告警/日志文本 |
 | `org.apache.commons:commons-lang3` | 3.18.0 | 字符串/校验工具（`Validate`、`StringUtils`） | `Yuki.java`、全局 |
-| `it.unimi.dsi:fastutil` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等） | `CompensatedWorld`、缓存结构 |
+| `it.unimi.dsi:fastutil-core` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等）；core 只含常用类型族 | `CompensatedWorld`、缓存结构 |
 | `commons-lang:commons-lang` | 2.6 | 旧版 commons-lang（部分历史代码引用） | 少量遗留调用 |
 | `org.apache.commons:commons-math3` | 3.6.1 | 统计/分布计算 | 数学与检测统计 |
 | `com.zaxxer:HikariCP` | 6.3.0 | JDBC 连接池 | `OrmLiteDatabaseManager` |
@@ -73,6 +73,8 @@ implementation("github.scarsz:configuralize:1.4.1") {
 ## 15.3 L2：数据库驱动按需打包
 
 默认 `dbDrivers = "sqlite"`，即只打包 SQLite 驱动；其他驱动只有在显式传参时才进入 jar。
+
+SQLite 驱动的本地库（`org/sqlite/native/`）在打包时只保留实际部署平台：`Linux/x86_64`、`Linux/aarch64`、`Linux-Musl/x86_64`、`Windows/x86_64`、`Mac/x86_64`、`Mac/aarch64`；Android、FreeBSD、Linux 32 位与 ARMv6/v7、ppc64、riscv64、Windows x86/ARM 的本地库被排除。在这些平台上使用 SQLite 后端需要自行构建包含对应本地库的版本。
 
 ```kotlin
 val dbDrivers = (project.findProperty("dbDrivers") as String? ?: "sqlite")
@@ -321,7 +323,7 @@ exclude("org/slf4j/**")             // 由服务器提供完整 SLF4J
 ### 15.10.6 产物关系
 
 ```kotlin
-tasks.jar { archiveClassifier.set("plain") }   // Yuki-26.12.7-plain.jar
+tasks.jar { archiveClassifier.set("plain") }   // Yuki-26.12.8-plain.jar
 tasks.build { dependsOn(tasks.shadowJar) }     // build 触发 shadowJar
 tasks.shadowJar {
     archiveFileName.set("Yuki-${project.version}.jar") // 固定名，不含 classifier
@@ -332,9 +334,9 @@ publishing.publications.create<MavenPublication>("maven") { artifact(tasks["shad
 
 | 文件 | 用途 | 是否可部署 |
 |------|------|------------|
-| `build/libs/Yuki-26.12.7.jar` | shadowJar，全部依赖内置并重定位 | **是**，唯一部署产物 |
-| `build/libs/Yuki-26.12.7-plain.jar` | 普通 jar，仅插件自身类 | 否（缺依赖） |
-| `build/libs/Yuki-26.12.7-sources.jar`（若开启） | 源码 | 否 |
+| `build/libs/Yuki-26.12.8.jar` | shadowJar，全部依赖内置并重定位 | **是**，唯一部署产物 |
+| `build/libs/Yuki-26.12.8-plain.jar` | 普通 jar，仅插件自身类 | 否（缺依赖） |
+| `build/libs/Yuki-26.12.8-sources.jar`（若开启） | 源码 | 否 |
 
 `paperweight-mappings-namespace: mojang` 仅声明映射命名空间，用于 Paper 生态工具链识别，不影响 Bukkit 加载。
 
@@ -380,7 +382,7 @@ cn.aetheris.yuki
 
 | 现象 | 可能原因 | 处理 |
 |------|----------|------|
-| `NoClassDefFoundError: cn/aetheris/libs/...` | shadowJar 未重新构建，或部署了 `-plain.jar` | 重新 `shadowJar`，确认部署文件名为 `Yuki-26.12.7.jar` |
+| `NoClassDefFoundError: cn/aetheris/libs/...` | shadowJar 未重新构建，或部署了 `-plain.jar` | 重新 `shadowJar`，确认部署文件名为 `Yuki-26.12.8.jar` |
 | `ClassCastException` 涉及 `org.yaml.snakeyaml` | 服务器或其他插件带了旧版 snakeyaml，未被重定位 | 确认使用的是 shadowJar 而非 plain jar |
 | `ServiceLoader` 找不到 JDBC 驱动 | `mergeServiceFiles()` 未生效或驱动未打包 | 检查 `-PdbDrivers` 是否包含目标驱动；确认 `META-INF/services` 合并 |
 | 控制台 `SLF4J: No SLF4J providers were found` | jar 内混入第二份 SLF4J API | 确认 `exclude("org/slf4j/**")` 生效，清理构建缓存重打包 |
@@ -415,7 +417,7 @@ cn.aetheris.yuki
   com.alibaba:QLExpress 3.3.4
   net.kyori:adventure-api / -text-serializer-plain / -text-serializer-legacy 4.23.0
   org.apache.commons:commons-lang3 3.18.0
-  it.unimi.dsi:fastutil 8.5.15
+  it.unimi.dsi:fastutil-core 8.5.15
   commons-lang:commons-lang 2.6
   org.apache.commons:commons-math3 3.6.1
   com.zaxxer:HikariCP 6.3.0

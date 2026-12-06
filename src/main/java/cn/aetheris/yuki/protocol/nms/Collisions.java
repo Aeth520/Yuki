@@ -27,9 +27,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.google.common.collect.ImmutableList;
-import it.unimi.dsi.fastutil.floats.FloatArraySet;
 import it.unimi.dsi.fastutil.floats.FloatArrays;
-import it.unimi.dsi.fastutil.floats.FloatSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
@@ -77,7 +75,11 @@ public final class Collisions {
     }
 
     private static float[] collectStepHeights(SimpleCollisionBox collisionBox, List<SimpleCollisionBox> collisions, float stepHeight, float collideY) {
-        final FloatSet floatSet = new FloatArraySet(4);
+        // 步高去重集合。这里刻意不依赖 fastutil 的 FloatSet：fastutil-core 不提供
+        // float 专用 Set 实现（只有 float 的 List/数组工具），而全量 fastutil 包会
+        // 让构建产物多出十几 MB。步高候选通常只有个位数，用一个小数组线性去重即可。
+        float[] heights = new float[4];
+        int size = 0;
 
         for (SimpleCollisionBox blockBox : collisions) {
             for (double possibleStepY : blockBox.getYPointPositions()) {
@@ -87,12 +89,26 @@ public final class Collisions {
                         break;
                     }
 
-                    floatSet.add(yDiff);
+                    boolean duplicate = false;
+                    for (int i = 0; i < size; i++) {
+                        if (heights[i] == yDiff) {
+                            duplicate = true;
+                            break;
+                        }
+                    }
+                    if (duplicate) {
+                        continue;
+                    }
+
+                    if (size == heights.length) {
+                        heights = Arrays.copyOf(heights, size << 1);
+                    }
+                    heights[size++] = yDiff;
                 }
             }
         }
 
-        float[] fs = floatSet.toFloatArray();
+        float[] fs = Arrays.copyOf(heights, size);
         FloatArrays.unstableSort(fs);
         return fs;
     }
