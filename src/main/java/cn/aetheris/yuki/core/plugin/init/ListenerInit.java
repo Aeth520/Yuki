@@ -4,7 +4,6 @@ import cn.aetheris.yuki.Yuki;
 import cn.aetheris.yuki.PluginLoader;
 import cn.aetheris.yuki.listener.bukkit.*;
 import cn.aetheris.yuki.listener.bukkit.hooks.*;
-import cn.aetheris.yuki.listener.bukkit.misc.PlayerAsyncChatListener;
 import cn.aetheris.yuki.core.plugin.interfaces.Init;
 import cn.aetheris.yuki.util.message.LogUtils;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -23,7 +22,6 @@ public final class ListenerInit implements Init {
         final ServerVersion serverVersion = plugin.getPacketEventsManager().getServerVersion();
 
         final List<Listener> listeners = Arrays.asList(
-                new PlayerAsyncChatListener(),
                 new PlayerAnimationListener(),
                 new PlayerCommandListener(),
                 new PlayerBlockPlaceListener(),

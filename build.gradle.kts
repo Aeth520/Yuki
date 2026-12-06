@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "cn.aetheris.yuki"
-version = "26.12.5"
+version = "26.12.6"
 description = "An AntiCheat Plugin | Powered By Aetheris"
 
 var devBuild = false

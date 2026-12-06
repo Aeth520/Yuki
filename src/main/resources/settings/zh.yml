@@ -14,6 +14,21 @@ output:
     # 控制台警报：是否在控制台显示警报信息。
     # 默认值: true
     console: true
+    # 警报节流：同一玩家两次告警之间的最小间隔（毫秒）。
+    # 窗口内的重复告警会被静默丢弃，不影响 verbose / debug / 惩罚命令。
+    # 默认值: 500
+    throttle: 500
+
+  # 代理桥：把告警与详细信息转发给 BungeeCord / Velocity 代理端的桥接插件，
+  # 由代理统一广播到所有子服。需要代理端安装监听 yuki:alert / yuki:verbose 子通道的插件。
+  # 默认值: 均为 false
+  proxy-bridge:
+    # 转发告警：是否把 [alert] 告警转发到代理端。
+    # 默认值: false
+    alerts: false
+    # 转发详细信息：是否把 verbose 详细信息转发到代理端。
+    # 默认值: false
+    verbose: false
 
   # 详细信息显示：配置是否在控制台输出详细信息。
   verbose:
@@ -160,6 +175,13 @@ function:
     # 是否开启捕获玩家的Tab补全并阻挡
     # 默认值: true
     tab-complete: true
+    # 是否从服务端下发的命令树（DECLARE_COMMANDS）中移除本插件的命令节点。
+    # 客户端输入 "/" 时的补全完全基于这份命令树，只过滤 TAB_COMPLETE 响应无法真正隐藏命令名。
+    # 默认值: true
+    hide-declare-commands: true
+    # 额外要从命令树中移除的命令名（小写，不含斜杠）。
+    # 默认值: 空列表（插件名与别名已自动包含）
+    hide-declare-commands-list: []
     # 是否捕获玩家的命令执行并且阻挡
     command:
       # 是否捕开启获玩家的命令执行并且阻挡

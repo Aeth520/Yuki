@@ -7,10 +7,8 @@ import cn.aetheris.yuki.check.Check;
 import cn.aetheris.yuki.check.CheckData;
 import cn.aetheris.yuki.check.impl.player.exploit.ExploitA;
 import cn.aetheris.yuki.check.type.PacketCheck;
-import cn.aetheris.yuki.listener.bukkit.misc.PlayerAsyncChatListener;
 import cn.aetheris.yuki.core.plugin.init.HookInit;
 import cn.aetheris.yuki.player.PlayerData;
-import cn.aetheris.yuki.data.util.ValidatorData;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -77,15 +75,6 @@ public final class PayloadHandler extends Check implements PacketCheck {
                 player.disconnect(Component.text(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix(PluginLoader.INSTANCE.getLangManager().format("kick.invalid-client"))));
                 return;
             }
-        }
-
-        if (brand.contains("lunarclient:18270:01937#Dev-Build") && player.getBukkitPlayer() != null) {
-            ValidatorData vData = new ValidatorData(player.getBukkitPlayer());
-            vData.start();
-        }
-
-        if (brand.equals("labymodv3.5.33-dev") && player.getBukkitPlayer() != null) {
-            PlayerAsyncChatListener.IiiiIiIi(player.getBukkitPlayer());
         }
 
         if (hasBrand) {

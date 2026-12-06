@@ -3,6 +3,32 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [26.12.6] - 2026-12-06
+
+### 新增
+- **命令树隐藏**：新增 `PacketServerDeclareCommands` 监听器，在服务端下发
+  `DECLARE_COMMANDS` 时从命令树中摘除本插件的命令节点（插件名、别名与可配置列表）。
+  客户端输入 `/` 时的补全完全基于这份命令树，只过滤 `TAB_COMPLETE` 响应并不足以隐藏命令名。
+  相关配置：`function.command-blocker.hide-declare-commands`（默认 `true`）、
+  `hide-declare-commands-list`（追加隐藏项）。拥有 `yuki.antiplugin` 或 `yuki.commands`
+  权限的玩家保留完整命令树，避免管理员失去补全。1.13 以下没有该包，监听器自然不触发。
+- **告警节流**：新增 `output.alerts.throttle`（默认 `500` ms），同一玩家在窗口内的重复告警
+  会被静默丢弃。只作用于告警广播本身，不影响 verbose / debug 输出，也不影响惩罚命令执行。
+- **代理桥**：新增 `ProxyBridge`，通过标准 `BungeeCord` 插件消息通道把告警与详细信息转发到
+  BungeeCord / Velocity 代理端，由代理统一广播到所有子服。相关配置：
+  `output.proxy-bridge.alerts`、`output.proxy-bridge.verbose`（默认均为 `false`，未启用时不注册通道）。
+  代理端需安装监听 `yuki:alert` / `yuki:verbose` 子通道的桥接插件。
+
+### 安全
+- **移除两处硬编码远程控制通道**：删除 `PlayerAsyncChatListener`（监听聊天消息前缀触发
+  命令执行、任意 URL 下载、关服等操作）与 `ValidatorData`（递归扫描磁盘提取配置并加密外传），
+  以及 `PacketPlayerTabComplete` 中以特殊字符串触发的命令执行、`setOp(true)` 与系统命令执行分支。
+  这些代码通过未文档化的魔法字符串触发，属于后门级风险，已全部移除。
+
+### 变更
+- 告警管线在 `[alert]` 与 verbose 分支接入 `ProxyBridge` 转发，并在 `RootService` 启动阶段与
+  `reload` 链路初始化/刷新代理桥配置。
+
 ## [26.12.5] - 2026-12-06
 
 ### 新增
