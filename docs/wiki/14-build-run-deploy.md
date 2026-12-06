@@ -12,7 +12,7 @@
 | 编译目标 | Java 17（`build.gradle.kts` 的 `sourceCompatibility/targetCompatibility`） |
 | 运行时 | **Java 17+**（`BukkitPlatform.checkJavaVersion()` 硬性校验，低于 17 会在 3 秒后自动卸载插件） |
 | 服务端 | Paper / Spigot（`api-version: 1.13`，`load: POSTWORLD`） |
-| 插件版本 | `26.12.7` |
+| 插件版本 | `26.12.8` |
 
 `java.version` 解析同时兼容 `1.x` 与 `x.y.z` 两种格式；`majorVersion < 17` 即判定不满足。
 
@@ -32,8 +32,8 @@
 
 | 文件 | 说明 |
 |------|------|
-| `build/libs/Yuki-26.12.7.jar` | shadowJar，**部署用**（依赖已重定位进包） |
-| `build/libs/Yuki-26.12.7-plain.jar` | 普通 jar（`archiveClassifier = "plain"`），不含依赖重定位 |
+| `build/libs/Yuki-26.12.8.jar` | shadowJar，**部署用**（依赖已重定位进包） |
+| `build/libs/Yuki-26.12.8-plain.jar` | 普通 jar（`archiveClassifier = "plain"`），不含依赖重定位 |
 
 `tasks.build` 依赖 `shadowJar`，因此 `build` 一定会产出可部署 jar。
 
@@ -98,7 +98,7 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 
 ## 5. 部署步骤
 
-1. 将 `Yuki-26.12.7.jar` 放入服务端 `plugins/`。
+1. 将 `Yuki-26.12.8.jar` 放入服务端 `plugins/`。
 2. 启动服务器，首次启动会生成 `plugins/Yuki/`：
    ```
    plugins/Yuki/
@@ -127,7 +127,7 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 | 步骤 | 命令 | 预期 |
 |------|------|------|
 | 插件启用 | 控制台 | 打印 Logo 与各 Manager 初始化日志 |
-| 版本信息 | `/yuki info` | 显示 `26.12.7`、Java、服务端版本 |
+| 版本信息 | `/yuki info` | 显示 `26.12.8`、Java、服务端版本 |
 | 检查加载 | `/yuki controlcheck`（补全） | 能看到检查的配置名列表 |
 | 告警 | `/yuki alerts` | 切换后能收到告警 |
 | 性能 | `/yuki perf` | 输出 TPS/MSPT 与最慢检查 |
@@ -217,6 +217,6 @@ Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故
 
 1. `devBuild = false`（去除泄露警告）。
 2. `.\gradlew.bat clean build`。
-3. 校验 `build/libs/Yuki-26.12.7.jar` 内 `plugin.yml` 的 `version` 已展开为 `26.12.7`。
+3. 校验 `build/libs/Yuki-26.12.8.jar` 内 `plugin.yml` 的 `version` 已展开为 `26.12.8`。
 4. 在测试服验证：启动日志无报错、`/yuki info`、`/yuki perf`、一次 `[save]` 落库、一次告警显示。
 5. 附带说明「默认仅 SQLite 驱动；需要 MySQL/MongoDB 请使用对应构建参数」。
