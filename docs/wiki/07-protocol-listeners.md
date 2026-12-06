@@ -34,6 +34,7 @@ PacketPlayerWindow
 PacketPlayerFlying
 PacketPlayerVehicleMovement
 PacketPlayerTabComplete
+PacketServerDeclareCommands
 PacketHidePlayerInfo
 ```
 
@@ -58,7 +59,8 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 | `PacketPlayerFlying` | `LOWEST` | flying 包计时器与位置/朝向提交 |
 | `PacketPlayerDigging` / `PacketPlayerAttack` | `LOWEST` | 破坏/攻击动作采样 |
 | `PacketPlayerSteer` / `PacketPlayerVehicleMovement` | `LOWEST` | 载具输入与移动 |
-| `PacketPlayerTabComplete` | `LOWEST` | Tab 补全拦截 |
+| `PacketPlayerTabComplete` | `LOWEST` | Tab 补全响应过滤 |
+| `PacketServerDeclareCommands` | `LOWEST` | 从 `DECLARE_COMMANDS` 命令树摘除本插件命令节点（`function.command-blocker.hide-declare-commands`，默认开；`yuki.antiplugin`/`yuki.commands` 权限豁免；1.13 以下无此包） |
 | `PacketPingListener` | `LOWEST` | Ping / 延迟采样 |
 | `PacketEntityAction` | `LOWEST` | 潜行、疾跑、开背包等实体动作 |
 | `PacketConfigurationListener` | `LOWEST` | 客户端配置阶段 |

@@ -15,6 +15,22 @@ output:
     # Console alerts: Whether to display alert messages on the console.
     # Default: true
     console: true
+    # Alert throttle: Minimum interval in milliseconds between two alerts for the same player.
+    # Duplicate alerts inside the window are dropped silently; verbose/debug and punishment commands are unaffected.
+    # Default: 500
+    throttle: 500
+
+  # Proxy bridge: Forward alerts and verbose output to a BungeeCord / Velocity bridge plugin,
+  # which broadcasts them across every sub-server. The proxy side must listen on the
+  # yuki:alert / yuki:verbose sub-channels.
+  # Default: both false
+  proxy-bridge:
+    # Forward alerts: Whether to forward [alert] output to the proxy.
+    # Default: false
+    alerts: false
+    # Forward verbose: Whether to forward verbose output to the proxy.
+    # Default: false
+    verbose: false
 
   # Verbose logging: Configure whether detailed information is output on the console.
   verbose:
@@ -161,6 +177,14 @@ function:
     # Whether to capture and block player tab completion
     # Default: true
     tab-complete: true
+    # Whether to strip this plugin's command nodes from the server's DECLARE_COMMANDS tree.
+    # Client-side completion for "/" is built from that tree, so filtering TAB_COMPLETE alone
+    # cannot really hide the command names.
+    # Default: true
+    hide-declare-commands: true
+    # Extra command names (lowercase, without slash) to strip from the command tree.
+    # Default: empty list (the plugin name and aliases are always included)
+    hide-declare-commands-list: []
     # Whether to capture and block player command execution
     command:
       # Whether to enable capturing and blocking player command execution

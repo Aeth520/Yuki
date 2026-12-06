@@ -41,6 +41,7 @@ public final class PacketListenerInit implements Init {
                 new PacketPlayerFlying(),
                 new PacketPlayerVehicleMovement(),
                 new PacketPlayerTabComplete(),
+                new PacketServerDeclareCommands(),
                 new PacketHidePlayerInfo()
         );
 

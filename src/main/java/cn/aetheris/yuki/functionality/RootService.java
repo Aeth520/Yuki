@@ -51,6 +51,8 @@ public final class RootService {
         PluginLoader.INSTANCE.lagManager = new LagManager();
         PluginLoader.INSTANCE.tickManager = new TickManager();
         PluginLoader.INSTANCE.moderationManager = new ModerationManager();
+        // 代理桥需要在配置就绪后注册出站通道；未启用时内部直接返回。
+        ProxyBridge.init();
     }
 
     // --- Phase 4: Player context ---

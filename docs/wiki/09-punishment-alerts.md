@@ -113,7 +113,7 @@ Punishments:
 
 | 动作 | 行为 | 实现位置 |
 |------|------|----------|
-| `[alert]` | 异步发给订阅者；`output.alerts.console` 为真时写控制台 | `executeStandardCommand` |
+| `[alert]` | 异步发给订阅者；`output.alerts.console` 为真时写控制台；受 `output.alerts.throttle`（默认 500ms）节流；启用 `output.proxy-bridge.alerts` 时经 `ProxyBridge` 转发到代理端 | `executeStandardCommand` |
 | `[save]` | 调用 `CheckInfoManager.logAlertSync(...)` 落库 | 同上 |
 | `[setback]` | `setbackTeleportUtil.executeNonSimulatingSetback()`（受 `yuki.exempt.setback` 豁免） | 同上 |
 | `[shuffle]` | `check.shuffleHotbar()` 打乱快捷栏 | 同上 |

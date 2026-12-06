@@ -10,6 +10,7 @@ import cn.aetheris.yuki.api.AlertManager;
 import cn.aetheris.yuki.api.PlayerAPI;
 import cn.aetheris.yuki.check.Check;
 import cn.aetheris.yuki.core.plugin.init.HookInit;
+import cn.aetheris.yuki.functionality.ProxyBridge;
 import cn.aetheris.yuki.core.plugin.interfaces.Init;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.config.file.YamlConfiguration;
@@ -165,6 +166,7 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         }
         PluginLoader.INSTANCE.getSpectateManager().init();
         PluginLoader.INSTANCE.getExternalAPI().init();
+        ProxyBridge.reload();
     }
 
     @Override

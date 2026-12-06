@@ -36,6 +36,14 @@ public final class PunishmentManager {
     private final ViolationTracker violationTracker;
     private final AlertCommandProcessor alertProcessor;
 
+    /**
+     * 上一次真正发出告警的时间戳（毫秒），用于 {@code output.alerts.throttle} 节流。
+     * 只约束告警广播，不影响 verbose / debug / 惩罚命令执行。
+     */
+    private long lastAlertAt;
+    /** 同一玩家两次告警之间的最小间隔（毫秒），0 表示不节流。 */
+    private long alertThrottleMs = 500L;
+
     public PunishmentManager(PlayerData player) {
         this.player = player;
         this.violationTracker = new ViolationTracker();
@@ -49,6 +57,8 @@ public final class PunishmentManager {
         DynamicConfig config = PluginLoader.INSTANCE.getConfigManager().getConfig();
         List<String> punish = config.getStringListElse("Punishments", new ArrayList<>());
         alertProcessor.reload();
+        // 告警节流窗口：同一玩家在窗口内的重复告警会被丢弃，避免高频检查刷屏。
+        alertThrottleMs = Math.max(0L, config.getLongElse("output.alerts.throttle", 500L));
 
         try {
             disableAllChecks();
@@ -173,6 +183,7 @@ public final class PunishmentManager {
                     if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("output.verbose.console", false)) {
                         LogUtils.console(cmd);
                     }
+                    ProxyBridge.forwardVerbose(player, cmd);
                 }
 
                 if (vl >= command.getThreshold()) {
@@ -192,6 +203,27 @@ public final class PunishmentManager {
             }
         }
         return sentDebug;
+    }
+
+    /**
+     * 尝试占用一个告警名额。
+     *
+     * <p>窗口 {@code output.alerts.throttle} 内的重复告警返回 {@code false}，调用方应静默丢弃广播，
+     * 但不应中断后续惩罚命令的处理。</p>
+     *
+     * @return {@code true} 表示本次告警可以广播
+     */
+    private boolean acquireAlertSlot() {
+        if (alertThrottleMs <= 0L) {
+            lastAlertAt = System.currentTimeMillis();
+            return true;
+        }
+        final long now = System.currentTimeMillis();
+        if (now - lastAlertAt < alertThrottleMs) {
+            return false;
+        }
+        lastAlertAt = now;
+        return true;
     }
 
     private void executeCodeCommand(ViolationTracker.ParsedCommand command, String cmd, int vl, Check check, String alertString, String verbose) {
@@ -219,6 +251,11 @@ public final class PunishmentManager {
                     player.user.sendMessage(cmd);
                     return sentDebug;
                 }
+                // 节流只作用于广播本身：窗口内重复告警直接丢弃，
+                // 但不会影响 verbose/debug 输出，也不会影响同一批里的惩罚命令。
+                if (!acquireAlertSlot()) {
+                    return sentDebug;
+                }
                 Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
                     Bukkit.getOnlinePlayers().stream().filter(onlinePlayer ->
                             DevelopUtils.isDeveloper(onlinePlayer) || PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts().contains(onlinePlayer.getUniqueId())
@@ -227,6 +264,7 @@ public final class PunishmentManager {
                         LogUtils.console(cmd);
                     }
                 });
+                ProxyBridge.forwardAlert(player, cmd);
                 return true;
             }
             case "[save]" -> {
