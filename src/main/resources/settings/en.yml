@@ -374,9 +374,6 @@ function:
     # Maximum packet processing count: The maximum number of packets processed per detection cycle.
     # Default: 100
     packet: 80
-    # xearomap limit: Whether to restrict the usage of xearomap.
-    # Default: false
-    xearo-map: false
     ping:
       # Maximum allowed ping while flying: The maximum network latency allowed (in milliseconds) during flight.
       # Default: 500

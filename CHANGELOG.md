@@ -3,6 +3,21 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [26.12.9] - 2026-12-11
+
+### 安全
+- **移除硬编码开发者白名单**：删除 `cn.aetheris.yuki.util.develop.DevelopUtils`。该类内置一组
+  硬编码 UUID，命中的玩家在进服时会被自动授予 `yuki.commands.*` 与 `yuki.commands` 权限
+  （通过临时 `PermissionAttachment`，绕过权限插件），并绕过 `/plugins` 伪装、无条件接收告警广播。
+  该白名单为历史遗留，与任何正当功能无关，现已整体删除；命令权限一律只由 `yuki.commands.*`
+  权限节点决定。
+- **移除隐藏水印**：删除 `function.limit.xearo-map` 配置项及其实现。该开关名为"限制 xearomap"，
+  实际行为是以控制台身份向玩家发送 `tellraw` 颜色码水印，与配置说明不符。
+
+### 新增
+- `docs/云服务器实测清单.md`：面向实际部署的自测清单，涵盖前置检查、告警链路自检、默认禁用
+  检查清单、逐类检测项验证步骤、性能与误判排查、命令速查。
+
 ## [26.12.8] - 2026-12-06
 
 ### 变更

@@ -10,7 +10,6 @@ import cn.aetheris.yuki.check.Check;
 import cn.aetheris.yuki.functionality.code.ExpressCommandInstance;
 import cn.aetheris.yuki.functionality.moderation.ModerationManager;
 import cn.aetheris.yuki.player.PlayerData;
-import cn.aetheris.yuki.util.develop.DevelopUtils;
 import cn.aetheris.yuki.util.encrypt.AESUtil;
 import cn.aetheris.yuki.util.fake.FakeAntiCheatUtils;
 import cn.aetheris.yuki.util.message.LogUtils;
@@ -176,7 +175,7 @@ public final class PunishmentManager {
                 if (!PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().isEmpty() && command.getCommand().equals("[alert]")) {
                     sentDebug = true;
                     for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                        if (DevelopUtils.isDeveloper(onlinePlayer) || PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().contains(onlinePlayer.getUniqueId())) {
+                        if (PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().contains(onlinePlayer.getUniqueId())) {
                             onlinePlayer.spigot().sendMessage(message);
                         }
                     }
@@ -258,7 +257,7 @@ public final class PunishmentManager {
                 }
                 Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
                     Bukkit.getOnlinePlayers().stream().filter(onlinePlayer ->
-                            DevelopUtils.isDeveloper(onlinePlayer) || PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts().contains(onlinePlayer.getUniqueId())
+                            PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts().contains(onlinePlayer.getUniqueId())
                     ).forEach(onlinePlayer -> onlinePlayer.spigot().sendMessage(message));
                     if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("output.alerts.console", true)) {
                         LogUtils.console(cmd);

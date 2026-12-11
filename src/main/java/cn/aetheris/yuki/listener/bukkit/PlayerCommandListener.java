@@ -2,7 +2,6 @@ package cn.aetheris.yuki.listener.bukkit;
 
 import cn.aetheris.yuki.PluginLoader;
 import cn.aetheris.yuki.listener.bukkit.abstracts.AbstractListener;
-import cn.aetheris.yuki.util.develop.DevelopUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -33,7 +32,7 @@ public final class PlayerCommandListener extends AbstractListener {
             return;
         }
 
-        if (DevelopUtils.isDeveloper(player) || player.hasPermission("yuki.antiplugin")) {
+        if (player.hasPermission("yuki.antiplugin")) {
             return;
         }
 
