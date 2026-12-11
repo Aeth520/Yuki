@@ -149,7 +149,6 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 |----|------|
 | [DiagnosticDump](../../src/main/java/cn/aetheris/yuki/util/dump/DiagnosticDump.java) | `/yuki dump` 生成 JSON 诊断包 |
 | `util/gc/GCUtil` | GC 暂停探测（供 `LagManager` 使用） |
-| `util/develop/DevelopUtils` | 开发者判定与调试开关 |
 | `util/fake/FakeAntiCheatUtils` | 随机伪反作弊名/颜色/随机串 |
 | `util/encrypt/AESUtil` | `%special_random_string%` 加密 |
 | `util/time/TimeUtils` / `Watch` | 计时与秒表 |

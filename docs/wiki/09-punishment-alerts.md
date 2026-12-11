@@ -164,7 +164,8 @@ Punishments:
 | mitigate debug | `toggleMitigateDebug(uuid)` | 缓解日志 |
 | setback debug | `toggleSetbackDebug(uuid)` | 回弹日志 |
 
-`hasAlertsEnabled` / `hasVerboseEnabled` / `debugEnabled` 等为读取入口。开发者（`DevelopUtils.isDeveloper`）默认拥有全部输出。
+`hasAlertsEnabled` / `hasVerboseEnabled` / `debugEnabled` 等为读取入口。输出完全由权限节点与
+`/yuki alerts`、`/yuki verbose` 等命令的开关状态决定，不存在按玩家身份默认放行的通道。
 
 ---
 
