@@ -134,7 +134,8 @@ sync:
 ##############################################
 function:
   transaction:
-    # transaction包更改策略模块：指定用于交易检测的模块，支持 Intave、Verus 等。
+    # transaction 包 ID 生成策略：指定事务 ID 的编号方式。
+    # 可选: GrimAC / Verus / Intave
     # 默认值: GrimAC
     type: GrimAC # 因为部分问题，这个值只应用于玩家进服的3秒内
     # Netty 支持：是否启用 Netty 传输用于交易检测（实验性功能）。

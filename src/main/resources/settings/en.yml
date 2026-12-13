@@ -136,7 +136,8 @@ sync:
 ##############################################
 function:
   transaction:
-    # Transaction detection module: Specify the module used for transaction detection (supports Intave, Verus, Vulcan, Medusa, etc.).
+    # Transaction ID generation strategy: how the transaction packet IDs are numbered.
+    # Options: GrimAC / Verus / Intave
     # Default: GrimAC
     type: GrimAC # Due to some issues, this value is only applied within 3 seconds of player join
     # Enable Netty: Whether to enable Netty transport for transaction detection (experimental feature).
