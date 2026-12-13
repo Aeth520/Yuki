@@ -88,3 +88,7 @@ __pycache__/
 !packetevents-spigot-2.14.0.jar
 !ViaVersion-5.10.1-SNAPSHOT.jar
 *.jar.part
+
+# build/test scratch logs
+.tmp-build.log
+.tmp-test.log
