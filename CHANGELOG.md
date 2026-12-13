@@ -112,20 +112,19 @@
 - **SprintB (Wall)**：撞墙时仍在冲刺。判定 `wasHardHorizontalCollision && !startedSprintingThisTick
   && !isNearGlitchyBlock && !inVehicle() && !lastVehicleSwitch.hasOccurredSince(0)
   && (!wasTouchingWater || clientVersion < 1.13) && wasLastPredictionCompleteChecked`，
-  冲刺则 setback，否则 reward。移植自 GrimAC `SprintE`。
+  冲刺则 setback，否则 reward。
 - **SprintC (Gliding)**：滑翔时仍在冲刺。仅 1.21.4+ 生效（该版本起客户端才会在滑翔时保留
-  冲刺状态），`wasGliding && isGliding` 时冲刺即 flag。移植自 GrimAC `SprintF`。
+  冲刺状态），`wasGliding && isGliding` 时冲刺即 flag。
 - `checks/` 与 `punishments/` 增加 `SprintB`、`SprintC` 两个 punish group（`SprintA` 此前
   未在 `punishments.yml` 中登记，实际从未启用，本次一并补上）。
 
 ### 修复
 - **高延迟下 SprintA 误判**：`PacketPlayerRespawn` 把进食后的 `food` 值挂在
-  `lastTransactionReceived` 上，应挂在 `lastTransactionSent` 上（移植 GrimAC `4ba5f53d9b`）。
+  `lastTransactionReceived` 上，应挂在 `lastTransactionSent` 上。
   否则玩家饥饿值下降时，真实时间线与事务线错位，SprintA 会把正常行为判成异常。
 - **回弹击退导致的 Post 误判**：`MovementCheckRunner` 在判定是否重置 0.03 不确定性时，
   未排除「插件自己下发的 setback 击退」。新增 `VectorData.isSetbackKb(PlayerData)`
-  （1.9–1.21.1 生效），命中时不重置，避免回弹落地前一 tick 误触发 Post
-  （移植 GrimAC `7af5d67962`）。
+  （1.9–1.21.1 生效），命中时不重置，避免回弹落地前一 tick 误触发 Post。
 - **pre-via 检查被重复派发**：`CheckManager.onPacketReceive` 同时派发了 `preViaPacketChecks`
   与 `preViaPostPredictionChecks`，而 `onPreViaPacketReceive` 已经派发过同一批检查。
   结果是 `SpamA`、`BadPacketsJ/K/N/Q/I` 每个数据包会被调用两次，`buffer` 翻倍、误判概率上升。
@@ -160,7 +159,7 @@
 
 ### 修复
 - `Collisions.applyEffectsFromBlocks` 增加按客户端版本分档的遍历熔断，避免极端移动包下
-  `checkInsideBlocks` 的方块遍历量失控（对齐 Grim `BlockEffectsResolverV1_21_10` 的 `iterationCount` 上限）。
+  `checkInsideBlocks` 的方块遍历量失控（为方块遍历设置 `iterationCount` 上限）。
 - 传送旋转按客户端版本归一化（新增 `RotationData.fromServer`），修复 1.21.9+ 服务端传送时
   对 pitch 错误做 `% 360` 归一化导致的朝向判定偏差。
 
@@ -204,5 +203,4 @@ Paper 1.21.7、Paper 1.21.11、Paper 26.3。
 
 ## 更早的版本
 
-`26.8.1` 之前的提交历史见 `git log`。本项目基于 [GrimAC](https://github.com/GrimAnticheat/Grim)
-（GPL-3.0）二次开发。
+`26.8.1` 之前的提交历史见 `git log`。

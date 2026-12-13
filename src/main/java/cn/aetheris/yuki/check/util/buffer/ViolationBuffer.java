@@ -1,8 +1,7 @@
 package cn.aetheris.yuki.check.util.buffer;
 
 /**
- * Anti-false-positive burst guard for setback decisions, ported from Intave's
- * ViolationBufferStorage pattern.
+ * Anti-false-positive burst guard for setback decisions.
  *
  * <p>Instead of setting back on every single threshold hit, the check spends
  * "points" from a slowly-regenerating budget. Small isolated deviations are

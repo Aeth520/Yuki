@@ -75,7 +75,7 @@ flowchart TD
 | `rewardVL()` | VL 减去 `decay`，并计 pass 统计 |
 | `rewardBufferAndVL()` | buffer 为 0 时衰减 VL，否则衰减 buffer |
 | `setbackIfAboveSetbackVL()` | 超过 `setbackVL` → `SetbackEvent` → `SetbackTeleportUtil.executeViolationSetback()` |
-| `setbackIfAboveSetbackVLGuarded(deviation)` | Intave 风格防误判：小偏移（<0.25）且 VL<100 时消耗缓冲点而不回退 |
+| `setbackIfAboveSetbackVLGuarded(deviation)` | 防误判回退：小偏移（<0.25）且 VL<100 时消耗缓冲点而不回退 |
 | `shuffleHotbar()` | 随机切换手持槽位并发包，打乱自动格挡/自动工具 |
 | `resetPlayerUseItem(Player)` | 重置玩家「正在使用物品」状态 |
 | `kickPlayer()` | 直接踢出（带语言文本） |

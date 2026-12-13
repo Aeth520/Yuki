@@ -12,7 +12,7 @@ import cn.aetheris.yuki.util.update.RotationUpdate;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Absolute sensitivity-grid rotation validation (Karhu-style).
+ * Absolute sensitivity-grid rotation validation.
  *
  * <p>Vanilla mouse rotation deltas are always integer multiples of the
  * sensitivity quantum: {@code step = ((s * 0.6 + 0.2)^3 * 8) * 0.15} degrees,

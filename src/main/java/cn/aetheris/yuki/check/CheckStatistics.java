@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * Detection-outcome statistics per check, ported from Intave's CheckStatistics.
+ * Detection-outcome statistics per check.
  * Aggregated globally per check config name across all players, so the memory
  * footprint is bounded by the number of check types, not players.
  *

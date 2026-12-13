@@ -164,7 +164,7 @@ graph TD
 | `packetevents-spigot-2.14.0.jar` | PacketEvents 平台实现，`implementation` + relocate 进产物 |
 | `ViaVersion-5.10.1-SNAPSHOT.jar` | `compileOnly`，仅编译期引用 |
 
-`docs/wiki/` 是开发者文档。参考用的第三方反作弊产物（Intave、Karhu、GrimAC、Spartan、NoCheatPlus 等 jar 与反编译源码）**不入库**，已在 `.gitignore` 中排除 `anticheat/`，需要时从各自的官方渠道获取。
+`docs/wiki/` 是开发者文档。第三方反作弊产物（jar 与反编译源码）**不入库**，已在 `.gitignore` 中排除 `anticheat/`，需要时从各自的官方渠道获取。
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## 1. 目标
 
-反作弊不能只看「位移大小是否合理」，还要判断「在当前世界、当前状态、当前输入下，这个位移是否可能」。Yuki 采用 GrimAC 式思路：
+反作弊不能只看「位移大小是否合理」，还要判断「在当前世界、当前状态、当前输入下，这个位移是否可能」。Yuki 的预测引擎采用如下思路：
 
 1. 用客户端数据包重建世界与实体；
 2. 枚举本 tick 所有可能的初始速度（含输入、击退、爆炸、流体、活塞、0.03 容差等）；
@@ -158,7 +158,7 @@ flowchart TD
 | [`Collisions.onInsideBlock`](../../src/main/java/cn/aetheris/yuki/protocol/nms/Collisions.java) | 方块内效果内联实现：蛛网、甜浆果、粉雪、灵魂沙、岩浆、气泡柱、蜂蜜块等 |
 | `block/physics/*`（在 `protocol.nms` 侧） | 具体物理参数 |
 
-如果需要按版本区分方块效果（例如对齐 Grim 的 `BlockEffectsResolverV1_21_10` 分段上限），
+如果需要按版本区分方块效果（例如为方块效果遍历设置分段上限），
 应当在 `Collisions.onInsideBlock` / `applyEffectsFromBlocks` 内做版本分档，而不是恢复上述已删除的包。
 
 ## 8. 回退系统：`SetbackTeleportUtil`

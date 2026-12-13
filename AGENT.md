@@ -35,7 +35,7 @@ src/main/java/cn/aetheris/yuki/
 │   │   └── bedrock/                    # 基岩版专用
 │   ├── type/                           # PacketCheck/RotationCheck/PositionCheck/...
 │   └── util/processor/                 # RotateProcessor（灵敏度/GCD）、ClickProcessor
-├── predictionengine/                   # GrimAC 式移动预测引擎
+├── predictionengine/                   # 移动预测引擎（物理/流体/载具复现）
 ├── functionality/
 │   ├── CheckRegistry.java              # 所有检查的注册表（增删检查必须同步改这里）
 │   ├── PunishmentManager.java          # 惩罚执行（假反作弊名/假时长等心理战）

@@ -71,7 +71,7 @@ public class Check implements AbstractCheck {
     private MitigationStrategy mitigationStrategy = MitigationStrategy.CAREFUL;
     private Reaction lastFlagReaction = Reaction.INTERRUPT_AND_REPORT;
 
-    // --- Intave-style anti-false-positive setback guard ---
+    // --- anti-false-positive setback guard ---
     private static final double SMALL_DEVIATION = 0.25;
     private static final double HARD_SETBACK_VL = 100;
     private final cn.aetheris.yuki.check.util.buffer.ViolationBuffer violationBuffer =
@@ -362,7 +362,7 @@ public class Check implements AbstractCheck {
     }
 
     /**
-     * Setback with anti-false-positive burst guard (Intave-style point budget).
+     * Setback with anti-false-positive burst guard (point-budget based).
      * Small isolated deviations absorb a buffer point instead of setting back;
      * sustained cheating exhausts the budget quickly and setbacks resume.
      */

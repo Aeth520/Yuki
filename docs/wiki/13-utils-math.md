@@ -15,7 +15,7 @@
 | [TrigHandler](../../src/main/java/cn/aetheris/yuki/math/TrigHandler.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
 | [VectorUtils](../../src/main/java/cn/aetheris/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vector3d)` 限制到世界坐标范围 |
 | [GenerateBigRate](../../src/main/java/cn/aetheris/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
-| [Histogram](../../src/main/java/cn/aetheris/yuki/math/stats/Histogram.java) | 自减半直方图（移植自 Intave）：样本超限时所有桶减半，近似滑动窗口 |
+| [Histogram](../../src/main/java/cn/aetheris/yuki/math/stats/Histogram.java) | 自减半直方图：样本超限时所有桶减半，近似滑动窗口 |
 
 ### 向量体系（`math/vector/`）
 

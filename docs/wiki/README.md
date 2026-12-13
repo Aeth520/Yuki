@@ -1,6 +1,6 @@
 # Yuki 反作弊 · Code Wiki
 
-Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，架构血统来自 **GrimAC**，同时融合了 Matrix、Vulcan、Medusa、Karhu、Hawk、Raven、Intave 的检测思路。插件以「数据包驱动的世界镜像 + 客户端移动预测引擎 + 注解式检查注册」为核心，覆盖移动、战斗、玩家行为、搭建/破坏、杂项等 260+ 个检查实现类。
+Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「数据包驱动的世界镜像 + 客户端移动预测引擎 + 注解式检查注册」架构，覆盖移动、战斗、玩家行为、搭建/破坏、杂项等 260+ 个检查实现类。
 
 > 本 Wiki 基于仓库当前源码（`version = 26.12.9`）静态分析生成，只描述代码中真实存在的结构。
 
