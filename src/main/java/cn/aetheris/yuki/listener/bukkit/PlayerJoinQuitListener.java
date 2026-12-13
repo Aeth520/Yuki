@@ -32,7 +32,7 @@ public final class PlayerJoinQuitListener extends AbstractListener {
                 PluginLoader.INSTANCE.getSpectateManager().onLogin(player);
             }
 
-            if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("save-violations-on-leave", false)) {
+            if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
                 if (data != null) {
 
                     Map<String, Integer> violations = PluginLoader.INSTANCE.getDatabaseManager().getViolationManager().getViolations(player);
@@ -40,10 +40,9 @@ public final class PlayerJoinQuitListener extends AbstractListener {
                         return;
                     }
                     for (AbstractCheck checks : data.getCheckManager().allChecks.values()) {
-                        if (violations.containsKey(checks.getCheckName())) {
-                            for (Integer vl : violations.values()) {
-                                checks.setViolations(vl);
-                            }
+                        final Integer vl = violations.get(checks.getCheckName());
+                        if (vl != null) {
+                            checks.setViolations(vl);
                         }
                     }
                 }
@@ -60,7 +59,7 @@ public final class PlayerJoinQuitListener extends AbstractListener {
 
             final Map<String, Double> violations = new HashMap<>();
 
-            if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("save-violations-on-leave", false)) {
+            if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
                 return;
             }
 

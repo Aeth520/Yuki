@@ -41,9 +41,9 @@ public final class Mitigate extends AbstractCommand {
         });
 
         MitigationType knockbackAction = (data, sender, target, args) -> {
-            double x = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("knock-back.x", 0.75);
-            double y = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("knock-back.y", 0.5);
-            double z = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("knock-back.z", 0.75);
+            double x = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("function.knock-back.x", 0.75);
+            double y = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("function.knock-back.y", 0.5);
+            double z = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("function.knock-back.z", 0.75);
             target.setVelocity(new Vector(x, y, z));
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.mitigate.types.knock-back.message"));
         };

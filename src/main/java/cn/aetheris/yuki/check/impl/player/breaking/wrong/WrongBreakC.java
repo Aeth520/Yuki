@@ -78,6 +78,6 @@ public final class WrongBreakC extends Check implements BlockBreakCheck {
     @Override
     public void reload() {
         super.reload();
-        minTicks = MathUtil.clamp(getConfig().getIntElse("mitigates.min-break-delay", 3), 0, 6);
+        minTicks = MathUtil.clamp(getConfig().getIntElse("mitigates.tick-break.min-delay", 3), 0, 6);
     }
 }

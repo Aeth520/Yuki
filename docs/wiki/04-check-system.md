@@ -18,7 +18,6 @@
 ```java
 @CheckData(
     name = "AimA",                 // 展示名
-    alternativeName = "UNKNOWN",  // 备用名（部分检查使用）
     configName = "DEFAULT",        // 配置键，DEFAULT 时= name
     description = "NONE",          // 描述（告警 hover 使用）
     type = CheckType.NONE,         // 分类
@@ -202,7 +201,7 @@ flowchart TD
 2. 加 `@CheckData(name, type, decay, setback, ...)`；
 3. 在 `CheckRegistry` 对应数组注册（决定管线）；
 4. `checks/zh.yml` 与 `checks/en.yml` 同步加配置段；
-5. 如需惩罚，`punishments/zh.yml` 与 `punishments/en.yml` 同步加 `checks` 引用（可按名称子串匹配）。
+5. 如需惩罚，`punishments/zh.yml` 与 `punishments/en.yml` 同步加 `checks` 引用（默认前缀匹配，`$` 精确，`!` 排除）。
 
 > **常见陷阱**：`PunishmentManager` 只会把 `punishments.yml` 中**被某个 group 引用到**的检查
 > `setEnabled(true)`。只在 `CheckRegistry` 注册、却忘了在 `punishments.yml` 登记的检查会永远

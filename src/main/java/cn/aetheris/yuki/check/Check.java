@@ -10,6 +10,7 @@ import cn.aetheris.yuki.api.events.MitigateEvent;
 import cn.aetheris.yuki.api.events.Reaction;
 import cn.aetheris.yuki.api.events.SetbackEvent;
 import cn.aetheris.yuki.check.util.exempts.types.ExemptType;
+import cn.aetheris.yuki.functionality.CheckNameMatcher;
 import cn.aetheris.yuki.functionality.ConfigManager;
 import cn.aetheris.yuki.player.PlayerData;
 import cn.aetheris.yuki.util.gc.GCUtil;
@@ -26,6 +27,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -111,13 +113,28 @@ public class Check implements AbstractCheck {
         ConfigManager configManager = PluginLoader.INSTANCE.getConfigManager();
         YamlConfiguration config = YamlConfiguration.loadConfiguration(configManager.getPunishFile());
 
-        for (String s : Objects.requireNonNull(config.getConfigurationSection("Punishments")).getKeys(false)) {
+        ConfigurationSection punishments = config.getConfigurationSection("Punishments");
+        if (punishments == null) return 0;
+
+        for (String s : punishments.getKeys(false)) {
             List<String> checks = config.getStringList("Punishments." + s + ".checks");
-            if (!checks.contains(name) && !checks.contains("!" + name)) continue;
+            // 与 PunishmentManager 共用同一套匹配语义，避免 %max_vl% 与"是否启用"口径不一致。
+            if (!CheckNameMatcher.isIncludedName(checks, name, checkName)) continue;
 
             List<String> cmds = config.getStringList("Punishments." + s + ".commands");
             final int[] maxVL = {0};
-            cmds.stream().map(cmd -> cmd.split(" ")[0]).map(cmd -> cmd.split(":")[0]).map(Integer::parseInt).max(Comparator.naturalOrder()).ifPresent(vl -> maxVL[0] = vl);
+            cmds.stream()
+                    .map(cmd -> cmd.trim().split(" ")[0])
+                    .filter(prefix -> prefix.contains(":"))
+                    .map(prefix -> prefix.split(":")[0])
+                    .map(String::trim)
+                    .filter(prefix -> !prefix.isEmpty())
+                    .forEach(prefix -> {
+                        try {
+                            maxVL[0] = Math.max(maxVL[0], Integer.parseInt(prefix));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    });
 
             maxVLCache.put(name, maxVL[0]);
 

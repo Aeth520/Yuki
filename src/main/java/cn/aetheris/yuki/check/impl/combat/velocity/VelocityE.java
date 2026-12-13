@@ -15,7 +15,6 @@ import org.bukkit.util.NumberConversions;
 import org.jetbrains.annotations.NotNull;
 
 @CheckData(name = "VelocityE (Spoof)",
-        alternativeName = "VelocityE",
         configName = "VelocityE",
         type = CheckType.VELOCITY,
         setback = 8,

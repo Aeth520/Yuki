@@ -64,58 +64,73 @@ public final class PunishmentManager {
             List<ViolationTracker.PunishGroup> newGroups = new ArrayList<>();
 
             for (Object s : punish) {
-                @SuppressWarnings("unchecked")
-                LinkedHashMap<String, Object> map = (LinkedHashMap<String, Object>) s;
+                // 单个组配置出错时只跳过该组，不能因为一个坏条目让整份惩罚配置静默失效。
+                try {
+                    @SuppressWarnings("unchecked")
+                    LinkedHashMap<String, Object> map = (LinkedHashMap<String, Object>) s;
 
-                @SuppressWarnings("unchecked")
-                List<String> checks = (List<String>) map.getOrDefault("checks", new ArrayList<>());
-                @SuppressWarnings("unchecked")
-                List<String> commands = (List<String>) map.getOrDefault("commands", new ArrayList<>());
-                int removeViolationsAfter = (int) map.getOrDefault("remove-violations-after", 300);
+                    @SuppressWarnings("unchecked")
+                    List<String> checks = (List<String>) map.getOrDefault("checks", new ArrayList<>());
+                    @SuppressWarnings("unchecked")
+                    List<String> commands = (List<String>) map.getOrDefault("commands", new ArrayList<>());
+                    int removeViolationsAfter = toInt(map.getOrDefault("remove-violations-after", 300), 300);
 
-                List<ViolationTracker.ParsedCommand> parsed = new ArrayList<>();
-                List<AbstractCheck> checksList = new ArrayList<>();
-                List<AbstractCheck> excluded = new ArrayList<>();
+                    List<ViolationTracker.ParsedCommand> parsed = new ArrayList<>();
+                    List<AbstractCheck> checksList = new ArrayList<>();
 
-                for (String command : checks) {
-                    command = command.toLowerCase(Locale.ROOT);
-                    boolean exclude = false;
-                    if (command.startsWith("!")) {
-                        exclude = true;
-                        command = command.substring(1);
-                    }
                     for (AbstractCheck check : player.checkManager.allChecks.values()) {
-                        if (check.getCheckName() != null &&
-                                (check.getCheckName().toLowerCase(Locale.ROOT).contains(command))) {
-                            if (exclude) {
-                                excluded.add(check);
-                            } else {
-                                checksList.add(check);
-                                if (!check.isEnabled()) {
-                                    check.setEnabled(true);
-                                    Bukkit.getPluginManager().callEvent(new CheckToggleEvent(player, check, true));
-                                }
-                            }
+                        if (!CheckNameMatcher.isIncluded(checks, check)) continue;
+
+                        checksList.add(check);
+                        if (!check.isEnabled()) {
+                            check.setEnabled(true);
+                            Bukkit.getPluginManager().callEvent(new CheckToggleEvent(player, check, true));
                         }
                     }
-                    for (AbstractCheck check : excluded) checksList.remove(check);
-                }
 
-                for (String command : commands) {
-                    String firstNum = command.substring(0, command.indexOf(":"));
-                    String secondNum = command.substring(command.indexOf(":"), command.indexOf(" "));
-                    int threshold = Integer.parseInt(firstNum);
-                    int interval = Integer.parseInt(secondNum.substring(1));
-                    String commandString = command.substring(command.indexOf(" ") + 1);
-                    parsed.add(new ViolationTracker.ParsedCommand(threshold, interval, commandString));
-                }
+                    for (String command : commands) {
+                        ViolationTracker.ParsedCommand parsedCommand = parseCommand(command);
+                        if (parsedCommand != null) {
+                            parsed.add(parsedCommand);
+                        }
+                    }
 
-                newGroups.add(new ViolationTracker.PunishGroup(checksList, parsed, removeViolationsAfter));
+                    newGroups.add(new ViolationTracker.PunishGroup(checksList, parsed, removeViolationsAfter));
+                } catch (Exception e) {
+                    LogUtils.consolePrefixed("&cPunishment.yml Error in a punishment group, skipped"
+                            + "\n&c" + e.getClass().getSimpleName() + ": " + e.getMessage());
+                }
             }
             violationTracker.setGroups(newGroups);
         } catch (Exception e) {
             LogUtils.consolePrefixed("&cPunishment.yml Error" + "\n&c" + e.getMessage());
         }
+    }
+
+    /**
+     * Parses a {@code "阈值:间隔 命令"} entry. Returns {@code null} (and logs once) when the entry is
+     * malformed instead of throwing, so one bad line cannot wipe out the whole punishment config.
+     *
+     * <p>The actual parsing lives in {@link PunishmentCommandParser} so it stays testable without a
+     * running server; this method only wires in the console logger and the runtime command type.</p>
+     */
+    private ViolationTracker.ParsedCommand parseCommand(String command) {
+        PunishmentCommandParser.ParsedCommand parsed = PunishmentCommandParser.parse(
+                command, message -> LogUtils.consolePrefixed("&cPunishment.yml: " + message));
+        if (parsed == null) return null;
+        return new ViolationTracker.ParsedCommand(parsed.threshold(), parsed.interval(), parsed.command());
+    }
+
+    private static int toInt(Object value, int fallback) {
+        if (value instanceof Number number) return number.intValue();
+        if (value instanceof String string) {
+            try {
+                return Integer.parseInt(string.trim());
+            } catch (NumberFormatException ignored) {
+                return fallback;
+            }
+        }
+        return fallback;
     }
 
     private void disableAllChecks() {
@@ -172,7 +187,7 @@ public final class PunishmentManager {
                 message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hover).create()));
                 message.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, hoverCMD));
 
-                if (!PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().isEmpty() && command.getCommand().equals("[alert]")) {
+                if (!PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().isEmpty() && firstToken(command.getCommand()).equals("[alert]")) {
                     sentDebug = true;
                     for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                         if (PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().contains(onlinePlayer.getUniqueId())) {
@@ -197,6 +212,11 @@ public final class PunishmentManager {
                         executeCodeCommand(command, cmd, vl, check, alertString, verbose);
                     } else {
                         sentDebug |= executeStandardCommand(command, check, cmd, vl, verbose, message, testMode, sentDebug);
+                    }
+
+                    // interval == 0 表示"只执行一次"：执行后自增，避免每次都满足 executeCount == 0。
+                    if (command.getInterval() == 0) {
+                        command.incrementExecuteCount();
                     }
                 }
             }
@@ -225,6 +245,22 @@ public final class PunishmentManager {
         return true;
     }
 
+    /**
+     * Strips the leading built-in action tag (e.g. {@code [kick]}) from a rendered command so the
+     * tag does not leak into kick/ban reasons. Also drops any {@code [proxy]} marker.
+     */
+    private static String stripActionTag(String cmd, String tag) {
+        return PunishmentCommandParser.stripActionTag(cmd, tag);
+    }
+
+    /**
+     * First whitespace-delimited token of a command template, e.g. {@code "[alert]"} for
+     * {@code "[alert] &f%player% &3Movement Incorrect"}.
+     */
+    private static String firstToken(String rawCmd) {
+        return PunishmentCommandParser.firstToken(rawCmd);
+    }
+
     private void executeCodeCommand(ViolationTracker.ParsedCommand command, String cmd, int vl, Check check, String alertString, String verbose) {
         String code = command.getCommand().substring("[code] ".length());
         if (code.isEmpty()) return;
@@ -244,7 +280,9 @@ public final class PunishmentManager {
 
     private boolean executeStandardCommand(ViolationTracker.ParsedCommand command, Check check, String cmd, int vl, String verbose, TextComponent message, boolean testMode, boolean sentDebug) {
         String rawCmd = command.getCommand();
-        switch (rawCmd) {
+        // 内置动作按首个 token 判定：yml 里 [alert] 通常写成 "[alert] &f%player% ..."，
+        // 早期用整体字符串 switch 会导致 [alert] 永远落进 default 被当控制台命令派发。
+        switch (firstToken(rawCmd)) {
             case "[alert]" -> {
                 if (testMode) {
                     player.user.sendMessage(cmd);
@@ -297,7 +335,7 @@ public final class PunishmentManager {
                 }
             }
             default -> {
-                sentDebug = executeExtendedCommand(command, rawCmd, cmd, check, testMode, sentDebug);
+                sentDebug = executeExtendedCommand(command, firstToken(rawCmd), cmd, check, testMode, sentDebug);
             }
         }
         return sentDebug;
@@ -306,13 +344,13 @@ public final class PunishmentManager {
     private boolean executeExtendedCommand(ViolationTracker.ParsedCommand command, String rawCmd, String cmd, Check check, boolean testMode, boolean sentDebug) {
         if (rawCmd.startsWith("[kick]")) {
             ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
-            String reason = cmd.replace("[alert]", "").replace("[proxy]", "").trim();
+            String reason = stripActionTag(cmd, "[kick]");
             if (player.getBukkitPlayer() != null) {
                 mod.kick(player.getBukkitPlayer(), reason);
             }
         } else if (rawCmd.startsWith("[ban]") && !rawCmd.startsWith("[banip]")) {
             ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
-            String[] parts = cmd.replace("[alert]", "").replace("[proxy]", "").trim().split("\\s+", 2);
+            String[] parts = stripActionTag(cmd, "[ban]").split("\\s+", 2);
             String duration = parts.length > 0 ? parts[0] : "permanent";
             String reason = parts.length > 1 ? parts[1] : "Banned by Yuki";
             mod.ban(player.getName(), reason, duration);
@@ -320,14 +358,14 @@ public final class PunishmentManager {
             ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
             if (player.getBukkitPlayer() != null && player.getBukkitPlayer().getAddress() != null) {
                 String ip = player.getBukkitPlayer().getAddress().getAddress().getHostAddress();
-                String[] parts = cmd.replace("[alert]", "").replace("[proxy]", "").trim().split("\\s+", 2);
+                String[] parts = stripActionTag(cmd, "[banip]").split("\\s+", 2);
                 String duration = parts.length > 0 ? parts[0] : "permanent";
                 String reason = parts.length > 1 ? parts[1] : "Banned by Yuki";
                 mod.banIp(ip, reason, duration);
             }
         } else if (rawCmd.startsWith("[warn]")) {
             ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
-            String warnMsg = cmd.replace("[alert]", "").replace("[proxy]", "").trim();
+            String warnMsg = stripActionTag(cmd, "[warn]");
             if (player.getBukkitPlayer() != null) {
                 mod.warn(player.getBukkitPlayer(), warnMsg);
             }

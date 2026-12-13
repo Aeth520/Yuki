@@ -34,14 +34,14 @@ public final class ConfigManager {
 
     private boolean mitigateUseItem, mitigateReduceDamage, mitigateNoSlow,
             mitigateNoSlowNormal, mitigateNoSlowInventory, mitigateNoSlowDropItem, mitigateNoSlowChangeSlot,
-            mitigateInvalidBreak, mitigatePos, mitigatePosSpoof, mitigatePosTeleport, mitigatePosInvalid,
+            mitigateInvalidBreak, mitigatePos, mitigatePosSpoof, mitigatePosTeleport,
             mitigateElytra, mitigateGhostElytra, mitigateElytraInvalidAction, mitigateElytraOnGround,
             mitigateElytraSprint, mitigateTrident, mitigateTridentRiptiding, mitigateTridentUse,
             mitigateVelocity, mitigateVelocityJump, mitigateVelocityInvalid, mitigateVisual, mitigateVisualEquipment,
             mitigateVisualMetaData, mitigateAutoTotem, mitigateInventory;
 
     private boolean hookMythicMobs, hookGeyser, hookGeyserBrand, hookGeyserAPI, hookGeyserUUID,
-            hookGeyserBungee, hookMyPet, hook7yPay, hookWorldGuard;
+            hookGeyserBungee, hook7yPay, hookWorldGuard;
 
     /** 性能模式：实体过多时放宽移动预测的实体偏差补偿。 */
     private boolean performanceMode;
@@ -109,7 +109,7 @@ public final class ConfigManager {
             YamlUtil.updateConfig(getPunishFile(), "punishments/" + lang + ".yml");
         }
 
-        final int configuredMaxTransactionTime = config.getIntElse("limit.transaction-timeout", 60);
+        final int configuredMaxTransactionTime = config.getIntElse("function.limit.transaction-timeout", 60);
         maxPingTransaction = MathUtil.clamp(configuredMaxTransactionTime, 1, 180);
         if (maxPingTransaction != configuredMaxTransactionTime) {
             Yuki.getInstance().getLogger().warning("检测到无效的最大事务时间！该值已被限制在 1 到 180 之间以防止问题。"
@@ -139,7 +139,6 @@ public final class ConfigManager {
         hookGeyserUUID = config.getBooleanElse("hooks.geyser.uuid", false);
         hookGeyserBungee = config.getBooleanElse("hooks.geyser.bungee", false);
         hookGeyser = config.getBooleanElse("hooks.geyser.enable", false);
-        hookMyPet = config.getBooleanElse("hooks.mypet", false);
         hook7yPay = config.getBooleanElse("hooks.7-pay", false);
         hookWorldGuard = config.getBooleanElse("hooks.world-guard", false);
 
@@ -149,17 +148,16 @@ public final class ConfigManager {
         mitigateNoSlowNormal = config.getBooleanElse("mitigates.no-slow.normal", false) && mitigateNoSlow;
         mitigateNoSlowInventory = config.getBooleanElse("mitigates.no-slow.inventory", false) && mitigateNoSlow;
         mitigateNoSlowDropItem = config.getBooleanElse("mitigates.no-slow.drop-item", false) && mitigateNoSlow;
-        mitigateNoSlowChangeSlot = config.getBooleanElse("mitigates.no-slow.change-slot", false) && mitigateNoSlow;
-        mitigateInvalidBreak = config.getBooleanElse("mitigates.invalid-break.enable", false);
+        mitigateNoSlowChangeSlot = config.getBooleanElse("mitigates.no-slow.slot-change", false) && mitigateNoSlow;
+        mitigateInvalidBreak = config.getBooleanElse("mitigates.tick-break.enable", false);
         mitigatePos = config.getBooleanElse("mitigates.invalid-pos.enable", false);
         mitigatePosSpoof = config.getBooleanElse("mitigates.invalid-pos.spoof", false) && mitigatePos;
         mitigatePosTeleport = config.getBooleanElse("mitigates.invalid-pos.teleport.enable", false) && mitigatePos;
-        mitigatePosInvalid = config.getBooleanElse("mitigates.invalid-pos.invalid.enable", false) && mitigatePos;
-        mitigateElytra = config.getBooleanElse("mitigates.elyra.enable", false);
+        mitigateElytra = config.getBooleanElse("mitigates.elytra.enable", false);
         mitigateGhostElytra = config.getBooleanElse("mitigates.elytra.ghost", false) && mitigateElytra;
-        mitigateElytraInvalidAction = config.getBooleanElse("mitigates.elyra.action", false) && mitigateElytra;
-        mitigateElytraOnGround = config.getBooleanElse("mitigates.elyra.ground", false) && mitigateElytra;
-        mitigateElytraSprint = config.getBooleanElse("mitigates.elyra.sprint", false);
+        mitigateElytraInvalidAction = config.getBooleanElse("mitigates.elytra.actions", false) && mitigateElytra;
+        mitigateElytraOnGround = config.getBooleanElse("mitigates.elytra.ground", false) && mitigateElytra;
+        mitigateElytraSprint = config.getBooleanElse("mitigates.elytra.sprint", false);
         mitigateTrident = config.getBooleanElse("mitigates.trident.enable", false);
         mitigateTridentRiptiding = config.getBooleanElse("mitigates.trident.riptiding", false) && mitigateTrident;
         mitigateTridentUse = config.getBooleanElse("mitigates.trident.limit-use.enable", false) && mitigateTrident;

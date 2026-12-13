@@ -296,6 +296,21 @@ function:
       # Default: "kick %player% &bYuki &7> &cRefusedInspection &7[LastID= %player%]"
       command: "kick %player% &bKarhu&fAC &7> &cRefusedInspection &7[LastID= %player%]"
 
+  # Force mitigate types: Force mitigation for specific movement types even when the corresponding mitigation switch is off.
+  # These default to true as a fallback against stuck and slow movement bypasses.
+  # Default: both true
+  force-mitigate-types:
+    # Stuck move: Force mitigation for abnormal movement caused by being stuck in blocks.
+    # Default: true
+    stuck-move: true
+    # Slow move: Force mitigation for slow-movement anomalies.
+    # Default: true
+    slow-move: true
+  # Test mode: When enabled, alerts are not broadcast to staff but sent only to the player who triggered the check.
+  # Use it to verify a check for false positives before enabling it in production.
+  # Default: false
+  testmode: false
+
   # Experimental features: Enable additional functionalities and detection features, which might be unstable.
   # Default: false
   experimental: false
@@ -673,6 +688,10 @@ mitigates:
 # Toggle various checks and features on/off
 # Can also be toggled at runtime via /yuki features
 ##############################################
+# History hover command: Command executed when clicking a /yuki history entry; %player% is replaced with the target player name.
+# Default: "yuki spectate"
+hover-command: "yuki spectate"
+
 features:
   checks:
     # Movement checks

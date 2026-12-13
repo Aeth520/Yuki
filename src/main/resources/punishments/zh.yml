@@ -108,33 +108,6 @@ Punishments:
       - "8:5 [save]"
       - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  WaterOffsetHandler:
-    remove-violations-after: 150 #原40
-    checks:
-      - "JesusA"
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  JumpA:
-    remove-violations-after: 150 #原60
-    checks:
-      - "JumpA" # HighJump
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  JumpB:
-    remove-violations-after: 150 #原40
-    checks:
-      - "JumpB" # LowJump
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   NoSlowA:
     remove-violations-after: 150 #原80
     checks:
@@ -226,24 +199,6 @@ Punishments:
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoWebA:
-    remove-violations-after: 150 #原45
-    checks:
-      - "NoWebA"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Movement Incorrect"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  NoWebB:
-    remove-violations-after: 150 #原45
-    checks:
-      - "NoWebB"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Movement Incorrect"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   NoSaddleA:
     remove-violations-after: 150 #原120
     checks:
@@ -256,7 +211,7 @@ Punishments:
   NoSaddleB:
     remove-violations-after: 150 #原120
     checks:
-      - "!NoSaddleB"
+      - "NoSaddleB"
     commands:
       - "1:1 [alert] &f%player% &3Movement Incorrect"
       - "1:1 [save]"
@@ -279,33 +234,6 @@ Punishments:
       - "3:1 [alert] &f%player% &3Movement Incorrect"
       - "3:1 [save]"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  VehicleFlyC:
-    remove-violations-after: 150 #原50
-    checks:
-      - "VehicleFlyC"
-    commands:
-      - "1:1 [alert] &f%player% &3Movement Incorrect"
-      - "1:1 [save]"
-      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  VehicleFlyD:
-    remove-violations-after: 150 #原50
-    checks:
-      - "VehicleFlyD"
-    commands:
-      - "5:1 [alert] &f%player% &3Movement Incorrect"
-      - "5:1 [save]"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  VehicleFlyE:
-    remove-violations-after: 150 #原50
-    checks:
-      - "VehicleFlyE"
-    commands:
-      - "5:1 [alert] &f%player% &3Movement Incorrect"
-      - "5:1 [save]"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   ElytraA:
     remove-violations-after: 150 #原60
@@ -398,91 +326,6 @@ Punishments:
       - "4:1 [alert] &f%player% &3Movement Incorrect"
       - "4:1 [save]"
       - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  PhaseA:
-    remove-violations-after: 150 #原40
-    checks:
-      - "PhaseA"
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SpeedA:
-    remove-violations-after: 150 #原40
-    checks:
-      - "SpeedA"
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SpeedB:
-    remove-violations-after: 150 #原40
-    checks:
-      - "SpeedB"
-    commands:
-      - "8:5 [alert] &f%player% &3Movement Incorrect"
-      - "8:5 [save]"
-      - "45:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SpeedC:
-    remove-violations-after: 150 #原40
-    checks:
-      - "SpeedC"
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SpeedD:
-    remove-violations-after: 150 #原40
-    checks:
-      - "SpeedD"
-    commands:
-      - "3:3 [alert] &f%player% &3Movement Incorrect"
-      - "3:3 [save]"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SpeedE:
-    remove-violations-after: 150
-    checks:
-      - "SpeedE"
-    commands:
-      - "5:5 [alert] &f%player% &3Movement Incorrect"
-      - "5:5 [save]"
-      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  GravityA:
-    remove-violations-after: 150 #原45
-    checks:
-      - "GravityA"
-    commands:
-      - "5:2 [alert] &f%player% &3Movement Incorrect"
-      - "5:2 [save]"
-      - "15:3 [setback]"
-      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  GravityB:
-    remove-violations-after: 150 #原45
-    checks:
-      - "GravityB"
-    commands:
-      - "5:2 [alert] &f%player% &3Movement Incorrect"
-      - "5:2 [save]"
-      - "12:3 [setback]"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  # Combat
-  Aim1:
-    remove-violations-after: 150
-    checks:
-      - "Aim1"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Fighting Suspiciously"
-      - "3:2 yuki mitigate %player% damage"
-      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SmoothChange:
     remove-violations-after: 150 #原40
@@ -698,36 +541,6 @@ Punishments:
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  PatternAnalysis:
-    remove-violations-after: 150 #原80
-    checks:
-      - "AimX"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
-      - "8:1 yuki mitigate %player% damage"
-      - "37:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ComplexAnalysis:
-    remove-violations-after: 150 #原80
-    checks:
-      - "AimY"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
-      - "8:2 yuki mitigate %player% damage"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AimZ:
-    remove-violations-after: 150 #原30
-    checks:
-      - "AimZ"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Fighting Suspiciously"
-      - "8:2 yuki mitigate %player% damage"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   AutoBlockA:
     remove-violations-after: 150 #原50
     checks:
@@ -764,15 +577,6 @@ Punishments:
       - "3:1 [save]"
       - "3:5 [alert] &f%player% &3Fighting Suspiciously"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoBlockE:
-    remove-violations-after: 150 #原20
-    checks:
-      - "AutoBlockE"
-    commands:
-      - "1:1 [save]"
-      - "1:5 [alert] &f%player% &3Fighting Suspiciously"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   AutoBlock1:
     remove-violations-after: 150 #原80
@@ -1231,87 +1035,6 @@ Punishments:
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InvalidPitchChange:
-    remove-violations-after: 150 #原80
-    checks:
-      - "BadPackets1"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidPosChange:
-    remove-violations-after: 150 #原50
-    checks:
-      - "BadPackets2"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SentInvalidWindow:
-    remove-violations-after: 150 #原65
-    checks:
-      - "BadPackets3"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidInteract-HitBoxs:
-    remove-violations-after: 150 #原40
-    checks:
-      - "BadPackets4"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidInteract-At:
-    remove-violations-after: 150 #原40
-    checks:
-      - "BadPackets5"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidAirStuck:
-    remove-violations-after: 150 #原40
-    checks:
-      - "BadPackets6"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidUseItem:
-    remove-violations-after: 150 #原40
-    checks:
-      - "BadPackets7"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidViaPacket:
-    remove-violations-after: 150 #原80
-    checks:
-      - "BadPackets8"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BadThreshold:
-    remove-violations-after: 150 #原80
-    checks:
-      - "BadPackets9"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   FastSwitch:
     remove-violations-after: 150 #原15
     checks:
@@ -1528,15 +1251,6 @@ Punishments:
       - "1:1 [save]"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  BadPacketsY:
-    remove-violations-after: 150 #原100
-    checks:
-      - "BadPacketsY"
-    commands:
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "1:1 [save]"
-      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   BaritoneA:
     remove-violations-after: 150 #原80
     checks:
@@ -1571,36 +1285,6 @@ Punishments:
     remove-violations-after: 150 #原120
     checks:
       - "BaritoneD"
-    commands:
-      - "1:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:5 yuki mitigate %player% rotate"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BaritoneE:
-    remove-violations-after: 150 #原120
-    checks:
-      - "BaritoneE"
-    commands:
-      - "1:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:5 yuki mitigate %player% rotate"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BaritoneF:
-    remove-violations-after: 150 #原120
-    checks:
-      - "BaritoneF"
-    commands:
-      - "1:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:5 yuki mitigate %player% rotate"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BaritoneG:
-    remove-violations-after: 150
-    checks:
-      - "BaritoneG"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1841,132 +1525,6 @@ Punishments:
       - "3:1 [save]"
     #  - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  DelayHeuristic:
-    remove-violations-after: 150 #原65
-    checks:
-      - "LagAssistA"
-    commands:
-      - "5:3 [alert] &f%player% &3Invalid Protocol"
-      - "5:3 [save]"
-      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidPingDiff:
-    remove-violations-after: 150 #原25
-    checks:
-      - "LagAssistB"
-    commands:
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:1 [save]"
-      - "6:2 yuki mitigate %player% damage"
-
-  InvalidPingChange:
-    remove-violations-after: 150 #原35
-    checks:
-      - "LagAssistC"
-    commands:
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:1 [save]"
-      - "6:2 yuki mitigate %player% damage"
-
-  TransactionBurst:
-    remove-violations-after: 150 #原35
-    checks:
-      - "LagAssistD"
-    commands:
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "5:1 [save]"
-      - "7:1 yuki mitigate %player% damage"
-
-  QueuePingSpike:
-    remove-violations-after: 150 #原35
-    checks:
-      - "LagAssistI"
-    commands:
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "3:1 [save]"
-      - "6:1 yuki mitigate %player% damage"
-
-  LagAssistE:
-    remove-violations-after: 150 #原50
-    checks:
-      - "LagAssistE"
-    commands:
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "3:1 [save]"
-      - "4:1 yuki mitigate %player% damage"
-
-  LagAssistF:
-    remove-violations-after: 150 #原50
-    checks:
-      - "LagAssistF"
-    commands:
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "3:1 [save]"
-      - "6:1 yuki mitigate %player% damage"
-
-  LagAssistG:
-    remove-violations-after: 150 #原50
-    checks:
-      - "LagAssistG"
-    commands:
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "3:1 [save]"
-      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  LagAssistH:
-    remove-violations-after: 150 #原50
-    checks:
-      - "LagAssistH"
-    commands:
-      - "2:1 [alert] &f%player% &3Invalid Protocol"
-      - "2:1 [save]"
-      - "8:1 yuki mitigate %player% damage"
-
-  LagAssistJ:
-    remove-violations-after: 150 #原50
-    checks:
-      - "LagAssistJ"
-    commands:
-      - "2:1 [alert] &f%player% &3Invalid Protocol"
-      - "2:1 [save]"
-      - "6:1 yuki mitigate %player% damage"
-
-  LagAssistK:
-    remove-violations-after: 150 #原50
-    checks:
-      - "LagAssistK"
-    commands:
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "3:1 [save]"
-      - "6:1 yuki mitigate %player% damage"
-
-  FabricatedPlace:
-    remove-violations-after: 150 #原50
-    checks:
-      - "Scaffold1"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InvalidExpandPlacement:
-    remove-violations-after: 150 #原80
-    checks:
-      - "Scaffold2"
-    commands:
-      - "8:1 [save]"
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  Scaffold3:
-    remove-violations-after: 150 #原20
-    checks:
-      - "Scaffold3"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   ScaffoldA:
     remove-violations-after: 150 #原40
     checks:
@@ -2078,78 +1636,6 @@ Punishments:
       - "5:1 yuki mitigate %player% rotate"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ScaffoldL:
-    remove-violations-after: 150 #原40
-    checks:
-      - "ScaffoldL"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldM:
-    remove-violations-after: 150 #原40
-    checks:
-      - "ScaffoldM"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "16:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldN:
-    remove-violations-after: 150 #原40
-    checks:
-      - "ScaffoldN"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldO:
-    remove-violations-after: 150 #原40
-    checks:
-      - "ScaffoldO"
-    commands:
-      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "3:1 [save]"
-      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldP:
-    remove-violations-after: 150 #原40
-    checks:
-      - "ScaffoldP"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldQ:
-    remove-violations-after: 150
-    checks:
-      - "ScaffoldQ"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldR:
-    remove-violations-after: 150
-    checks:
-      - "ScaffoldR"
-    commands:
-      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "3:1 [save]"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ScaffoldS:
-    remove-violations-after: 150
-    checks:
-      - "ScaffoldS"
-    commands:
-      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "3:1 [save]"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   TimerA:
     remove-violations-after: 150 #原60
     checks:
@@ -2169,15 +1655,6 @@ Punishments:
       - "20:1 [save]"
       - "40:20 yuki mitigate %player% rotate"
       - "150:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  TimerBalanceLimit:
-    remove-violations-after: 150 #原60
-    checks:
-      - "TimerBalance"
-    commands:
-      - "10:1 [alert] &f%player% &3Invalid Protocol"
-      - "20:1 [save]"
-      - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   VehicleTimer:
     remove-violations-after: 150 #原120
@@ -2272,44 +1749,6 @@ Punishments:
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InteractC:
-    remove-violations-after: 150
-    checks:
-      - "InteractC"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InteractD:
-    remove-violations-after: 150
-    checks:
-      - "InteractD"
-    commands:
-      - "1:1 [save]"
-      - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "8:5 yuki mitigate %player% rotate"
-      - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InteractE:
-    remove-violations-after: 150 #原40
-    checks:
-      - "InteractE"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  InteractF:
-    remove-violations-after: 150
-    checks:
-      - "InteractF"
-    commands:
-      - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "5:1 [save]"
-      - "25:5 yuki mitigate %player% rotate"
-      - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   AbortBreak:
     remove-violations-after: 150 #原50
     checks:
@@ -2336,15 +1775,6 @@ Punishments:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "3:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  ManyActionWithDig:
-    remove-violations-after: 150 #原80
-    checks:
-      - "WrongBreakD"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
-      - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   NoSwingBreak:
     remove-violations-after: 150 #原50
@@ -2382,15 +1812,6 @@ Punishments:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FastPlaceB:
-    remove-violations-after: 150 #原80
-    checks:
-      - "FastPlaceB"
-    commands:
-      - "2:1 [save]"
-      - "2:1 [alert] &f%player% &3Placing Block Suspiciously"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   AutoTotemA:
     remove-violations-after: 150 #原60
     checks:
@@ -2418,87 +1839,6 @@ Punishments:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoTotemD:
-    remove-violations-after: 150 #原40
-    checks:
-      - "AutoTotemD"
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoTotemE:
-    remove-violations-after: 150 #原80
-    checks:
-      - "AutoTotemE" # Heuristic
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoTotemF:
-    remove-violations-after: 150 #原80
-    checks:
-      - "AutoTotemF"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoTotemG:
-    remove-violations-after: 150 #原80
-    checks:
-      - "AutoTotemG"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoTotemH:
-    remove-violations-after: 150
-    checks:
-      - "AutoTotemH"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoTotemI:
-    remove-violations-after: 150
-    checks:
-      - "AutoTotemI"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoCrystalA:
-    remove-violations-after: 150 #原45
-    checks:
-      - "AutoCrystalA"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoCrystalB:
-    remove-violations-after: 150 #原45
-    checks:
-      - "AutoCrystalB"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  AutoCrystalC:
-    remove-violations-after: 150 #原45
-    checks:
-      - "AutoCrystalC"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   AutoAnchorA:
     remove-violations-after: 150 #原45
     checks:
@@ -2508,82 +1848,10 @@ Punishments:
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoAnchorB:
-    remove-violations-after: 150 #原45
-    checks:
-      - "AutoAnchorB"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  HitSelectA:
-    remove-violations-after: 150 #原45
-    checks:
-      - "HitSelectA"
-    commands:
-      - "5:1 [save]"
-      - "5:1 [alert] &f%player% &3Invalid Protocol"
-      - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  HitSelectB:
-    remove-violations-after: 150 #原45
-    checks:
-      - "HitSelectB"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
   XRayA:
     remove-violations-after: 150 #原120
     checks:
       - "XRayA"
-    commands:
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  XRayB:
-    remove-violations-after: 150
-    checks:
-      - "XRayB"
-    commands:
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  XRayC:
-    remove-violations-after: 150
-    checks:
-      - "XRayC"
-    commands:
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  XRayD:
-    remove-violations-after: 150
-    checks:
-      - "XRayD"
-    commands:
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  XRayE:
-    remove-violations-after: 150
-    checks:
-      - "XRayE"
-    commands:
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-      - "1:1 [save]"
-      - "5:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  XRayF:
-    remove-violations-after: 150
-    checks:
-      - "XRayF"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -2597,15 +1865,6 @@ Punishments:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  SpoofClient:
-    remove-violations-after: 150 #原114514
-    checks:
-      - "ClientB" # 此检测在flag后会在玩家的每一行为随机进行处罚，我建议不处罚，不过你觉得无所谓的话就直接ban了
-    commands:
-      - "1:1 [save]"
-      - "1:1 [alert] &f%player% &3Invalid Protocol"
-  #     - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
   SpamA:
     remove-violations-after: 150 #原114514
@@ -2633,30 +1892,3 @@ Punishments:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BlinkB:
-    remove-violations-after: 150 #原80
-    checks:
-      - "BlinkB"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "13:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BlinkC:
-    remove-violations-after: 150
-    checks:
-      - "BlinkC"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
-
-  BlinkD:
-    remove-violations-after: 150
-    checks:
-      - "BlinkD"
-    commands:
-      - "3:1 [save]"
-      - "3:1 [alert] &f%player% &3Invalid Protocol"
-      - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"

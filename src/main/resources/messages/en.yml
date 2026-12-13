@@ -458,6 +458,8 @@ commands:
     usage: "&b✦ Usage: &f/yuki decrypt <encrypted text>"
     # Send final decrypted message: Display the decrypted result to the executor
     message: "&a✦ Decrypted content is %message% !"
+    # Decrypt failure: Error shown to the executor when the cipher text cannot be parsed
+    fail: "&c✘ Decryption failed! &7(%message%)"
 
   ##############################################
   # Control-Check Command

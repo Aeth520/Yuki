@@ -48,7 +48,7 @@ public final class History extends AbstractCommand {
             } else if (args.length == 2) {
                 OfflinePlayer target = getOfflinePlayerByName(args[1]);
                 if (target == null) {
-                    sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.history.playernot-found"));
+                    sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-found").replace("%player%", args[1]));
                     return;
                 }
                 clearPlayerHistory(sender, target);

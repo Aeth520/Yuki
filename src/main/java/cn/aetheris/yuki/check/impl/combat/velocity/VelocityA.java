@@ -26,7 +26,6 @@ import java.util.LinkedList;
 
 
 @CheckData(name = "VelocityA (Prediction)",
-        alternativeName = "VelocityA",
         configName = "VelocityA",
         description = "Ignoring horizontal/vertical knockback",
         type = CheckType.VELOCITY,

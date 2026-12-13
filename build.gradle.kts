@@ -23,6 +23,18 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+// freefair-lombok 的 generate*EffectiveLombokConfig 任务会生成一个 "effective config"
+// 文件：写盘时用平台默认编码，读回时却按 UTF-8 解码。本项目位于含中文的路径
+// （E:\服务器\Plugins\Yuki）下，于是写进去的 GBK 字节在 UTF-8 解码时抛
+// MalformedInputException，构建直接失败。
+//
+// 本仓库并没有任何 lombok.config（生成物只有一行 "No 'lombok.config' found ..."），
+// 这个任务对构建结果毫无贡献，因此关掉它。注解处理本身不受影响：
+// Lombok 仍然通过 annotationProcessor 正常参与编译。
+lombok {
+    disableConfig.set(true)
+}
+
 repositories {
     mavenLocal()
     maven("https://maven.aliyun.com/repository/public") // 阿里云Maven仓库（优先，包含 Maven Central 镜像）
@@ -112,6 +124,15 @@ dependencies {
     testAnnotationProcessor("systems.manifold:manifold:2025.1.24")
     testAnnotationProcessor("systems.manifold:manifold-params:2025.1.24")
     testAnnotationProcessor("systems.manifold:manifold-strings:2025.1.24")
+
+    // 单元测试：只覆盖「编译通过、reload 不报错、运行时静默失效」的那部分逻辑
+    // （checks: 匹配语法、commands: 解析、yml 组名与 @CheckData 的一致性）。
+    // 检测算法本身依赖真实服务端与网络包，不在单测范围内。
+    // 注意 paper-api 是 compileOnly，不会进入 test runtime classpath ——
+    // 因此测试里绝不能 Class.forName 加载检查类，完整性测试改用 ASM 直接读字节码。
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.ow2.asm:asm:9.7")
 }
 
 tasks.withType<JavaCompile> {
@@ -125,7 +146,20 @@ tasks.withType<JavaCompile> {
     )
 }
 
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
 tasks.processResources {
+    // 显式指定资源过滤编码。expand() 默认用 JVM 默认编码读源文件，而守护进程的
+    // 默认编码在本机是 GBK（见 gradle.properties 的说明），plugin.yml 里的中文
+    // 会被读坏：构建产物里 "主命令" 变成了 "主命?"。这里钉死 UTF-8，
+    // 与源码里 options.encoding 的处理保持一致。
+    filteringCharset = "UTF-8"
     filesMatching("plugin.yml") {
         expand("version" to project.version)
     }

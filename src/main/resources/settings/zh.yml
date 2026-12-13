@@ -293,6 +293,21 @@ function:
       # 默认值: "kick %player% &bYuki &7> &c拒绝查端 &7[LastID= %player%]"
       command: "kick %player% &bKarhu&fAC &7> &c拒绝查端 &7[LastID= %player%]"
 
+  # 强制缓解类型：即使未开启对应缓解开关，也强制对特定类型的移动进行缓解。
+  # 这些值默认开启，用于兜底防止卡位与慢速移动被绕过。
+  # 默认值: 均为 true
+  force-mitigate-types:
+    # 卡位移动：强制缓解因卡在方块中产生的异常移动。
+    # 默认值: true
+    stuck-move: true
+    # 慢速移动：强制缓解慢速移动类异常。
+    # 默认值: true
+    slow-move: true
+  # 测试模式：开启后告警不会广播给管理员，而是只发送给触发检查的玩家本人。
+  # 用于在正式启用前验证检查是否会误报。
+  # 默认值: false
+  testmode: false
+
   # 实验性功能：启用额外的功能和检测，但可能不够稳定。
   # 默认值: false
   experimental: false
@@ -666,6 +681,10 @@ mitigates:
 # 通过功能开关控制各类检查和功能的启用/禁用
 # 也可通过 /yuki features 命令运行时切换
 ##############################################
+# 历史记录悬停命令：点击 /yuki history 条目时执行的命令，%player% 会被替换为目标玩家名。
+# 默认值: "yuki spectate"
+hover-command: "yuki spectate"
+
 features:
   checks:
     # 移动检查

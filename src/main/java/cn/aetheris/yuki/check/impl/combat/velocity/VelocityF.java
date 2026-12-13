@@ -11,7 +11,6 @@ import cn.aetheris.yuki.util.update.PredictionComplete;
 import org.jetbrains.annotations.NotNull;
 
 @CheckData(name = "VelocityF (Hor)",
-        alternativeName = "VelocityF",
         configName = "VelocityF",
         type = CheckType.VELOCITY,
         setback = 8,

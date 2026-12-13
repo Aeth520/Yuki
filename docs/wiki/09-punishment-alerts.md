@@ -80,13 +80,19 @@ Punishments:
 
 ### checks 匹配实现
 
+匹配逻辑集中在 `functionality/CheckNameMatcher.java`，`PunishmentManager` 与 `Check.getMaxVLFromConfig()` 共用同一套语义。
+
 代码对每个 `checks` 条目：
 
-1. 转小写；若以 `!` 开头则标记排除并去掉前缀。
-2. 遍历 `player.checkManager.allChecks.values()`，用 `checkName.contains(条目)` **模糊匹配**。
-3. 命中的检查若 `enabled == false` 会被**自动启用**，并触发 `CheckToggleEvent`。
+1. `trim()`；若以 `!` 开头则标记为排除并去掉前缀；若以 `$` 开头则标记为精确匹配并去掉前缀；否则若以 `*` 结尾则剥掉 `*`（前缀通配）。
+2. 转小写，与每个检查的 **`configName` 和 `name`（显示名）两者逐一比较**：精确模式用 `equals`，否则用 `startsWith`。任一命中即算命中。
+3. 按条目顺序累加：命中则 `included = !negated`（**后写的覆盖先写的**，所以先 `- "Movement*"` 再 `- "!MovementA"` 可以排除单个检查）。
+4. `isUtilityClass()` 的检查（handler/processor 之类）**永远不参与匹配**。
+5. 命中的检查若 `enabled == false` 会被**自动启用**，并触发 `CheckToggleEvent`。
 
-> 配置注释里提到的 `$`（精确匹配）与 `*`（通配前缀）在**当前代码中未单独处理**；`$` 会被当作普通字符参与 `contains`，`*` 同理。实际生效的是 `contains` 与 `!` 反向移除。
+示例：`- "Reach"` 前缀启用 `ReachA~E`；`- "TimerA"` 会连带命中 `TimerAA (Exploit)`（因为 `TimerAA`.startsWith(`TimerA`)），要只要前者就写 `- "$TimerA"`。
+
+`getMaxVLFromConfig()` 用同一 matcher 判定「该检查属于哪些组」，因此 `!` 否定组不会给检查赋 `maxVL`。
 
 加载失败时打印 `&cPunishment.yml Error`，不会让插件崩溃。
 
@@ -246,6 +252,6 @@ Punishments:
 ## 10. 调参建议
 
 - 想「只观察不处理」：把组内命令改成只有 `[alert]` / `[save]`，或把检查的 `MitigationStrategy` 设为 `SILENT`。
-- 想「降低误判」：提高 `threshold`、调大 `decay`、缩短 `remove-violations-after`，并确认组内 `checks` 没有误纳入无关检查（模糊匹配会连带匹配同前缀检查）。
+- 想「降低误判」：提高 `threshold`、调大 `decay`、缩短 `remove-violations-after`，并确认组内 `checks` 没有误纳入无关检查（默认前缀匹配会连带同前缀检查，需要精确时写 `$名字`）。
 - 想「加重处罚」：在组内增加 `90:0 [kick]` 一类命令；`[code]` 适合做条件分支。
 - 修改后执行 `/yuki reload` 即可生效（会重建所有玩家的 `PunishGroup` 并重置检查开关）。
