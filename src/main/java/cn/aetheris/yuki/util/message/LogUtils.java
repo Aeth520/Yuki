@@ -88,7 +88,7 @@ public final class LogUtils {
 
     
     private static boolean isDevelopEnabled() {
-        return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(DEVELOP_ENABLE_KEY, true);
+        return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(DEVELOP_ENABLE_KEY, false);
     }
 
     
@@ -168,6 +168,6 @@ public final class LogUtils {
 
     
     private static boolean isSubFunctionEnabled(String configKey) {
-        return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(configKey, true);
+        return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(configKey, false);
     }
 }
