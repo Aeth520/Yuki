@@ -37,6 +37,9 @@ src/main/java/cn/aetheris/yuki/
 │   └── util/processor/                 # RotateProcessor（灵敏度/GCD）、ClickProcessor
 ├── predictionengine/                   # 移动预测引擎（物理/流体/载具复现）
 ├── functionality/
+│   ├── ServiceRegistry.java            # 长期服务的类型化容器（setter 仅包内可见）
+│   ├── RootService.java                # 组装根：按阶段表启动、逆序回滚
+│   ├── InitManager.java                # 启动/钩子/关闭三步的有序列表
 │   ├── CheckRegistry.java              # 所有检查的注册表（增删检查必须同步改这里）
 │   ├── PunishmentManager.java          # 惩罚执行（假反作弊名/假时长等心理战）
 │   └── SetbackTeleportUtil.java        # 回退传送

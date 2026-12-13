@@ -32,36 +32,31 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 
 ## 2. 服务装配：RootService
 
-`PluginLoader.start()` → `new RootService(plugin).start()`，按 6 个阶段执行：
+`PluginLoader.start()` → `new RootService(plugin, services).start()`，按 5 个阶段顺序执行，每个阶段是一个实现了 `RootService.Phase` 的匿名对象，启动成功后登记到 `started` 列表：
 
-| 阶段 | 方法 | 装配内容 |
-|------|------|----------|
-| 1 配置/i18n | `initConfig()` | `ConfigManager`、`LangManager`、`FeatureManager`（读取 features 段）、`DiscordWebhookManager`、`AESUtil.init()` |
-| 2 基础设施/存储 | `initInfrastructure()` | `ViolationDatabaseManager`、`AntiCheatUtil`（对外 API 实现） |
-| 3 领域服务 | `initDomain()` | `AlertManagerImpl`、`SpectateManager`、`LagManager`、`TickManager`、`ModerationManager` |
-| 4 玩家上下文 | `initPlayerContext()` | `PlayerDataManager` |
-| 5 运行时 | `initRuntime()` | `InitManager` → `init()` 全部初始化器 → `hook()` 全部 Hook |
-| 6 开服提示 | `openRuntime()` | 异步延迟 10 tick 输出「AntiCheat enabled (xx ms)」 |
+| 阶段 | 阶段对象 | 装配内容 |
+|------|----------|----------|
+| 1 配置/i18n | `configPhase` | `ConfigManager`、`LangManager`、`FeatureManager`（读取 features 段）、`DiscordWebhookManager`、`AESUtil.init()` |
+| 2 基础设施/存储 | `infrastructurePhase` | `ViolationDatabaseManager`、`AntiCheatUtil`（对外 API 实现） |
+| 3 领域服务 | `domainPhase` | `AlertManagerImpl`、`SpectateManager`、`LagManager`、`TickManager`、`ModerationManager`、`ProxyBridge.init()` |
+| 4 玩家上下文 | `playerContextPhase` | `PlayerDataManager`、`GuiManager` |
+| 5 运行时 | `runtimePhase` | `InitManager` → `init()` 全部初始化器 → `hook()` 全部 Hook；其 `stop()` 负责 `unHook()` + `stop()` |
 
-关闭顺序是启动的逆序（`RootService.stop()`），但当前实现主要做三件事：
+阶段 4 与阶段 5 之间输出启动 logo，阶段 5 之后由 `openRuntime()` 异步延迟 10 tick 输出「AntiCheat enabled (xx ms)」。
 
-1. `PluginLoader.setDisable(true)`（此后所有 Tick/检查入口短路）；
-2. `CrashManager.shutdown()`；
-3. `initManager.unHook()` + `initManager.stop()`；
-4. 异步延迟 20 tick，取消插件所有任务并 `plugin.disablePlugin()`（踢出在线玩家并禁用插件）。
+关闭顺序是启动的逆序：`RootService.stop()` 先 `services.setDisable(true)`（此后所有 Tick/检查入口短路），再 `CrashManager.shutdown()`（看门狗不能在拆卸期间触发），然后倒序遍历 `started` 调用各阶段的 `stop()`，最后异步延迟 20 tick 取消插件所有任务并 `plugin.disablePlugin()`（踢出在线玩家并禁用插件）。
 
 `Yuki.onDisable()` 额外做：置空单例、`HandlerList.unregisterAll(this)`、`packetEventsManager.disable()`（终止 PacketEvents）。
 
 ## 3. InitManager：初始化器注册表
 
-`InitManager` 用四个 `ClassLoadingMap` 保存四类生命周期对象：
+`InitManager` 用三个有序 `List` 保存三类生命周期对象，执行顺序即注册顺序（不再用按类索引的 `ClassLoadingMap`，顺序因此是显式可读的）：
 
 | 阶段 | 接口 | 注册项（按插入顺序执行） |
 |------|------|--------------------------|
-| `init()` | `Init` | `ExemptInit`、`LimiterInit`、`DatabaseInit`、`CommandInit`、`PacketListenerInit`、`ListenerInit`、`PluginChannelInit`、`SyncInit`、`LagTrackInit`、`FastInventoryInit`、`AntiCheatAPInit`、`TickInit`、`AntiCheatUtil`、`SpectateManager`、`ExperimentalWarnInit` |
-| `hook()` | `Hook` | `HookInit` |
-| `unHook()` | `Hook` | `HookInit` |
-| `stop()` | `Stop` | `PluginChannelTerminate`、`DatabaseTerminate`、`LagTrackTerminate`、`FastInventoryTerminate` |
+| `init()` | `Init` | `ExemptInit`、`LimiterInit`、`DatabaseInit`、`CommandInit`、`PacketListenerInit`、`ListenerInit`、`PluginChannelInit`、`SyncInit`、`LagTrackInit`、`FastInventoryInit`、`AntiCheatAPInit`、`TickInit`、（`AntiCheatUtil` 非空时）、（`SpectateManager` 非空时）、`ExperimentalWarnInit` |
+| `hook()` / `unHook()` | `Hook` | `HookInit`（**同一个实例**，`unHook()` 逆序调用，不再重复实例化） |
+| `stop()` | `Stop` | `PluginChannelTerminate`、`DatabaseTerminate`、`LagTrackTerminate`、`FastInventoryTerminate`（注册顺序，执行时逆序） |
 
 ### 3.1 关键初始化器职责
 

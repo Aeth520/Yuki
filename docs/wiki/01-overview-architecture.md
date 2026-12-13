@@ -59,16 +59,16 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 
 ### 3.1 全局单例
 
-`PluginLoader.INSTANCE` 是服务定位器（Service Locator），持有：
+`PluginLoader.INSTANCE` 是服务定位器（Service Locator），本身不持有状态，全部委托给 `ServiceRegistry`：
 
 ```
 configManager, langManager, discordWebhookManager, featureManager,
 databaseManager, externalAPI(AntiCheatUtil), alertManager,
 spectateManager, lagManager, tickManager, moderationManager,
-playerDataManager, initManager, geyserManager
+playerDataManager, initManager, geyserManager, guiManager, disable
 ```
 
-任何检查/监听器通过 `PluginLoader.INSTANCE.getXxx()` 取服务，避免层层构造注入。
+任何检查/监听器通过 `PluginLoader.INSTANCE.getXxx()` 取服务，避免层层构造注入。`ServiceRegistry` 的 setter 是包内可见的，只有 `RootService` 能写；因此运行期没有任何代码可以替换掉正在使用的服务。
 
 ### 3.2 每玩家对象图
 
@@ -121,8 +121,10 @@ flowchart LR
 
 ```mermaid
 graph TD
-    Y[Yuki/Main] --> PL[PluginLoader]
-    PL --> RS[RootService]
+    Y[Yuki/Main] --> PL[PluginLoader 门面]
+    PL --> RS[RootService 组装根]
+    RS --> SR[ServiceRegistry 服务容器]
+    PL -.读取.-> SR
     RS --> CFG[ConfigManager/LangManager/FeatureManager]
     RS --> DB[ViolationDatabaseManager]
     RS --> PM[PunishmentManager/AlertManager/Lag/Tick]
