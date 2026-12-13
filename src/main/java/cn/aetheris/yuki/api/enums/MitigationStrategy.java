@@ -1,7 +1,7 @@
 package cn.aetheris.yuki.api.enums;
 
 /**
- * Per-check mitigation strategy, inspired by Intave's MitigationStrategy.
+ * Per-check mitigation strategy.
  * Controls how aggressively a check responds to violations.
  */
 public enum MitigationStrategy {

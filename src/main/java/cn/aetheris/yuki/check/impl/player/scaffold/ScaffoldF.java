@@ -18,7 +18,7 @@ public class ScaffoldF extends BlockPlaceCheck {
 
     private boolean isBridging;
     private int placed;
-    private int aacPlaced;
+    private int lastPlaced;
 
     private boolean cancel;
 
@@ -50,13 +50,13 @@ public class ScaffoldF extends BlockPlaceCheck {
     @Override
     public void process(RotationUpdate rotationUpdate) {
         if (!isBridging) {
-            aacPlaced = 0;
+            lastPlaced = 0;
             buffer = 0;
             return;
         }
 
         if (!player.isMoving()) {
-            aacPlaced = 0;
+            lastPlaced = 0;
             buffer = 0;
             return;
         }
@@ -65,14 +65,14 @@ public class ScaffoldF extends BlockPlaceCheck {
         final double deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
         final boolean isSneaking = player.isSneaking();
 
-        if (!isSneaking && deltaPitch > 0 && aacPlaced != placed) {
+        if (!isSneaking && deltaPitch > 0 && lastPlaced != placed) {
             if (deltaYaw == 0F) {
                 buffer++;
                 if (deltaPitch > 0.05F) buffer++;
                 if (deltaPitch < 0.5F) buffer++;
             }
 
-            aacPlaced = placed;
+            lastPlaced = placed;
             if (buffer > 8) {
                 if (flagAndAlert("placed= " + placed)) {
                     if (getViolations() > 4) cancel = true;
@@ -80,9 +80,9 @@ public class ScaffoldF extends BlockPlaceCheck {
                     rewardBufferAndVL();
                 }
             }
-        } else if (placed - aacPlaced > 10 && buffer > 0) {
+        } else if (placed - lastPlaced > 10 && buffer > 0) {
             rewardBufferAndVL();
-            aacPlaced = placed;
+            lastPlaced = placed;
         }
     }
 }

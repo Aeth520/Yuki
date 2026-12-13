@@ -34,20 +34,20 @@ import java.util.List;
 public final class ScaffoldA extends BlockPlaceCheck {
     long lastFlag;
     boolean ignorePost;
-    boolean isMatrix;
+    boolean conflictWithOtherAc;
 
     public ScaffoldA(PlayerData player) {
         super(player);
         lastFlag = 0L;
         ignorePost = false;
-        isMatrix = Bukkit.getPluginManager().getPlugin("Matrix") != null && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16);
+        conflictWithOtherAc = Bukkit.getPluginManager().getPlugin("Matrix") != null && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16);
     }
 
     @Override
     public void onBlockPlace(final BlockPlace place) {
         if (place.getMaterial() == StateTypes.SCAFFOLDING || place.getMaterial() == StateTypes.FIRE) return;
 
-        if (isMatrix) return;
+        if (conflictWithOtherAc) return;
 
         if (isExempt(ExemptType.TELEPORT, ExemptType.CLIENT_ANTICHEAT)) return;
 

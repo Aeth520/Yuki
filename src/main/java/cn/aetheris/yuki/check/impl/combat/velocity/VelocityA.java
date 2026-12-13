@@ -268,7 +268,7 @@ public final class VelocityA extends Check implements PostPredictionCheck {
         // 普通击退水平量级 ~0.4, 疾跑攻击 ~0.87:
         //   balanced 0.01 → 可检出削减 ≥2.5% 的普通击退作弊 (即 97.5% velocity 也能抓)
         //   lenient  0.02 → 可检出削减 ≥5% 的普通击退作弊 (90% velocity 稳定检出)
-        //   strict   0.0001 → GrimAC 级, 需要完整的不确定性模型, 误判风险自负
+        //   strict   0.0001 → 最高灵敏度, 需要完整的不确定性模型, 误判风险自负
         offsetToFlag = switch (strictness) {
             case "strict" -> 0.0001;
             case "lenient" -> 0.02;

@@ -1,7 +1,7 @@
 package cn.aetheris.yuki.api.events;
 
 /**
- * Reaction to a violation event, inspired by Intave's Reaction system.
+ * Reaction to a violation event.
  * Provides more granular control than a simple cancel/not-cancel binary.
  */
 public enum Reaction {
