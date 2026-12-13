@@ -3,7 +3,7 @@ package cn.aetheris.yuki.math.stats;
 import java.util.function.DoublePredicate;
 
 /**
- * Self-halving histogram for distribution analysis, ported from Intave.
+ * Self-halving histogram for distribution analysis.
  * When the sample count exceeds the limit, all bins are halved —
  * an exponential-decaying approximation of a sliding window.
  */

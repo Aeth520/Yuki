@@ -83,7 +83,7 @@ public class Perf extends AbstractCommand {
 
             sender.sendMessage(ColorUtils.color(COLOR_LABEL + "提示: 使用 " + COLOR_TEXT + "/yuki perf reset" + COLOR_LABEL + " 重置统计"));
 
-            // --- Detection outcome statistics (Intave-style) ---
+            // --- Detection outcome statistics ---
             List<Map.Entry<String, cn.aetheris.yuki.check.CheckStatistics>> topVl =
                     cn.aetheris.yuki.check.CheckStatistics.topByViolations(5);
             if (!topVl.isEmpty()) {

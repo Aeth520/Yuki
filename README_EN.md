@@ -10,7 +10,7 @@ English | [简体中文](./README.md)
 
 ## Overview
 
-Yuki is a Minecraft anti-cheat plugin built on top of GrimAC, incorporating detection concepts from Matrix, Vulcan, Medusa, Karhu, Hawk, GrimAC, and Raven. The plugin uses a prediction engine architecture that simulates client-side movement to accurately detect various cheats.
+Yuki is a Minecraft server-side anti-cheat plugin built around a prediction engine: it fully reproduces the client's movement, physics and fluid simulation, then compares the reported position against the predicted one every tick to identify cheats precisely. The design goals are low false positives, explainability and operability — every check has its own thresholds, exemptions and replay record.
 
 ## Features
 
@@ -236,14 +236,15 @@ By default, only the SQLite driver is bundled. To include additional drivers:
 
 This project builds on the following open-source projects and teams, all of which are **actively maintained** — following upstream is the best way to pick up new detections and compatibility fixes:
 
-- [GrimAC](https://github.com/GrimAnticheat/Grim) - Prediction engine base architecture (primary upstream)
-- [Intave](https://github.com/intave/Intave) - Detection concept and implementation references (closed-source commercial plugin; the GitHub repo hosts issues and docs only)
 - [PacketEvents](https://github.com/retrooper/packetevents) - Packet event framework
-- Matrix / Vulcan / Medusa / Karhu / Hawk / Raven - Detection concept references
+- [GrimAC](https://github.com/GrimAnticheat/Grim) - Prediction engine base architecture (GPL-3.0 upstream; see the licence notice below)
+- [Intave](https://github.com/intave/Intave) - Detection concept references (closed-source commercial plugin; the GitHub repo hosts issues and docs only)
 
 ## License
 
-This project is derived from [GrimAC](https://github.com/GrimAnticheat/Grim) (GPL-3.0) and is therefore distributed under the **GNU General Public License v3.0**. See [LICENSE](./LICENSE).
+This project is distributed under the **GNU General Public License v3.0**. See [LICENSE](./LICENSE).
+
+> Licence notice: the prediction engine in this project is derived from [GrimAC](https://github.com/GrimAnticheat/Grim) (GPL-3.0). As required by GPL-3.0, that derived portion is likewise licensed under GPL-3.0; the full licence text is in [LICENSE](./LICENSE) and the corresponding source is this repository.
 
 ## Links
 

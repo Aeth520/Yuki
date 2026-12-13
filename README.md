@@ -10,7 +10,7 @@
 
 ## 简介
 
-Yuki 是一款基于 GrimAC 二次开发的 Minecraft 反作弊插件，融合了 Matrix、Vulcan、Medusa、Karhu、Hawk、GrimAC、Raven 等多种反作弊的检测理念。插件采用预测引擎架构，通过模拟客户端移动来精确检测各类作弊行为。
+Yuki 是一款面向 Minecraft 服务端的反作弊插件，采用预测引擎架构：通过完整复现客户端的移动、物理与流体计算，把玩家上报的位置与理论位置逐 tick 比对，从而精确识别各类作弊行为。设计目标是低误判、可解释、可运维——每一条检测都有独立的阈值、豁免与回放记录。
 
 ## 特性
 
@@ -236,14 +236,15 @@ cd Yuki
 
 本项目站在以下开源项目与团队的肩上，它们都在**持续更新**，建议同时关注上游的最新检测与兼容性修复：
 
-- [GrimAC](https://github.com/GrimAnticheat/Grim) - 预测引擎基础架构（本项目的主要上游）
-- [Intave](https://github.com/intave/Intave) - 检测理念与实现思路参考（闭源商业插件，GitHub 仓库仅用于 issue 与文档）
 - [PacketEvents](https://github.com/retrooper/packetevents) - 数据包事件框架
-- Matrix / Vulcan / Medusa / Karhu / Hawk / Raven - 检测理念参考
+- [GrimAC](https://github.com/GrimAnticheat/Grim) - 预测引擎基础架构（GPL-3.0 上游，许可证合规声明见下节）
+- [Intave](https://github.com/intave/Intave) - 检测理念参考（闭源商业插件，GitHub 仓库仅用于 issue 与文档）
 
 ## 许可证
 
-本项目基于 [GrimAC](https://github.com/GrimAnticheat/Grim)（GPL-3.0）二次开发，因此整体以 **GNU General Public License v3.0** 发布，详见 [LICENSE](./LICENSE)。
+本项目以 **GNU General Public License v3.0** 发布，详见 [LICENSE](./LICENSE)。
+
+> 许可证合规声明：本项目的预测引擎部分衍生自 [GrimAC](https://github.com/GrimAnticheat/Grim)（GPL-3.0）。按 GPL-3.0 要求，该部分衍生代码同样以 GPL-3.0 授权，完整许可证文本见 [LICENSE](./LICENSE)，对应源码即本仓库。
 
 ## 链接
 

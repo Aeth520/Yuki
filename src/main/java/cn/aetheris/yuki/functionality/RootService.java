@@ -1,7 +1,7 @@
 package cn.aetheris.yuki.functionality;
 
-import cn.aetheris.yuki.Yuki;
 import cn.aetheris.yuki.PluginLoader;
+import cn.aetheris.yuki.Yuki;
 import cn.aetheris.yuki.core.database.ViolationDatabaseManager;
 import cn.aetheris.yuki.functionality.crash.CrashManager;
 import cn.aetheris.yuki.functionality.moderation.ModerationManager;
@@ -10,64 +10,156 @@ import cn.aetheris.yuki.util.encrypt.AESUtil;
 import cn.aetheris.yuki.util.message.LogUtils;
 import org.bukkit.Bukkit;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Composition root and lifecycle owner.
- * Startup order: config -> i18n -> infrastructure -> storage -> domain -> listeners -> hooks -> runtime
- * Shutdown order: reverse of startup.
+ *
+ * <p>Every long-lived service is created exactly once here and published into {@link ServiceRegistry}.
+ * Nothing else in the plugin is allowed to construct or replace one of these services; consumers read
+ * them through {@link PluginLoader}. The startup sequence is an explicit ordered list of phases rather
+ * than a chain of method calls, so a phase can report what it wired and shutdown can walk the same
+ * list backwards.</p>
+ *
+ * <p>Startup: config -> i18n -> infrastructure -> storage -> domain -> player context -> runtime.
+ * Shutdown: reverse of startup.</p>
  */
 public final class RootService {
 
     private final Yuki plugin;
+    private final ServiceRegistry services;
     private final long startTime;
+    private final List<Phase> started = new ArrayList<>(8);
 
-    public RootService(Yuki plugin) {
+    public RootService(Yuki plugin, ServiceRegistry services) {
         this.plugin = plugin;
+        this.services = services;
         this.startTime = System.currentTimeMillis();
+    }
+
+    /** A named startup step that knows how to undo itself. */
+    private interface Phase {
+        String name();
+
+        void start();
+
+        default void stop() {
+            // Nothing to undo by default.
+        }
+    }
+
+    private void run(Phase phase) {
+        phase.start();
+        started.add(phase);
     }
 
     // --- Phase 1: Configuration & i18n ---
 
-    private void initConfig() {
-        PluginLoader.INSTANCE.configManager = new ConfigManager();
-        PluginLoader.INSTANCE.langManager = new LangManager();
-        PluginLoader.INSTANCE.featureManager = FeatureManager.getInstance();
-        PluginLoader.INSTANCE.featureManager.loadFromConfig();
-        PluginLoader.INSTANCE.discordWebhookManager = new DiscordWebhookManager();
-        AESUtil.init();
-    }
+    private final Phase configPhase = new Phase() {
+        @Override
+        public String name() {
+            return "config";
+        }
+
+        @Override
+        public void start() {
+            services.setConfigManager(new ConfigManager());
+            services.setLangManager(new LangManager());
+            FeatureManager features = FeatureManager.getInstance();
+            features.loadFromConfig();
+            services.setFeatureManager(features);
+            services.setDiscordWebhookManager(new DiscordWebhookManager());
+            AESUtil.init();
+        }
+    };
 
     // --- Phase 2: Infrastructure & storage ---
 
-    private void initInfrastructure() {
-        PluginLoader.INSTANCE.databaseManager = new ViolationDatabaseManager();
-        PluginLoader.INSTANCE.externalAPI = new AntiCheatUtil();
-    }
+    private final Phase infrastructurePhase = new Phase() {
+        @Override
+        public String name() {
+            return "infrastructure";
+        }
+
+        @Override
+        public void start() {
+            services.setDatabaseManager(new ViolationDatabaseManager());
+            services.setExternalAPI(new AntiCheatUtil());
+        }
+    };
 
     // --- Phase 3: Domain services ---
 
-    private void initDomain() {
-        PluginLoader.INSTANCE.alertManager = new AlertManagerImpl();
-        PluginLoader.INSTANCE.spectateManager = new SpectateManager();
-        PluginLoader.INSTANCE.lagManager = new LagManager();
-        PluginLoader.INSTANCE.tickManager = new TickManager();
-        PluginLoader.INSTANCE.moderationManager = new ModerationManager();
-        // 代理桥需要在配置就绪后注册出站通道；未启用时内部直接返回。
-        ProxyBridge.init();
-    }
+    private final Phase domainPhase = new Phase() {
+        @Override
+        public String name() {
+            return "domain";
+        }
+
+        @Override
+        public void start() {
+            services.setAlertManager(new AlertManagerImpl());
+            services.setSpectateManager(new SpectateManager());
+            services.setLagManager(new LagManager());
+            services.setTickManager(new TickManager());
+            services.setModerationManager(new ModerationManager());
+            // 代理桥需要在配置就绪后注册出站通道；未启用时内部直接返回。
+            ProxyBridge.init();
+        }
+    };
 
     // --- Phase 4: Player context ---
 
-    private void initPlayerContext() {
-        PluginLoader.INSTANCE.playerDataManager = new PlayerDataManager();
-        PluginLoader.INSTANCE.guiManager = new cn.aetheris.yuki.gui.GuiManager();
-    }
+    private final Phase playerContextPhase = new Phase() {
+        @Override
+        public String name() {
+            return "player-context";
+        }
+
+        @Override
+        public void start() {
+            services.setPlayerDataManager(new PlayerDataManager());
+            services.setGuiManager(new cn.aetheris.yuki.gui.GuiManager());
+        }
+    };
 
     // --- Phase 5: Commands, listeners, hooks, ticks ---
 
-    private void initRuntime() {
-        PluginLoader.INSTANCE.initManager = new InitManager();
-        PluginLoader.INSTANCE.initManager.init();
-        PluginLoader.INSTANCE.initManager.hook();
+    private final Phase runtimePhase = new Phase() {
+        @Override
+        public String name() {
+            return "runtime";
+        }
+
+        @Override
+        public void start() {
+            InitManager init = new InitManager();
+            services.setInitManager(init);
+            init.init();
+            init.hook();
+        }
+
+        @Override
+        public void stop() {
+            InitManager init = services.getInitManager();
+            if (init != null) {
+                init.unHook();
+                init.stop();
+            }
+        }
+    };
+
+    // --- Startup ---
+
+    public void start() {
+        run(configPhase);
+        run(infrastructurePhase);
+        run(domainPhase);
+        run(playerContextPhase);
+        LogUtils.console(generateLogo());
+        run(runtimePhase);
+        openRuntime();
     }
 
     // --- Phase 6: Runtime open ---
@@ -78,36 +170,18 @@ public final class RootService {
         }, 10L);
     }
 
-    // --- Startup ---
-
-    public void start() {
-        initConfig();
-        initInfrastructure();
-        initDomain();
-        initPlayerContext();
-        LogUtils.console(generateLogo());
-        initRuntime();
-        openRuntime();
-    }
-
     // --- Shutdown (reverse order) ---
 
     public void stop() {
-        PluginLoader.INSTANCE.setDisable(true);
+        services.setDisable(true);
 
-        // Phase 5 reverse: unhook and stop
+        // Crash handling first: it owns a watchdog that must not fire during teardown.
         CrashManager.shutdown();
-        if (PluginLoader.INSTANCE.initManager != null) {
-            PluginLoader.INSTANCE.initManager.unHook();
-            PluginLoader.INSTANCE.initManager.stop();
+
+        for (int i = started.size() - 1; i >= 0; i--) {
+            started.get(i).stop();
         }
-
-        // Phase 4 reverse: player context
-        // (PlayerDataManager is cleaned up via initManager.stop())
-
-        // Phase 3 reverse: domain services
-        // Phase 2 reverse: infrastructure
-        // Phase 1 reverse: config
+        started.clear();
 
         if (plugin != null) {
             Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, () -> {
@@ -124,8 +198,8 @@ public final class RootService {
                 "&3━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
                 "&f  Yuki &7AntiCheat\n" +
                 "&7  Version &f" + version + "\n" +
-                "&7  Combining &fMatrix&7, &fVulcan&7, &fMedusa&7, &fKarhu&7, &fHawk&7, &fGrimAC&7, &fRaven\n" +
-                "&7  Author &fAetheris\n" +
+                "&7  Detection &fMovement / Combat / World / Player\n" +
+                "&7  Runtime &fPacketEvents + Prediction Engine\n" +
                 "&3━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
     }
 }

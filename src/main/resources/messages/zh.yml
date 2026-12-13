@@ -90,7 +90,7 @@ broadcast: |-
   &f%anticheat% &7has removed &f%player% &7from the network due to cheating
   &7&m--------------------------------------------------
 #  §7§m--------------------------------------------------
-#  §c§l✗ §bLON&fANTICHEAT §bCHEAT DETECTION
+#  §c§l✗ §b%anticheat% §bCHEAT DETECTION
 #  %prefix%Has Removed §f%player%§7 For Cheating!
 #  §7§m--------------------------------------------------
 ##############################################
