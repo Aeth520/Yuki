@@ -2,9 +2,9 @@ name: Yuki
 version: ${version}
 main: cn.aetheris.yuki.Yuki
 load: POSTWORLD
-description: "An AntiCheat Plugin | Powered By Aetheris"
+description: "A Minecraft AntiCheat Plugin"
 api-version: 1.13
-authors: [ Aetheris ]
+authors: [ Aeth520 ]
 commands:
   yuki:
     aliases: [ "yk" ]
