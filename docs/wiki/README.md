@@ -10,7 +10,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 
 | 维度 | 事实 |
 |------|------|
-| 插件主类 | `cn.aetheris.yuki.Yuki`（`plugin.yml` 中 `main`） |
+| 插件主类 | `cn.aeth520.yuki.Yuki`（`plugin.yml` 中 `main`） |
 | 插件名 / 版本 | `Yuki` / `26.12.9`（`build.gradle.kts` 的 `version`） |
 | `api-version` | `1.13`（跨版本兼容写法，勿改） |
 | 加载阶段 | `load: POSTWORLD` |
@@ -72,15 +72,15 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 
 | 概念 | 位置 | 说明 |
 |------|------|------|
-| `PluginLoader.INSTANCE` | [PluginLoader.java](../../src/main/java/cn/aetheris/yuki/PluginLoader.java) | 全局服务定位器，持有所有 Manager 单例 |
-| `RootService` | [RootService.java](../../src/main/java/cn/aetheris/yuki/functionality/RootService.java) | 组合根，按阶段装配与逆序销毁 |
-| `PlayerData` | [PlayerData.java](../../src/main/java/cn/aetheris/yuki/player/PlayerData.java) | 单个玩家的全部状态、检查实例与镜像世界 |
-| `Check` | [Check.java](../../src/main/java/cn/aetheris/yuki/check/Check.java) | 所有检查的基类，负责 VL、豁免、告警、Setback |
-| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aetheris/yuki/functionality/CheckRegistry.java) | 检查类到处理管线的静态映射表 |
-| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aetheris/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与事件分发器 |
-| `MovementCheckRunner` | [MovementCheckRunner.java](../../src/main/java/cn/aetheris/yuki/predictionengine/MovementCheckRunner.java) | 每个移动包触发的预测入口 |
-| `CompensatedWorld` | [CompensatedWorld.java](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedWorld.java) | 由服务端数据包重建的客户端世界镜像 |
-| `Reaction` | [Reaction.java](../../src/main/java/cn/aetheris/yuki/api/events/Reaction.java) | 事件三态：IGNORE / INTERRUPT / INTERRUPT_AND_REPORT |
+| `PluginLoader.INSTANCE` | [PluginLoader.java](../../src/main/java/cn/aeth520/yuki/PluginLoader.java) | 全局服务定位器，持有所有 Manager 单例 |
+| `RootService` | [RootService.java](../../src/main/java/cn/aeth520/yuki/functionality/RootService.java) | 组合根，按阶段装配与逆序销毁 |
+| `PlayerData` | [PlayerData.java](../../src/main/java/cn/aeth520/yuki/player/PlayerData.java) | 单个玩家的全部状态、检查实例与镜像世界 |
+| `Check` | [Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) | 所有检查的基类，负责 VL、豁免、告警、Setback |
+| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类到处理管线的静态映射表 |
+| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与事件分发器 |
+| `MovementCheckRunner` | [MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/predictionengine/MovementCheckRunner.java) | 每个移动包触发的预测入口 |
+| `CompensatedWorld` | [CompensatedWorld.java](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedWorld.java) | 由服务端数据包重建的客户端世界镜像 |
+| `Reaction` | [Reaction.java](../../src/main/java/cn/aeth520/yuki/api/events/Reaction.java) | 事件三态：IGNORE / INTERRUPT / INTERRUPT_AND_REPORT |
 
 ---
 

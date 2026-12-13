@@ -1,0 +1,21 @@
+package cn.aeth520.yuki.check.util.handler;
+
+import cn.aeth520.yuki.check.Check;
+import cn.aeth520.yuki.check.CheckData;
+import cn.aeth520.yuki.check.type.PositionCheck;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.util.update.PositionUpdate;
+
+@CheckData(utilityClass = true)
+public final class PredictionHandler extends Check implements PositionCheck {
+    public PredictionHandler(PlayerData playerData) {
+        super(playerData);
+    }
+
+    @Override
+    public void onPositionUpdate(final PositionUpdate positionUpdate) {
+        if (!player.inVehicle()) {
+            player.movementCheckRunner.processAndCheckMovementPacket(positionUpdate);
+        }
+    }
+}

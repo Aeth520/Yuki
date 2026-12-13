@@ -4,14 +4,14 @@
 
 | 组成 | 文件 | 作用 |
 |------|------|------|
-| `AbstractCheck` | [AbstractCheck.java](../../src/main/java/cn/aetheris/yuki/api/AbstractCheck.java) | 检查的统一接口，供 API/GUI/惩罚系统读取元信息 |
-| `Check` | [Check.java](../../src/main/java/cn/aetheris/yuki/check/Check.java) | 所有检查的基类，实现 VL、豁免、告警、Setback、缓解 |
-| `@CheckData` | [CheckData.java](../../src/main/java/cn/aetheris/yuki/check/CheckData.java) | 类级注解，声明名称、类型、衰减、回退阈值等 |
-| `CheckPipeline` | [CheckPipeline.java](../../src/main/java/cn/aetheris/yuki/check/CheckPipeline.java) | 管线枚举（DEFAULT/PACKET/PRE_VIA_PACKET/…） |
+| `AbstractCheck` | [AbstractCheck.java](../../src/main/java/cn/aeth520/yuki/api/AbstractCheck.java) | 检查的统一接口，供 API/GUI/惩罚系统读取元信息 |
+| `Check` | [Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) | 所有检查的基类，实现 VL、豁免、告警、Setback、缓解 |
+| `@CheckData` | [CheckData.java](../../src/main/java/cn/aeth520/yuki/check/CheckData.java) | 类级注解，声明名称、类型、衰减、回退阈值等 |
+| `CheckPipeline` | [CheckPipeline.java](../../src/main/java/cn/aeth520/yuki/check/CheckPipeline.java) | 管线枚举（DEFAULT/PACKET/PRE_VIA_PACKET/…） |
 | 类型接口 | `check/type/*.java` | 定义检查能接收的事件签名 |
-| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aetheris/yuki/functionality/CheckRegistry.java) | 检查类 → 管线的静态注册表 |
-| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aetheris/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与分发器 |
-| `CheckStatistics` | [CheckStatistics.java](../../src/main/java/cn/aetheris/yuki/check/CheckStatistics.java) | 按检查聚合的全局统计（traffic/pass/fail/violation） |
+| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类 → 管线的静态注册表 |
+| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与分发器 |
+| `CheckStatistics` | [CheckStatistics.java](../../src/main/java/cn/aeth520/yuki/check/CheckStatistics.java) | 按检查聚合的全局统计（traffic/pass/fail/violation） |
 
 ## 2. 注解 `@CheckData`
 

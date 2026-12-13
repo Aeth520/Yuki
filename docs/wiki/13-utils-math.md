@@ -8,14 +8,14 @@
 
 | 类 | 作用 |
 |----|------|
-| [MathUtil](../../src/main/java/cn/aetheris/yuki/math/MathUtil.java) | `@UtilityClass` 常量与函数：`hypot`、`radians`、`floor`、`clamp`、`EXPANDER`、`MINIMUM_DIVISOR`、log2 缓存表 |
-| [VanillaMath](../../src/main/java/cn/aetheris/yuki/math/VanillaMath.java) | 原版 `sin/cos` 查表实现 |
-| [OptifineFastMath](../../src/main/java/cn/aetheris/yuki/math/OptifineFastMath.java) | OptiFine 快速三角（会改变移动向量） |
-| [LegacyFastMath](../../src/main/java/cn/aetheris/yuki/math/LegacyFastMath.java) | 1.8 之前的快速三角 |
-| [TrigHandler](../../src/main/java/cn/aetheris/yuki/math/TrigHandler.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
-| [VectorUtils](../../src/main/java/cn/aetheris/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vector3d)` 限制到世界坐标范围 |
-| [GenerateBigRate](../../src/main/java/cn/aetheris/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
-| [Histogram](../../src/main/java/cn/aetheris/yuki/math/stats/Histogram.java) | 自减半直方图：样本超限时所有桶减半，近似滑动窗口 |
+| [MathUtil](../../src/main/java/cn/aeth520/yuki/math/MathUtil.java) | `@UtilityClass` 常量与函数：`hypot`、`radians`、`floor`、`clamp`、`EXPANDER`、`MINIMUM_DIVISOR`、log2 缓存表 |
+| [VanillaMath](../../src/main/java/cn/aeth520/yuki/math/VanillaMath.java) | 原版 `sin/cos` 查表实现 |
+| [OptifineFastMath](../../src/main/java/cn/aeth520/yuki/math/OptifineFastMath.java) | OptiFine 快速三角（会改变移动向量） |
+| [LegacyFastMath](../../src/main/java/cn/aeth520/yuki/math/LegacyFastMath.java) | 1.8 之前的快速三角 |
+| [TrigHandler](../../src/main/java/cn/aeth520/yuki/math/TrigHandler.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
+| [VectorUtils](../../src/main/java/cn/aeth520/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vector3d)` 限制到世界坐标范围 |
+| [GenerateBigRate](../../src/main/java/cn/aeth520/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
+| [Histogram](../../src/main/java/cn/aeth520/yuki/math/stats/Histogram.java) | 自减半直方图：样本超限时所有桶减半，近似滑动窗口 |
 
 ### 向量体系（`math/vector/`）
 
@@ -38,11 +38,11 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [CompensatedWorld](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
-| [CompensatedEntities](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedEntities.java) | 实体镜像（位置、尺寸、载具、self） |
-| [CompensatedInventory](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedInventory.java) | 背包镜像（物品、附魔、槽位） |
-| [CompensatedCooldown](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedCooldown.java) | 物品冷却补偿 |
-| [CompensatedFireworks](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedFireworks.java) | 烟花推进补偿 |
+| [CompensatedWorld](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
+| [CompensatedEntities](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedEntities.java) | 实体镜像（位置、尺寸、载具、self） |
+| [CompensatedInventory](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedInventory.java) | 背包镜像（物品、附魔、槽位） |
+| [CompensatedCooldown](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedCooldown.java) | 物品冷却补偿 |
+| [CompensatedFireworks](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedFireworks.java) | 烟花推进补偿 |
 | `ILatencyUtils` / `LatencyUtils` | 延迟工具接口与实现 |
 
 这些对象每个玩家一份，挂在 `PlayerData` 上（见 [03-player-data.md](03-player-data.md)）。
@@ -53,7 +53,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [Materials](../../src/main/java/cn/aetheris/yuki/util/materials/Materials.java) | 跨版本材质判断（水、岩浆、蛛网、可攀爬等），是版本差异的集中封装 |
+| [Materials](../../src/main/java/cn/aeth520/yuki/util/materials/Materials.java) | 跨版本材质判断（水、岩浆、蛛网、可攀爬等），是版本差异的集中封装 |
 | `util/change/BlockModification` | 方块变更记录（放置/破坏/活塞） |
 | `util/change/PlayerBlockHistory` | 玩家方块操作历史，供 GhostBlock/FastBreak 使用 |
 | `util/ghostblock/GhostBlockUtil` | 幽灵方块判定工具 |
@@ -67,7 +67,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [EvictingList](../../src/main/java/cn/aetheris/yuki/util/lists/EvictingList.java) | 定量淘汰列表，同时维护 `lastAvg` / `lastVariance` |
+| [EvictingList](../../src/main/java/cn/aeth520/yuki/util/lists/EvictingList.java) | 定量淘汰列表，同时维护 `lastAvg` / `lastVariance` |
 | `EvictingQueue` | 定量淘汰队列 |
 | `UnsafeLinkedList` | 无同步开销的链表基类 |
 | `ListWrapper` / `HookedListWrapper` | 列表包装/钩子 |
@@ -97,8 +97,8 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [ColorUtils](../../src/main/java/cn/aetheris/yuki/util/message/ColorUtils.java) | `&` 颜色码、十六进制 `#RRGGBB` 转换 |
-| [LogUtils](../../src/main/java/cn/aetheris/yuki/util/message/LogUtils.java) | `console` / `consolePrefixed` / `setback` 等带前缀日志 |
+| [ColorUtils](../../src/main/java/cn/aeth520/yuki/util/message/ColorUtils.java) | `&` 颜色码、十六进制 `#RRGGBB` 转换 |
+| [LogUtils](../../src/main/java/cn/aeth520/yuki/util/message/LogUtils.java) | `console` / `consolePrefixed` / `setback` 等带前缀日志 |
 | `util/color/GradientParser` | 渐变色解析 |
 | `util/color/V1_16RGBText` | 1.16+ RGB 文本 |
 
@@ -110,7 +110,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [YamlUtil](../../src/main/java/cn/aetheris/yuki/util/yaml/YamlUtil.java) | 配置增量合并（详见 [08-config-i18n.md](08-config-i18n.md)） |
+| [YamlUtil](../../src/main/java/cn/aeth520/yuki/util/yaml/YamlUtil.java) | 配置增量合并（详见 [08-config-i18n.md](08-config-i18n.md)） |
 | `config/*` | 内置的 Bukkit 风格 YAML 实现（`YamlConfiguration`、`MemorySection`、序列化） |
 
 `config/` 是 Yuki 自带的 YAML 库拷贝，避免与服务器端的 Bukkit 配置实现产生版本冲突。
@@ -147,7 +147,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [DiagnosticDump](../../src/main/java/cn/aetheris/yuki/util/dump/DiagnosticDump.java) | `/yuki dump` 生成 JSON 诊断包 |
+| [DiagnosticDump](../../src/main/java/cn/aeth520/yuki/util/dump/DiagnosticDump.java) | `/yuki dump` 生成 JSON 诊断包 |
 | `util/gc/GCUtil` | GC 暂停探测（供 `LagManager` 使用） |
 | `util/fake/FakeAntiCheatUtils` | 随机伪反作弊名/颜色/随机串 |
 | `util/encrypt/AESUtil` | `%special_random_string%` 加密 |
@@ -159,7 +159,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 > 曾是自研的 Netty 通道注入层，用于在分叉服务端上替换 PacketEvents 的注入器。
 > 现已统一由 PacketEvents 自身的 `SpigotPacketEventsBuilder` 完成注入，这三个类全仓无引用，
 > 属于死代码，已在 26.12.2 中删除。需要自定义注入时请参考
-> [`functionality/PacketEventsManager`](../../src/main/java/cn/aetheris/yuki/functionality/PacketEventsManager.java)。
+> [`functionality/PacketEventsManager`](../../src/main/java/cn/aeth520/yuki/functionality/PacketEventsManager.java)。
 
 `BukkitPlatform.checkJavaVersion()` 在启动早期强制要求 Java 17+，不满足则拒绝加载。
 

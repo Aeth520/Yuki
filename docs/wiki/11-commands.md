@@ -17,8 +17,8 @@ CommandInit.init()
 
 相关代码：
 
-- [CommandInit.java](../../src/main/java/cn/aetheris/yuki/core/plugin/init/CommandInit.java)
-- [CommandBuilder.java](../../src/main/java/cn/aetheris/yuki/util/command/CommandBuilder.java)
+- [CommandInit.java](../../src/main/java/cn/aeth520/yuki/core/plugin/init/CommandInit.java)
+- [CommandBuilder.java](../../src/main/java/cn/aeth520/yuki/util/command/CommandBuilder.java)
 - [plugin.yml](../../src/main/resources/plugin.yml) 中 `commands.yuki` 声明了 `aliases: [yk]`
 
 > 代码额外把 `gr` 注册为别名，这是与 `function.command-punish.command` 默认值（`yuki delay ...`）配合的兼容别名。
@@ -29,7 +29,7 @@ CommandInit.init()
 
 ### MainCommand
 
-[MainCommand.java](../../src/main/java/cn/aetheris/yuki/command/MainCommand.java#L13-L98)：
+[MainCommand.java](../../src/main/java/cn/aeth520/yuki/command/MainCommand.java#L13-L98)：
 
 - `Map<String, AbstractCommand> subCommands`，构造时 `register()`。
 - 无参数 → 输出 `commands.help.message`。
@@ -39,7 +39,7 @@ CommandInit.init()
 
 ### AbstractCommand
 
-[AbstractCommand.java](../../src/main/java/cn/aetheris/yuki/command/AbstractCommand.java) 统一处理：
+[AbstractCommand.java](../../src/main/java/cn/aeth520/yuki/command/AbstractCommand.java) 统一处理：
 
 | 检查 | 行为 |
 |------|------|
@@ -122,7 +122,7 @@ CommandInit.init()
 
 ### 检查豁免权限
 
-[CheckManager.init()](../../src/main/java/cn/aetheris/yuki/functionality/CheckManager.java#L268-L293) 异步注册：
+[CheckManager.init()](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java#L268-L293) 异步注册：
 
 ```
 yuki.exempt.<configName 小写>
@@ -164,6 +164,6 @@ yuki.exempt.<configName 小写>
 
 1. 在 `command/sub/` 新建类，继承 `AbstractCommand`，构造器传 `(描述, 权限, onlyPlayer)`。
 2. 实现 `execute(...)`；需要补全则覆写 `tabCompleter(...)`。
-3. 在 [MainCommand.register()](../../src/main/java/cn/aetheris/yuki/command/MainCommand.java#L25-L60) 中 `registerSubCommand("名字", new Xxx())`，需要别名就多注册几行。
+3. 在 [MainCommand.register()](../../src/main/java/cn/aeth520/yuki/command/MainCommand.java#L25-L60) 中 `registerSubCommand("名字", new Xxx())`，需要别名就多注册几行。
 4. 在 `messages/<lang>.yml` 增加 `commands.<name>.*` 文案（`i18n` 找不到时会原样返回 key，不会崩）。
 5. 若需要新权限节点，在 `plugin.yml` 的 `permissions` 下补充说明（授权仍由服主决定）。

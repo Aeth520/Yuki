@@ -6,7 +6,7 @@ Yuki 的配置体系建立在 **Configuralize（`github.scarsz.configuralize`）
 
 ## 1. 配置管理器
 
-[ConfigManager.java](../../src/main/java/cn/aetheris/yuki/functionality/ConfigManager.java) 是唯一配置入口，构造时完成「定位文件 → 探测语言 → 建源 → 首次加载」。
+[ConfigManager.java](../../src/main/java/cn/aeth520/yuki/functionality/ConfigManager.java) 是唯一配置入口，构造时完成「定位文件 → 探测语言 → 建源 → 首次加载」。
 
 ### 文件映射
 
@@ -47,7 +47,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 
 ## 2. reload 流程
 
-[ConfigManager.reload()](../../src/main/java/cn/aetheris/yuki/functionality/ConfigManager.java#L85-L170) 的顺序：
+[ConfigManager.reload()](../../src/main/java/cn/aeth520/yuki/functionality/ConfigManager.java#L85-L170) 的顺序：
 
 1. `config.saveAllDefaults(false)`：把 jar 内缺失的键补写到磁盘。
 2. `config.loadAll()`：重新读入全部 YAML。
@@ -58,7 +58,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 
 ### 配置更新器 YamlUtil
 
-[YamlUtil.updateConfig](../../src/main/java/cn/aetheris/yuki/util/yaml/YamlUtil.java#L26-L102) 的行为：
+[YamlUtil.updateConfig](../../src/main/java/cn/aeth520/yuki/util/yaml/YamlUtil.java#L26-L102) 的行为：
 
 - 若用户文件 `config-version` 等于插件版本则直接返回。
 - 否则计算「jar 有、用户没有」的键集合，且父节点必须已存在才补写。
@@ -137,7 +137,7 @@ MovementValidation:
 
 ## 5. 多语言与文本渲染
 
-[LangManager.java](../../src/main/java/cn/aetheris/yuki/functionality/LangManager.java) 负责所有文案的格式化：
+[LangManager.java](../../src/main/java/cn/aeth520/yuki/functionality/LangManager.java) 负责所有文案的格式化：
 
 | 方法 | 行为 |
 |------|------|
@@ -165,7 +165,7 @@ MovementValidation:
 
 ### 告警占位符
 
-[AlertCommandProcessor](../../src/main/java/cn/aetheris/yuki/functionality/AlertCommandProcessor.java) 在渲染时替换：
+[AlertCommandProcessor](../../src/main/java/cn/aeth520/yuki/functionality/AlertCommandProcessor.java) 在渲染时替换：
 
 | 占位符 | 含义 |
 |--------|------|
@@ -184,7 +184,7 @@ MovementValidation:
 
 ## 6. 变量替换系统
 
-[AntiCheatUtil](../../src/main/java/cn/aetheris/yuki/util/AntiCheatUtil.java) 实现 `AbstractAPI`，维护两张表：
+[AntiCheatUtil](../../src/main/java/cn/aeth520/yuki/util/AntiCheatUtil.java) 实现 `AbstractAPI`，维护两张表：
 
 - `staticReplacements`：`变量 → 字符串`
 - `variableReplacements`：`变量 → Function<PlayerAPI, String>`
@@ -197,7 +197,7 @@ MovementValidation:
 
 ## 7. 功能开关（Feature Flags）
 
-[FeatureManager](../../src/main/java/cn/aetheris/yuki/functionality/FeatureManager.java) 是全局单例：
+[FeatureManager](../../src/main/java/cn/aeth520/yuki/functionality/FeatureManager.java) 是全局单例：
 
 | 默认 flag | 默认值 |
 |-----------|--------|

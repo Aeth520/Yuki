@@ -22,12 +22,12 @@ ViolationDatabaseManager        // 启动入口 & 类型解析
 
 | 接口 | 位置 | 职责 |
 |------|------|------|
-| [Backend](../../src/main/java/cn/aetheris/yuki/api/storage/Backend.java) | `api/storage` | `getType()` / `start()` / `stop()` / `getStorage()` / `isAvailable()` |
-| [Storage](../../src/main/java/cn/aetheris/yuki/api/storage/Storage.java) | `api/storage` | 面向调用方的统一门面 |
-| [CompositeStorage](../../src/main/java/cn/aetheris/yuki/api/storage/CompositeStorage.java) | `api/storage` | 组合 `ViolationManager` + `CheckInfoManager`，缺失时安全降级 |
-| [DatabaseManager](../../src/main/java/cn/aetheris/yuki/core/database/interfaces/DatabaseManager.java) | `core/database` | 连接源管理 |
-| [ViolationManager](../../src/main/java/cn/aetheris/yuki/core/database/interfaces/ViolationManager.java) | `core/database` | 按玩家聚合的违规计数 |
-| [CheckInfoManager](../../src/main/java/cn/aetheris/yuki/core/database/interfaces/CheckInfoManager.java) | `core/database` | 违规日志的写入/分页/清除 |
+| [Backend](../../src/main/java/cn/aeth520/yuki/api/storage/Backend.java) | `api/storage` | `getType()` / `start()` / `stop()` / `getStorage()` / `isAvailable()` |
+| [Storage](../../src/main/java/cn/aeth520/yuki/api/storage/Storage.java) | `api/storage` | 面向调用方的统一门面 |
+| [CompositeStorage](../../src/main/java/cn/aeth520/yuki/api/storage/CompositeStorage.java) | `api/storage` | 组合 `ViolationManager` + `CheckInfoManager`，缺失时安全降级 |
+| [DatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/DatabaseManager.java) | `core/database` | 连接源管理 |
+| [ViolationManager](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/ViolationManager.java) | `core/database` | 按玩家聚合的违规计数 |
+| [CheckInfoManager](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/CheckInfoManager.java) | `core/database` | 违规日志的写入/分页/清除 |
 
 `Storage` 门面方法：
 
@@ -44,7 +44,7 @@ ViolationDatabaseManager        // 启动入口 & 类型解析
 
 ## 2. 启动与类型解析
 
-[ViolationDatabaseManager](../../src/main/java/cn/aetheris/yuki/core/database/ViolationDatabaseManager.java)：
+[ViolationDatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/ViolationDatabaseManager.java)：
 
 1. 构造时读取 `database-manager.data-type`（默认 `sqlite`）。
 2. `start()` 清空并注册后端：
@@ -67,7 +67,7 @@ ViolationDatabaseManager        // 启动入口 & 类型解析
 
 ## 3. OrmLite 后端
 
-[OrmLiteDatabaseManager](../../src/main/java/cn/aetheris/yuki/core/database/type/OrmLiteDatabaseManager.java#L50-L148) 的启动流程：
+[OrmLiteDatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/type/OrmLiteDatabaseManager.java#L50-L148) 的启动流程：
 
 ```
 读取 data-type
@@ -129,7 +129,7 @@ MySQL 驱动版本低于 8.0.28 时自动使用 `useSSL=false`，否则使用 `s
 
 ## 5. MongoDB 后端
 
-[MongoDBDatabaseManager](../../src/main/java/cn/aetheris/yuki/core/database/type/MongoDBDatabaseManager.java) 使用 `org.mongodb:mongodb-driver-sync`，读取：
+[MongoDBDatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/type/MongoDBDatabaseManager.java) 使用 `org.mongodb:mongodb-driver-sync`，读取：
 
 ```yaml
 database-manager:

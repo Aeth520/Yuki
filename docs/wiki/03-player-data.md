@@ -9,7 +9,7 @@
 - 延迟补偿镜像（`Compensated*`）的持有者；
 - 检查线程与主线程交互的边界对象。
 
-源码：[PlayerData.java](../../src/main/java/cn/aetheris/yuki/player/PlayerData.java)（1105 行）
+源码：[PlayerData.java](../../src/main/java/cn/aeth520/yuki/player/PlayerData.java)（1105 行）
 
 ## 2. 身份与会话资源
 
@@ -64,7 +64,7 @@ public ExemptProcessor exemptProcessor;
 
 ## 5. `PlayerDataManager`
 
-源码：[PlayerDataManager.java](../../src/main/java/cn/aetheris/yuki/functionality/PlayerDataManager.java)
+源码：[PlayerDataManager.java](../../src/main/java/cn/aeth520/yuki/functionality/PlayerDataManager.java)
 
 | 成员/方法 | 说明 |
 |-----------|------|

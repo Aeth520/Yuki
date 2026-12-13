@@ -24,7 +24,7 @@
 ## 目录结构（关键部分）
 
 ```
-src/main/java/cn/aetheris/yuki/
+src/main/java/cn/aeth520/yuki/
 ├── check/
 │   ├── Check.java / CheckData.java     # 检查基类与注解
 │   ├── impl/

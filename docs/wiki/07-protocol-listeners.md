@@ -4,8 +4,8 @@ Yuki 的所有检测都从「外部事件」开始。外部事件有两条完全
 
 | 链路 | 框架 | 线程 | 注册入口 | 用途 |
 |------|------|------|----------|------|
-| 数据包 | PacketEvents | Netty I/O 线程 | [PacketListenerInit.java](../../src/main/java/cn/aetheris/yuki/core/plugin/init/PacketListenerInit.java) | 采样、预测、发包拦截、世界镜像 |
-| Bukkit 事件 | Bukkit PluginManager | 主线程 | [ListenerInit.java](../../src/main/java/cn/aetheris/yuki/core/plugin/init/ListenerInit.java) | 方块放置/破坏、聊天、命令、动画等真实业务事件 |
+| 数据包 | PacketEvents | Netty I/O 线程 | [PacketListenerInit.java](../../src/main/java/cn/aeth520/yuki/core/plugin/init/PacketListenerInit.java) | 采样、预测、发包拦截、世界镜像 |
+| Bukkit 事件 | Bukkit PluginManager | 主线程 | [ListenerInit.java](../../src/main/java/cn/aeth520/yuki/core/plugin/init/ListenerInit.java) | 方块放置/破坏、聊天、命令、动画等真实业务事件 |
 
 理解这一层的关键是「**谁先看到包、谁决定取消、谁回写玩家状态**」。
 
@@ -13,7 +13,7 @@ Yuki 的所有检测都从「外部事件」开始。外部事件有两条完全
 
 ## 1. 数据包监听器注册
 
-[PacketListenerInit.init()](../../src/main/java/cn/aetheris/yuki/core/plugin/init/PacketListenerInit.java#L21-L64) 在 `RootService` 的装配阶段执行，固定注册 19 个监听器，再按服务端版本追加：
+[PacketListenerInit.init()](../../src/main/java/cn/aeth520/yuki/core/plugin/init/PacketListenerInit.java#L21-L64) 在 `RootService` 的装配阶段执行，固定注册 19 个监听器，再按服务端版本追加：
 
 ```
 PreViaCheckManagerListener      ← 传送/旋转/击退队列（Via 之前）
@@ -78,7 +78,7 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 
 ## 2. 主干：CheckManagerListener
 
-[CheckManagerListener.java](../../src/main/java/cn/aetheris/yuki/listener/packets/CheckManagerListener.java) 是所有检查的统一入口。
+[CheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/listener/packets/CheckManagerListener.java) 是所有检查的统一入口。
 
 ### 接收路径
 
@@ -104,7 +104,7 @@ onPacketReceive(event)
 
 ### 分发目标
 
-[CheckManager](../../src/main/java/cn/aetheris/yuki/functionality/CheckManager.java) 提供以下转发方法，每一种对应一条 `CheckPipeline`：
+[CheckManager](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) 提供以下转发方法，每一种对应一条 `CheckPipeline`：
 
 | 方法 | 管线 |
 |------|------|
@@ -123,7 +123,7 @@ onPacketReceive(event)
 
 ## 3. 前置修正：PreViaCheckManagerListener
 
-[PreViaCheckManagerListener.java](../../src/main/java/cn/aetheris/yuki/listener/packets/PreViaCheckManagerListener.java) 在 ViaVersion 改写协议之前运行，负责把「客户端原始包」转换成预测引擎可用的状态。
+[PreViaCheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/listener/packets/PreViaCheckManagerListener.java) 在 ViaVersion 改写协议之前运行，负责把「客户端原始包」转换成预测引擎可用的状态。
 
 主要工作：
 
@@ -140,7 +140,7 @@ onPacketReceive(event)
 
 ## 4. PacketPlayerFlying：心跳与计时
 
-[PacketPlayerFlying.java](../../src/main/java/cn/aetheris/yuki/listener/packets/PacketPlayerFlying.java) 负责维护所有「距上次 X 多少 tick」的计数器，例如：
+[PacketPlayerFlying.java](../../src/main/java/cn/aeth520/yuki/listener/packets/PacketPlayerFlying.java) 负责维护所有「距上次 X 多少 tick」的计数器，例如：
 
 - `lastFlyingDelay`
 - 各类 `since...Ticks` 计时器（用于 Timer、AutoClicker、BadPackets 等检查的间隔判断）
@@ -156,9 +156,9 @@ onPacketReceive(event)
 
 | 类 | 适用版本 | 说明 |
 |----|----------|------|
-| [PacketWorldReaderEighteen.java](../../src/main/java/cn/aetheris/yuki/listener/packets/worldreader/PacketWorldReaderEighteen.java) | `>= 1.18` | 新版区块格式（含 biomes 段） |
-| [BasePacketWorldReader.java](../../src/main/java/cn/aetheris/yuki/listener/packets/worldreader/BasePacketWorldReader.java) | `1.9 – 1.17` | 通用调色板区块 |
-| [PacketWorldReaderEight.java](../../src/main/java/cn/aetheris/yuki/listener/packets/worldreader/PacketWorldReaderEight.java) | `<= 1.8.8` | 1.8 区块格式 |
+| [PacketWorldReaderEighteen.java](../../src/main/java/cn/aeth520/yuki/listener/packets/worldreader/PacketWorldReaderEighteen.java) | `>= 1.18` | 新版区块格式（含 biomes 段） |
+| [BasePacketWorldReader.java](../../src/main/java/cn/aeth520/yuki/listener/packets/worldreader/BasePacketWorldReader.java) | `1.9 – 1.17` | 通用调色板区块 |
+| [PacketWorldReaderEight.java](../../src/main/java/cn/aeth520/yuki/listener/packets/worldreader/PacketWorldReaderEight.java) | `<= 1.8.8` | 1.8 区块格式 |
 
 它们统一继承 `PacketListenerAbstract`，优先级 `HIGH`，处理 `CHUNK_DATA`、`BLOCK_CHANGE`、`MULTI_BLOCK_CHANGE` 等下行包，写入 `Column`（见 [06-world-block-collision.md](06-world-block-collision.md)）。
 
@@ -168,7 +168,7 @@ onPacketReceive(event)
 
 ## 6. Bukkit 监听器
 
-[ListenerInit.init()](../../src/main/java/cn/aetheris/yuki/core/plugin/init/ListenerInit.java#L21-L60) 注册固定 12 个监听器：
+[ListenerInit.init()](../../src/main/java/cn/aeth520/yuki/core/plugin/init/ListenerInit.java#L21-L60) 注册固定 12 个监听器：
 
 | 监听器 | 职责 |
 |--------|------|
@@ -200,7 +200,7 @@ Bukkit 监听器位于 `listener/bukkit/`，抽象基类为 `listener/bukkit/abs
 
 ## 7. 第三方 Hook
 
-Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aetheris/yuki/core/plugin/hooks)：
+Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/hooks)：
 
 | Hook | 作用 |
 |------|------|

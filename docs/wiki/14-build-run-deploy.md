@@ -87,7 +87,7 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 
 - 文件名固定为 `Yuki-${version}.jar`。
 - `manifest` 写入 `paperweight-mappings-namespace = "mojang"`。
-- 所有第三方包统一重定位到 `cn.aetheris.libs.*`（完整表见 [15-dependencies.md](15-dependencies.md)）。
+- 所有第三方包统一重定位到 `cn.aeth520.libs.*`（完整表见 [15-dependencies.md](15-dependencies.md)）。
 - `mergeServiceFiles()` 合并 `META-INF/services`。
 - 排除 `assets/mappings`、`META-INF/**`、`org/slf4j/**`，避免与服务器自带 SLF4J 冲突。
 - `maven-publish` 发布的是 shadowJar 产物。

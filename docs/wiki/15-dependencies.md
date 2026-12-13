@@ -21,8 +21,8 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 ```
                  ┌────────────────────────────┐
                  │        Yuki-26.12.9.jar     │
-                 │  cn.aetheris.yuki.*        │
-                 │  cn.aetheris.libs.*  (重定位)│
+                 │  cn.aeth520.yuki.*        │
+                 │  cn.aeth520.libs.*  (重定位)│
                  └────────────┬───────────────┘
                              │
         ┌────────────────────┼─────────────────────┐
@@ -252,57 +252,57 @@ softdepend:
 
 ## 15.10 Shadow 重定位表
 
-目的：把所有第三方库搬到 `cn.aetheris.libs.*` 命名空间，避免与服务器或其他插件同名类冲突。
+目的：把所有第三方库搬到 `cn.aeth520.libs.*` 命名空间，避免与服务器或其他插件同名类冲突。
 
 ### 15.10.1 数据包与 UI
 
 | 原包 | 重定位后 |
 |------|----------|
-| `io.github.retrooper.packetevents` | `cn.aetheris.libs.io.github.retrooper.packetevents` |
-| `com.github.retrooper.packetevents` | `cn.aetheris.libs.com.github.retrooper.packetevents` |
-| `fr.mrmicky.fastinv` | `cn.aetheris.libs.fr.mrmicky.fastinv` |
-| `com.github.puregero` | `cn.aetheris.libs.com.github.puregero` |
-| `okio` | `cn.aetheris.libs.okio` |
+| `io.github.retrooper.packetevents` | `cn.aeth520.libs.io.github.retrooper.packetevents` |
+| `com.github.retrooper.packetevents` | `cn.aeth520.libs.com.github.retrooper.packetevents` |
+| `fr.mrmicky.fastinv` | `cn.aeth520.libs.fr.mrmicky.fastinv` |
+| `com.github.puregero` | `cn.aeth520.libs.com.github.puregero` |
+| `okio` | `cn.aeth520.libs.okio` |
 
 ### 15.10.2 配置与序列化
 
 | 原包 | 重定位后 |
 |------|----------|
-| `github.scarsz.configuralize` | `cn.aetheris.libs.github.scarsz.configuralize` |
-| `org.yaml.snakeyaml` | `cn.aetheris.libs.org.yaml.snakeyaml` |
-| `com.google.code.gson` | `cn.aetheris.libs.com.google.code.gson` |
-| `org.json` | `cn.aetheris.libs.org.json` |
-| `alexh` | `cn.aetheris.libs.alexh` |
-| `net.kyori` | `cn.aetheris.libs.net.kyori` |
+| `github.scarsz.configuralize` | `cn.aeth520.libs.github.scarsz.configuralize` |
+| `org.yaml.snakeyaml` | `cn.aeth520.libs.org.yaml.snakeyaml` |
+| `com.google.code.gson` | `cn.aeth520.libs.com.google.code.gson` |
+| `org.json` | `cn.aeth520.libs.org.json` |
+| `alexh` | `cn.aeth520.libs.alexh` |
+| `net.kyori` | `cn.aeth520.libs.net.kyori` |
 
 ### 15.10.3 集合、数学与工具
 
 | 原包 | 重定位后 |
 |------|----------|
-| `it.unimi.dsi.fastutil` | `cn.aetheris.libs.it.unimi.dsi.fastutil` |
-| `org.apache.commons.lang3` | `cn.aetheris.libs.org.apache.commons.lang3` |
-| `commons-lang` | `cn.aetheris.libs.org.apache.commons-lang` |
-| `org.apache.commons.math3` | `cn.aetheris.libs.org.apache.commons.math3` |
-| `assets.org.apache.commons.math3` | `cn.aetheris.libs.assets.org.apache.commons.math3` |
-| `org.apache` | `cn.aetheris.libs.org.apache` |
-| `org.intellij` | `cn.aetheris.libs.intellij` |
-| `org.jetbrains` | `cn.aetheris.libs.org.jetbrains` |
-| `javax.annotation` | `cn.aetheris.libs.javax.annotation` |
-| `javassist` | `cn.aetheris.libs.javassist` |
-| `com.ql.util` | `cn.aetheris.libs.com.ql.util`（QLExpress） |
+| `it.unimi.dsi.fastutil` | `cn.aeth520.libs.it.unimi.dsi.fastutil` |
+| `org.apache.commons.lang3` | `cn.aeth520.libs.org.apache.commons.lang3` |
+| `commons-lang` | `cn.aeth520.libs.org.apache.commons-lang` |
+| `org.apache.commons.math3` | `cn.aeth520.libs.org.apache.commons.math3` |
+| `assets.org.apache.commons.math3` | `cn.aeth520.libs.assets.org.apache.commons.math3` |
+| `org.apache` | `cn.aeth520.libs.org.apache` |
+| `org.intellij` | `cn.aeth520.libs.intellij` |
+| `org.jetbrains` | `cn.aeth520.libs.org.jetbrains` |
+| `javax.annotation` | `cn.aeth520.libs.javax.annotation` |
+| `javassist` | `cn.aeth520.libs.javassist` |
+| `com.ql.util` | `cn.aeth520.libs.com.ql.util`（QLExpress） |
 
 ### 15.10.4 数据库
 
 | 原包 | 重定位后 |
 |------|----------|
-| `com.zaxxer.hikari` | `cn.aetheris.libs.com.zaxxer.hikari` |
-| `com.zaxxer` | `cn.aetheris.libs.com.zaxxer` |
-| `com.j256.ormlite` | `cn.aetheris.libs.com.j256.ormlite` |
-| `org.bson` | `cn.aetheris.libs.org.bson` |
-| `com.mongodb` | `cn.aetheris.libs.com.mongodb` |
-| `com.mysql` | `cn.aetheris.libs.com.mysql` |
-| `org.h2` | `cn.aetheris.libs.org.h2` |
-| `org.xerial` | `cn.aetheris.libs.org.xerial` |
+| `com.zaxxer.hikari` | `cn.aeth520.libs.com.zaxxer.hikari` |
+| `com.zaxxer` | `cn.aeth520.libs.com.zaxxer` |
+| `com.j256.ormlite` | `cn.aeth520.libs.com.j256.ormlite` |
+| `org.bson` | `cn.aeth520.libs.org.bson` |
+| `com.mongodb` | `cn.aeth520.libs.com.mongodb` |
+| `com.mysql` | `cn.aeth520.libs.com.mysql` |
+| `org.h2` | `cn.aeth520.libs.org.h2` |
+| `org.xerial` | `cn.aeth520.libs.org.xerial` |
 
 ### 15.10.5 打包裁剪
 
@@ -347,7 +347,7 @@ publishing.publications.create<MavenPublication>("maven") { artifact(tasks["shad
 外部依赖之外，源码包之间也存在单向依赖。整体遵循「上层编排 → 下层能力」的分层，避免循环。
 
 ```
-cn.aetheris.yuki
+cn.aeth520.yuki
 ├── Yuki / Main / PluginLoader / RootService     ← 顶层装配
 │      ↓
 ├── functionality/                                ← 管理器层（配置、检查、惩罚、存储门面）
@@ -382,7 +382,7 @@ cn.aetheris.yuki
 
 | 现象 | 可能原因 | 处理 |
 |------|----------|------|
-| `NoClassDefFoundError: cn/aetheris/libs/...` | shadowJar 未重新构建，或部署了 `-plain.jar` | 重新 `shadowJar`，确认部署文件名为 `Yuki-26.12.9.jar` |
+| `NoClassDefFoundError: cn/aeth520/libs/...` | shadowJar 未重新构建，或部署了 `-plain.jar` | 重新 `shadowJar`，确认部署文件名为 `Yuki-26.12.9.jar` |
 | `ClassCastException` 涉及 `org.yaml.snakeyaml` | 服务器或其他插件带了旧版 snakeyaml，未被重定位 | 确认使用的是 shadowJar 而非 plain jar |
 | `ServiceLoader` 找不到 JDBC 驱动 | `mergeServiceFiles()` 未生效或驱动未打包 | 检查 `-PdbDrivers` 是否包含目标驱动；确认 `META-INF/services` 合并 |
 | 控制台 `SLF4J: No SLF4J providers were found` | jar 内混入第二份 SLF4J API | 确认 `exclude("org/slf4j/**")` 生效，清理构建缓存重打包 |
@@ -390,7 +390,7 @@ cn.aetheris.yuki
 | `NoSuchMethodError` 与 Paper API | `paper-api` 版本与服务器不匹配 | 对齐 `paper-api` 版本或改用 Spigot API 编译 |
 | Via 相关类加载失败 | 服务器无 ViaVersion，但代码直接引用 | 所有 Via 调用必须做存在性判断（参考 `ViaVersionCompatListener`） |
 | Mongo 驱动 `NoClassDefFoundError: org/bson/...` | 未打包 mongodb 驱动或其传递依赖 | 使用 `-PdbDrivers=mongodb` 构建 |
-| 两个插件都打包了 PacketEvents 且未重定位 | 第三方插件未做重定位 | 本插件已重定位到 `cn.aetheris.libs.*`，冲突方需自行修复 |
+| 两个插件都打包了 PacketEvents 且未重定位 | 第三方插件未做重定位 | 本插件已重定位到 `cn.aeth520.libs.*`，冲突方需自行修复 |
 
 ---
 

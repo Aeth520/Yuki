@@ -3,7 +3,7 @@
 ## 1. 入口链
 
 ```
-plugin.yml (main: cn.aetheris.yuki.Yuki)
+plugin.yml (main: cn.aeth520.yuki.Yuki)
   └─ Yuki.onLoad()          // POSTWORLD，服务器世界已加载
       ├─ instance = this
       ├─ enablePlugin = false

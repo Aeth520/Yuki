@@ -6,7 +6,7 @@ Yuki 的对外接口分三层：**服务接口**（Bukkit ServicesManager）、*
 
 ## 1. 服务注册
 
-[AntiCheatAPInit](../../src/main/java/cn/aetheris/yuki/core/plugin/init/AntiCheatAPInit.java)：
+[AntiCheatAPInit](../../src/main/java/cn/aeth520/yuki/core/plugin/init/AntiCheatAPInit.java)：
 
 ```java
 Bukkit.getServicesManager().register(
@@ -25,7 +25,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 ### AbstractAPI
 
-[AbstractAPI.java](../../src/main/java/cn/aetheris/yuki/api/AbstractAPI.java) 定义：
+[AbstractAPI.java](../../src/main/java/cn/aeth520/yuki/api/AbstractAPI.java) 定义：
 
 | 方法 | 说明 |
 |------|------|
@@ -40,7 +40,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 | `hasStarted()` | 启动状态 |
 | `getAlertManager()` | 告警订阅管理器 |
 
-实现类 [AntiCheatUtil](../../src/main/java/cn/aetheris/yuki/util/AntiCheatUtil.java) 用两张 `ConcurrentHashMap` 保存静态/动态变量，并提供 `replaceVariables(player, content, colors)` 统一渲染。
+实现类 [AntiCheatUtil](../../src/main/java/cn/aeth520/yuki/util/AntiCheatUtil.java) 用两张 `ConcurrentHashMap` 保存静态/动态变量，并提供 `replaceVariables(player, content, colors)` 统一渲染。
 
 ---
 
@@ -48,7 +48,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 ### AntiCheatUser
 
-[AntiCheatUser.java](../../src/main/java/cn/aetheris/yuki/api/AntiCheatUser.java) 是平台无关的玩家抽象：
+[AntiCheatUser.java](../../src/main/java/cn/aeth520/yuki/api/AntiCheatUser.java) 是平台无关的玩家抽象：
 
 | 分类 | 方法 |
 |------|------|
@@ -61,12 +61,12 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 ### PlayerAPI
 
-[PlayerAPI.java](../../src/main/java/cn/aetheris/yuki/api/PlayerAPI.java) 追加 Bukkit 侧信息：
+[PlayerAPI.java](../../src/main/java/cn/aeth520/yuki/api/PlayerAPI.java) 追加 Bukkit 侧信息：
 
 - `getBukkitWorldName()`
 - `getBukkitWorldUID()`
 
-> 设计意图：核心接口不依赖 Bukkit，便于将来扩展到 Velocity 等代理端。当前唯一实现是 [PlayerData](../../src/main/java/cn/aetheris/yuki/player/PlayerData.java#L108)，`PlayerData implements PlayerAPI`。
+> 设计意图：核心接口不依赖 Bukkit，便于将来扩展到 Velocity 等代理端。当前唯一实现是 [PlayerData](../../src/main/java/cn/aeth520/yuki/player/PlayerData.java#L108)，`PlayerData implements PlayerAPI`。
 
 ---
 
@@ -74,7 +74,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 ### AbstractCheck
 
-[AbstractCheck.java](../../src/main/java/cn/aetheris/yuki/api/AbstractCheck.java) 是检查的**契约**，第三方如需接入自定义检查可实现它。方法分组：
+[AbstractCheck.java](../../src/main/java/cn/aeth520/yuki/api/AbstractCheck.java) 是检查的**契约**，第三方如需接入自定义检查可实现它。方法分组：
 
 | 分组 | 方法 |
 |------|------|
@@ -90,7 +90,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 ### Check 基类
 
-[Check.java](../../src/main/java/cn/aetheris/yuki/check/Check.java) 提供全部通用能力：
+[Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) 提供全部通用能力：
 
 | 方法 | 作用 |
 |------|------|
@@ -115,7 +115,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 ### 基类：YukiCancellableEvent
 
-[YukiCancellableEvent.java](../../src/main/java/cn/aetheris/yuki/api/events/YukiCancellableEvent.java)：
+[YukiCancellableEvent.java](../../src/main/java/cn/aeth520/yuki/api/events/YukiCancellableEvent.java)：
 
 - 继承 Bukkit `Event`，默认 `super(true)`（**异步**）。
 - 内部持有 `Reaction reaction`，默认 `INTERRUPT_AND_REPORT`。
@@ -137,7 +137,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 | 事件 | 字段 | 触发位置 | 是否实际触发 |
 |------|------|----------|--------------|
-| `FlagEvent` | `player`、`check`；只读 `violations` / `checkType` / `setback` | [Check.flag()](../../src/main/java/cn/aetheris/yuki/check/Check.java#L164-L190) | ✓ |
+| `FlagEvent` | `player`、`check`；只读 `violations` / `checkType` / `setback` | [Check.flag()](../../src/main/java/cn/aeth520/yuki/check/Check.java#L164-L190) | ✓ |
 | `PunishEvent` | `player`、`check` | `PunishmentManager` 执行 kick/ban 前 | ✓ |
 | `SetbackEvent` | `player`、`check` | `Check.setbackIfAboveSetbackVL(...)` | ✓ |
 | `MitigateEvent` | `player`、`check` | `Check.shuffleHotbar()` / `resetPlayerUseItem()` 内 | ✓ |

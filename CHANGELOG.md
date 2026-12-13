@@ -6,7 +6,7 @@
 ## [26.12.9] - 2026-12-11
 
 ### 安全
-- **移除硬编码开发者白名单**：删除 `cn.aetheris.yuki.util.develop.DevelopUtils`。该类内置一组
+- **移除硬编码开发者白名单**：删除 `cn.aeth520.yuki.util.develop.DevelopUtils`。该类内置一组
   硬编码 UUID，命中的玩家在进服时会被自动授予 `yuki.commands.*` 与 `yuki.commands` 权限
   （通过临时 `PermissionAttachment`，绕过权限插件），并绕过 `/plugins` 伪装、无条件接收告警广播。
   该白名单为历史遗留，与任何正当功能无关，现已整体删除；命令权限一律只由 `yuki.commands.*`

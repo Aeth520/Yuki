@@ -1,6 +1,6 @@
 name: Yuki
 version: ${version}
-main: cn.aetheris.yuki.Yuki
+main: cn.aeth520.yuki.Yuki
 load: POSTWORLD
 description: "A Minecraft AntiCheat Plugin"
 api-version: 1.13

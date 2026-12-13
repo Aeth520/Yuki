@@ -9,7 +9,7 @@
 3. 对每个候选速度做完整物理模拟（碰撞、踩踏、液体、载具）；
 4. 取「最接近实际位移」的预测结果，偏移量交给 PostPrediction 检查判定。
 
-入口：[MovementCheckRunner.java](../../src/main/java/cn/aetheris/yuki/predictionengine/MovementCheckRunner.java)
+入口：[MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/predictionengine/MovementCheckRunner.java)
 
 ## 2. `MovementCheckRunner`
 
@@ -95,7 +95,7 @@ flowchart TD
 
 ## 5. 基础 tick：`PlayerBaseTick`
 
-[PlayerBaseTick.java](../../src/main/java/cn/aetheris/yuki/predictionengine/PlayerBaseTick.java)
+[PlayerBaseTick.java](../../src/main/java/cn/aeth520/yuki/predictionengine/PlayerBaseTick.java)
 
 | 方法 | 作用 |
 |------|------|
@@ -111,7 +111,7 @@ flowchart TD
 
 ### 6.1 `UncertaintyHandler`
 
-[UncertaintyHandler.java](../../src/main/java/cn/aetheris/yuki/predictionengine/UncertaintyHandler.java)
+[UncertaintyHandler.java](../../src/main/java/cn/aeth520/yuki/predictionengine/UncertaintyHandler.java)
 
 维护「这 tick 有多少合法误差」：
 
@@ -130,7 +130,7 @@ flowchart TD
 
 ### 6.2 `PointThreeEstimator`
 
-[PointThreeEstimator.java](../../src/main/java/cn/aetheris/yuki/predictionengine/PointThreeEstimator.java)
+[PointThreeEstimator.java](../../src/main/java/cn/aeth520/yuki/predictionengine/PointThreeEstimator.java)
 
 处理「0.03 客户端容差」与「能否跳过 tick」：
 
@@ -140,11 +140,11 @@ flowchart TD
 
 ### 6.3 `SneakingEstimator`
 
-[SneakingEstimator.java](../../src/main/java/cn/aetheris/yuki/predictionengine/SneakingEstimator.java) 作为 `PostPredictionCheck`，保存候选速度并估计玩家是否在潜行，供后续 tick 使用。
+[SneakingEstimator.java](../../src/main/java/cn/aeth520/yuki/predictionengine/SneakingEstimator.java) 作为 `PostPredictionCheck`，保存候选速度并估计玩家是否在潜行，供后续 tick 使用。
 
 ### 6.4 `GhostBlockDetector`
 
-[GhostBlockDetector.java](../../src/main/java/cn/aetheris/yuki/predictionengine/GhostBlockDetector.java) 检测「客户端认为存在、服务端已消失」的幽灵方块，触发 `GhostBlockEvent` 并影响 `ignore-ghost-block` 配置。
+[GhostBlockDetector.java](../../src/main/java/cn/aeth520/yuki/predictionengine/GhostBlockDetector.java) 检测「客户端认为存在、服务端已消失」的幽灵方块，触发 `GhostBlockEvent` 并影响 `ignore-ghost-block` 配置。
 
 ## 7. 流体与方块效果
 
@@ -154,8 +154,8 @@ flowchart TD
 
 | 位置 | 作用 |
 |------|------|
-| [`PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing`](../../src/main/java/cn/aetheris/yuki/predictionengine/PlayerBaseTick.java) | 水中/岩浆状态与流体推动（`>= V_1_13` 走 Modern，否则 Legacy） |
-| [`Collisions.onInsideBlock`](../../src/main/java/cn/aetheris/yuki/protocol/nms/Collisions.java) | 方块内效果内联实现：蛛网、甜浆果、粉雪、灵魂沙、岩浆、气泡柱、蜂蜜块等 |
+| [`PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing`](../../src/main/java/cn/aeth520/yuki/predictionengine/PlayerBaseTick.java) | 水中/岩浆状态与流体推动（`>= V_1_13` 走 Modern，否则 Legacy） |
+| [`Collisions.onInsideBlock`](../../src/main/java/cn/aeth520/yuki/protocol/nms/Collisions.java) | 方块内效果内联实现：蛛网、甜浆果、粉雪、灵魂沙、岩浆、气泡柱、蜂蜜块等 |
 | `block/physics/*`（在 `protocol.nms` 侧） | 具体物理参数 |
 
 如果需要按版本区分方块效果（例如为方块效果遍历设置分段上限），
@@ -163,7 +163,7 @@ flowchart TD
 
 ## 8. 回退系统：`SetbackTeleportUtil`
 
-[SetbackTeleportUtil.java](../../src/main/java/cn/aetheris/yuki/functionality/SetbackTeleportUtil.java)（`@CheckData(utilityClass = true)`，作为 `PostPredictionCheck` 注册）
+[SetbackTeleportUtil.java](../../src/main/java/cn/aeth520/yuki/functionality/SetbackTeleportUtil.java)（`@CheckData(utilityClass = true)`，作为 `PostPredictionCheck` 注册）
 
 核心职责：
 

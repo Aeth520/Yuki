@@ -2,7 +2,7 @@
 
 ## 1. 世界镜像：`CompensatedWorld`
 
-源码：[CompensatedWorld.java](../../src/main/java/cn/aetheris/yuki/util/latency/CompensatedWorld.java)（589 行）
+源码：[CompensatedWorld.java](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedWorld.java)（589 行）
 
 Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服务端发给客户端的数据包**重建世界：
 
@@ -23,7 +23,7 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 
 ### 1.1 区块列 `Column`
 
-[Column.java](../../src/main/java/cn/aetheris/yuki/block/chunk/Column.java)：`x`、`z`、`BaseChunk[16]`、`transaction`，`mergeChunks` 支持增量更新（1.16 之前的分段更新）。
+[Column.java](../../src/main/java/cn/aeth520/yuki/block/chunk/Column.java)：`x`、`z`、`BaseChunk[16]`、`transaction`，`mergeChunks` 支持增量更新（1.16 之前的分段更新）。
 
 区块数据来源由三个世界读取器按服务端版本选择：
 
@@ -39,7 +39,7 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 
 ### 2.1 `CollisionData`（核心枚举）
 
-[CollisionData.java](../../src/main/java/cn/aetheris/yuki/block/collision/CollisionData.java) 是 968 行的枚举，实现 `CollisionFactory`，为每种方块返回碰撞箱：
+[CollisionData.java](../../src/main/java/cn/aeth520/yuki/block/collision/CollisionData.java) 是 968 行的枚举，实现 `CollisionFactory`，为每种方块返回碰撞箱：
 
 ```java
 public enum CollisionData implements CollisionFactory {
@@ -78,7 +78,7 @@ public enum CollisionData implements CollisionFactory {
 
 ### 2.4 `HitboxData`
 
-[HitboxData.java](../../src/main/java/cn/aetheris/yuki/block/collision/HitboxData.java)（614 行）负责「射线命中箱」——与碰撞箱不同，它决定玩家点击/破坏时是否命中（例如草、台阶、栅栏的连接形状）。
+[HitboxData.java](../../src/main/java/cn/aeth520/yuki/block/collision/HitboxData.java)（614 行）负责「射线命中箱」——与碰撞箱不同，它决定玩家点击/破坏时是否命中（例如草、台阶、栅栏的连接形状）。
 
 ### 2.5 射线与轴辅助
 
@@ -90,7 +90,7 @@ public enum CollisionData implements CollisionFactory {
 
 | 类 | 作用 |
 |----|------|
-| `BlockPlace`（[util/update](../../src/main/java/cn/aetheris/yuki/util/update/BlockPlace.java)，580 行） | 一次放置的完整描述：玩家、手、位置、面、物品、命中数据、sequence、是否替换点击、inside 标记 |
+| `BlockPlace`（[util/update](../../src/main/java/cn/aeth520/yuki/util/update/BlockPlace.java)，580 行） | 一次放置的完整描述：玩家、手、位置、面、物品、命中数据、sequence、是否替换点击、inside 标记 |
 | `BlockPlaceResult` | 放置结果（是否成功、实际放置状态、取消原因） |
 | `BlockPlaceFactory` | 按物品类型构造放置结果 |
 | `ConsumesBlockPlace` | 标记「消耗放置事件」的检查接口 |
@@ -126,7 +126,7 @@ public enum CollisionData implements CollisionFactory {
 
 ## 4. 材料与旧版兼容：`Materials`
 
-[Material.java 所在的 util/materials/Materials.java](../../src/main/java/cn/aetheris/yuki/util/materials/Materials.java)
+[Material.java 所在的 util/materials/Materials.java](../../src/main/java/cn/aeth520/yuki/util/materials/Materials.java)
 
 - 维护新旧材质名映射（`FENCE` ↔ `OAK_FENCE` 等）；
 - 提供 `isPlaceableWaterBucket`、`transformBucketMaterial` 等判断；
