@@ -232,6 +232,8 @@ By default, only the SQLite driver is bundled. To include additional drivers:
 - **Manifold**: Compile-time processor
 - **Lombok**: Code simplification
 
+The bootstrap layer uses a "container + composition root + facade + ordered phase table" structure (`ServiceRegistry` / `RootService` / `PluginLoader` / `InitManager`); see [docs/重写说明.md](./docs/重写说明.md) for the design rationale and [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md) for the layering details.
+
 ## Acknowledgements
 
 This project builds on the following open-source projects and teams, all of which are **actively maintained** — following upstream is the best way to pick up new detections and compatibility fixes:
