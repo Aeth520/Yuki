@@ -40,11 +40,11 @@
 # * = wildcard-style suffix, usually used at the end to match a whole prefix range
 #
 # Examples:
-# - "KillAura"       -> matches all checks starting with KillAura
+# - "Rotation"       -> matches all checks starting with Rotation
 # - "$AttackPacketLoss"     -> matches only the exact check named AttackPacketLoss
 # - "!MultiTargetAttack"     -> removes checks starting with MultiTargetAttack from the current group
-# - "Aim*"           -> matches all checks starting with Aim
-# - "!$AimY"         -> removes only the exact AimY check from the current group
+# - "Rotation*"      -> matches all checks starting with Rotation
+# - "!$RotationGcdCollapse" -> removes only the exact RotationGcdCollapse check from the current group
 #
 # Built-in command examples:
 # - "5:1 [alert] &f%player% &3Suspicious Behaviour"

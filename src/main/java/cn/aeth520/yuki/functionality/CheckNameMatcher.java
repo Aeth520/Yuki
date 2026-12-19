@@ -11,11 +11,11 @@ import java.util.Locale;
  *
  * <p>Documented syntax (see the header of {@code punishments/*.yml}):</p>
  * <ul>
- *     <li>{@code KillAura} &mdash; prefix match (default, equivalent to {@code KillAura*})</li>
+ *     <li>{@code Rotation} &mdash; prefix match (default, equivalent to {@code Rotation*})</li>
  *     <li>{@code $AttackPacketLoss} &mdash; exact match only</li>
- *     <li>{@code Aim*} &mdash; explicit prefix match</li>
+ *     <li>{@code Rotation*} &mdash; explicit prefix match</li>
  *     <li>{@code !MultiTargetAttack} &mdash; remove everything added so far that matches</li>
- *     <li>{@code !$AimY} &mdash; remove exactly {@code AimY}</li>
+ *     <li>{@code !$RotationGcdCollapse} &mdash; remove exactly {@code RotationGcdCollapse}</li>
  * </ul>
  *
  * <p>A token matches when it matches either the check's config name ({@code TimerBalance}) or its

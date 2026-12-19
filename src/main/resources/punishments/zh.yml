@@ -43,11 +43,11 @@
 # * = 通配前缀，通常写在结尾，表示匹配这一段前缀下的所有检查
 #
 # 例子：
-# - "KillAura"       -> 匹配所有以 KillAura 开头的检查
+# - "Rotation"       -> 匹配所有以 Rotation 开头的检查
 # - "$AttackPacketLoss"     -> 只匹配名为 AttackPacketLoss 的检查
 # - "!MultiTargetAttack"     -> 把当前组里以 MultiTargetAttack 开头的检查移除
-# - "Aim*"           -> 匹配所有以 Aim 开头的检查
-# - "!$AimY"         -> 只把 AimY 这个检查从当前组里移除
+# - "Rotation*"      -> 匹配所有以 Rotation 开头的检查
+# - "!$RotationGcdCollapse" -> 只把 RotationGcdCollapse 这个检查从当前组里移除
 #
 # commands 里的内置动作例子：
 # - "5:1 [alert] &f%player% &3行为异常"
