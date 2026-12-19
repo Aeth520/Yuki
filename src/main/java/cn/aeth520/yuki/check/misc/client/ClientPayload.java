@@ -47,7 +47,6 @@ public final class ClientPayload extends Check implements PacketCheck {
     }
 
     @Override
-
     public void onPacketReceive(PacketReceiveEvent event) {
         // The brand arrives through PLUGIN_MESSAGE(minecraft:brand) and is sent once on join.
         // Without this filter, every packet would append to the joiner again (unbounded memory growth)
@@ -66,12 +65,12 @@ public final class ClientPayload extends Check implements PacketCheck {
             joiner.add("LunarClient");
         }
 
-        if ("原版".equals(brand)) {
-            if (shouldCheckMeteor) {
-                joiner.add("Meteor");
-            } else {
-                alert("Meteor?");
-            }
+        // Some Chinese launchers report the literal brand "原版" (vanilla) instead of "vanilla";
+        // Meteor users behind them are indistinguishable, so only flag when the option is enabled.
+        // This used to alert("Meteor?") in the disabled branch, which produced an alert for every
+        // such player while the check was configured off.
+        if (shouldCheckMeteor && "原版".equals(brand)) {
+            joiner.add("Meteor");
         }
 
         if (joiner.length() > 0 && reportViolation("Type= " + joiner)) {

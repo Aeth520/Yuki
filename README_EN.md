@@ -113,7 +113,7 @@ Main command: `/yuki` (alias `/yk`)
 
 ## Check Categories
 
-**248** checks in total, grouped by detection domain and sub-domain. The names in backticks are the class names, i.e. `@CheckData(name=...)`, the config keys, and the `checks:` match names in `punishments`.
+**248** checks in total, grouped by detection domain and sub-domain. The names in backticks are `@CheckData(name=...)`, i.e. the config keys and the `checks:` match names in `punishments`; they match the class names except `PacketOrder` (class `PacketPostOrder`).
 
 ### Movement (30)
 

@@ -19,6 +19,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -60,6 +61,13 @@ public final class PayloadHandler extends Check implements PacketCheck {
             return;
         }
 
+        // The brand has to be decoded before the kick checks below: they match on it, and while it
+        // still held the "Vanilla" placeholder they could never fire on the first (usually only)
+        // brand packet a client sends.
+        if (!hasBrand) {
+            brand = parseBrand(data);
+        }
+
         final boolean enable = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.kick-invalid-forge-player", false);
         final boolean hasReachHacks = brand.contains("forge")
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2)
@@ -81,17 +89,6 @@ public final class PayloadHandler extends Check implements PacketCheck {
             return;
         }
 
-        processBrandData(data);
-        hasBrand = true;
-    }
-
-    private void processBrandData(byte[] data) {
-        byte[] minusLength = new byte[data.length - 1];
-        System.arraycopy(data, 1, minusLength, 0, minusLength.length);
-
-        brand = new String(minusLength).replace(" (Velocity)", "")
-                .replace("§", "")
-                .replace("&", "");
         if (player.checkManager.getCheck(ExploitLog4j.class).checkString(brand)) {
             brand = "Log4j2 Exploit";
         }
@@ -99,6 +96,21 @@ public final class PayloadHandler extends Check implements PacketCheck {
         if (!PluginLoader.INSTANCE.getConfigManager().isIgnoredClient(brand)) {
             sendBrandMessage();
         }
+
+        hasBrand = true;
+    }
+
+    /**
+     * Strips the VarInt length prefix and the formatting markers clients like to append.
+     */
+    private String parseBrand(byte[] data) {
+        byte[] minusLength = new byte[data.length - 1];
+        System.arraycopy(data, 1, minusLength, 0, minusLength.length);
+
+        return new String(minusLength, StandardCharsets.UTF_8)
+                .replace(" (Velocity)", "")
+                .replace("§", "")
+                .replace("&", "");
     }
 
     private void sendBrandMessage() {
@@ -107,7 +119,7 @@ public final class PayloadHandler extends Check implements PacketCheck {
         message = HookInit.getPlaceholderAPIHook().setPlaceholders(getPlayer().bukkitPlayer, message);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.hasPermission("yuki.brand") || "Avalbane_".equals(player.getName())) {
+            if (player.hasPermission("yuki.brand")) {
                 player.sendMessage(message);
             }
         }

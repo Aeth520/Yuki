@@ -113,7 +113,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 
 ## 检查类别
 
-共 **248** 个检查，按检测域与子域分组。括号里是类名，也就是 `@CheckData(name=...)`、配置文件键名与 `punishments` 里 `checks:` 的匹配名。
+共 **248** 个检查，按检测域与子域分组。表里的名字是 `@CheckData(name=...)`，也就是配置文件键名与 `punishments` 里 `checks:` 的匹配名；除 `PacketOrder`（类 `PacketPostOrder`）外，其余都与类名一致。
 
 ### 移动 30 项
 

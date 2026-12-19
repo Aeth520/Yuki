@@ -195,10 +195,9 @@ public final class CheckManager {
         packetChecks.forEachValue(consumer);
         postPredictionCheck.forEachValue(consumer);
         blockPlaceCheck.forEachValue(consumer);
-        // The pre-via bucket is dispatched separately by onPreViaPacketReceive and must not be
-        // dispatched again here; otherwise ClientMessageSpam, MessageRepetition, PacketJumpBoost,
-        // PacketKeepAliveEcho, PacketEntityExistence, PacketSprintAction and SlotRangeSwitch
-        // would run twice per packet and their buffers would grow at double rate.
+        // The PRE_VIA_PACKET bucket is dispatched separately by onPreViaPacketReceive and must not
+        // be dispatched again here; otherwise its checks would run twice per packet and their
+        // buffers would grow at double rate.
     }
 
     public void onPreViaPacketReceive(PacketReceiveEvent packet) {
