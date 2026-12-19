@@ -15,7 +15,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 | L1 内置运行时 | 必须随插件分发，shadow 打包并重定位 | 是 | PacketEvents、Configuralize、HikariCP、ORMLite、fastutil、QLExpress、Adventure、FastInv、commons-lang3、commons-lang、commons-math3、snakeyaml |
 | L2 按需内置 | 由 `-PdbDrivers` 开关决定是否打包 | 条件 | sqlite-jdbc / mysql-connector-j / h2 / mongodb-driver-sync |
 | L3 服务器提供 | 服务端 classpath 已有，插件只编译期引用 | 否（`compileOnly`） | Paper/Bukkit API、Guava、SLF4J、Netty、BungeeCord API、jsr305、JetBrains annotations |
-| L4 可选 Hook | 仅当对应插件存在时才生效 | 否（`compileOnly`） | ViaVersion、Floodgate、PlaceholderAPI、MythicMobs |
+| L4 可选 Hook | 仅当对应插件存在时才生效 | 否（`compileOnly`） | ViaVersion、PlaceholderAPI、MythicMobs |
 | L5 编译期工具 | 不进入产物，仅参与编译 | 否 | Lombok、Manifold |
 
 ```
@@ -31,7 +31,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
    (必带)              (可选打包)             (服务器/hook 提供)
    PacketEvents        sqlite-jdbc            paper-api
    Configuralize       mysql-connector-j      guava / slf4j / netty
-   HikariCP            h2                     ViaVersion / Floodgate
+   HikariCP            h2                     ViaVersion
    ORMLite             mongodb-driver-sync    PlaceholderAPI / MythicMobs
    fastutil / QLExpress                       bungeecord-api
 ```
@@ -130,7 +130,6 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 | 依赖 | 版本 | 对应插件 | 代码侧接入 |
 |------|------|----------|------------|
 | `ViaVersion-5.10.1-SNAPSHOT.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaVersionCompatListener`、`PreViaCheckManagerListener` |
-| `org.geysermc.floodgate:api` | 2.2.4-SNAPSHOT | Floodgate（基岩版玩家识别） | 基岩版检查分支、`check/bedrock` |
 | `me.clip:placeholderapi` | 2.11.6 | PlaceholderAPI | 告警/消息变量 |
 | `io.lumine:Mythic-Dist` | 5.6.1 | MythicMobs | 实体来源判定 |
 | `MyPet`（无编译期依赖） | — | MyPet | 仅 `softdepend` 声明，运行时反射/存在性判断 |
@@ -228,8 +227,6 @@ softdepend:
   - ViaVersion
   - ViaBackwards
   - ViaRewind
-  - Geyser-Spigot
-  - floodgate
   - PlaceholderAPI
   - MythicMobs
   - MyPet
@@ -238,8 +235,6 @@ softdepend:
 | 插件 | 缺失时影响 | 存在时增强 |
 |------|------------|------------|
 | ViaVersion / ViaBackwards / ViaRewind | 跨版本客户端协议差异不校正，旧版本玩家检测精度下降 | 启用 `PreViaCheckManagerListener`，在 Via 转换前后分别采样 |
-| Geyser-Spigot | 无法识别基岩版玩家，基岩专属检查不加载 | 基岩版移动/战斗模型适配 |
-| floodgate | 无法按 Xbox Live 身份区分基岩玩家 | 与 Geyser 配合完成平台识别 |
 | PlaceholderAPI | 告警/消息中的 `%placeholder%` 不被替换 | 变量系统扩展 |
 | MythicMobs | MythicMobs 实体按普通实体处理 | 按自定义实体属性调整判定 |
 | MyPet | 宠物实体按普通实体处理 | 宠物相关判定豁免/区分 |
@@ -442,7 +437,6 @@ cn.aeth520.yuki
 
 可选 Hook（compileOnly + softdepend）
   ViaVersion-5.10.1-SNAPSHOT (local)
-  org.geysermc.floodgate:api 2.2.4-SNAPSHOT
   me.clip:placeholderapi 2.11.6
   io.lumine:Mythic-Dist 5.6.1
 

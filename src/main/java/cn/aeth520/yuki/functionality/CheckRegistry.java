@@ -214,7 +214,6 @@ public final class CheckRegistry {
             declare(MultiActionAttackInteract.class, MultiActionAttackInteract::new, PACKET),
             declare(ClickProcessor.class, player -> player.getClickProcessor(), PACKET),
             declare(PacketActionProcessor.class, player -> player.getPacketActionProcessor(), PACKET),
-            declare(GeyserManager.class, player -> new GeyserManager(player), PACKET),
             // --- PRE_VIA_PACKET ---
             declare(ClientMessageSpam.class, ClientMessageSpam::new, PRE_VIA_PACKET),
             declare(MessageRepetition.class, MessageRepetition::new, PRE_VIA_PACKET),

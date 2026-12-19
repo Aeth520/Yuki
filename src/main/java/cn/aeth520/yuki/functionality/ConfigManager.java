@@ -40,8 +40,7 @@ public final class ConfigManager {
             mitigateVelocity, mitigateVelocityJump, mitigateVelocityInvalid, mitigateVisual, mitigateVisualEquipment,
             mitigateVisualMetaData, mitigateAutoTotem, mitigateInventory;
 
-    private boolean hookMythicMobs, hookGeyser, hookGeyserBrand, hookGeyserAPI, hookGeyserUUID,
-            hookGeyserBungee, hook7yPay, hookWorldGuard;
+    private boolean hookMythicMobs, hook7yPay, hookWorldGuard;
 
     /** Performance mode: relaxes the entity-deviation compensation of movement prediction when too many entities are present. */
     private boolean performanceMode;
@@ -134,11 +133,6 @@ public final class ConfigManager {
         highPingDuration = config.getIntElse("function.transaction.kick-high-ping.duration", 8);
 
         hookMythicMobs = config.getBooleanElse("hooks.mythicmobs", false);
-        hookGeyserBrand = config.getBooleanElse("hooks.geyser.brand", false);
-        hookGeyserAPI = config.getBooleanElse("hooks.geyser.api", false);
-        hookGeyserUUID = config.getBooleanElse("hooks.geyser.uuid", false);
-        hookGeyserBungee = config.getBooleanElse("hooks.geyser.bungee", false);
-        hookGeyser = config.getBooleanElse("hooks.geyser.enable", false);
         hook7yPay = config.getBooleanElse("hooks.7-pay", false);
         hookWorldGuard = config.getBooleanElse("hooks.world-guard", false);
 

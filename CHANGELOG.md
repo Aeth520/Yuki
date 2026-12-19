@@ -102,7 +102,7 @@
   与配置段（`AnchorCharge` 的 punish group 此前已预留但无实现，本次补齐实现）。
 
 ### 变更
-- 检查实现类从 `check/impl` 的平铺 267 个，改为按域分层：`check/` 下 302 个类（combat 99 / player 129 / movement 30 / misc 11 / bedrock 1，其余为框架与工具类），其中 `@CheckData` 检测类 249 个（combat 84 / player 128 / movement 30 / misc 6 / bedrock 1）。
+- 检查实现类从 `check/impl` 的平铺 267 个，改为按域分层：`check/` 下 300 个类（combat 99 / player 129 / movement 30 / misc 11 / util 20 / type 8 / 根 3），其中 `@CheckData` 检测类 257 个、实际检测类 248 个（combat 84 / player 128 / movement 30 / misc 6）。
 - `.gitignore` 改为「仓库根目录下的 jar 一律忽略，仅白名单中的构建输入例外」，避免把本地
   第三方二进制误提交。
 

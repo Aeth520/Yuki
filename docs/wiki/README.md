@@ -18,9 +18,9 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | 编译目标 | Java 17（`sourceCompatibility/targetCompatibility`） |
 | 运行要求 | Java 17+（`BukkitPlatform.checkJavaVersion()` 硬性校验） |
 | 数据包框架 | PacketEvents 2.14.0（内置并 shadow 打包，支持 1.8.8 ~ 26.3） |
-| 源码规模 | `src/main/java` 下 **752** 个 `.java` 文件 |
-| 检查实现规模 | `check/` 下 **302** 个类（combat 99 / player 129 / movement 30 / misc 11 / bedrock 1），其中 `@CheckData` 检测类 **249** 个 |
-| 版本支持 | README 与代码门控均为 1.8–最新（ViaVersion/ViaBackwards/Geyser 混合流量）；已实测启动 1.8.8 / 1.9.4 / 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 / 1.21.11 / 26.3 |
+| 源码规模 | `src/main/java` 下 **749** 个 `.java` 文件 |
+| 检查实现规模 | `check/` 下 **300** 个类（combat 99 / player 129 / movement 30 / misc 11 / util 20 / type 8 / 根 3），其中 `@CheckData` 类 **257** 个、实际检测类 **248** 个 |
+| 版本支持 | README 与代码门控均为 1.8–最新（ViaVersion/ViaBackwards 混合流量）；已实测启动 1.8.8 / 1.9.4 / 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 / 1.21.11 / 26.3 |
 | 单元测试 | 无，编译通过即视为构建验证 |
 
 ---
@@ -35,7 +35,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | [04-check-system.md](04-check-system.md) | 检查基类、`@CheckData`、检查类型、`CheckRegistry`/`CheckManager`、VL 与标记流程 |
 | [05-prediction-engine.md](05-prediction-engine.md) | 移动预测引擎、移动类型分派、不确定性、3 tick 估算、Setback |
 | [06-world-block-collision.md](06-world-block-collision.md) | 方块世界、区块、碰撞箱、放置/破坏快照、NMS 协议工具 |
-| [07-protocol-listeners.md](07-protocol-listeners.md) | 数据包/Bukkit 事件入口、注册顺序、Via/Geyser 适配 |
+| [07-protocol-listeners.md](07-protocol-listeners.md) | 数据包/Bukkit 事件入口、注册顺序、Via 适配 |
 | [08-config-i18n.md](08-config-i18n.md) | 配置系统、中英双语资源、配置刷新与缓存 |
 | [09-punishment-alerts.md](09-punishment-alerts.md) | 惩罚组、告警渲染、缓解策略、封禁/踢出、功能开关 |
 | [10-storage.md](10-storage.md) | 存储抽象、BackendRegistry、OrmLite/MongoDB、违规记录 |

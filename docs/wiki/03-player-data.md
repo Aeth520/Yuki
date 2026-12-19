@@ -30,7 +30,7 @@ public final PointThreeEstimator pointThreeEstimator;
 public ExemptProcessor exemptProcessor;
 ```
 
-这些字段在构造函数中按依赖顺序创建；`CheckRegistry` 实例化检查时会把 `ClickProcessor`、`PacketActionProcessor`、`GeyserManager` 等作为「特殊检查」放入管线（详见 [04](04-check-system.md)）。
+这些字段在构造函数中按依赖顺序创建；`CheckRegistry` 实例化检查时会把 `ClickProcessor`、`PacketActionProcessor` 等作为「特殊检查」放入管线（详见 [04](04-check-system.md)）。
 
 ## 3. 运行时状态分组
 

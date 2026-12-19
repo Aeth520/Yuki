@@ -114,10 +114,9 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 
 ### 依赖插件（可选）
 
-`plugin.yml` 声明 `softdepend`：`ViaVersion`、`ViaBackwards`、`ViaRewind`、`Geyser-Spigot`、`floodgate`、`PlaceholderAPI`、`MythicMobs`、`MyPet`。
+`plugin.yml` 声明 `softdepend`：`ViaVersion`、`ViaBackwards`、`ViaRewind`、`PlaceholderAPI`、`MythicMobs`、`MyPet`。
 
 - 装了 Via 系列：`api-version: 1.13` 才能让低版本客户端正常进入并接受协议转换。
-- 装了 Geyser/Floodgate：基岩版玩家会被识别并走 Bedrock 分支（`check/bedrock`）。
 - 装了 PlaceholderAPI：`%server%` 等变量可与其他插件互通。
 
 ---

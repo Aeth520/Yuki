@@ -12,7 +12,6 @@ import cn.aeth520.yuki.core.plugin.init.LagTrackInit;
 import cn.aeth520.yuki.core.plugin.init.LimiterInit;
 import cn.aeth520.yuki.core.plugin.init.ListenerInit;
 import cn.aeth520.yuki.core.plugin.init.PacketListenerInit;
-import cn.aeth520.yuki.core.plugin.init.PluginChannelInit;
 import cn.aeth520.yuki.core.plugin.init.SyncInit;
 import cn.aeth520.yuki.core.plugin.init.TickInit;
 import cn.aeth520.yuki.core.plugin.interfaces.Hook;
@@ -21,7 +20,6 @@ import cn.aeth520.yuki.core.plugin.interfaces.Stop;
 import cn.aeth520.yuki.core.plugin.stop.DatabaseTerminate;
 import cn.aeth520.yuki.core.plugin.stop.FastInventoryTerminate;
 import cn.aeth520.yuki.core.plugin.stop.LagTrackTerminate;
-import cn.aeth520.yuki.core.plugin.stop.PluginChannelTerminate;
 import cn.aeth520.yuki.util.AntiCheatUtil;
 import cn.aeth520.yuki.util.message.LogUtils;
 
@@ -61,7 +59,6 @@ public final class InitManager {
         startupSteps.add(new CommandInit());
         startupSteps.add(new PacketListenerInit());
         startupSteps.add(new ListenerInit());
-        startupSteps.add(new PluginChannelInit());
         // Tick loops come after the listeners that feed them.
         startupSteps.add(new SyncInit());
         startupSteps.add(new LagTrackInit());
@@ -87,7 +84,6 @@ public final class InitManager {
         hooks.add(new HookInit());
 
         // --- Shutdown --------------------------------------------------------
-        shutdownSteps.add(new PluginChannelTerminate());
         shutdownSteps.add(new DatabaseTerminate());
         shutdownSteps.add(new LagTrackTerminate());
         shutdownSteps.add(new FastInventoryTerminate());

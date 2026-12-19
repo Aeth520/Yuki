@@ -113,7 +113,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 
 ## 检查类别
 
-共 **249** 个检查，按检测域与子域分组。括号里是类名，也就是 `@CheckData(name=...)`、配置文件键名与 `punishments` 里 `checks:` 的匹配名。
+共 **248** 个检查，按检测域与子域分组。括号里是类名，也就是 `@CheckData(name=...)`、配置文件键名与 `punishments` 里 `checks:` 的匹配名。
 
 ### 移动 30 项
 
@@ -162,12 +162,6 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 | 聊天 | 3 | `ChatFrequency`、`ChatLength`、`CommandFrequency` |
 | 刷屏 | 2 | `ClientMessageSpam`、`MessageRepetition` |
 | 客户端 | 1 | `ClientPayload` |
-
-### 基岩版 1 项
-
-| 分组 | 数量 | 检查 |
-|------|------|------|
-| 基岩版飞行 | 1 | `BedrockFly` |
 
 ## 配置
 
@@ -219,8 +213,6 @@ features:
 | 插件 | 功能 |
 |------|------|
 | ViaVersion / ViaBackwards / ViaRewind | 多版本协议支持 |
-| Geyser-Spigot | 基岩版玩家支持 |
-| Floodgate | 基岩版账号管理 |
 | PlaceholderAPI | 变量替换 |
 | MythicMobs | 怪物兼容 |
 | MyPet | 宠物兼容 |

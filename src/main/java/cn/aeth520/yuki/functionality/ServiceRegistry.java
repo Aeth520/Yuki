@@ -62,21 +62,7 @@ public final class ServiceRegistry {
     @Setter(AccessLevel.PACKAGE)
     private InitManager initManager;
 
-    /**
-     * Scratch slot used by {@code GeyserChannelListener} to run a one-shot {@link GeyserManager}
-     * check. Not a long-lived service; kept here only because the listener needs a hand-off point.
-     */
-    private GeyserManager geyserManager;
-
     private boolean disable = false;
-
-    /**
-     * One-shot hand-off slot written by {@code GeyserChannelListener}; deliberately public because
-     * the listener lives outside this package and owns the value for the duration of a single check.
-     */
-    public void setGeyserManager(GeyserManager geyserManager) {
-        this.geyserManager = geyserManager;
-    }
 
     /** Set while the plugin is tearing down so background tasks can bail out. */
     public void setDisable(boolean disable) {

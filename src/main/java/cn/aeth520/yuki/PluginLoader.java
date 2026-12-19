@@ -5,7 +5,6 @@ import cn.aeth520.yuki.functionality.AlertManagerImpl;
 import cn.aeth520.yuki.functionality.ConfigManager;
 import cn.aeth520.yuki.functionality.DiscordWebhookManager;
 import cn.aeth520.yuki.functionality.FeatureManager;
-import cn.aeth520.yuki.functionality.GeyserManager;
 import cn.aeth520.yuki.functionality.InitManager;
 import cn.aeth520.yuki.functionality.LagManager;
 import cn.aeth520.yuki.functionality.LangManager;
@@ -113,18 +112,6 @@ public final class PluginLoader {
 
     public InitManager getInitManager() {
         return services.getInitManager();
-    }
-
-    public GeyserManager getGeyserManager() {
-        return services.getGeyserManager();
-    }
-
-    /**
-     * One-shot hand-off slot used by {@code GeyserChannelListener}; the caller is responsible for
-     * clearing it again. Retained for binary compatibility with the listener.
-     */
-    public void setGeyserManager(GeyserManager geyserManager) {
-        services.setGeyserManager(geyserManager);
     }
 
     public boolean isDisable() {

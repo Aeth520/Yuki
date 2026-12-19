@@ -236,7 +236,7 @@ class CheckRegistryDeclarationTest {
     @DisplayName("each phase still declares the same number of checks as before the table rewrite")
     void phaseCountsAreStable() throws IOException {
         Map<String, Integer> expected = Map.ofEntries(
-                Map.entry("PACKET", 128),
+                Map.entry("PACKET", 127),
                 Map.entry("PRE_VIA_PACKET", 7),
                 Map.entry("PRE_PREDICTION", 20),
                 Map.entry("POSITION", 3),

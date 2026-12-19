@@ -45,8 +45,6 @@ repositories {
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") // Spigot仓库
     maven("https://repo.viaversion.com") // ViaVersion仓库
     maven("https://repo.aikar.co/content/groups/aikar/") // ACF仓库
-    maven("https://repo.opencollab.dev/maven-releases/") // Floodgate（正式版）仓库
-    maven("https://repo.opencollab.dev/maven-snapshots/") // Floodgate（快照版）仓库
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://repo.booky.dev/releases/") { content { includeGroup("net.kyori") } }
     maven("https://repo.convallyria.com/snapshots")
@@ -103,7 +101,6 @@ dependencies {
     compileOnly("net.md-5:bungeecord-api:1.21-R0.3")
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("org.jetbrains:annotations:24.1.0")
-    compileOnly("org.geysermc.floodgate:api:2.2.4-SNAPSHOT")
     compileOnly("io.netty:netty-all:4.1.85.Final")
     compileOnly(files("ViaVersion-5.10.1-SNAPSHOT.jar"))
     // MythicMobs 通过反射接入（见 util/hook/MythicMobsReflect），不依赖其编译期 API，

@@ -447,23 +447,6 @@ hooks:
   # 默认值: false
   world-guard: false
 
-  geyser:
-    # Geyser 插件支持：是否启用 Geyser 插件，用于桥接不同平台的玩家。
-    # 默认值: true
-    enable: false
-    # Geyser 客户端品牌支持：是否启用对 Geyser 客户端品牌的检测与支持。
-    # 默认值: false
-    brand: false
-    # Geyser 客户端 API 支持：是否启用 Geyser 客户端 API 功能。
-    # 默认值: true
-    api: true
-    # Geyser 客户端 UUID 支持：是否启用对玩家 UUID 的支持。
-    # 默认值: true
-    uuid: true
-    # BungeeCord 支持：是否启用 BungeeCord 的集成，以实现跨服同步。
-    # 默认值: true
-    bungee: true
-
 ##############################################
 # 缓解设置
 # 该部分配置针对各种作弊行为提供缓解与检测措施，详细说明了每个检测项的参数。

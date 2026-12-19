@@ -153,8 +153,6 @@ softdepend:
   - ViaVersion
   - ViaBackwards
   - ViaRewind
-  - Geyser-Spigot
-  - floodgate
   - PlaceholderAPI
   - MythicMobs
   - MyPet

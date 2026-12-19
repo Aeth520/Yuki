@@ -62,9 +62,7 @@ public final class ClientPayload extends Check implements PacketCheck {
             joiner.add(BRAND_MAP.get(brand));
         }
 
-        if ("geyser".equals(brand)) {
-            joiner.add("SpoofedGeyser");
-        } else if (brand.contains("lunarclient:aV4exCC")) {
+        if (brand.contains("lunarclient:aV4exCC")) {
             joiner.add("LunarClient");
         }
 

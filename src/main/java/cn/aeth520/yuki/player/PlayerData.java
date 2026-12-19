@@ -239,7 +239,6 @@ public class PlayerData implements PlayerAPI {
     public SimpleCollisionBox boundingBox = GetBoundingBox.getBoundingBoxFromPosAndSizeRaw(x, y, z, 0.6f, 1.8f);
 
     public boolean isSlowMovement = false;
-    public boolean isBedrockPlayer = false;
     public boolean isAttacking;
     public boolean basicDigging;
     public boolean finishDigging;

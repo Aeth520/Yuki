@@ -65,7 +65,7 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 configManager, langManager, discordWebhookManager, featureManager,
 databaseManager, externalAPI(AntiCheatUtil), alertManager,
 spectateManager, lagManager, tickManager, moderationManager,
-playerDataManager, initManager, geyserManager, guiManager, disable
+playerDataManager, initManager, guiManager, disable
 ```
 
 任何检查/监听器通过 `PluginLoader.INSTANCE.getXxx()` 取服务，避免层层构造注入。`ServiceRegistry` 的 setter 是包内可见的，只有 `RootService` 能写；因此运行期没有任何代码可以替换掉正在使用的服务。

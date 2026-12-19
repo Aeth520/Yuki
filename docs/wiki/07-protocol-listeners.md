@@ -206,16 +206,12 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 |------|------|
 | `PacketEventsHook` | 初始化/关闭 PacketEvents，提供 `ServerVersion` |
 | `ViaPluginHook` / `ViaPipelineEnforcer` | ViaVersion 管道顺序与兼容 |
-| `FloodgateHook` | 基岩版账号识别 |
-| `GeyserManager`（`functionality`） | Geyser 玩家 UUID/品牌/API 桥接 |
 | `PlaceholderAPIHook` | `%server%` 等变量 |
 | `MythicMobsHook` | 自定义怪物实体尺寸/属性 |
 | `TABHook` | TAB 插件兼容 |
 | `PaperMCHook` | Paper 映射命名空间 |
 | `PayPluginHook` | 7-pay 经济插件 |
 | `RegistryHook` | 注册表相关工具 |
-
-插件消息通道：`listener/channel/GeyserChannelListener.java` 处理 `Geyser` 的 plugin message。
 
 `Yuki.onEnable()` 另外注册：
 
