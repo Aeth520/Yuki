@@ -3,6 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.gui.GuiManager;
+
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,12 +11,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 打开反作弊面板。
+ * Opens the anticheat panel.
  *
- * <p>面板只做展示与开关，不改变任何检测逻辑，因此对权限的要求与其它管理命令一致。</p>
+ * <p>The panel only displays state and toggles options without altering any detection logic, so
+ * its permission requirement matches the other administrative commands.</p>
  */
 public final class Gui extends AbstractCommand {
-
     public Gui() {
         super("Open the anticheat panel", "yuki.commands.gui", true);
     }

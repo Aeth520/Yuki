@@ -3,76 +3,61 @@ package cn.aeth520.yuki.functionality;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.CheckPipeline;
+import cn.aeth520.yuki.check.combat.autoblock.*;
+import cn.aeth520.yuki.check.combat.autoblock.BlockActionOrder;
+import cn.aeth520.yuki.check.combat.autoblock.BlockPlacementOrder;
+import cn.aeth520.yuki.check.combat.autoblock.DiggingWhileEntity;
+import cn.aeth520.yuki.check.combat.autoblock.InteractOrder;
+import cn.aeth520.yuki.check.combat.clicker.*;
+import cn.aeth520.yuki.check.combat.killaura.*;
+import cn.aeth520.yuki.check.combat.reach.*;
+import cn.aeth520.yuki.check.combat.rotation.*;
+import cn.aeth520.yuki.check.combat.velocity.*;
+import cn.aeth520.yuki.check.misc.chat.*;
+import cn.aeth520.yuki.check.misc.client.ClientPayload;
+import cn.aeth520.yuki.check.misc.mitigation.GhostBlockMitigation;
+import cn.aeth520.yuki.check.misc.mitigation.PacketMitigation;
+import cn.aeth520.yuki.check.misc.spam.*;
+import cn.aeth520.yuki.check.misc.visual.*;
+import cn.aeth520.yuki.check.movement.elytra.*;
+import cn.aeth520.yuki.check.movement.ground.*;
+import cn.aeth520.yuki.check.movement.noslow.*;
+import cn.aeth520.yuki.check.movement.sprint.SprintBlindness;
+import cn.aeth520.yuki.check.movement.sprint.SprintGliding;
+import cn.aeth520.yuki.check.movement.sprint.SprintWall;
+import cn.aeth520.yuki.check.movement.sprint.SprintWater;
+import cn.aeth520.yuki.check.movement.validation.MovementValidation;
+import cn.aeth520.yuki.check.movement.vehicle.*;
+import cn.aeth520.yuki.check.player.blink.BlinkSync;
+import cn.aeth520.yuki.check.player.breaking.*;
+import cn.aeth520.yuki.check.player.crash.*;
+import cn.aeth520.yuki.check.player.exploit.*;
+import cn.aeth520.yuki.check.player.impossible.*;
+import cn.aeth520.yuki.check.player.interaction.*;
+import cn.aeth520.yuki.check.player.interaction.AirPlacement;
+import cn.aeth520.yuki.check.player.interaction.PlaceSpeed;
+import cn.aeth520.yuki.check.player.inventory.*;
+import cn.aeth520.yuki.check.player.packet.*;
+import cn.aeth520.yuki.check.player.packet.PacketPostOrder;
+import cn.aeth520.yuki.check.player.packet.processor.PacketActionProcessor;
+import cn.aeth520.yuki.check.player.pathing.*;
+import cn.aeth520.yuki.check.player.ping.*;
+import cn.aeth520.yuki.check.player.scaffold.*;
+import cn.aeth520.yuki.check.player.timer.*;
+import cn.aeth520.yuki.check.player.xray.XRayHeuristic;
 import cn.aeth520.yuki.check.type.*;
-import cn.aeth520.yuki.check.impl.combat.aim.*;
-import cn.aeth520.yuki.check.impl.combat.analysis.*;
-import cn.aeth520.yuki.check.impl.combat.autoblock.*;
-import cn.aeth520.yuki.check.impl.combat.autoblock.prediction.AutoBlock1;
-import cn.aeth520.yuki.check.impl.combat.autoblock.prediction.AutoBlock2;
-import cn.aeth520.yuki.check.impl.combat.autoblock.prediction.AutoBlock3;
-import cn.aeth520.yuki.check.impl.combat.autoblock.prediction.AutoBlock4;
-import cn.aeth520.yuki.check.impl.combat.killaura.*;
-import cn.aeth520.yuki.check.impl.combat.reach.*;
-import cn.aeth520.yuki.check.impl.combat.velocity.*;
-import cn.aeth520.yuki.check.impl.misc.chat.*;
-import cn.aeth520.yuki.check.impl.misc.client.ClientA;
-import cn.aeth520.yuki.check.impl.misc.ghostblock.GhostBlockMitigation;
-import cn.aeth520.yuki.check.impl.misc.packet.PacketMitigation;
-import cn.aeth520.yuki.check.impl.misc.spam.*;
-import cn.aeth520.yuki.check.impl.misc.visual.*;
-import cn.aeth520.yuki.check.impl.movement.elytra.*;
-import cn.aeth520.yuki.check.impl.movement.groundspoof.*;
-import cn.aeth520.yuki.check.impl.movement.noslow.*;
-import cn.aeth520.yuki.check.impl.movement.movementvalidation.MovementValidation;
-import cn.aeth520.yuki.check.impl.movement.sprint.SprintA;
-import cn.aeth520.yuki.check.impl.movement.sprint.SprintB;
-import cn.aeth520.yuki.check.impl.movement.sprint.SprintC;
-import cn.aeth520.yuki.check.impl.movement.sprint.SprintD;
-import cn.aeth520.yuki.check.impl.movement.vehicle.fly.*;
-import cn.aeth520.yuki.check.impl.movement.vehicle.nosaddle.*;
-import cn.aeth520.yuki.check.impl.player.airplace.AirPlaceA;
-import cn.aeth520.yuki.check.impl.player.autoclicker.*;
-import cn.aeth520.yuki.check.impl.player.autoclicker.bad.*;
-import cn.aeth520.yuki.check.impl.player.autototem.*;
-import cn.aeth520.yuki.check.impl.player.badpackets.*;
-import cn.aeth520.yuki.check.impl.player.badpackets.bad.*;
-import cn.aeth520.yuki.check.impl.player.badpackets.packetorder.*;
-import cn.aeth520.yuki.check.impl.player.badpackets.packetorder.processor.PacketActionProcessor;
-import cn.aeth520.yuki.check.impl.player.badpackets.switchitem.*;
-import cn.aeth520.yuki.check.impl.player.baritone.*;
-import cn.aeth520.yuki.check.impl.player.blink.BlinkA;
-import cn.aeth520.yuki.check.impl.player.breaking.far.*;
-import cn.aeth520.yuki.check.impl.player.breaking.fast.*;
-import cn.aeth520.yuki.check.impl.player.breaking.invalid.*;
-import cn.aeth520.yuki.check.impl.player.breaking.multi.*;
-import cn.aeth520.yuki.check.impl.player.breaking.position.*;
-import cn.aeth520.yuki.check.impl.player.breaking.wrong.*;
-import cn.aeth520.yuki.check.impl.player.crash.*;
-import cn.aeth520.yuki.check.impl.player.exploit.*;
-import cn.aeth520.yuki.check.impl.player.fastplace.FastPlaceA;
-import cn.aeth520.yuki.check.impl.player.impossible.*;
-import cn.aeth520.yuki.check.impl.player.multiactions.*;
-import cn.aeth520.yuki.check.impl.player.interact.*;
-import cn.aeth520.yuki.check.impl.player.inventory.*;
-import cn.aeth520.yuki.check.impl.player.inventory.prediction.*;
-import cn.aeth520.yuki.check.impl.player.pingspoof.*;
-import cn.aeth520.yuki.check.impl.player.post.PostCheck;
-import cn.aeth520.yuki.check.impl.player.scaffold.*;
-import cn.aeth520.yuki.check.impl.player.scaffold.invalid.*;
-import cn.aeth520.yuki.check.impl.player.timer.*;
-import cn.aeth520.yuki.check.impl.player.xray.XRayA;
 import cn.aeth520.yuki.check.util.handler.*;
 import cn.aeth520.yuki.check.util.processor.clickprocessor.ClickProcessor;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.Cinematic;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.functionality.*;
+import cn.aeth520.yuki.listener.packets.*;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.GhostBlockDetector;
 import cn.aeth520.yuki.predictionengine.SneakingEstimator;
 import cn.aeth520.yuki.util.latency.*;
-import cn.aeth520.yuki.util.team.TeamHandler;
 import cn.aeth520.yuki.util.maps.ClassLoadingMap;
-import cn.aeth520.yuki.functionality.*;
-import cn.aeth520.yuki.listener.packets.*;
+import cn.aeth520.yuki.util.team.TeamHandler;
 
 import java.lang.reflect.Constructor;
 import java.util.*;
@@ -84,105 +69,104 @@ import java.util.*;
  */
 @SuppressWarnings("unchecked")
 public final class CheckRegistry {
-
     private static final Class<?>[] PACKET_CHECK_CLASSES = {
         // Reach
-        ReachA.class, ReachB.class, ReachC.class, ReachD.class, ReachE.class,
+        ReachDistance.class, ReachEntity.class, ReachMiss.class, ReachEntityRange.class, ReachRaytrace.class,
         // Packet handlers
         PacketEntityReplication.class, PayloadHandler.class, PacketChangeGameState.class,
         CompensatedInventory.class, AbilitiesHandler.class, PacketWorldBorder.class,
         TeamHandler.class,
         // GroundSpoof
-        GroundSpoofA.class,
+        GroundNoFall.class,
         // FastBreak
-        FastBreakB.class, FastBreakC.class,
+        BreakInstant.class, BreakNuker.class,
         // Client
-        ClientA.class,
+        ClientPayload.class,
         // Chat
-        ChatA.class, ChatB.class, ChatC.class,
+        ChatLength.class, ChatFrequency.class, CommandFrequency.class,
         // Impossible
-        ImpossibleB.class, ImpossibleC.class, ImpossibleD.class, ImpossibleE.class,
-        ImpossibleF.class, ImpossibleG.class, ImpossibleH.class, ImpossibleI.class,
-        ImpossibleJ.class, ImpossibleK.class, ImpossibleL.class,
+        ImpossibleSlot.class, ImpossibleAbilities.class, ImpossibleVehicle.class, ImpossibleDigFace.class,
+        ImpossibleSpectate.class, ImpossibleUseItem.class, ImpossibleMoveId.class, ImpossibleMotion.class,
+        ImpossibleGcd.class, ImpossibleText.class, ImpossibleInteract.class,
         // Exploit
-        ExploitA.class, ExploitB.class, ExploitC.class, ExploitD.class,
-        ExploitE.class, ExploitF.class, ExploitG.class,
+        ExploitLog4j.class, ExploitTabComplete.class, ExploitPaperDupe.class, ExploitChatBypass.class,
+        ExploitDupeReset.class, ExploitBookEdit.class, ExploitAnvilName.class,
         // Crash
-        CrashA.class, CrashB.class, CrashC.class, CrashD.class, CrashE.class,
-        CrashF.class, CrashG.class, CrashH.class, CrashI.class, CrashJ.class,
-        CrashK.class, CrashL.class, CrashM.class,
+        CrashLocation.class, CrashCreative.class, CrashNaN.class, CrashWindowClick.class, CrashClientSettings.class,
+        CrashSlot.class, CrashSequence.class, CrashTabComplete.class, CrashSign.class, CrashPayload.class,
+        CrashPacketSize.class, CrashBundle.class, CrashBook.class,
         // PingSpoof
-        PingSpoofA.class, PingSpoofB.class, PingSpoofC.class,
-        PingSpoofD.class, PingSpoofE.class, PingSpoofF.class,
+        PingKeepAliveDuplicate.class, PingKeepAliveId.class, PingDelta.class,
+        PingKeepAliveMagic.class, PingMagicValue.class, PingDiff.class,
         // Inventory
-        InventoryH.class, InventoryE.class, InventoryF.class, InventoryG.class,
-        InventoryI.class, InventoryJ.class, InventoryK.class, InventoryL.class,
-        InventoryM.class, InventoryN.class, BadPacketsG.class,
+        InventoryAttack.class, InventoryUnopened.class, InventoryClickAction.class, InventoryMoveClick.class,
+        InventoryHeadMove.class, InventorySlotAction.class, InventoryHeldSlot.class, InventoryClickButton.class,
+        InventoryChestSteal.class, InventoryClickRate.class, PacketInteractSkip.class,
         // AutoTotem
-        AutoTotemA.class, AutoTotemB.class, AutoTotemC.class,
+        TotemSwapLimit.class, TotemSwapOrder.class, TotemSwapPattern.class,
         // AutoClicker
-        AutoClickerS.class, AutoClickerT.class,
-        AutoClickerA.class, AutoClickerB.class, AutoClickerC.class, AutoClickerD.class,
-        AutoClickerE.class, AutoClickerF.class, AutoClickerG.class, AutoClickerH.class,
-        AutoClickerI.class, AutoClickerJ.class, AutoClickerK.class, AutoClickerL.class,
-        AutoClickerM.class, AutoClickerN.class, AutoClickerO.class, AutoClickerP.class,
-        AutoClickerQ.class,
+        ClickerTickMismatch.class, ClickerFlyingSample.class,
+        ClickerCpsLimit.class, ClickerDeviation.class, ClickerDuplicateInterval.class, ClickerLowDeviation.class,
+        ClickerKurtosis.class, ClickerAverageInterval.class, ClickerNoRandom.class, ClickerRatioConsistency.class,
+        ClickerPoorRandom.class, ClickerAverageSpread.class, ClickerNegativeInterval.class, ClickerSqrtFlow.class,
+        ClickerConsistency.class, ClickerBadRandom.class, ClickerStdConsistency.class, ClickerOscillation.class,
+        ClickerRepeatPattern.class,
         // KillAura
-        KillAuraA.class, KillAuraB.class, KillAuraC.class, KillAuraD.class,
-        KillAuraE.class, KillAuraF.class, KillAuraG.class, KillAuraH.class,
-        KillAuraI.class, KillAuraJ.class, KillAuraK.class, KillAuraL.class,
-        KillAuraM.class, AnalysisG.class,
+        AttackEntityAction.class, MultiTargetAttack.class, AttackPacketLoss.class, AttackProtocolOrder.class,
+        AttackNoSwing.class, SprintAttackState.class, HitAccuracy.class, TargetLockAngle.class,
+        AttackAcceleration.class, AttackPingSkew.class, AttackClickDelay.class, AttackFrequency.class,
+        AttackLatencyPattern.class, RotationStrategyChain.class,
         // Vehicle
-        NoSaddleA.class, VehicleFlyA.class, VehicleFlyB.class,
+        VehicleNoSaddle.class, VehicleFlyMotion.class, VehicleFlyDrift.class,
         // Misc
-        XRayA.class, BlinkA.class, TimerC.class,
+        XRayHeuristic.class, BlinkSync.class, TimerSlowdown.class,
         // BadPackets
-        BadPacketsA.class, BadPacketsAA.class, BadPacketsB.class,
-        BadPacketsD.class, BadPacketsE.class, BadPacketsH.class,
+        SlotDuplicate.class, SlotFastSwitch.class, PacketSelfInteract.class,
+        PacketTabComplete.class, PacketWindowOrder.class, PacketInteractSpoof.class,
         // Mitigation
         PacketMitigation.class, MetaDataHider.class, EquipmentHider.class,
         CancelHandler.class,
         // MultiActions
-        MultiActionsA.class, MultiActionsB.class, MultiActionsC.class,
-        MultiActionsD.class, MultiActionsE.class, MultiActionsF.class,
+        MultiActionAttackUse.class, MultiActionAttackSwitch.class, MultiActionUsePlace.class,
+        MultiActionAttackDrop.class, MultiActionMultiAttack.class, MultiActionAttackInteract.class,
     };
 
     private static final Class<?>[] PRE_VIA_PACKET_CLASSES = {
-        SpamA.class, SpamB.class,
-        BadPacketsJ.class, BadPacketsK.class,
-        BadPacketsN.class, BadPacketsQ.class,
-        BadPacketsI.class,
+        ClientMessageSpam.class, MessageRepetition.class,
+        PacketJumpBoost.class, PacketKeepAliveEcho.class,
+        PacketEntityExistence.class, PacketSprintAction.class,
+        SlotRangeSwitch.class,
     };
 
     private static final Class<?>[] PRE_PREDICTION_CLASSES = {
-        ImpossibleA.class,
-        TimerA.class, TimerAA.class, TimerB.class, TimerD.class,
-        AutoBlockA.class, AutoBlockB.class, AutoBlockC.class, AutoBlockD.class,
-        AutoBlockF.class, AutoBlockG.class,
-        NoSlowB.class, NoSlowG.class,
-        BaritoneB.class, BaritoneC.class, BaritoneD.class,
-        BadPacketsO.class, BadPacketsW.class, BadPacketsL.class,
-        BadPacketsM.class, BadPacketsR.class,
+        ImpossiblePitch.class,
+        TimerBalance.class, TimerExploit.class, TimerVehicle.class, TimerAverage.class,
+        BlockInteractWhileUse.class, UseItemMultiAction.class, AttackOrderConflict.class, UseItemAttack.class,
+        DiggingAttack.class, AutoblockTickChange.class,
+        NoSlowSneak.class, NoSlowWeb.class,
+        BaritoneRotationDelta.class, BaritonePitchPredict.class, BaritoneSmallRotation.class,
+        PacketTransactionOrder.class, PacketActionConflict.class, PacketEntityTarget.class,
+        PacketEmptyUseItem.class, PacketActionFlood.class,
     };
 
     private static final Class<?>[] POSITION_CLASSES = {
         PredictionHandler.class,
         CompensatedCooldown.class,
-        NoSlowG.class,
+        NoSlowWeb.class,
     };
 
     private static final Class<?>[] ROTATION_CLASSES = {
         RotateProcessor.class,
         Cinematic.class,
         RotationDebugHandler.class,
-        AimA.class, AimB.class, AimC.class, AimD.class, AimE.class, AimF.class,
-        AimG.class, AimH.class, AimI.class, AimJ.class, AimK.class,
-        AimL.class, AimM.class, AimN.class, AimO.class, AimP.class,
-        AimQ.class, AimR.class, AimS.class, AimT.class, AimU.class,
-        AimV.class, AimW.class,
-        AnalysisA.class, AnalysisB.class, AnalysisD.class, AnalysisE.class,
-        AnalysisF.class, AnalysisC.class, AnalysisH.class,
-        BaritoneA.class,
+        RotationAngleStall.class, RotationJerkProfile.class, RotationYawOnly.class, RotationSnapLock.class, RotationFarSnap.class, RotationGcdRatio.class,
+        RotationPitchAccel.class, RotationThresholdRatio.class, RotationGcdShift.class, RotationYawAccel.class, RotationIntegerRepeat.class,
+        RotationDualDeviation.class, RotationDivisorRows.class, RotationGcdCollapse.class, RotationPitchFlat.class, RotationModuloResidue.class,
+        RotationMouseDelta.class, RotationYawPitchRatio.class, RotationVariancePolarity.class, RotationOutlierDensity.class, RotationPathDeviation.class,
+        RotationAxisDeviation.class, RotationSensitivityGrid.class,
+        RotationDerivativeFlow.class, RotationConsistencyScore.class, RotationOutlierRank.class, RotationEntropySpike.class,
+        RotationModuleFusion.class, RotationEntropyDrift.class, RotationModelInference.class,
+        BaritoneRotationDivisor.class,
     };
 
     private static final Class<?>[] VEHICLE_CLASSES = {
@@ -190,27 +174,27 @@ public final class CheckRegistry {
     };
 
     private static final Class<?>[] PRE_VIA_POST_PREDICTION_CLASSES = {
-        BadPacketsC.class, BadPacketsS.class, BadPacketsU.class, BadPacketsP.class,
-        NoSaddleB.class,
+        PacketInventoryOrder.class, PacketUseItemRotation.class, PacketVerticalDrift.class, PacketTransactionBlink.class,
+        VehicleSaddleState.class,
     };
 
     private static final Class<?>[] POST_PREDICTION_CLASSES = {
-        InventoryA.class, InventoryB.class,
-        BadPacketsT.class, BadPacketsV.class,
-        ElytraA.class, ElytraB.class, ElytraC.class, ElytraD.class, ElytraE.class,
-        ElytraF.class, ElytraG.class, ElytraH.class, ElytraI.class, ElytraJ.class,
-        ElytraK.class,
-        NoSlowC.class, NoSlowD.class, NoSlowE.class, NoSlowF.class,
-        VelocityB.class, VelocityA.class, VelocityC.class, VelocityD.class,
-        VelocityE.class, VelocityF.class,
-        AutoBlock1.class, AutoBlock2.class, AutoBlock3.class, AutoBlock4.class,
-        BadPacketsF.class,
-        PostCheck.class,
-        GroundSpoofB.class, GroundSpoofC.class,
+        InventoryJump.class, InventoryMove.class,
+        PacketSneakState.class, SlotChangePacket.class,
+        ElytraGlideState.class, ElytraNoJump.class, ElytraFrequency.class, ElytraNoItem.class, ElytraFlying.class,
+        ElytraGround.class, ElytraLevitation.class, ElytraVehicle.class, ElytraWater.class, ElytraPitchDown.class,
+        ElytraMotionChange.class,
+        NoSlowSneakWalk.class, NoSlowUseItem.class, NoSlowBlindness.class, NoSlowExploit.class,
+        VelocityExplosion.class, VelocityIgnore.class, VelocityJumpReset.class, VelocityHorizontal.class,
+        VelocitySpoof.class, VelocityMotionDrift.class,
+        BlockPlacementOrder.class, InteractOrder.class, DiggingWhileEntity.class, BlockActionOrder.class,
+        PacketOffhandSkip.class,
+        PacketPostOrder.class,
+        GroundStats.class, GroundMath.class,
         MovementValidation.class,
-        SprintA.class, SprintB.class, SprintC.class, SprintD.class,
-        NegativeTimer.class,
-        NoSlowA.class,
+        SprintWater.class, SprintWall.class, SprintGliding.class, SprintBlindness.class,
+        TimerNegative.class,
+        NoSlowBlocking.class,
         GhostBlockDetector.class,
         PredictionDebugHandler.class,
         DebugManager.class,
@@ -222,24 +206,24 @@ public final class CheckRegistry {
 
     private static final Class<?>[] BLOCK_PLACE_CLASSES = {
         GhostBlockMitigation.class,
-        InventoryD.class,
-        ScaffoldH.class, ScaffoldK.class, ScaffoldJ.class, ScaffoldI.class,
-        AirPlaceA.class,
-        ScaffoldA.class, ScaffoldB.class, ScaffoldC.class, ScaffoldD.class,
-        ScaffoldE.class, ScaffoldF.class, ScaffoldG.class,
-        BadPacketsX.class,
-        FastPlaceA.class,
-        AutoAnchorA.class,
+        InventoryPlace.class,
+        ScaffoldCursor.class, ScaffoldDirection.class, ScaffoldExpand.class, ScaffoldHitVector.class,
+        AirPlacement.class,
+        ScaffoldRaytrace.class, ScaffoldAnalysis.class, ScaffoldPlacement.class, ScaffoldMultiPlace.class,
+        ScaffoldReach.class, ScaffoldRotation.class, ScaffoldPitch.class,
+        PacketRotationRatio.class,
+        PlaceSpeed.class,
+        AnchorCharge.class,
     };
 
     private static final Class<?>[] BLOCK_BREAK_CLASSES = {
-        FastBreakA.class,
-        InvalidBreakA.class, PositionBreakA.class, PositionBreakB.class,
-        FarBreakA.class,
-        WrongBreakA.class, WrongBreakB.class, WrongBreakC.class,
-        NoSwingBreakA.class, MultiBreakA.class,
-        InteractA.class, InteractB.class,
-        InventoryC.class,
+        BreakSpeed.class,
+        BreakTarget.class, BreakActionOrder.class, BreakFaceOrder.class,
+        BreakReach.class,
+        BreakAbort.class, BreakFluid.class, BreakDelay.class,
+        BreakNoSwing.class, BreakMulti.class,
+        InteractDigAction.class, InteractRate.class,
+        InventoryDig.class,
     };
 
     private CheckRegistry() {}

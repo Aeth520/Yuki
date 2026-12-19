@@ -41,8 +41,8 @@
 #
 # Examples:
 # - "KillAura"       -> matches all checks starting with KillAura
-# - "$KillAuraC"     -> matches only the exact check named KillAuraC
-# - "!KillAuraB"     -> removes checks starting with KillAuraB from the current group
+# - "$AttackPacketLoss"     -> matches only the exact check named AttackPacketLoss
+# - "!MultiTargetAttack"     -> removes checks starting with MultiTargetAttack from the current group
 # - "Aim*"           -> matches all checks starting with Aim
 # - "!$AimY"         -> removes only the exact AimY check from the current group
 #
@@ -81,247 +81,247 @@ Punishments:
       - "60:10 yuki mitigate %player% damage"
       - "90:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  GroundSpoofA:
+  GroundNoFall:
     remove-violations-after: 150
     checks:
-      - "GroundSpoofA"
+      - "GroundNoFall"
     commands:
       - "5:1 [save]"
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  GroundSpoofB:
+  GroundStats:
     remove-violations-after: 150
     checks:
-      - "GroundSpoofB"
+      - "GroundStats"
     commands:
       - "15:5 [alert] &f%player% &3Movement Incorrect"
       - "20:5 [save]"
       - "80:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  GroundSpoofC:
+  GroundMath:
     remove-violations-after: 150
     checks:
-      - "GroundSpoofC"
+      - "GroundMath"
     commands:
       - "8:5 [alert] &f%player% &3Movement Incorrect"
       - "8:5 [save]"
       - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowA:
+  NoSlowBlocking:
     remove-violations-after: 150
     checks:
-      - "NoSlowA"
+      - "NoSlowBlocking"
     commands:
       - "10:5 [save]"
       - "20:5 [alert] &f%player% &3Movement Incorrect"
       - "70:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowB:
+  NoSlowSneak:
     remove-violations-after: 150
     checks:
-      - "NoSlowB"
+      - "NoSlowSneak"
     commands:
       - "1:1 [save]"
       - "3:1 [alert] &f%player% &3Movement Incorrect"
       - "6:5 yuki mitigate %player% rotate"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowC:
+  NoSlowSneakWalk:
     remove-violations-after: 150
     checks:
-      - "NoSlowC"
+      - "NoSlowSneakWalk"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowD:
+  NoSlowUseItem:
     remove-violations-after: 150
     checks:
-      - "NoSlowD"
+      - "NoSlowUseItem"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowE:
+  NoSlowBlindness:
     remove-violations-after: 150
     checks:
-      - "NoSlowE"
+      - "NoSlowBlindness"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSlowF:
+  NoSlowExploit:
     remove-violations-after: 150
     checks:
-      - "NoSlowF"
+      - "NoSlowExploit"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SprintA:
+  SprintWater:
     remove-violations-after: 150
     checks:
-      - "SprintA"
+      - "SprintWater"
     commands:
       - "5:1 [save]"
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SprintB:
+  SprintWall:
     remove-violations-after: 150
     checks:
-      - "SprintB"
+      - "SprintWall"
     commands:
       - "5:1 [save]"
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SprintC:
+  SprintGliding:
     remove-violations-after: 150
     checks:
-      - "SprintC"
+      - "SprintGliding"
     commands:
       - "5:1 [save]"
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SprintD:
+  SprintBlindness:
     remove-violations-after: 150
     checks:
-      - "SprintD"
+      - "SprintBlindness"
     commands:
       - "5:1 [save]"
       - "10:5 [alert] &f%player% &3Movement Incorrect"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSaddleA:
+  VehicleNoSaddle:
     remove-violations-after: 150
     checks:
-      - "NoSaddleA"
+      - "VehicleNoSaddle"
     commands:
       - "1:1 [alert] &f%player% &3Movement Incorrect"
       - "1:1 [save]"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NoSaddleB:
+  VehicleSaddleState:
     remove-violations-after: 150
     checks:
-      - "NoSaddleB"
+      - "VehicleSaddleState"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VehicleFlyA:
+  VehicleFlyMotion:
     remove-violations-after: 150
     checks:
-      - "VehicleFlyA"
+      - "VehicleFlyMotion"
     commands:
       - "5:3 [alert] &f%player% &3Movement Incorrect"
       - "5:3 [save]"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VehicleFlyB:
+  VehicleFlyDrift:
     remove-violations-after: 150
     checks:
-      - "VehicleFlyB"
+      - "VehicleFlyDrift"
     commands:
       - "3:1 [alert] &f%player% &3Movement Incorrect"
       - "3:1 [save]"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraA:
+  ElytraGlideState:
     remove-violations-after: 150
     checks:
-      - "ElytraA"
+      - "ElytraGlideState"
     commands:
       - "3:1 [alert] &f%player% &3Movement Incorrect"
       - "3:1 [save]"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraB:
+  ElytraNoJump:
     remove-violations-after: 150
     checks:
-      - "ElytraB" # Offset
+      - "ElytraNoJump" # Offset
     commands:
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "5:1 [save]"
       - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraC:
+  ElytraFrequency:
     remove-violations-after: 150
     checks:
-      - "ElytraC" # flying
+      - "ElytraFrequency" # flying
     commands:
       - "1:1 [alert] &f%player% &3Movement Incorrect"
       - "1:1 [save]"
       - "2:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraD:
+  ElytraNoItem:
     remove-violations-after: 150
     checks:
-      - "ElytraD" # Spoof
+      - "ElytraNoItem" # Spoof
     commands:
       - "3:1 [alert] &f%player% &3Movement Incorrect"
       - "3:1 [save]"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraE:
+  ElytraFlying:
     remove-violations-after: 150
     checks:
-      - "ElytraE" # Invalid motion change
+      - "ElytraFlying" # Invalid motion change
     commands:
       - "10:1 [alert] &f%player% &3Movement Incorrect"
       - "10:1 [save]"
       - "15:5 [setback]"
       - "40:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraF:
+  ElytraGround:
     remove-violations-after: 150
     checks:
-      - "ElytraF" # Down
+      - "ElytraGround" # Down
     commands:
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "5:1 [save]"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraG:
+  ElytraLevitation:
     remove-violations-after: 150
     checks:
-      - "ElytraG" # Target
+      - "ElytraLevitation" # Target
     commands:
       - "5:1 [alert] &f%player% &3Movement Incorrect"
       - "5:1 [save]"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraH:
+  ElytraVehicle:
     remove-violations-after: 150
     checks:
-      - "ElytraH" # Exploit
+      - "ElytraVehicle" # Exploit
     commands:
       - "3:1 [alert] &f%player% &3Movement Incorrect"
       - "3:1 [save]"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraI:
+  ElytraWater:
     remove-violations-after: 150
     checks:
-      - "ElytraI"
+      - "ElytraWater"
     commands:
       - "4:1 [alert] &f%player% &3Movement Incorrect"
       - "4:1 [save]"
       - "10:2 [setback]"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  ElytraJ:
+  ElytraPitchDown:
     remove-violations-after: 150
     checks:
-      - "ElytraJ"
+      - "ElytraPitchDown"
     commands:
       - "4:1 [alert] &f%player% &3Movement Incorrect"
       - "4:1 [save]"
@@ -330,7 +330,7 @@ Punishments:
   SmoothChange:
     remove-violations-after: 150
     checks:
-      - "AimA"
+      - "RotationAngleStall"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -339,7 +339,7 @@ Punishments:
   InvalidRotation:
     remove-violations-after: 150
     checks:
-      - "AimB"
+      - "RotationJerkProfile"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -349,7 +349,7 @@ Punishments:
   AnomalyRotation:
     remove-violations-after: 150
     checks:
-      - "AimC"
+      - "RotationYawOnly"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -359,7 +359,7 @@ Punishments:
   LongTermAnalysis:
     remove-violations-after: 150
     checks:
-      - "AimD" # 10 / 10
+      - "RotationSnapLock" # 10 / 10
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -368,7 +368,7 @@ Punishments:
   SnapRotation:
     remove-violations-after: 150
     checks:
-      - "AimE"
+      - "RotationFarSnap"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -377,7 +377,7 @@ Punishments:
   AimConstantX:
     remove-violations-after: 150
     checks:
-      - "AimF"
+      - "RotationGcdRatio"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -386,7 +386,7 @@ Punishments:
   AimConstantY:
     remove-violations-after: 150
     checks:
-      - "AimG"
+      - "RotationPitchAccel"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -395,7 +395,7 @@ Punishments:
   AimOutliers:
     remove-violations-after: 150
     checks:
-      - "AimH"
+      - "RotationThresholdRatio"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -405,7 +405,7 @@ Punishments:
   invalidGCD:
     remove-violations-after: 150
     checks:
-      - "AimI"
+      - "RotationGcdShift"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -415,7 +415,7 @@ Punishments:
   InvalidDistinctRotation:
     remove-violations-after: 150
     checks:
-      - "AimJ"
+      - "RotationYawAccel"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -425,7 +425,7 @@ Punishments:
   GenericRotation:
     remove-violations-after: 150
     checks:
-      - "AimK"
+      - "RotationIntegerRepeat"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -434,7 +434,7 @@ Punishments:
   InvalidAim:
     remove-violations-after: 150
     checks:
-      - "AimL"
+      - "RotationDualDeviation"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -444,7 +444,7 @@ Punishments:
   InvalidRowChange:
     remove-violations-after: 150
     checks:
-      - "AimM"
+      - "RotationDivisorRows"
     commands:
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 [save]"
@@ -453,7 +453,7 @@ Punishments:
   ConsistentRotation:
     remove-violations-after: 150
     checks:
-      - "AimN"
+      - "RotationGcdCollapse"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -462,7 +462,7 @@ Punishments:
   WeirdRotate:
     remove-violations-after: 150
     checks:
-      - "AimO"
+      - "RotationPitchFlat"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -472,7 +472,7 @@ Punishments:
   BasicAnalysis:
     remove-violations-after: 150
     checks:
-      - "AimP"
+      - "RotationModuloResidue"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -481,7 +481,7 @@ Punishments:
   SimpleRotationAnalysis:
     remove-violations-after: 150
     checks:
-      - "AimQ"
+      - "RotationMouseDelta"
     commands:
       - "8:1 [save]"
       - "8:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -490,7 +490,7 @@ Punishments:
   InvalidSnap:
     remove-violations-after: 150
     checks:
-      - "AimR"
+      - "RotationYawPitchRatio"
     commands:
       - "6:1 [save]"
       - "6:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -499,7 +499,7 @@ Punishments:
   Mechanical:
     remove-violations-after: 150
     checks:
-      - "AimS"
+      - "RotationVariancePolarity"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -508,7 +508,7 @@ Punishments:
   Inconsistent:
     remove-violations-after: 150
     checks:
-      - "AimT"
+      - "RotationOutlierDensity"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -517,7 +517,7 @@ Punishments:
   InvalidPattern:
     remove-violations-after: 150
     checks:
-      - "AimU"
+      - "RotationPathDeviation"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -526,7 +526,7 @@ Punishments:
   ClientMakeMistake:
     remove-violations-after: 150
     checks:
-      - "AimV"
+      - "RotationAxisDeviation"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -535,62 +535,62 @@ Punishments:
   InvalidDistinct:
     remove-violations-after: 150
     checks:
-      - "AimW"
+      - "RotationSensitivityGrid"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlockA:
+  BlockInteractWhileUse:
     remove-violations-after: 150
     checks:
-      - "AutoBlockA"
+      - "BlockInteractWhileUse"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlockB:
+  UseItemMultiAction:
     remove-violations-after: 150
     checks:
-      - "AutoBlockB" #Ticks
+      - "UseItemMultiAction" #Ticks
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:5 yuki mitigate %player% rotate"
       - "14:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlockC:
+  AttackOrderConflict:
     remove-violations-after: 150
     checks:
-      - "AutoBlockC"
+      - "AttackOrderConflict"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlockD:
+  UseItemAttack:
     remove-violations-after: 150
     checks:
-      - "AutoBlockD"
+      - "UseItemAttack"
     commands:
       - "3:1 [save]"
       - "3:5 [alert] &f%player% &3Fighting Suspiciously"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlock1:
+  BlockPlacementOrder:
     remove-violations-after: 150
     checks:
-      - "AutoBlock1"
+      - "BlockPlacementOrder"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoBlock2:
+  InteractOrder:
     remove-violations-after: 150
     checks:
-      - "AutoBlock2"
+      - "InteractOrder"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -599,16 +599,16 @@ Punishments:
   InvalidGCDChange:
     remove-violations-after: 150
     checks:
-      - "KillAuraA"
+      - "AttackEntityAction"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "8:0 yuki mitigate %player% damage"
 
-  KillAuraB:
+  MultiTargetAttack:
     remove-violations-after: 150
     checks:
-      - "KillAuraB"
+      - "MultiTargetAttack"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -617,7 +617,7 @@ Punishments:
   AdvancedWallHit:
     remove-violations-after: 150
     checks:
-      - "KillAuraC"
+      - "AttackPacketLoss"
     commands:
       - "8:5 [save]"
       - "8:5 [alert] &f%player% &3Fighting Suspiciously"
@@ -626,7 +626,7 @@ Punishments:
   ProtocolCheck:
     remove-violations-after: 150
     checks:
-      - "KillAuraD"
+      - "AttackProtocolOrder"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -635,7 +635,7 @@ Punishments:
   NoSwing:
     remove-violations-after: 150
     checks:
-      - "KillAuraE"
+      - "AttackNoSwing"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -645,7 +645,7 @@ Punishments:
   InvalidAccuracy:
     remove-violations-after: 150
     checks:
-      - "KillAuraG"
+      - "HitAccuracy"
     commands:
       - "2:1 [save]"
       - "2:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -654,7 +654,7 @@ Punishments:
   LockAura:
     remove-violations-after: 150
     checks:
-      - "KillAuraH"
+      - "TargetLockAngle"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -664,7 +664,7 @@ Punishments:
   DelaySummary:
     remove-violations-after: 150
     checks:
-      - "KillAuraJ"
+      - "AttackPingSkew"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -673,7 +673,7 @@ Punishments:
   SimpleBacktrack:
     remove-violations-after: 150
     checks:
-      - "KillAuraK"
+      - "AttackClickDelay"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -682,7 +682,7 @@ Punishments:
   KillAuraNPC:
     remove-violations-after: 150 #原40
     checks:
-      - "KillAuraF"
+      - "SprintAttackState"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -691,7 +691,7 @@ Punishments:
   Reach:
     remove-violations-after: 150
     checks:
-      - "ReachA"
+      - "ReachDistance"
     commands:
       - "1:1 [save]"
       - "2:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -702,7 +702,7 @@ Punishments:
   ReachEntity:
     remove-violations-after: 150
     checks:
-      - "ReachB"
+      - "ReachEntity"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -712,7 +712,7 @@ Punishments:
   HitBoxPlayer:
     remove-violations-after: 150
     checks:
-      - "ReachC"
+      - "ReachMiss"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -722,7 +722,7 @@ Punishments:
   HitBoxEntity:
     remove-violations-after: 150
     checks:
-      - "ReachD"
+      - "ReachEntityRange"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -732,7 +732,7 @@ Punishments:
   ReachRaytrace:
     remove-violations-after: 150
     checks:
-      - "ReachE" # Attack through walls (raytrace)
+      - "ReachRaytrace" # Attack through walls (raytrace)
     commands:
       - "1:1 [save]"
       - "2:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -740,122 +740,122 @@ Punishments:
       - "6:0 yuki mitigate %player% rotate"
       - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VelocityA:
+  VelocityIgnore:
     remove-violations-after: 150
     checks:
-      - "VelocityA" # hor/vert
+      - "VelocityIgnore" # hor/vert
     commands:
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "5:1 [save]"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VelocityB:
+  VelocityExplosion:
     remove-violations-after: 150
     checks:
-      - "VelocityB" # false some time
+      - "VelocityExplosion" # false some time
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VelocityC:
+  VelocityJumpReset:
     remove-violations-after: 150
     checks:
-      - "VelocityC" # jump reset mitigate
+      - "VelocityJumpReset" # jump reset mitigate
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
 
-  VelocityE:
+  VelocitySpoof:
     remove-violations-after: 150
     checks:
-      - "VelocityE"
+      - "VelocitySpoof"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "6:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  VelocityD:
+  VelocityHorizontal:
     remove-violations-after: 150
     checks:
-      - "VelocityD"
+      - "VelocityHorizontal"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisA:
+  RotationDerivativeFlow:
     remove-violations-after: 150
     checks:
-      - "AnalysisA"
+      - "RotationDerivativeFlow"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
       - "7:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisB:
+  RotationConsistencyScore:
     remove-violations-after: 150
     checks:
-      - "AnalysisB"
+      - "RotationConsistencyScore"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
       - "4:1 yuki mitigate %player% damage"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisC:
+  RotationEntropyDrift:
     remove-violations-after: 150
     checks:
-      - "AnalysisC"
+      - "RotationEntropyDrift"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "6:1 yuki mitigate %player% damage"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisD:
+  RotationOutlierRank:
     remove-violations-after: 150
     checks:
-      - "AnalysisD"
+      - "RotationOutlierRank"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Fighting Suspiciously"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisE:
+  RotationEntropySpike:
     remove-violations-after: 150
     checks:
-      - "AnalysisE"
+      - "RotationEntropySpike"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "15:1 yuki mitigate %player% damage"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisF:
+  RotationModuleFusion:
     remove-violations-after: 150
     checks:
-      - "AnalysisF"
+      - "RotationModuleFusion"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "20:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisG:
+  RotationStrategyChain:
     remove-violations-after: 150
     checks:
-      - "AnalysisG"
+      - "RotationStrategyChain"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
       - "18:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AnalysisH:
+  RotationModelInference:
     remove-violations-after: 150
     checks:
-      - "AnalysisH"
+      - "RotationModelInference"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -875,7 +875,7 @@ Punishments:
   HighCPS:
     remove-violations-after: 150
     checks:
-      - "AutoClickerA"
+      - "ClickerCpsLimit"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -884,7 +884,7 @@ Punishments:
   RepeatedClicks:
     remove-violations-after: 150
     checks:
-      - "AutoClickerB"
+      - "ClickerDeviation"
     commands:
       - "2:1 [save]"
       - "2:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -893,7 +893,7 @@ Punishments:
   FeatureClicker:
     remove-violations-after: 150
     checks:
-      - "AutoClickerC"
+      - "ClickerDuplicateInterval"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -902,7 +902,7 @@ Punishments:
   ImpossibleConsistency:
     remove-violations-after: 150
     checks:
-      - "AutoClickerD"
+      - "ClickerLowDeviation"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -911,7 +911,7 @@ Punishments:
   InvalidKurtosis:
     remove-violations-after: 150
     checks:
-      - "AutoClickerE"
+      - "ClickerKurtosis"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -920,7 +920,7 @@ Punishments:
   ClickPatternSimilarity:
     remove-violations-after: 150
     checks:
-      - "AutoClickerF"
+      - "ClickerAverageInterval"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -929,7 +929,7 @@ Punishments:
   noRandomization:
     remove-violations-after: 150
     checks:
-      - "AutoClickerG" # Skidded From AutoClickerI for karhu anticheat
+      - "ClickerNoRandom" # Skidded From ClickerPoorRandom for karhu anticheat
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -938,7 +938,7 @@ Punishments:
   MangoClicker:
     remove-violations-after: 150
     checks:
-      - "AutoClickerH"
+      - "ClickerRatioConsistency"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -947,7 +947,7 @@ Punishments:
   PoorRandomization:
     remove-violations-after: 150
     checks:
-      - "AutoClickerI"
+      - "ClickerPoorRandom"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -956,7 +956,7 @@ Punishments:
   CPSAvg:
     remove-violations-after: 150
     checks:
-      - "AutoClickerJ"
+      - "ClickerAverageSpread"
     commands:
       - "1:1 [save]"
       - "8:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -964,7 +964,7 @@ Punishments:
   Negatives:
     remove-violations-after: 150
     checks:
-      - "AutoClickerK"
+      - "ClickerNegativeInterval"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -973,7 +973,7 @@ Punishments:
   SQRTFlow:
     remove-violations-after: 150
     checks:
-      - "AutoClickerL"
+      - "ClickerSqrtFlow"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -982,7 +982,7 @@ Punishments:
   Consistency:
     remove-violations-after: 150
     checks:
-      - "AutoClickerM"
+      - "ClickerConsistency"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -991,7 +991,7 @@ Punishments:
   BadRandomization:
     remove-violations-after: 150
     checks:
-      - "AutoClickerN"
+      - "ClickerBadRandom"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -1000,7 +1000,7 @@ Punishments:
   Consistency#2:
     remove-violations-after: 150
     checks:
-      - "AutoClickerO"
+      - "ClickerStdConsistency"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -1009,7 +1009,7 @@ Punishments:
   InvalidOscillation:
     remove-violations-after: 150
     checks:
-      - "AutoClickerP"
+      - "ClickerOscillation"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -1018,7 +1018,7 @@ Punishments:
   RecordedAutoClicker:
     remove-violations-after: 150
     checks:
-      - "AutoClickerQ"
+      - "ClickerRepeatPattern"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -1027,7 +1027,7 @@ Punishments:
   HurClickAnalysis:
     remove-violations-after: 150
     checks:
-      - "AutoClickerS"
+      - "ClickerTickMismatch"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Fighting Suspiciously"
@@ -1036,7 +1036,7 @@ Punishments:
   FastSwitch:
     remove-violations-after: 150
     checks:
-      - "BadPacketsA"
+      - "SlotDuplicate"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1046,7 +1046,7 @@ Punishments:
   EntityID:
     remove-violations-after: 150
     checks:
-      - "BadPacketsB"
+      - "PacketSelfInteract"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 yuki setback %player%"
@@ -1054,7 +1054,7 @@ Punishments:
   ActionPacketOrder:
     remove-violations-after: 150
     checks:
-      - "BadPacketsC"
+      - "PacketInventoryOrder"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1063,7 +1063,7 @@ Punishments:
   HackedClientTAB:
     remove-violations-after: 150
     checks:
-      - "BadPacketsD"
+      - "PacketTabComplete"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1072,7 +1072,7 @@ Punishments:
   InvalidClickAction:
     remove-violations-after: 150
     checks:
-      - "BadPacketsE"
+      - "PacketWindowOrder"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1081,7 +1081,7 @@ Punishments:
   SkippingHandInteract:
     remove-violations-after: 150
     checks:
-      - "BadPacketsF"
+      - "PacketOffhandSkip"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1090,16 +1090,16 @@ Punishments:
   MissedInteract:
     remove-violations-after: 150
     checks:
-      - "BadPacketsG"
+      - "PacketInteractSkip"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "10:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  BadPacketsH:
+  PacketInteractSpoof:
     remove-violations-after: 150
     checks:
-      - "BadPacketsH"
+      - "PacketInteractSpoof"
     commands:
       - "5:5 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1108,7 +1108,7 @@ Punishments:
   BigSwitch:
     remove-violations-after: 150
     checks:
-      - "BadPacketsI"
+      - "SlotRangeSwitch"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1118,7 +1118,7 @@ Punishments:
   JumpBoostSpoofer:
     remove-violations-after: 150
     checks:
-      - "BadPacketsJ"
+      - "PacketJumpBoost"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1127,7 +1127,7 @@ Punishments:
   C0FOrder:
     remove-violations-after: 150
     checks:
-      - "BadPacketsK"
+      - "PacketKeepAliveEcho"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1136,7 +1136,7 @@ Punishments:
   InvalidPosition:
     remove-violations-after: 150
     checks:
-      - "BadPacketsL"
+      - "PacketEntityTarget"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1145,7 +1145,7 @@ Punishments:
   InvalidItem:
     remove-violations-after: 150
     checks:
-      - "BadPacketsM"
+      - "PacketEmptyUseItem"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1154,7 +1154,7 @@ Punishments:
   EntityID#2:
     remove-violations-after: 150
     checks:
-      - "BadPacketsN"
+      - "PacketEntityExistence"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 yuki setback %player%"
@@ -1162,7 +1162,7 @@ Punishments:
   C0FOrder#2:
     remove-violations-after: 150
     checks:
-      - "BadPacketsO"
+      - "PacketTransactionOrder"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1171,7 +1171,7 @@ Punishments:
   FlyingDisabler:
     remove-violations-after: 150
     checks:
-      - "BadPacketsP"
+      - "PacketTransactionBlink"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Invalid Protocol"
@@ -1180,7 +1180,7 @@ Punishments:
   InteractedEntity:
     remove-violations-after: 150
     checks:
-      - "BadPacketsQ"
+      - "PacketSprintAction"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1189,7 +1189,7 @@ Punishments:
   InvalidEntityAction:
     remove-violations-after: 150
     checks:
-      - "BadPacketsR"
+      - "PacketActionFlood"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1198,7 +1198,7 @@ Punishments:
   InvalidPacketSent:
     remove-violations-after: 150
     checks:
-      - "BadPacketsS"
+      - "PacketUseItemRotation"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Invalid Protocol"
@@ -1207,7 +1207,7 @@ Punishments:
   InvalidEntityActionGather:
     remove-violations-after: 150
     checks:
-      - "BadPacketsT"
+      - "PacketSneakState"
     commands:
       - "3:1 [alert] &f%player% &3Invalid Protocol"
       - "3:1 [save]"
@@ -1216,7 +1216,7 @@ Punishments:
   HighVersionPacket:
     remove-violations-after: 150
     checks:
-      - "BadPacketsU"
+      - "PacketVerticalDrift"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1225,7 +1225,7 @@ Punishments:
   InvalidSwitchItem:
     remove-violations-after: 150
     checks:
-      - "BadPacketsV"
+      - "SlotChangePacket"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Invalid Protocol"
@@ -1234,7 +1234,7 @@ Punishments:
   PitchChangeDisabler:
     remove-violations-after: 150
     checks:
-      - "BadPacketsW"
+      - "PacketActionConflict"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1243,46 +1243,46 @@ Punishments:
   HandDrep:
     remove-violations-after: 150
     checks:
-      - "BadPacketsX"
+      - "PacketRotationRatio"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  BaritoneA:
+  BaritoneRotationDivisor:
     remove-violations-after: 150
     checks:
-      - "BaritoneA"
+      - "BaritoneRotationDivisor"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "20:0 yuki mitigate %player% rotate"
       - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  BaritoneB:
+  BaritoneRotationDelta:
     remove-violations-after: 150
     checks:
-      - "BaritoneB"
+      - "BaritoneRotationDelta"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:5 yuki mitigate %player% rotate"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  BaritoneC:
+  BaritonePitchPredict:
     remove-violations-after: 150
     checks:
-      - "BaritoneC"
+      - "BaritonePitchPredict"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:5 yuki mitigate %player% rotate"
       - "35:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  BaritoneD:
+  BaritoneSmallRotation:
     remove-violations-after: 150
     checks:
-      - "BaritoneD"
+      - "BaritoneSmallRotation"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
@@ -1292,18 +1292,18 @@ Punishments:
   ServerCrasher:
     remove-violations-after: 150
     checks:
-      - "CrashA"
-      - "CrashB"
-      - "CrashC"
-      - "CrashD"
-      - "CrashE"
-      - "CrashF"
-      - "CrashG"
-      - "CrashH"
-      - "CrashI"
-      - "CrashJ"
-      - "CrashK"
-      - "CrashL"
+      - "CrashLocation"
+      - "CrashCreative"
+      - "CrashNaN"
+      - "CrashWindowClick"
+      - "CrashClientSettings"
+      - "CrashSlot"
+      - "CrashSequence"
+      - "CrashTabComplete"
+      - "CrashSign"
+      - "CrashPayload"
+      - "CrashPacketSize"
+      - "CrashBundle"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1312,9 +1312,9 @@ Punishments:
   ServerExploit:
     remove-violations-after: 150
     checks:
-      - "ExploitA"
-      - "ExploitB"
-      - "ExploitC"
+      - "ExploitLog4j"
+      - "ExploitTabComplete"
+      - "ExploitPaperDupe"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1323,7 +1323,7 @@ Punishments:
   TridentDupe:
     remove-violations-after: 150
     checks:
-      - "ExploitD"
+      - "ExploitChatBypass"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1332,7 +1332,7 @@ Punishments:
   ImpossibleVehicleDisabler:
     remove-violations-after: 150
     checks:
-      - "ImpossibleD"
+      - "ImpossibleVehicle"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1342,18 +1342,18 @@ Punishments:
   Impossibles:
     remove-violations-after: 150
     checks:
-      - "ImpossibleA"
-      - "ImpossibleB"
-      - "ImpossibleC"
-      - "ImpossibleE"
-      - "ImpossibleF"
-      - "ImpossibleG"
-      - "ImpossibleI"
-      - "ImpossibleL"
+      - "ImpossiblePitch"
+      - "ImpossibleSlot"
+      - "ImpossibleAbilities"
+      - "ImpossibleDigFace"
+      - "ImpossibleSpectate"
+      - "ImpossibleUseItem"
+      - "ImpossibleMotion"
+      - "ImpossibleInteract"
       - "ImpossibleM"
       - "ImpossibleN"
       - "ImpossibleO"
-      - "ImpossibleJ"
+      - "ImpossibleGcd"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
@@ -1362,7 +1362,7 @@ Punishments:
   ImpossibleAction:
     remove-violations-after: 150
     checks:
-      - "ImpossibleK"
+      - "ImpossibleText"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1371,7 +1371,7 @@ Punishments:
   ImpossibleKaOrder:
     remove-violations-after: 150 #原15
     checks:
-      - "ImpossibleH"
+      - "ImpossibleMoveId"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1380,7 +1380,7 @@ Punishments:
   PredictionInventoryJump:
     remove-violations-after: 150
     checks:
-      - "InventoryA"
+      - "InventoryJump"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1389,7 +1389,7 @@ Punishments:
   PredictionInventoryMove:
     remove-violations-after: 150
     checks:
-      - "InventoryB"
+      - "InventoryMove"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1398,7 +1398,7 @@ Punishments:
   InventoryDig:
     remove-violations-after: 150
     checks:
-      - "InventoryC"
+      - "InventoryDig"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1407,7 +1407,7 @@ Punishments:
   InventoryPlacement:
     remove-violations-after: 150
     checks:
-      - "InventoryD"
+      - "InventoryPlace"
     commands:
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1416,7 +1416,7 @@ Punishments:
   InventoryNotOpen:
     remove-violations-after: 150
     checks:
-      - "InventoryE"
+      - "InventoryUnopened"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1425,7 +1425,7 @@ Punishments:
   InventoryAction:
     remove-violations-after: 150
     checks:
-      - "InventoryF"
+      - "InventoryClickAction"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1434,7 +1434,7 @@ Punishments:
   InventoryMove:
     remove-violations-after: 150
     checks:
-      - "InventoryG"
+      - "InventoryMoveClick"
     commands:
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1443,7 +1443,7 @@ Punishments:
   InventoryAttack:
     remove-violations-after: 150
     checks:
-      - "InventoryH"
+      - "InventoryAttack"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1452,7 +1452,7 @@ Punishments:
   HeadInventoryMove:
     remove-violations-after: 150
     checks:
-      - "InventoryI"
+      - "InventoryHeadMove"
     commands:
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "5:1 [save]"
@@ -1463,7 +1463,7 @@ Punishments:
   InvalidInventoryAction:
     remove-violations-after: 150
     checks:
-      - "InventoryJ"
+      - "InventorySlotAction"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1472,7 +1472,7 @@ Punishments:
   InvalidChangeItemWhileInvOpen:
     remove-violations-after: 150
     checks:
-      - "InventoryK"
+      - "InventoryHeldSlot"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1481,7 +1481,7 @@ Punishments:
   InventoryRefillPattern:
     remove-violations-after: 150
     checks:
-      - "InventoryL"
+      - "InventoryClickButton"
     commands:
       - "3:1 [alert] &f%player% &3Invalid Protocol"
       - "3:1 [save]"
@@ -1490,7 +1490,7 @@ Punishments:
   ChestStealer:
     remove-violations-after: 150
     checks:
-      - "InventoryM"
+      - "InventoryChestSteal"
     commands:
       - "3:1 [alert] &f%player% &3Invalid Protocol"
       - "3:1 [save]"
@@ -1499,7 +1499,7 @@ Punishments:
   AdvancedChestStealer:
     remove-violations-after: 150
     checks:
-      - "InventoryN"
+      - "InventoryClickRate"
     commands:
       - "3:1 [alert] &f%player% &3Invalid Protocol"
       - "3:1 [save]"
@@ -1508,7 +1508,7 @@ Punishments:
   PacketPingSpoof:
     remove-violations-after: 150
     checks:
-      - "PingSpoofA"
+      - "PingKeepAliveDuplicate"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1517,15 +1517,15 @@ Punishments:
   MathPingSpoof:
     remove-violations-after: 150
     checks:
-      - "PingSpoofB"
+      - "PingKeepAliveId"
     commands:
       - "3:1 [alert] &f%player% &3Invalid Protocol"
       - "3:1 [save]"
 
-  ScaffoldA:
+  ScaffoldRaytrace:
     remove-violations-after: 150
     checks:
-      - "ScaffoldA"
+      - "ScaffoldRaytrace"
     commands:
       - "1:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "1:1 [save]"
@@ -1535,7 +1535,7 @@ Punishments:
   BridgeAnalysis:
     remove-violations-after: 150
     checks:
-      - "ScaffoldB"
+      - "ScaffoldAnalysis"
     commands:
       - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "5:1 [save]"
@@ -1546,7 +1546,7 @@ Punishments:
   InvalidSneakPattern:
     remove-violations-after: 150
     checks:
-      - "ScaffoldC"
+      - "ScaffoldPlacement"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Placing Block Suspiciously"
@@ -1556,7 +1556,7 @@ Punishments:
   MultiPlace:
     remove-violations-after: 150
     checks:
-      - "ScaffoldD"
+      - "ScaffoldMultiPlace"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
@@ -1566,7 +1566,7 @@ Punishments:
   FarPlace:
     remove-violations-after: 150
     checks:
-      - "ScaffoldE"
+      - "ScaffoldReach"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
@@ -1576,7 +1576,7 @@ Punishments:
   SnapPlace:
     remove-violations-after: 150
     checks:
-      - "ScaffoldF"
+      - "ScaffoldRotation"
     commands:
       - "5:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "5:1 [save]"
@@ -1586,7 +1586,7 @@ Punishments:
   InvalidPosPlace:
     remove-violations-after: 150
     checks:
-      - "ScaffoldG"
+      - "ScaffoldPitch"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
@@ -1596,7 +1596,7 @@ Punishments:
   InvalidRotChange:
     remove-violations-after: 150
     checks:
-      - "ScaffoldH"
+      - "ScaffoldCursor"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
@@ -1606,7 +1606,7 @@ Punishments:
   BigRotChange:
     remove-violations-after: 150
     checks:
-      - "ScaffoldI"
+      - "ScaffoldHitVector"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
@@ -1616,7 +1616,7 @@ Punishments:
   ScaffoldOffsetHandler:
     remove-violations-after: 150
     checks:
-      - "ScaffoldJ"
+      - "ScaffoldExpand"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
@@ -1626,27 +1626,27 @@ Punishments:
   DownwardScaffold:
     remove-violations-after: 150
     checks:
-      - "ScaffoldK"
+      - "ScaffoldDirection"
     commands:
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "3:1 [save]"
       - "5:1 yuki mitigate %player% rotate"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  TimerA:
+  TimerBalance:
     remove-violations-after: 150
     checks:
-      - "TimerA"
+      - "TimerBalance"
     commands:
       - "10:1 [alert] &f%player% &3Game Timer Incorrect"
       - "20:1 [save]"
       - "40:20 yuki mitigate %player% rotate"
       - "150:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  NegativeTimer:
+  TimerNegative:
     remove-violations-after: 150
     checks:
-      - "NegativeTimer"
+      - "TimerNegative"
     commands:
       - "10:1 [alert] &f%player% &3Game Timer Incorrect"
       - "20:1 [save]"
@@ -1656,7 +1656,7 @@ Punishments:
   VehicleTimer:
     remove-violations-after: 150
     checks:
-      - "TimerB"
+      - "TimerVehicle"
     commands:
       - "10:1 [alert] &f%player% &3Invalid Protocol"
       - "15:1 [save]"
@@ -1665,44 +1665,44 @@ Punishments:
   SlowDownTimer:
     remove-violations-after: 150
     checks:
-      - "TimerC"
+      - "TimerSlowdown"
     commands:
       - "10:5 [alert] &f%player% &3Invalid Protocol"
       - "10:1 [save]"
       - "100:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FastBreakA:
+  BreakSpeed:
     remove-violations-after: 150
     checks:
-      - "FastBreakA"
+      - "BreakSpeed"
     commands:
       - "10:5 [save]"
       - "10:5 [alert] &f%player% &3Breaking Block Suspiciously"
       - "60:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FastBreakB:
+  BreakInstant:
     remove-violations-after: 150
     checks:
-      - "FastBreakB"
+      - "BreakInstant"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FastBreakC:
+  BreakNuker:
     remove-violations-after: 150
     checks:
-      - "FastBreakC"
+      - "BreakNuker"
     commands:
       - "5:2 [save]"
       - "10:3 [alert] &f%player% &3Breaking Block Suspiciously"
       - "25:5 [setback]"
       - "50:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  FarBreakA:
+  BreakReach:
     remove-violations-after: 150
     checks:
-      - "FarBreakA"
+      - "BreakReach"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1710,38 +1710,38 @@ Punishments:
       - "10:5 yuki mitigate %player% rotate"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  PositionBreakA:
+  BreakActionOrder:
     remove-violations-after: 150
     checks:
-      - "PositionBreakA"
+      - "BreakActionOrder"
     commands:
       - "5:1 [save]"
       - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "20:5 yuki mitigate %player% rotate"
       - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  PositionBreakB:
+  BreakFaceOrder:
     remove-violations-after: 150
     checks:
-      - "PositionBreakB" # Nuker
+      - "BreakFaceOrder" # Nuker
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InteractA:
+  InteractDigAction:
     remove-violations-after: 150
     checks:
-      - "InteractA"
+      - "InteractDigAction"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "25:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  InteractB:
+  InteractRate:
     remove-violations-after: 150
     checks:
-      - "InteractB"
+      - "InteractRate"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1750,7 +1750,7 @@ Punishments:
   AbortBreak:
     remove-violations-after: 150
     checks:
-      - "WrongBreakA"
+      - "BreakAbort"
     commands:
       - "1:1 [save]"
       - "1:5 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1759,7 +1759,7 @@ Punishments:
   AirBreak:
     remove-violations-after: 150
     checks:
-      - "WrongBreakB"
+      - "BreakFluid"
     commands:
       - "3:1 [save]"
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1768,7 +1768,7 @@ Punishments:
   NoBreakDelay:
     remove-violations-after: 150
     checks:
-      - "WrongBreakC"
+      - "BreakDelay"
     commands:
       - "1:1 [save]"
       - "5:1 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1777,7 +1777,7 @@ Punishments:
   NoSwingBreak:
     remove-violations-after: 150
     checks:
-      - "NoSwingBreakA"
+      - "BreakNoSwing"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1786,7 +1786,7 @@ Punishments:
   InvalidBreak:
     remove-violations-after: 150
     checks:
-      - "InvalidBreakA"
+      - "BreakTarget"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Breaking Block Suspiciously"
@@ -1795,61 +1795,61 @@ Punishments:
   MultiBreak:
     remove-violations-after: 150
     checks:
-      - "MultiBreakA"
+      - "BreakMulti"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Breaking Block Suspiciously"
       - "15:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[X8AF0L1075 S=%server%]"
 
-  FastPlaceA:
+  PlaceSpeed:
     remove-violations-after: 150
     checks:
-      - "FastPlaceA"
+      - "PlaceSpeed"
     commands:
       - "3:1 [save]"
       - "3:1 [alert] &f%player% &3Placing Block Suspiciously"
       - "12:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoTotemA:
+  TotemSwapLimit:
     remove-violations-after: 150
     checks:
-      - "AutoTotemA" # limit
+      - "TotemSwapLimit" # limit
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoTotemB:
+  TotemSwapOrder:
     remove-violations-after: 150
     checks:
-      - "AutoTotemB" # dev
+      - "TotemSwapOrder" # dev
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoTotemC:
+  TotemSwapPattern:
     remove-violations-after: 150
     checks:
-      - "AutoTotemC" # Outlier
+      - "TotemSwapPattern" # Outlier
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "8:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  AutoAnchorA:
+  AnchorCharge:
     remove-violations-after: 150
     checks:
-      - "AutoAnchorA"
+      - "AnchorCharge"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"
       - "30:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  XRayA:
+  XRayHeuristic:
     remove-violations-after: 150
     checks:
-      - "XRayA"
+      - "XRayHeuristic"
     commands:
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:1 [save]"
@@ -1858,34 +1858,34 @@ Punishments:
   InvalidClientBoard:
     remove-violations-after: 150
     checks:
-      - "ClientA"
+      - "ClientPayload"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SpamA:
+  ClientMessageSpam:
     remove-violations-after: 150
     checks:
-      - "SpamA"
+      - "ClientMessageSpam"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "1:0 yuki delay %random_int% kick %player% %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% m=%fast_math% S=%server%]"
 
-  SpamB:
+  MessageRepetition:
     remove-violations-after: 150
     checks:
-      - "SpamB"
+      - "MessageRepetition"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Invalid Protocol"
       - "8:0 mute %player% 3d %anticheat% &7> %anticheat_color%Unfair Advantage &7[%special_random_string% S=%server%]"
 
-  BlinkA:
+  BlinkSync:
     remove-violations-after: 150
     checks:
-      - "BlinkA"
+      - "BlinkSync"
     commands:
       - "5:1 [save]"
       - "5:1 [alert] &f%player% &3Invalid Protocol"

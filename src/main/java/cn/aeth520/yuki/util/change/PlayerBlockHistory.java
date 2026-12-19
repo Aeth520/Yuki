@@ -12,12 +12,10 @@ import java.util.function.Predicate;
 public class PlayerBlockHistory {
     public final Deque<BlockModification> modificationQueue = new ConcurrentLinkedDeque<>();
 
-    
     public void add(BlockModification modification) {
         modificationQueue.add(modification);
     }
 
-    
     public List<BlockModification> getRecentModifications(Predicate<BlockModification> filter) {
         List<BlockModification> list = new LinkedList<>();
         for (BlockModification blockModification : modificationQueue) {
@@ -25,7 +23,7 @@ public class PlayerBlockHistory {
                 list.add(blockModification);
             }
         }
-        return list; 
+        return list;
     }
 
     public List<WrappedBlockState> getBlockStates(Predicate<BlockModification> filter) {
@@ -60,19 +58,16 @@ public class PlayerBlockHistory {
         return list;
     }
 
-    
     public void cleanup(int maxTick) {
         while (!modificationQueue.isEmpty() && maxTick - modificationQueue.peekFirst().tick() > 0) {
             modificationQueue.removeFirst();
         }
     }
 
-    
     public int size() {
         return modificationQueue.size();
     }
 
-    
     public void clear() {
         modificationQueue.clear();
     }

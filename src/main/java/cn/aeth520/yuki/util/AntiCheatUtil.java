@@ -1,24 +1,24 @@
 package cn.aeth520.yuki.util;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.AbstractAPI;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.AlertManager;
 import cn.aeth520.yuki.api.PlayerAPI;
 import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.functionality.ProxyBridge;
-import cn.aeth520.yuki.core.plugin.interfaces.Init;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.config.file.YamlConfiguration;
 import cn.aeth520.yuki.config.ConfigurationSection;
+import cn.aeth520.yuki.config.file.YamlConfiguration;
+import cn.aeth520.yuki.core.plugin.init.HookInit;
+import cn.aeth520.yuki.core.plugin.interfaces.Init;
+import cn.aeth520.yuki.functionality.ProxyBridge;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,14 +30,13 @@ import java.util.function.Function;
 
 @Getter
 public final class AntiCheatUtil implements AbstractAPI, Init {
-
     private final Map<String, Function<PlayerAPI, String>> variableReplacements;
     private final Map<String, String> staticReplacements;
 
-    // 跟踪 registerCustomPlaceholders 注册的键, 重载时清理
+    // Tracks the keys registered by registerCustomPlaceholders so a reload can clear them
     private final java.util.Set<String> customPlaceholderKeys = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    // 确保 %anticheat% 和 %anticheat_color% 每次都从同一个随机 key 派生
+    // Keeps %anticheat% and %anticheat_color% derived from the same random key on every call
     private volatile String cachedAntiCheatKey;
     private volatile long cachedAntiCheatKeyTime;
 
@@ -46,7 +45,6 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         staticReplacements = new ConcurrentHashMap<>();
     }
 
-    
     @Nullable
     @Override
     public PlayerAPI getUser(Player player) {
@@ -58,7 +56,6 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         return HookInit.getPlaceholderAPIHook().setPlaceholders(null, PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("database-manager.server-name"));
     }
 
-    
     @Override
     public void setServerName(String name) {
         variableReplacements.put("%server%", user -> name);
@@ -71,7 +68,6 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         }
     }
 
-    
     public String replaceVariables(@Nullable PlayerAPI playerAPI, String content, boolean colors) {
         if (content == null) return null;
         String result = content;
@@ -111,47 +107,40 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         return ColorUtils.translateHexCodes(result);
     }
 
-    
     @Override
     public AlertManager getAlertManager() {
         return PluginLoader.INSTANCE.getAlertManager();
     }
 
-    
     @Override
     public void registerVariable(String variable, Function<PlayerAPI, String> replacement) {
         variableReplacements.put(variable, replacement);
     }
 
-    
     @Override
     public void registerVariable(String variable, String replacement) {
         if (variable == null) return;
         staticReplacements.put(variable, replacement == null ? "" : replacement);
     }
 
-    
     @Override
     public String getVersion() {
         return PluginLoader.INSTANCE.getVersion();
     }
 
-    
     @Override
     public void registerFunction(String key, Function<Object, Object> function) {
     }
 
-    
     @Override
     public Function<Object, Object> getFunction(String key) {
         return null;
     }
 
-    
     @Override
     public void reload() {
         PluginLoader.INSTANCE.getConfigManager().reload();
-        // 配置重载后重新扫描 function.placeholder, 同步自定义占位符
+        // Rescan function.placeholder after a config reload to sync the custom placeholders
         registerCustomPlaceholders();
         Check.clearMaxVLCache();
         for (PlayerData playerData : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
@@ -179,7 +168,6 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         return Yuki.isEnablePlugin();
     }
 
-    
     @Override
     public void init() {
         variableReplacements.put("%player%", PlayerAPI::getName);
@@ -207,19 +195,20 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         variableReplacements.put("%random_string%", user -> FakeAntiCheatUtils.generateRandomString());
         variableReplacements.put("%random_int%", user -> FakeAntiCheatUtils.generateRandomInt() + "");
 
-        // %anticheat% / %anticheat_color%: 保证同一条消息中名称和颜色配对一致
+        // %anticheat% / %anticheat_color%: keep the name and its color paired within one message
         variableReplacements.put("%anticheat%", user -> getAntiCheatName());
         variableReplacements.put("%anticheat_color%", user -> getAntiCheatColor());
 
-        // %yuki_placeholder_<key>%: 扫描 function.placeholder 段, 任意 key 自动注册
+        // %yuki_placeholder_<key>%: scan the function.placeholder section, any key auto-registers
         registerCustomPlaceholders();
     }
 
     /**
-     * 扫描 settings.yml 的 function.placeholder 段, 把每个 key 注册为
-     * %yuki_placeholder_<key>% 静态变量。
-     * value 支持单条字符串或命令列表（列表用换行连接, 由命令分发层逐条执行）。
-     * 重载时先清除旧注册, 保证删除配置项后占位符同步消失。
+     * Scans the function.placeholder section of settings.yml and registers every key as a
+     * %yuki_placeholder_<key>% static variable.
+     * A value may be a single string or a command list (the list is joined with newlines and
+     * executed entry by entry by the command dispatcher).
+     * Old registrations are cleared on reload so removed config entries also drop their placeholders.
      */
     private void registerCustomPlaceholders() {
         for (String key : customPlaceholderKeys) {

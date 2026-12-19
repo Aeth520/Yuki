@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.listener.bukkit.abstracts;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -16,7 +16,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class AbstractListener implements Listener {
-
     private final Map<UUID, PlayerData> playerDataMap = new ConcurrentHashMap<>();
 
     @EventHandler

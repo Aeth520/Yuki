@@ -3,6 +3,7 @@ package cn.aeth520.yuki.functionality;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.enums.MitigationStrategy;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +36,7 @@ class CheckNameMatcherTest {
             @Override public void setViolations(double violations) { }
             @Override public int getMaxVL() { return 0; }
             @Override public double getDecay() { return 0; }
-            @Override public double getSetbackVL() { return 0; }
+            @Override public double getSetbackThreshold() { return 0; }
             @Override public double getBuffer() { return 0; }
             @Override public boolean isEnabled() { return true; }
             @Override public void setEnabled(boolean enabled) { }
@@ -54,60 +55,60 @@ class CheckNameMatcherTest {
     @Test
     @DisplayName("bare name is a case-insensitive prefix match")
     void bareNameIsPrefixMatch() {
-        List<String> tokens = List.of("KillAura");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("KillAuraC", "KillAuraC")));
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("killaura", "killaura")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("AimA", "AimA")));
+        List<String> tokens = List.of("Reach");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("ReachEntity", "ReachEntity")));
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("reach", "reach")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("RotationAngleStall", "RotationAngleStall")));
     }
 
     @Test
     @DisplayName("$ forces an exact match")
     void dollarIsExactMatch() {
-        List<String> tokens = List.of("$KillAuraC");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("KillAuraC", "KillAuraC")));
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("killaurac", "killaurac")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("KillAuraCPlus", "KillAuraCPlus")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("KillAura", "KillAura")));
+        List<String> tokens = List.of("$ReachEntity");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("ReachEntity", "ReachEntity")));
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("reachentity", "reachentity")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("ReachEntityRange", "ReachEntityRange")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("Reach", "Reach")));
     }
 
     @Test
     @DisplayName("trailing * is a prefix match, same as no marker")
     void starIsPrefixMatch() {
-        List<String> tokens = List.of("Aim*");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("AimY", "AimY")));
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("Aim", "Aim")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("KillAura", "KillAura")));
+        List<String> tokens = List.of("Rotation*");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("RotationGcdRatio", "RotationGcdRatio")));
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("Rotation", "Rotation")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("TimerBalance", "TimerBalance")));
     }
 
     @Test
     @DisplayName("! removes what earlier tokens added")
     void negationRemoves() {
-        List<String> tokens = List.of("KillAura", "!KillAuraB");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("KillAuraA", "KillAuraA")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("KillAuraB", "KillAuraB")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("KillAuraB2", "KillAuraB2")));
+        List<String> tokens = List.of("Rotation", "!RotationYawOnly");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("RotationSnapLock", "RotationSnapLock")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("RotationYawOnly", "RotationYawOnly")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("TimerBalance", "TimerBalance")));
     }
 
     @Test
     @DisplayName("!$ removes exactly one name and leaves its siblings")
     void negationExactRemoves() {
-        List<String> tokens = List.of("Aim*", "!$AimY");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("AimX", "AimX")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("AimY", "AimY")));
+        List<String> tokens = List.of("Rotation*", "!$RotationYawOnly");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("RotationGcdRatio", "RotationGcdRatio")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("RotationYawOnly", "RotationYawOnly")));
     }
 
     @Test
     @DisplayName("order matters: a later ! wins, a later positive re-adds")
     void orderMatters() {
-        assertFalse(CheckNameMatcher.isIncluded(List.of("KillAura", "!KillAuraB"), check("KillAuraB", "KillAuraB")));
-        assertTrue(CheckNameMatcher.isIncluded(List.of("!KillAuraB", "KillAura"), check("KillAuraB", "KillAuraB")));
+        assertFalse(CheckNameMatcher.isIncluded(List.of("Rotation", "!RotationYawOnly"), check("RotationYawOnly", "RotationYawOnly")));
+        assertTrue(CheckNameMatcher.isIncluded(List.of("!RotationYawOnly", "Rotation"), check("RotationYawOnly", "RotationYawOnly")));
     }
 
     @Test
     @DisplayName("display name is matched too, not just config name")
     void displayNameIsMatched() {
-        List<String> tokens = List.of("TimerA (Balance)");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("TimerA", "TimerA (Balance)")));
+        List<String> tokens = List.of("TimerExploit (Exploit)");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("TimerExploit", "TimerExploit (Exploit)")));
     }
 
     @Test
@@ -119,26 +120,26 @@ class CheckNameMatcherTest {
     @Test
     @DisplayName("blank tokens and empty lists match nothing")
     void blanksMatchNothing() {
-        assertFalse(CheckNameMatcher.isIncluded(List.of(""), check("AimA", "AimA")));
-        assertFalse(CheckNameMatcher.isIncluded(List.of("!", "$"), check("AimA", "AimA")));
-        assertFalse(CheckNameMatcher.isIncluded(List.of(), check("AimA", "AimA")));
-        assertFalse(CheckNameMatcher.Token.parse("$").matches(check("AimA", "AimA")));
+        assertFalse(CheckNameMatcher.isIncluded(List.of(""), check("RotationAngleStall", "RotationAngleStall")));
+        assertFalse(CheckNameMatcher.isIncluded(List.of("!", "$"), check("RotationAngleStall", "RotationAngleStall")));
+        assertFalse(CheckNameMatcher.isIncluded(List.of(), check("RotationAngleStall", "RotationAngleStall")));
+        assertFalse(CheckNameMatcher.Token.parse("$").matches(check("RotationAngleStall", "RotationAngleStall")));
     }
 
     @Test
     @DisplayName("name-only variant agrees with the instance variant")
     void nameOnlyVariantAgrees() {
-        List<String> tokens = List.of("Aim*", "!$AimY");
-        assertTrue(CheckNameMatcher.isIncludedName(tokens, "AimX", "AimX"));
-        assertFalse(CheckNameMatcher.isIncludedName(tokens, "AimY", "AimY"));
+        List<String> tokens = List.of("Rotation*", "!$RotationYawOnly");
+        assertTrue(CheckNameMatcher.isIncludedName(tokens, "RotationGcdRatio", "RotationGcdRatio"));
+        assertFalse(CheckNameMatcher.isIncludedName(tokens, "RotationYawOnly", "RotationYawOnly"));
         assertFalse(CheckNameMatcher.isIncludedName(tokens, null, null));
     }
 
     @Test
     @DisplayName("whitespace inside a token is tolerated")
     void whitespaceTolerated() {
-        List<String> tokens = List.of("  $ AimY  ");
-        assertTrue(CheckNameMatcher.isIncluded(tokens, check("AimY", "AimY")));
-        assertFalse(CheckNameMatcher.isIncluded(tokens, check("AimYz", "AimYz")));
+        List<String> tokens = List.of("  $ RotationYawOnly  ");
+        assertTrue(CheckNameMatcher.isIncluded(tokens, check("RotationYawOnly", "RotationYawOnly")));
+        assertFalse(CheckNameMatcher.isIncluded(tokens, check("RotationYawOnlyPlus", "RotationYawOnlyPlus")));
     }
 }

@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.core.plugin.init;
 
 import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.listener.packets.*;
 import cn.aeth520.yuki.listener.packets.worldreader.BasePacketWorldReader;
 import cn.aeth520.yuki.listener.packets.worldreader.PacketWorldReaderEight;
 import cn.aeth520.yuki.listener.packets.worldreader.PacketWorldReaderEighteen;
-import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -15,7 +16,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class PacketListenerInit implements Init {
-
     private final Yuki plugin = Yuki.getInstance();
 
     @Override

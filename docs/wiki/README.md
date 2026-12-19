@@ -19,7 +19,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | 运行要求 | Java 17+（`BukkitPlatform.checkJavaVersion()` 硬性校验） |
 | 数据包框架 | PacketEvents 2.14.0（内置并 shadow 打包，支持 1.8.8 ~ 26.3） |
 | 源码规模 | `src/main/java` 下 **752** 个 `.java` 文件 |
-| 检查实现规模 | `check/impl` 下 **270** 个类（combat 80 / player 148 / movement 30 / misc 11 / bedrock 1） |
+| 检查实现规模 | `check/` 下 **302** 个类（combat 99 / player 129 / movement 30 / misc 11 / bedrock 1），其中 `@CheckData` 检测类 **249** 个 |
 | 版本支持 | README 与代码门控均为 1.8–最新（ViaVersion/ViaBackwards/Geyser 混合流量）；已实测启动 1.8.8 / 1.9.4 / 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 / 1.21.11 / 26.3 |
 | 单元测试 | 无，编译通过即视为构建验证 |
 
@@ -87,7 +87,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 ## 阅读建议
 
 - 先读 **01 / 02**，建立「插件如何启动、服务如何装配」的整体认识。
-- 想改检测逻辑：读 **03 / 04 / 05**，再对照 `check/impl` 中的具体类。
+- 想改检测逻辑：读 **03 / 04 / 05**，再对照 `check` 中的具体类。
 - 想改发包/世界镜像：读 **06 / 07**。
 - 想改文案/惩罚/数据库：读 **08 / 09 / 10**。
 - 想接第三方插件或写扩展：读 **12**。

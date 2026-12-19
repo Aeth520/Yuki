@@ -9,8 +9,8 @@ public class RayUtils {
     private static final boolean[] BOOLEANS = {true, false};
 
     public static double scaleVal(double value, double scale) {
-        double scale2 = Math.pow(10, scale);
-        return Math.ceil(value * scale2) / scale2;
+        double precisionScale = Math.pow(10, scale);
+        return Math.ceil(value * precisionScale) / precisionScale;
     }
 
     public static float wrapYaw(float yaw) {
@@ -54,7 +54,6 @@ public class RayUtils {
     }
 
     public static float castTo360(float num) {
-        
         return Math.abs((num + 360) % 360 - 180);
     }
 
@@ -73,8 +72,8 @@ public class RayUtils {
         return num - (wrapShitMath * 360);
     }
 
-    private static float[] getRotation(Player player1, Entity entity2) {
-        Vector direction = entity2.getLocation().toVector().subtract(player1.getLocation().toVector());
+    private static float[] getRotation(Player viewer, Entity target) {
+        Vector direction = target.getLocation().toVector().subtract(viewer.getLocation().toVector());
         float yaw = (float) Math.toDegrees(Math.atan2(direction.getX(), direction.getZ())),
                 pitch = (float) Math.toDegrees(Math.asin(-direction.getY()));
         return new float[]{castTo360(yaw), pitch};

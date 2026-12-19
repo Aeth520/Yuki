@@ -3,6 +3,7 @@ package cn.aeth520.yuki.util.latency;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import net.kyori.adventure.text.Component;
 
@@ -12,7 +13,6 @@ import java.util.List;
 import java.util.Objects;
 
 public class LatencyUtils implements ILatencyUtils {
-
     private final List<TransactionTask> transactionMap = new LinkedList<>();
     private final PlayerData player;
     private final List<Runnable> tasksToRun = new LinkedList<>();
@@ -53,24 +53,18 @@ public class LatencyUtils implements ILatencyUtils {
                 TransactionTask taskEntry = iterator.next();
                 int taskTransactionId = taskEntry.transactionId();
 
-                
-                
-                
                 if (receivedTransactionId + 1 < taskTransactionId) {
                     break;
                 }
 
-                
                 if (receivedTransactionId == taskTransactionId - 1) {
-                    continue; 
+                    continue;
                 }
 
-                
                 tasksToRun.add(taskEntry.task());
-                iterator.remove(); 
+                iterator.remove();
             }
 
-            
             for (Runnable runnable : tasksToRun) {
                 try {
                     runnable.run();
@@ -89,7 +83,6 @@ public class LatencyUtils implements ILatencyUtils {
         }
     }
 
-    
     private static final class TransactionTask {
         private final int transactionId;
         private final Runnable task;

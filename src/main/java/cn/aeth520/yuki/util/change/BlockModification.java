@@ -4,7 +4,6 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 import com.github.retrooper.packetevents.util.Vector3i;
 import lombok.Data;
 
-
 @Data
 public final class BlockModification {
     private final WrappedBlockState oldBlockContents;
@@ -13,7 +12,6 @@ public final class BlockModification {
     private final int tick;
     private final Cause cause;
 
-    
     public BlockModification(WrappedBlockState oldBlockContents, WrappedBlockState newBlockContents,
                              Vector3i location, int tick, Cause cause) {
         this.oldBlockContents = oldBlockContents;
@@ -42,7 +40,6 @@ public final class BlockModification {
     public Cause cause() {
         return cause;
     }
-
 
     public enum Cause {
         START_DIGGING,

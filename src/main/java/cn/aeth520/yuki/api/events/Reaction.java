@@ -5,7 +5,6 @@ package cn.aeth520.yuki.api.events;
  * Provides more granular control than a simple cancel/not-cancel binary.
  */
 public enum Reaction {
-
     /** Completely ignore the violation — don't increment VL, don't alert, don't punish. */
     IGNORE,
 

@@ -1,13 +1,14 @@
 package cn.aeth520.yuki.listener.packets.worldreader;
 
 import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.block.chunk.Column;
+import cn.aeth520.yuki.data.movement.TeleportData;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.listener.packets.multiblockchange.LegacyMultiBlockChangeHandler;
 import cn.aeth520.yuki.listener.packets.multiblockchange.V1160MultiBlockChangeBitRepackHandler;
 import cn.aeth520.yuki.listener.packets.multiblockchange.VersionedMultiBlockChangeHandler;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.block.chunk.Column;
-import cn.aeth520.yuki.data.movement.TeleportData;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -17,7 +18,6 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 
 public class BasePacketWorldReader extends AbstractPacketListener {
-
     private final static VersionedMultiBlockChangeHandler versionedMultiBlockChangeHandler
             = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)
             ? new V1160MultiBlockChangeBitRepackHandler()
@@ -37,7 +37,6 @@ public class BasePacketWorldReader extends AbstractPacketListener {
             unloadChunk(player, unloadChunk.getChunkX(), unloadChunk.getChunkZ());
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Server.MAP_CHUNK_BULK) {
             PlayerData player = getData(event.getUser());
             if (player == null) return;
@@ -101,10 +100,8 @@ public class BasePacketWorldReader extends AbstractPacketListener {
     }
 
     public void handleMapChunkBulk(PlayerData player, PacketSendEvent event) {
-        
         WrapperPlayServerChunkDataBulk chunkData = new WrapperPlayServerChunkDataBulk(event);
         for (int i = 0; i < chunkData.getChunks().length; i++) {
-            
             addChunkToCache(event, player, chunkData.getChunks()[i], true, chunkData.getX()[i], chunkData.getZ()[i]);
         }
     }
@@ -122,13 +119,13 @@ public class BasePacketWorldReader extends AbstractPacketListener {
 
         for (TeleportData teleports : player.getSetbackTeleportUtil().pendingTeleports) {
             if (teleports.getFlags().getMask() != 0) {
-                continue; 
+                continue;
             }
             shouldPostTrans = shouldPostTrans || (Math.abs(teleports.getLocation().getX() - chunkCenterX) < 16 && Math.abs(teleports.getLocation().getZ() - chunkCenterZ) < 16);
         }
 
         if (shouldPostTrans) {
-            event.getTasksAfterSend().add(player::sendTransaction); 
+            event.getTasksAfterSend().add(player::sendTransaction);
         }
         if (isGroundUp) {
             Column column = new Column(chunkX, chunkZ, chunks, player.lastTransactionSent.get());
@@ -137,11 +134,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 Column existingColumn = player.compensatedWorld.getChunk(chunkX, chunkZ);
                 if (existingColumn == null) {
-                    
-                    
-                    
-                    
-                    
+
                     return;
                 }
                 existingColumn.mergeChunks(chunks);
@@ -159,7 +152,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
         int range = 16;
 
         Vector3i blockPosition = blockChange.getBlockPosition();
-        
+
         if (Math.abs(blockPosition.getX() - player.x) < range && Math.abs(blockPosition.getY() - player.y) < range && Math.abs(blockPosition.getZ() - player.z) < range &&
                 player.lastTransSent + 2 < System.currentTimeMillis())
             player.sendTransaction();

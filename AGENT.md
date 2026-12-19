@@ -61,11 +61,11 @@ src/main/resources/
 
 **删除检查：** 删源文件 + 删 `CheckRegistry` 注册项 + 删两份 punishments 配置段。资源文件里的残留段不会崩溃但应清理。
 
-**历史删除记录（不要复活）：** AutoBlockE、BadPacketsY、MultiActionsG（100% 误判）；AutoTotemD（与 C 完全重复）；ChatD（1.19.3+ 签名可选+离线服必然误判）；AutoClickerR（卡方方向写反，只抓人类不抓连点器）。
+**历史删除记录（不要复活）：** 旧编号制下的自动格挡、坏包、多动作三条（100% 误判）；旧自动图腾第四条（与前一条完全重复）；旧聊天签名检查（1.19.3+ 签名可选，离线服必然误判）；旧连点器卡方检查（卡方方向写反，只抓人类不抓连点器）。这些实现已整体移除，对应配置段不再生效。
 
-**等效禁用（保留但别修活）：** ImpossibleI（设计即误判，`motionY != 0.4` 的笔误恰好使其无害）；SpamB、NoSaddleB、BadPacketsK/N/H、bedrock/FlyA（空壳）。
+**等效禁用（保留但别修活）：** ImpossibleMotion（设计即误判，`motionY != 0.4` 的笔误恰好使其无害）；MessageRepetition、VehicleSaddleState、PacketKeepAliveEcho、PacketEntityExistence、PacketInteractSpoof、BedrockFly（空壳）。
 
-**版本门控的活跃检查（两边分支都是真实流量，勿删）：** 服务器版本门如 ScaffoldC（仅 1.8-1.12 服务器运行）、ScaffoldK（1.8 服务器 faceId 255 特例）、AutoClickerB/F/I（1.8 服务器采样分支）、KillAuraM（<1.17 事务确认）、CrashD/I（legacy 分支）；客户端版本门如 ScaffoldI（<1.12 cursor 校验）、AutoClickerO（<1.17）、AutoClickerK（1.8 客户端）、ExploitC/F 书名长度、BlinkA 虚空高度（1.18+ 世界 -70）。
+**版本门控的活跃检查（两边分支都是真实流量，勿删）：** 服务器版本门如 ScaffoldPlacement（仅 1.8-1.12 服务器运行）、ScaffoldDirection（1.8 服务器 faceId 255 特例）、ClickerDeviation / ClickerAverageInterval / ClickerPoorRandom（1.8 服务器采样分支）、AttackLatencyPattern（<1.17 事务确认）、CrashWindowClick / CrashSign（legacy 分支）；客户端版本门如 ScaffoldHitVector（<1.12 cursor 校验）、ClickerStdConsistency（<1.17）、ClickerNegativeInterval（1.8 客户端）、ExploitPaperDupe / ExploitBookEdit 书名长度、BlinkSync 虚空高度（1.18+ 世界 -70）。
 
 ## 硬性代码约定（违反必出误判/崩溃）
 
@@ -78,13 +78,13 @@ src/main/resources/
 7. **区块更新**：`CompensatedWorld` 必须传 `blockVersion`（`serverVersion.toClientVersion()`），不可传 null。
 8. **配置解析**：结果缓存到字段（`reload()` 里读），不要在热路径（每攻击/每 tick）重读；无效配置名只警告一次。
 9. **`Location.add()` 会原地修改自身**：连续探测多方块时必须 `clone().add(...)`。
-10. **实体与类型比较**：`getTarget().getType() == EntityTypes.PLAYER`，直接拿实体和类型常量比恒为 true（AimU 教训）。
+10. **实体与类型比较**：`getTarget().getType() == EntityTypes.PLAYER`，直接拿实体和类型常量比恒为 true（RotationPathDeviation 教训）。
 11. **yaw 差值**：必须处理 360° 环绕（179→-179 是 2° 不是 358°），统一用 `RotateProcessor.getDeltaYaw()`，不要本地 `to-from` 重算。
-12. **isExempt 取反**：采样条件是 `!isExempt(...)`。写成 `isExempt(...)` 会导致只对豁免玩家采样（AutoClickerK/J/P 教训）。
-13. **分支结构**：`else if (isFlying(...))` 不能嵌在 `ANIMATION`/`INTERACT_ENTITY` 分支内部——包类型互斥，恒为死代码（AutoClickerB/F/G/N 教训）。
+12. **isExempt 取反**：采样条件是 `!isExempt(...)`。写成 `isExempt(...)` 会导致只对豁免玩家采样（ClickerNegativeInterval、ClickerAverageSpread、ClickerOscillation 教训）。
+13. **分支结构**：`else if (isFlying(...))` 不能嵌在 `ANIMATION`/`INTERACT_ENTITY` 分支内部——包类型互斥，恒为死代码（ClickerDeviation、ClickerAverageInterval、ClickerNoRandom、ClickerBadRandom 教训）。
 14. **版本门没有死代码，改逻辑必须两边都顾**：
     - 服务器版本门（`getServerVersion()`）和客户端版本门（`player.getClientVersion()`）都是 1.8–最新全范围，每个分支都可能有真实流量。
-    - 版本 return 必须放在**采样之前**，否则另一版本的客户端样本队列只进不出（AutoClickerO 教训）。
+    - 版本 return 必须放在**采样之前**，否则另一版本的客户端样本队列只进不出（ClickerStdConsistency 教训）。
     - 1.8 客户端经 ViaVersion 连入时，包时序会被翻译层改变（攻击/挥手顺序等），发包顺序类检查对老客户端误判时优先怀疑 Via 翻译。
 15. **惩罚命令**：默认 `kick` 不用 `ban`；kick 后不跟时长（Bukkit 不解析，纯装饰已全部移除）。`mute`/`ban` 的时长是真实的。
 16. **utilityClass**：`@CheckData(utilityClass = true)` 的类不注册权限、不计入检查列表。
@@ -99,14 +99,14 @@ src/main/resources/
 ## 已知架构弱点（改动前了解）
 
 - **灵敏度反推管线**（`calculateSensitivity()` / `totalSensitivity`）是大量 Aim/Analysis 检查的前置门，需要观察到重复 GCD 桶才收敛；纯合成 aimbot（无鼠标输入）永远不收敛，相关检查对其静默失效。
-- **AnalysisH ML**：z-score 滚动归一化只能抓"开启瞬间"，作弊持续约 3 秒后窗口被污染即失效；需要绝对阈值特征才能抓稳态。
-- **VelocityA strict 档**（0.0001）需要完整不确定性模型，误判风险自负；balanced（0.01）是默认推荐。
+- **RotationModelInference ML**：z-score 滚动归一化只能抓"开启瞬间"，作弊持续约 3 秒后窗口被污染即失效；需要绝对阈值特征才能抓稳态。
+- **VelocityIgnore strict 档**（0.0001）需要完整不确定性模型，误判风险自负；balanced（0.01）是默认推荐。
 - velocity 偏移计算必须**先开方再扣减**不确定性（`reduceOffset(Math.sqrt(resultAccuracy))`），顺序反了会把线性 0.1-0.17 以下的偏移全部清零。
 
 ## 调试技巧
 
 - 告警 verbose 由 `AlertCommandProcessor` 统一渲染（每行 trim、`»` 前缀、空数据显示 `N/A`）。
-- `AnalysisA` 有 `DEBUG_PLAYERS` 机制可向开启 verbose 的管理员推送逐 tick 数据。
+- `RotationDerivativeFlow` 有 `DEBUG_PLAYERS` 机制可向开启 verbose 的管理员推送逐 tick 数据。
 - 误判排查先看：检查是否刚被修活（历史 bug 见上文约定 11-13）、配置文件是否旧版未重新生成、目标/攻击/灵敏度三管线是否收敛。
 - 服务器日志刷 `Invalid material` → 配置里存在旧版材质名（见约定 5）。
 

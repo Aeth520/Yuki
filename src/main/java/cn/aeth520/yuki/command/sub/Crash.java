@@ -3,6 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.functionality.crash.CrashManager;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -18,7 +19,6 @@ public final class Crash extends AbstractCommand {
         super("crash player", "yuki.commands.crash", false);
     }
 
-    
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         if (!validateInput(sender, args)) return;
@@ -48,8 +48,6 @@ public final class Crash extends AbstractCommand {
         return true;
     }
 
-
-    
     @Override
     public List<String> tabCompleter(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         if (args.length == 1) {
@@ -85,6 +83,5 @@ public final class Crash extends AbstractCommand {
         }
         return true;
     }
-
 
 }

@@ -1,21 +1,20 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import org.bukkit.Bukkit;
-
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.check.impl.combat.killaura.KillAuraD;
-import cn.aeth520.yuki.check.impl.player.airplace.AirPlaceA;
-import cn.aeth520.yuki.check.impl.player.fastplace.FastPlaceA;
-import cn.aeth520.yuki.check.impl.player.scaffold.ScaffoldF;
+import cn.aeth520.yuki.check.combat.killaura.AttackProtocolOrder;
+import cn.aeth520.yuki.check.player.interaction.AirPlacement;
+import cn.aeth520.yuki.check.player.interaction.PlaceSpeed;
+import cn.aeth520.yuki.check.player.scaffold.ScaffoldRotation;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockPlaceEvent;
 
 public class PlayerBlockPlaceListener extends AbstractListener {
-
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerBlockPlaceEvent(BlockPlaceEvent event) {
@@ -25,10 +24,10 @@ public class PlayerBlockPlaceListener extends AbstractListener {
         if (event.isCancelled()) {
             Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
                 data.cancelledBlockTicks = System.currentTimeMillis();
-                final AirPlaceA placeA = data.getCheckManager().getCheck(AirPlaceA.class);
-                final ScaffoldF scaffoldF = data.getCheckManager().getCheck(ScaffoldF.class);
-                final FastPlaceA fastPlaceA = data.getCheckManager().getCheck(FastPlaceA.class);
-                final KillAuraD killAuraD = data.getCheckManager().getCheck(KillAuraD.class);
+                AirPlacement placeA = data.getCheckManager().getCheck(AirPlacement.class);
+                ScaffoldRotation scaffoldF = data.getCheckManager().getCheck(ScaffoldRotation.class);
+                PlaceSpeed fastPlaceA = data.getCheckManager().getCheck(PlaceSpeed.class);
+                AttackProtocolOrder killAuraD = data.getCheckManager().getCheck(AttackProtocolOrder.class);
                 if (scaffoldF != null) scaffoldF.buffer = 0;
                 if (fastPlaceA != null) fastPlaceA.buffer = 0;
                 if (placeA != null) placeA.buffer = 0;

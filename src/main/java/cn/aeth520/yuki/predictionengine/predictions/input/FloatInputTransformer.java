@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.predictionengine.predictions.input;
 
+import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
-import cn.aeth520.yuki.math.vector.Vector3dm;
 
 /**
  * Input transformer for Minecraft versions below 1.21.5.
@@ -12,12 +12,10 @@ import cn.aeth520.yuki.math.vector.Vector3dm;
  * than through {@code modifyInput}.
  */
 public class FloatInputTransformer implements InputTransformer {
-
     @Override
     public Vector3dm transform(PlayerData player, Vector3dm theoreticalInput) {
         float bestPossibleX;
         float bestPossibleZ;
-
 
         if (player.isSlowMovement) {
             bestPossibleX = (float) (theoreticalInput.getX() * player.sneakingSpeedMultiplier);
@@ -35,12 +33,11 @@ public class FloatInputTransformer implements InputTransformer {
         Vector3dm inputVector = new Vector3dm(bestPossibleX, 0, bestPossibleZ);
         inputVector.multiply(0.98F);
 
-
         inputVector = new Vector3dm((float) inputVector.getX(), (float) inputVector.getY(), (float) inputVector.getZ());
 
         if (inputVector.lengthSquared() > 1) {
-            double d0 = Math.sqrt(inputVector.getX() * inputVector.getX() + inputVector.getY() * inputVector.getY() + inputVector.getZ() * inputVector.getZ());
-            inputVector = new Vector3dm(inputVector.getX() / d0, inputVector.getY() / d0, inputVector.getZ() / d0);
+            double magnitude = Math.sqrt(inputVector.getX() * inputVector.getX() + inputVector.getY() * inputVector.getY() + inputVector.getZ() * inputVector.getZ());
+            inputVector = new Vector3dm(inputVector.getX() / magnitude, inputVector.getY() / magnitude, inputVector.getZ() / magnitude);
         }
 
         return inputVector;

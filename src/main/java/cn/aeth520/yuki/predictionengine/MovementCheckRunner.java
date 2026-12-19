@@ -1,32 +1,33 @@
 package cn.aeth520.yuki.predictionengine;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.check.impl.movement.groundspoof.GroundSpoofA;
-import cn.aeth520.yuki.check.impl.movement.movementvalidation.MovementValidation;
-import cn.aeth520.yuki.check.impl.movement.vehicle.nosaddle.NoSaddleB;
+import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
+import cn.aeth520.yuki.check.movement.validation.MovementValidation;
+import cn.aeth520.yuki.check.movement.vehicle.VehicleSaddleState;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
+import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.functionality.SetbackTeleportUtil;
+import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.movementtick.*;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 import cn.aeth520.yuki.predictionengine.predictions.rideable.PredictionEngineBoat;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.entity.*;
-import cn.aeth520.yuki.util.enums.Pose;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.VectorUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.Riptide;
+import cn.aeth520.yuki.util.enums.Pose;
+import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 import cn.aeth520.yuki.util.update.PredictionComplete;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -41,9 +42,8 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
 
 public class MovementCheckRunner extends Check implements PositionCheck {
-    
     public static double predictionNanos = 0.3 * 1e6;
-    
+
     public static double longPredictionNanos = 0.3 * 1e6;
 
     // Tick-local state (overwritten each check() call, safe because check() is sequential per player)
@@ -61,17 +61,13 @@ public class MovementCheckRunner extends Check implements PositionCheck {
     }
 
     public void processAndCheckMovementPacket(PositionUpdate data) {
-        
-        
-        
+
         if (player.getSetbackTeleportUtil().insideUnloadedChunk()) {
-            
             final boolean invalidVehicle = player.inVehicle() &&
                     (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9) ||
                             player.getClientVersion().isOlderThan(ClientVersion.V_1_9));
 
             if (!invalidVehicle && !data.isTeleport()) {
-                
                 player.getSetbackTeleportUtil().executeForceResync();
             }
         }
@@ -91,20 +87,13 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.lastY = player.y;
         player.lastZ = player.z;
 
-        
-        
-        
-        
-        
-        
-        
         if (!player.inVehicle()) {
             if (update.getTeleportData() == null) {
                 player.clientVelocity.setX(0);
                 player.clientVelocity.setY(0);
                 player.clientVelocity.setZ(0);
-                player.lastWasClimbing = 0; 
-                player.canSwimHop = false; 
+                player.lastWasClimbing = 0;
+                player.canSwimHop = false;
             } else {
                 update.getTeleportData().modifyVector(player, player.clientVelocity);
             }
@@ -112,13 +101,11 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         player.uncertaintyHandler.lastTeleportTicks.reset();
 
-        
         player.checkManager.getExplosionHandler().forceExempt();
         player.checkManager.getKnockbackHandler().forceExempt();
 
         player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z);
 
-        
         PredictionComplete predictionComplete = new PredictionComplete(0, update, true);
         player.getSetbackTeleportUtil().onPredictionComplete(predictionComplete);
         player.uncertaintyHandler.lastHorizontalOffset = 0;
@@ -192,7 +179,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         }
 
         if (player.vehicleData.lastDummy) {
-            player.clientVelocity.multiply(0.98); 
+            player.clientVelocity.multiply(0.98);
         }
 
         this.riding = player.compensatedEntities.self.getRiding();
@@ -221,7 +208,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
                 player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
             } else {
                 if (new Vector3dm(player.lastX, player.lastY, player.lastZ).distance(new Vector3dm(player.x, player.y, player.z)) > 3) {
-                    player.getSetbackTeleportUtil().executeForceResync(); 
+                    player.getSetbackTeleportUtil().executeForceResync();
                 }
 
                 handleTeleport(update);
@@ -263,7 +250,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             player.hasGravity = this.riding.hasGravity;
 
             if (this.riding instanceof PacketEntityRideable) {
-                NoSaddleB control = player.checkManager.getCheck(NoSaddleB.class);
+                VehicleSaddleState control = player.checkManager.getCheck(VehicleSaddleState.class);
 
                 ItemType requiredItem = this.riding.type == EntityTypes.PIG ? ItemTypes.CARROT_ON_A_STICK : ItemTypes.WARPED_FUNGUS_ON_A_STICK;
                 ItemStack mainHand = player.getInventory().getHeldItem();
@@ -273,7 +260,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
                 boolean correctOffhand = offHand.getType() == requiredItem;
 
                 if (!correctMainHand && !correctOffhand) {
-                    control.flagAndAlert();
+                    control.reportViolation();
                 } else {
                     control.rewardPlayer();
                 }
@@ -302,12 +289,12 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         if (distanceSquared > 400.0) {
             final MovementValidation check = player.getCheckManager().getCheck(MovementValidation.class);
-            final GroundSpoofA check2 = player.getCheckManager().getCheck(GroundSpoofA.class);
+            final GroundNoFall groundCheck = player.getCheckManager().getCheck(GroundNoFall.class);
             if (check != null) {
-                check.flagAndAlert("ds= " + Math.sqrt(distanceSquared) + "\ndx= " + deltaX + "\ndy= " + deltaY + "\ndz= " + deltaZ);
+                check.reportViolation("ds= " + Math.sqrt(distanceSquared) + "\ndx= " + deltaX + "\ndy= " + deltaY + "\ndz= " + deltaZ);
                 player.getSetbackTeleportUtil().executeViolationSetback();
                 player.getSetbackTeleportUtil().executeTeleport(player.getLastLocationData().clone().add(0, 1.0, 0));
-                if (check2 != null) check2.flipPlayerGroundStatus = true;
+                if (groundCheck != null) groundCheck.flipPlayerGroundStatus = true;
             }
         }
     }
@@ -328,7 +315,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         if (player.inVehicle()) {
             player.isFlying = false;
             player.isGliding = false;
-            player.isSprinting &= this.riding instanceof PacketEntityCamel; 
+            player.isSprinting &= this.riding instanceof PacketEntityCamel;
             player.isSneaking = false;
 
             if (this.riding.type != EntityTypes.PIG && this.riding.type != EntityTypes.STRIDER) {
@@ -517,7 +504,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         this.offset = player.uncertaintyHandler.reduceOffset(this.offset);
 
         if (player.packetStateData.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getConfigManager().isMitigateTridentRiptiding()) {
-            player.getSetbackTeleportUtil().executeForceResync(); 
+            player.getSetbackTeleportUtil().executeForceResync();
             LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use riptide into invalid ground");
         }
 
@@ -546,8 +533,9 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         if (player.getSetbackTeleportUtil().blockOffsets) this.offset = 0;
 
-        // 若本 tick 的击退是插件自己下发的回弹，客户端在收到之前可能已经按原速度移动过，
-        // 此时不应保留 0.03 的不确定性，否则 1.9-1.21.1 会在回弹落地前一 tick 误触发 Post。
+        // When this tick's knockback is a rebound the plugin issued itself, the client may already
+        // have moved at its original velocity before receiving it. The 0.03 uncertainty must not be
+        // kept here, or 1.9-1.21.1 falsely fires Post on the tick before the rebound lands.
         final boolean hiddenBeforeKnockback = this.wasChecked && player.couldSkipTick
                 && player.predictedVelocity.isKnockback() && !player.predictedVelocity.isSetbackKb(player);
 
@@ -608,7 +596,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         player.vehicleData.vehicleForward = (float) Math.min(0.98, Math.max(-0.98, player.vehicleData.nextVehicleForward));
         player.vehicleData.vehicleHorizontal = (float) Math.min(0.98, Math.max(-0.98, player.vehicleData.nextVehicleHorizontal));
-        if (player.onGround) { 
+        if (player.onGround) {
             player.vehicleData.horseJump = player.vehicleData.nextHorseJump;
             player.vehicleData.nextHorseJump = 0;
         }

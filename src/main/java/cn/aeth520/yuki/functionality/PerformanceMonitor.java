@@ -13,22 +13,21 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * 单例性能监控器，统计每 tick 处理耗时与各检查耗时。
- * 使用 LongAdder / ConcurrentHashMap / 原子数组实现无锁记录，避免影响性能。
+ * Singleton performance monitor recording per-tick processing time and per-check time.
+ * Lock-free recording through LongAdder / ConcurrentHashMap / atomic arrays keeps the monitor off the hot path.
  */
 public final class PerformanceMonitor {
-
     private static final PerformanceMonitor INSTANCE = new PerformanceMonitor();
     private static final int WINDOW_SIZE = 100;
 
-    // 滑动窗口：最近 100 tick 的总处理时间（纳秒）
+    // Sliding window: total processing time of the last 100 ticks, in nanoseconds.
     private final long[] tickTimes;
     private final AtomicInteger tickIndex;
 
-    // 按检查名分组的统计
+    // Per-check statistics keyed by check name.
     private final ConcurrentHashMap<String, CheckStats> checkStats;
 
-    // 全局累计
+    // Process-wide totals.
     private final LongAdder totalChecks;
     private final LongAdder totalTickNanos;
     private final LongAdder tickCount;
@@ -46,14 +45,14 @@ public final class PerformanceMonitor {
         return INSTANCE;
     }
 
-    /** 记录单个检查的耗时（纳秒） */
+    /** Records the time spent in a single check, in nanoseconds. */
     public void recordCheckTime(String checkName, long nanos) {
         if (checkName == null) return;
         checkStats.computeIfAbsent(checkName, k -> new CheckStats()).record(nanos);
         totalChecks.increment();
     }
 
-    /** 记录每 tick 总耗时（纳秒） */
+    /** Records the total processing time of one tick, in nanoseconds. */
     public void recordTickTime(long nanos) {
         int idx = Math.floorMod(tickIndex.getAndIncrement(), WINDOW_SIZE);
         tickTimes[idx] = nanos;
@@ -61,7 +60,7 @@ public final class PerformanceMonitor {
         tickCount.increment();
     }
 
-    /** 获取最近 tick 统计（基于滑动窗口） */
+    /** Returns tick statistics over the sliding window. */
     public TickStats getTickStats() {
         long[] snapshot = tickTimes.clone();
         List<Long> valid = new ArrayList<>(WINDOW_SIZE);
@@ -78,7 +77,7 @@ public final class PerformanceMonitor {
             if (v < min) min = v;
         }
         double avg = (double) sum / valid.size();
-        // 95 分位
+        // 95th percentile.
         Collections.sort(valid);
         int p95Idx = (int) Math.ceil(valid.size() * 0.95) - 1;
         if (p95Idx < 0) p95Idx = 0;
@@ -93,17 +92,17 @@ public final class PerformanceMonitor {
         );
     }
 
-    /** 获取按检查分组的统计（只读视图） */
+    /** Returns the per-check statistics as a read-only view. */
     public Map<String, CheckStats> getCheckStats() {
         return Collections.unmodifiableMap(checkStats);
     }
 
-    /** 总检查次数 */
+    /** Returns the total number of recorded check executions. */
     public long getTotalChecks() {
         return totalChecks.sum();
     }
 
-    /** 获取 TPS（优先从 LagManager / Bukkit 获取） */
+    /** Returns the server TPS, taken from Bukkit when available. */
     public double getTPS() {
         try {
             double[] tps = Bukkit.getTPS();
@@ -113,14 +112,14 @@ public final class PerformanceMonitor {
         return 20.0;
     }
 
-    /** 获取 MSPT（毫秒/tick），基于自身记录的平均 tick 处理时间 */
+    /** Returns MSPT (milliseconds per tick) from the recorded average tick processing time. */
     public double getMSPT() {
         long count = tickCount.sum();
         if (count == 0) return 0.0;
         return (totalTickNanos.sum() / (double) count) / 1_000_000.0;
     }
 
-    /** 重置所有统计 */
+    /** Resets all statistics. */
     public void reset() {
         Arrays.fill(tickTimes, 0);
         tickIndex.set(0);
@@ -130,7 +129,7 @@ public final class PerformanceMonitor {
         tickCount.reset();
     }
 
-    /** 获取最慢的 N 个检查 */
+    /** Returns the N slowest checks by average time. */
     public List<Map.Entry<String, CheckStats>> getSlowestChecks(int n) {
         List<Map.Entry<String, CheckStats>> list = new ArrayList<>(checkStats.entrySet());
         list.sort((a, b) -> Long.compare(b.getValue().getAverageNanos(), a.getValue().getAverageNanos()));
@@ -140,7 +139,7 @@ public final class PerformanceMonitor {
         return list;
     }
 
-    /** 单个检查的统计快照 */
+    /** Statistics snapshot of a single check. */
     public static final class CheckStats {
         private final LongAdder totalTime = new LongAdder();
         private final LongAdder count = new LongAdder();
@@ -174,7 +173,7 @@ public final class PerformanceMonitor {
         }
     }
 
-    /** tick 统计快照 */
+    /** Snapshot of tick statistics. */
     public static final class TickStats {
         private final int sampleCount;
         private final double averageMs;

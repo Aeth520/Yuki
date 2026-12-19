@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.functionality;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.combat.analysis.AnalysisA;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.combat.rotation.RotationDerivativeFlow;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.maps.ConcurrentReferenceHashMap;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
@@ -23,12 +24,10 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PlayerDataManager {
-
     public final Set<User> exemptUsers = Collections.newSetFromMap(new ConcurrentReferenceHashMap<>());
     @Getter
     private final Map<UUID, PlayerData> playerDataMap = new ConcurrentHashMap<>();
 
-    
     public PlayerData getPlayer(@NotNull OfflinePlayer player) {
         if (playerDataMap.containsKey(player.getUniqueId())) {
             return playerDataMap.get(player.getUniqueId());
@@ -38,13 +37,12 @@ public final class PlayerDataManager {
     }
 
     @Nullable
-    public PlayerData getPlayer(final @NonNull UUID uuid) {
+    public PlayerData getPlayer(@NonNull UUID uuid) {
         Object channel = PacketEvents.getAPI().getProtocolManager().getChannel(uuid);
         User user = PacketEvents.getAPI().getProtocolManager().getUser(channel);
         return getPlayer(user);
     }
 
-    
     public boolean shouldCheck(@NotNull User user) {
         if (exemptUsers.contains(user) || !ChannelHelper.isOpen(user.getChannel())) {
             return false;
@@ -60,13 +58,11 @@ public final class PlayerDataManager {
         return true;
     }
 
-    
     @Nullable
     public PlayerData getPlayer(@NotNull User user) {
         return user.getUUID() != null ? playerDataMap.get(user.getUUID()) : null;
     }
 
-    
     public void addUser(@NotNull User user) {
         if (shouldCheck(user)) {
             if (exemptUsers.contains(user)) {
@@ -76,24 +72,20 @@ public final class PlayerDataManager {
         }
     }
 
-    
     public void remove(@Nullable User user) {
         if (user != null && user.getUUID() != null) {
             playerDataMap.remove(user.getUUID());
         }
     }
 
-    
     public Collection<PlayerData> getEntries() {
         return playerDataMap.values();
     }
 
-    
     public int size() {
         return playerDataMap.size();
     }
 
-    
     public User createUser(@NotNull OfflinePlayer player) {
         final Channel channel = (Channel) PacketEvents.getAPI().getPlayerManager().getChannel(player);
         return new User(
@@ -119,6 +111,6 @@ public final class PlayerDataManager {
 
         PluginLoader.INSTANCE.getSpectateManager().onQuit(uuid);
 
-        AnalysisA.DEBUG_PLAYERS.remove(user.getName());
+        RotationDerivativeFlow.DEBUG_PLAYERS.remove(user.getName());
     }
 }

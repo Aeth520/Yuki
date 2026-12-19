@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.command.sub;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -62,7 +63,7 @@ public class Punish extends AbstractCommand {
                 false);
 
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-            // %yuki_placeholder_<key>% 的列表值展开后含多行, 按顺序逐条执行
+            // A list value expanded from %yuki_placeholder_<key>% spans several lines; run each in order.
             for (String line : command.split("\n")) {
                 String finalCmd = line.trim();
                 if (!finalCmd.isEmpty()) {

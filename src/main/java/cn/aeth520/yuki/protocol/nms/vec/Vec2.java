@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.protocol.nms.vec;
 
 import cn.aeth520.yuki.math.MathUtil;
+
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 public record Vec2(float x, float y) {
-
     public static final Vec2 ZERO = new Vec2(0.0F, 0.0F);
 
     @Contract("_ -> new")

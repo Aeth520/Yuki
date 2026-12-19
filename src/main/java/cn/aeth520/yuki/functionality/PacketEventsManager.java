@@ -3,6 +3,7 @@ package cn.aeth520.yuki.functionality;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.hooks.ViaPipelineEnforcer;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -16,7 +17,7 @@ import org.bukkit.entity.Player;
 
 @Getter
 public final class PacketEventsManager {
-    PacketEventsAPI api;
+    private PacketEventsAPI api;
     private ServerVersion serverVersion;
 
     public void load() {
@@ -50,11 +51,13 @@ public final class PacketEventsManager {
     }
 
     /**
-     * 校验 PacketEvents 解析出的服务端版本与 Bukkit 自报的版本是否一致。
+     * Verify that the server version PacketEvents resolved matches the version Bukkit reports.
      *
-     * <p>PacketEvents 在无法识别服务端版本时会静默回退到 {@code V_1_8_8}，而 Yuki 全仓的版本门控
-     * 都依赖这个值：一旦回退，1.18+ 服务端会被当成 1.8 处理（世界解析器、元数据索引、菜单 ID
-     * 等全部错位），表现为大面积误判而不是报错。因此这里做一次显式比对并给出可操作的提示。</p>
+     * <p>PacketEvents silently falls back to {@code V_1_8_8} when it cannot identify the server,
+     * and every version gate in Yuki depends on that value: after a fallback a 1.18+ server is
+     * treated as 1.8, which misaligns the world resolver, metadata indices and menu IDs and
+     * surfaces as widespread false positives rather than as an error. Hence the explicit
+     * comparison here, which can emit an actionable warning.</p>
      */
     private void validateServerVersion() {
         final ServerVersion resolved = serverVersion;
@@ -70,7 +73,7 @@ public final class PacketEventsManager {
             return;
         }
         boolean known = false;
-        for (final ServerVersion version : ServerVersion.values()) {
+        for (ServerVersion version : ServerVersion.values()) {
             if (version.getReleaseName().startsWith(expected)) {
                 known = true;
                 break;
@@ -92,10 +95,11 @@ public final class PacketEventsManager {
     }
 
     /**
-     * 从形如 {@code 1.21.11-R0.1-SNAPSHOT} / {@code 26.3-R0.1-SNAPSHOT} 的字符串中取出
-     * {@code 主版本.次版本}（如 {@code 1.21} / {@code 26.3}），无法解析时返回 {@code null}。
+     * Extracts {@code major.minor} (such as {@code 1.21} or {@code 26.3}) from a string shaped
+     * like {@code 1.21.11-R0.1-SNAPSHOT} or {@code 26.3-R0.1-SNAPSHOT}; returns {@code null}
+     * when the string cannot be parsed.
      */
-    private static String parseMajorMinor(final String bukkitVersion) {
+    private static String parseMajorMinor(String bukkitVersion) {
         final int dash = bukkitVersion.indexOf('-');
         final String numeric = dash < 0 ? bukkitVersion : bukkitVersion.substring(0, dash);
         final int firstDot = numeric.indexOf('.');

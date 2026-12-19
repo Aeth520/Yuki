@@ -1,7 +1,6 @@
 package cn.aeth520.yuki.util.time;
 
 public class Watch {
-
     public long lastMS = System.currentTimeMillis();
 
     public void reset() {

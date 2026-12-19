@@ -3,11 +3,9 @@ package cn.aeth520.yuki.block.collision.datatypes;
 import java.util.List;
 
 public final class NoCollisionBox implements CollisionBox {
-
     public static final NoCollisionBox INSTANCE = new NoCollisionBox();
 
     private NoCollisionBox() {
-
     }
 
     @Override

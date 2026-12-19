@@ -2,11 +2,11 @@ package cn.aeth520.yuki.util.item;
 
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.latency.CompensatedWorld;
+
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 
 public class UnsupportedItem extends ItemBehaviour {
-
     public static final UnsupportedItem INSTANCE = new UnsupportedItem();
 
     @Override

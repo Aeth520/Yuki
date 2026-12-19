@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -14,7 +15,6 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.North;
 import com.github.retrooper.packetevents.protocol.world.states.enums.South;
 import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
-
 
 public final class DynamicHitboxWall extends DynamicConnecting implements HitBoxFactory {
     @Override
@@ -79,11 +79,11 @@ public final class DynamicHitboxWall extends DynamicConnecting implements HitBox
         return box;
     }
 
-    private void addDirectionalBox(ComplexCollisionBox box, int direction, double x1, double z1, double x2, double y2, double z2) {
+    private void addDirectionalBox(ComplexCollisionBox box, int direction, double minX, double minZ, double maxX, double maxY, double maxZ) {
         if (direction == 1) {
-            box.add(new HexCollisionBox(x1, 0, z1, x2, y2, z2));
+            box.add(new HexCollisionBox(minX, 0, minZ, maxX, maxY, maxZ));
         } else if (direction == 2) {
-            box.add(new HexCollisionBox(x1, 0, z1, x2, 16, z2));
+            box.add(new HexCollisionBox(minX, 0, minZ, maxX, 16, maxZ));
         }
     }
 

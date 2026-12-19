@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.functionality;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.events.CheckToggleEvent;
 import cn.aeth520.yuki.api.events.CommandExecuteEvent;
@@ -13,6 +13,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.encrypt.AESUtil;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import github.scarsz.configuralize.DynamicConfig;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -30,17 +31,17 @@ import java.util.logging.Level;
  * Coordinates punishment config loading, violation tracking, and alert command execution.
  */
 public final class PunishmentManager {
-
     private final PlayerData player;
     private final ViolationTracker violationTracker;
     private final AlertCommandProcessor alertProcessor;
 
     /**
-     * 上一次真正发出告警的时间戳（毫秒），用于 {@code output.alerts.throttle} 节流。
-     * 只约束告警广播，不影响 verbose / debug / 惩罚命令执行。
+     * Timestamp (milliseconds) of the last alert actually broadcast, used by the
+     * {@code output.alerts.throttle} window.
+     * It gates alert broadcasts only and never delays verbose / debug output or punishment commands.
      */
     private long lastAlertAt;
-    /** 同一玩家两次告警之间的最小间隔（毫秒），0 表示不节流。 */
+    /** Minimum interval (milliseconds) between two alerts for the same player; 0 disables throttling. */
     private long alertThrottleMs = 500L;
 
     public PunishmentManager(PlayerData player) {
@@ -56,7 +57,8 @@ public final class PunishmentManager {
         DynamicConfig config = PluginLoader.INSTANCE.getConfigManager().getConfig();
         List<String> punish = config.getStringListElse("Punishments", new ArrayList<>());
         alertProcessor.reload();
-        // 告警节流窗口：同一玩家在窗口内的重复告警会被丢弃，避免高频检查刷屏。
+        // Alert throttle window: repeated alerts for the same player inside the window are dropped
+        // so high-frequency checks cannot flood chat.
         alertThrottleMs = Math.max(0L, config.getLongElse("output.alerts.throttle", 500L));
 
         try {
@@ -64,7 +66,8 @@ public final class PunishmentManager {
             List<ViolationTracker.PunishGroup> newGroups = new ArrayList<>();
 
             for (Object s : punish) {
-                // 单个组配置出错时只跳过该组，不能因为一个坏条目让整份惩罚配置静默失效。
+                // A malformed group skips only itself: one bad entry must never silently disable
+                // the entire punishment configuration.
                 try {
                     @SuppressWarnings("unchecked")
                     LinkedHashMap<String, Object> map = (LinkedHashMap<String, Object>) s;
@@ -108,8 +111,9 @@ public final class PunishmentManager {
     }
 
     /**
-     * Parses a {@code "阈值:间隔 命令"} entry. Returns {@code null} (and logs once) when the entry is
-     * malformed instead of throwing, so one bad line cannot wipe out the whole punishment config.
+     * Parses a {@code "threshold:interval command"} entry. Returns {@code null} (and logs once) when
+     * the entry is malformed instead of throwing, so one bad line cannot wipe out the whole
+     * punishment config.
      *
      * <p>The actual parsing lives in {@link PunishmentCommandParser} so it stays testable without a
      * running server; this method only wires in the console logger and the runtime command type.</p>
@@ -214,7 +218,8 @@ public final class PunishmentManager {
                         sentDebug |= executeStandardCommand(command, check, cmd, vl, verbose, message, testMode, sentDebug);
                     }
 
-                    // interval == 0 表示"只执行一次"：执行后自增，避免每次都满足 executeCount == 0。
+                    // interval == 0 means "run once": increment after execution so that
+                    // executeCount == 0 no longer matches on the next violation.
                     if (command.getInterval() == 0) {
                         command.incrementExecuteCount();
                     }
@@ -225,12 +230,13 @@ public final class PunishmentManager {
     }
 
     /**
-     * 尝试占用一个告警名额。
+     * Attempts to claim one alert slot.
      *
-     * <p>窗口 {@code output.alerts.throttle} 内的重复告警返回 {@code false}，调用方应静默丢弃广播，
-     * 但不应中断后续惩罚命令的处理。</p>
+     * <p>A repeated alert inside the {@code output.alerts.throttle} window returns {@code false};
+     * the caller drops the broadcast silently but must still process the remaining punishment
+     * commands.</p>
      *
-     * @return {@code true} 表示本次告警可以广播
+     * @return {@code true} when this alert may be broadcast
      */
     private boolean acquireAlertSlot() {
         if (alertThrottleMs <= 0L) {
@@ -280,16 +286,18 @@ public final class PunishmentManager {
 
     private boolean executeStandardCommand(ViolationTracker.ParsedCommand command, Check check, String cmd, int vl, String verbose, TextComponent message, boolean testMode, boolean sentDebug) {
         String rawCmd = command.getCommand();
-        // 内置动作按首个 token 判定：yml 里 [alert] 通常写成 "[alert] &f%player% ..."，
-        // 早期用整体字符串 switch 会导致 [alert] 永远落进 default 被当控制台命令派发。
+        // Built-in actions are keyed on the first token: yml entries usually read
+        // "[alert] &f%player% ...", so switching on the whole string sends every [alert] to the
+        // default branch and dispatches it as a console command.
         switch (firstToken(rawCmd)) {
             case "[alert]" -> {
                 if (testMode) {
                     player.user.sendMessage(cmd);
                     return sentDebug;
                 }
-                // 节流只作用于广播本身：窗口内重复告警直接丢弃，
-                // 但不会影响 verbose/debug 输出，也不会影响同一批里的惩罚命令。
+                // Throttling covers the broadcast alone: repeated alerts inside the window are
+                // dropped, while verbose/debug output and the punishment commands of this batch
+                // still run.
                 if (!acquireAlertSlot()) {
                     return sentDebug;
                 }
@@ -377,7 +385,7 @@ public final class PunishmentManager {
             String randomKey = FakeAntiCheatUtils.getRandomName();
             String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);
             String antiCheatName = FakeAntiCheatUtils.getName(randomKey);
-            // %yuki_placeholder_<key>% 的列表值展开后含多行, 按顺序逐条执行
+            // A list value of %yuki_placeholder_<key>% expands to several lines; run them in order
             Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
                 String expanded = cmd
                         .replace("%anticheat_color%", colorCode)

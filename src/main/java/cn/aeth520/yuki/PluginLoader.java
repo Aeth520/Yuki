@@ -16,6 +16,7 @@ import cn.aeth520.yuki.functionality.SpectateManager;
 import cn.aeth520.yuki.functionality.TickManager;
 import cn.aeth520.yuki.functionality.moderation.ModerationManager;
 import cn.aeth520.yuki.util.AntiCheatUtil;
+
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -29,7 +30,6 @@ import org.jetbrains.annotations.NotNull;
  * PacketEvents and cannot receive constructor injection.</p>
  */
 public final class PluginLoader {
-
     public static final PluginLoader INSTANCE = new PluginLoader();
 
     private final String version = Yuki.getInstance().getDescription().getVersion();

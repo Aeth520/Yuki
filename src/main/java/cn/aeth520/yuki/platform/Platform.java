@@ -10,7 +10,6 @@ import org.bukkit.plugin.Plugin;
  * platforms without touching the business logic.
  */
 public interface Platform {
-
     /**
      * @return the backing {@link Plugin} instance.
      */

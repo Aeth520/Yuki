@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.data.block;
 
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
 import java.util.List;
@@ -12,10 +13,8 @@ public final class PistonData {
     public final BlockFace direction;
     public final int lastTransactionSent;
 
-    
     public int ticksOfPistonBeingAlive = 0;
 
-    
     public List<SimpleCollisionBox> boxes;
 
     public PistonData(BlockFace direction, List<SimpleCollisionBox> pushedBlocks, int lastTransactionSent, boolean isPush, boolean hasSlimeBlock, boolean hasHoneyBlock) {
@@ -27,9 +26,6 @@ public final class PistonData {
         this.hasHoneyBlock = hasHoneyBlock;
     }
 
-    
-    
-    
     public boolean tickIfGuaranteedFinished() {
         return ++ticksOfPistonBeingAlive >= 10;
     }

@@ -1,14 +1,15 @@
 package cn.aeth520.yuki.predictionengine.predictions;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.FluidFallingAdjustedMovement;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.util.enums.FluidTag;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 import java.util.HashSet;
@@ -30,30 +31,13 @@ public class PredictionEngineWater extends PredictionEngine {
     public static Set<VectorData> transformSwimmingVectors(PlayerData player, Set<VectorData> base) {
         Set<VectorData> swimmingVelocities = new HashSet<>();
 
-        
-        
-        
-        
-        
-        
-        
-        
-        
         if ((player.wasEyeInWater || player.fluidOnEyes == FluidTag.WATER || player.isSwimming || player.wasSwimming) && !player.inVehicle()) {
             for (VectorData vector : base) {
                 double lookYAmount = ReachUtils.getLook(player, player.yaw, player.pitch).getY();
                 double scalar = lookYAmount < -0.2 ? 0.085 : 0.06;
 
-                
                 swimmingVelocities.add(vector.returnNewModified(new Vector3dm(vector.vector.getX(), vector.vector.getY() + ((lookYAmount - vector.vector.getY()) * scalar), vector.vector.getZ()), VectorData.VectorType.SwimmingSpace));
 
-                
-                
-                
-                
-                
-
-                
                 swimmingVelocities.add(vector.returnNewModified(vector.vector, VectorData.VectorType.SurfaceSwimming));
 
             }
@@ -98,7 +82,6 @@ public class PredictionEngineWater extends PredictionEngine {
 
     @Override
     public Set<VectorData> fetchPossibleStartTickVectors(PlayerData player) {
-        
         if (player.lastWasClimbing == 0 && player.pointThreeEstimator.isNearClimbable() && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) || !Collisions.isEmpty(player, player.boundingBox.copy().expand(
                 player.clientVelocity.getX(), 0, player.clientVelocity.getZ()).expand(0.5, -SimpleCollisionBox.COLLISION_EPSILON, 0.5)))) {
             player.lastWasClimbing = FluidFallingAdjustedMovement.getFluidFallingAdjustedMovement(player, playerGravity, isFalling, player.clientVelocity.clone().setY(0.2D * 0.8F)).getY();

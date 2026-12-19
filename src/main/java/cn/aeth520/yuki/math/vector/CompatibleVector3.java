@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.math.vector;
 
 import cn.aeth520.yuki.math.MathUtil;
+
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import lombok.ToString;
@@ -38,7 +39,6 @@ public class CompatibleVector3 implements IVector, Cloneable, Serializable {
     public CompatibleVector3(float x, float y, float z) {
         this(x, y, (double) z);
     }
-
 
     public @NotNull IVector add(@NotNull IVector vec) {
         this.x += vec.getX();
@@ -189,7 +189,6 @@ public class CompatibleVector3 implements IVector, Cloneable, Serializable {
     public boolean isNormalized() {
         return Math.abs(lengthSquared() - 1.0) < EPSILON;
     }
-
 
     public @NotNull IVector rotateRight(double angle) {
         return this;

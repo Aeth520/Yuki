@@ -2,6 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import org.bukkit.Location;
@@ -15,7 +16,6 @@ import java.lang.reflect.Method;
 import java.util.concurrent.CompletableFuture;
 
 public final class PaperUtils {
-
     public static boolean PAPER;
     public static boolean TICK_END_EVENT;
     private static Boolean nativeSupportAdventureApi;
@@ -28,21 +28,22 @@ public final class PaperUtils {
     }
 
     /**
-     * 检测是否为 Paper 系服务端。
+     * Detects whether the server is a Paper derivative.
      * <p>
-     * 旧实现依赖 {@code com.destroystokyo.paper.PaperConfig} / {@code io.papermc.paper.configuration.Configuration}
-     * 两个 Paper 内部实现类，这两个类随时可能被上游清理；一旦清理就会误判为 Spigot，
-     * 进而走到 NMSUtils 的版本化包名分支并崩溃。
+     * Detection must not rely on Paper internals such as
+     * {@code com.destroystokyo.paper.PaperConfig} or {@code io.papermc.paper.configuration.Configuration}:
+     * upstream removes those classes without notice, and a removal would misreport the server as
+     * Spigot and route it into the versioned package-name branch of NMSUtils, which then crashes.
      * <p>
-     * 这里改用 Paper API 自带的稳定特征：{@code Bukkit.getTPS()}（Spigot/CraftBukkit 没有该方法），
-     * 再保留旧类探测作为兜底。
+     * The primary probe is the stable Paper API surface: {@code Bukkit.getTPS()}, absent from
+     * Spigot/CraftBukkit. The internal class probes remain only as a fallback.
      */
     private static boolean detectPaper() {
         try {
             org.bukkit.Bukkit.class.getMethod("getTPS");
             return true;
         } catch (Throwable ignored) {
-            // 非 Paper，继续用类探测兜底
+            // Not Paper via the API probe; fall through to the class probes.
         }
         return ReflectionUtils.hasClass("com.destroystokyo.paper.PaperConfig")
                 || ReflectionUtils.hasClass("io.papermc.paper.configuration.Configuration")
@@ -76,8 +77,8 @@ public final class PaperUtils {
     }
 
     /**
-     * 调用 {@code Entity#teleportAsync(Location)}；该方法是 Paper 1.15+ 专属，
-     * 必须反射调用，否则在 Spigot/CraftBukkit 上加载类时就会失败。
+     * Invokes {@code Entity#teleportAsync(Location)}. The method exists on Paper 1.15+ only, so it
+     * must be reached through reflection; a direct call would fail class loading on Spigot/CraftBukkit.
      */
     private static void teleportAsyncSilently(Entity entity, Location location) {
         try {
@@ -88,7 +89,7 @@ public final class PaperUtils {
         }
     }
 
-    public static CompletableFuture<Boolean> teleportAsync(final Entity entity, final Location location) {
+    public static CompletableFuture<Boolean> teleportAsync(Entity entity, Location location) {
         if (!PAPER) {
             return CompletableFuture.completedFuture(entity.teleport(location));
         }
@@ -101,12 +102,11 @@ public final class PaperUtils {
                 return typed;
             }
         } catch (Throwable ignored) {
-            // 落到同步传送
+            // Fall back to a synchronous teleport.
         }
         return CompletableFuture.completedFuture(entity.teleport(location));
     }
 
-    
     public static boolean isNativeSupportAdventureApi() {
         if (nativeSupportAdventureApi == null) {
             try {
@@ -122,10 +122,10 @@ public final class PaperUtils {
     }
 
     /**
-     * 读取当前服务端 TPS。
+     * Reads the current server TPS.
      * <p>
-     * 走 PacketEvents 的 {@link SpigotReflectionUtil#getTPS()}，同时兼容
-     * Paper 与 Spigot/CraftBukkit，无需区分服务端类型。
+     * Delegates to PacketEvents' {@link SpigotReflectionUtil#getTPS()}, which already handles both
+     * Paper and Spigot/CraftBukkit, so the server type needs no branching here.
      */
     public static double getTPS() {
         return SpigotReflectionUtil.getTPS();

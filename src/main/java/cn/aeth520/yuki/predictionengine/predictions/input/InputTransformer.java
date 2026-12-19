@@ -1,9 +1,9 @@
 package cn.aeth520.yuki.predictionengine.predictions.input;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.protocol.nms.vec.Vec2;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.vec.Vec2;
 
 /**
  * Transforms raw player input into movement vectors.

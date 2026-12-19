@@ -6,14 +6,20 @@ import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 
-@CheckData(utilityClass = true)
+/**
+ * Runs the movement prediction pipeline for incoming packets.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Runs the movement prediction pipeline for incoming packets"
+)
 public final class PredictionHandler extends Check implements PositionCheck {
     public PredictionHandler(PlayerData playerData) {
         super(playerData);
     }
 
     @Override
-    public void onPositionUpdate(final PositionUpdate positionUpdate) {
+    public void onPositionUpdate(PositionUpdate positionUpdate) {
         if (!player.inVehicle()) {
             player.movementCheckRunner.processAndCheckMovementPacket(positionUpdate);
         }

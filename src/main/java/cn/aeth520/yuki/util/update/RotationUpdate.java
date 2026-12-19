@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.util.update;
 
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,7 +15,7 @@ public final class RotationUpdate {
     private HeadRotation from, to;
     private RotateProcessor processor;
     private boolean isCinematic;
-    private boolean isCinematic2;
+    private boolean cinematicLocked;
     private float deltaPitch, deltaYaw;
 
     public RotationUpdate(PlayerData data

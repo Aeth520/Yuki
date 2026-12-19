@@ -1,7 +1,6 @@
 package cn.aeth520.yuki.util.update;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.AxisSelect;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.blocks.DoorHandler;
@@ -10,13 +9,15 @@ import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.player.HitData;
 import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
-import cn.aeth520.yuki.util.materials.Materials;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.util.materials.Materials;
+import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -51,7 +52,7 @@ public class BlockPlace {
     public final StateType material;
     public final @Nullable HitData hitData;
     public final int sequence;
-    
+
     private final SimpleCollisionBox[] collisions = new SimpleCollisionBox[ComplexCollisionBox.DEFAULT_MAX_COLLISION_BOX_SIZE];
     private final PlayerData player;
     public Vector3i position;
@@ -118,7 +119,6 @@ public class BlockPlace {
     }
 
     private boolean canBeReplaced(StateType heldItem, WrappedBlockState state, BlockFace face) {
-        
         boolean baseReplaceable = state.getType() != heldItem && state.getType().isReplaceable();
 
         if (BlockTags.CANDLES.contains(state.getType())) {
@@ -130,7 +130,7 @@ public class BlockPlace {
         if (state.getType() == StateTypes.TURTLE_EGG) {
             return heldItem == state.getType() && state.getEggs() < 4 && !isSecondaryUse();
         }
-        
+
         if (state.getType() == StateTypes.GLOW_LICHEN) {
             if (heldItem != StateTypes.GLOW_LICHEN) {
                 return true;
@@ -148,24 +148,20 @@ public class BlockPlace {
         if (BlockTags.SLABS.contains(state.getType())) {
             if (state.getTypeData() == Type.DOUBLE || state.getType() != heldItem) return false;
 
-            
-            
-            
-            
-            boolean flag = getClickedLocation().getY() > 0.5D;
+            boolean upperHalf = getClickedLocation().getY() > 0.5D;
             BlockFace clickedFace = getFace();
             if (state.getTypeData() == Type.BOTTOM) {
-                return clickedFace == BlockFace.UP || flag && isFaceHorizontal();
+                return clickedFace == BlockFace.UP || upperHalf && isFaceHorizontal();
             } else {
-                return clickedFace == BlockFace.DOWN || !flag && isFaceHorizontal();
+                return clickedFace == BlockFace.DOWN || !upperHalf && isFaceHorizontal();
             }
         }
         if (state.getType() == StateTypes.SNOW) {
             int layers = state.getLayers();
-            if (heldItem == state.getType() && layers < 8) { 
+            if (heldItem == state.getType() && layers < 8) {
                 return face == BlockFace.UP;
             } else {
-                return layers == 1; 
+                return layers == 1;
             }
         }
         if (state.getType() == StateTypes.VINE) {
@@ -248,7 +244,6 @@ public class BlockPlace {
         StateType blockMaterial = state.getType();
 
         if (BlockTags.LEAVES.contains(blockMaterial)) {
-            
             return false;
         } else if (blockMaterial == StateTypes.SNOW) {
             return state.getLayers() == 8 || face == BlockFace.DOWN;
@@ -261,17 +256,17 @@ public class BlockPlace {
             }
 
             return state.getFacing() == bukkitFace;
-        } else if (blockMaterial == StateTypes.COMPOSTER) { 
+        } else if (blockMaterial == StateTypes.COMPOSTER) {
             return face != BlockFace.UP;
-        } else if (blockMaterial == StateTypes.SOUL_SAND) { 
+        } else if (blockMaterial == StateTypes.SOUL_SAND) {
             return true;
-        } else if (blockMaterial == StateTypes.LADDER) { 
+        } else if (blockMaterial == StateTypes.LADDER) {
             return state.getFacing().getOppositeFace() == bukkitFace;
-        } else if (BlockTags.TRAPDOORS.contains(blockMaterial)) { 
+        } else if (BlockTags.TRAPDOORS.contains(blockMaterial)) {
             return (state.getFacing().getOppositeFace() == bukkitFace && state.isOpen()) ||
                     (state.getHalf() == Half.TOP && !state.isOpen() && bukkitFace == BlockFace.UP) ||
                     (state.getHalf() == Half.BOTTOM && !state.isOpen() && bukkitFace == BlockFace.DOWN);
-        } else if (BlockTags.DOORS.contains(blockMaterial)) { 
+        } else if (BlockTags.DOORS.contains(blockMaterial)) {
             CollisionData data = CollisionData.getData(blockMaterial);
 
             if (data.dynamic instanceof DoorHandler doorHandler) {
@@ -289,14 +284,13 @@ public class BlockPlace {
             if (axis.modify(simpleBox).isFullBlockNoCache()) return true;
         }
 
-        
         return false;
     }
 
     public boolean isBlockFaceOpen(BlockFace facing) {
         Vector3i pos = getPlacedBlockPos();
         pos = pos.add(facing.getModX(), facing.getModY(), facing.getModZ());
-        
+
         if (pos.getY() >= player.compensatedWorld.getMaxHeight()) return false;
 
         return player.compensatedWorld.getBlock(pos).getType().isReplaceable();
@@ -317,7 +311,7 @@ public class BlockPlace {
         for (int i = 0; i < size; i++) {
             SimpleCollisionBox simpleBox = collisions[i];
             simpleBox = axis.modify(simpleBox);
-            
+
             switch (facing) {
                 case NORTH:
                     if (simpleBox.minZ == 0) return false;
@@ -349,7 +343,6 @@ public class BlockPlace {
         return player.compensatedWorld.getBlock(pos).getType() == StateTypes.LAVA;
     }
 
-    
     public boolean isSecondaryUse() {
         return player.isSneaking;
     }
@@ -378,29 +371,21 @@ public class BlockPlace {
         return isOn(StateTypes.DIRT, StateTypes.GRASS_BLOCK, StateTypes.PODZOL, StateTypes.COARSE_DIRT, StateTypes.MYCELIUM, StateTypes.ROOTED_DIRT, StateTypes.MOSS_BLOCK);
     }
 
-    
-    
-    
     public boolean isBlockPlacedPowered() {
         Vector3i placed = getPlacedBlockPos();
 
         for (BlockFace face : BY_3D) {
             Vector3i modified = placed.add(face.getModX(), face.getModY(), face.getModZ());
 
-            
             if (player.compensatedWorld.getRawPowerAtState(face, modified.getX(), modified.getY(), modified.getZ()) > 0) {
                 return true;
             }
 
-            
             WrappedBlockState state = player.compensatedWorld.getBlock(modified);
 
             boolean isByDefaultConductive = !Materials.isSolidBlockingBlacklist(state.getType(), player.getClientVersion()) &&
                     CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state).isFullBlock();
 
-            
-            
-            
             if (state.getType() != StateTypes.SOUL_SAND &&
                     BlockTags.GLASS_BLOCKS.contains(state.getType()) || state.getType() == StateTypes.MOVING_PISTON
                     || state.getType() == StateTypes.BEACON || state.getType() ==
@@ -408,12 +393,9 @@ public class BlockPlace {
                 continue;
             }
 
-            
-            
             for (BlockFace recursive : BY_3D) {
                 Vector3i poweredRecursive = placed.add(recursive.getModX(), recursive.getModY(), recursive.getModZ());
 
-                
                 if (player.compensatedWorld.getDirectSignalAtState(recursive, poweredRecursive.getX(), poweredRecursive.getY(), poweredRecursive.getZ()) > 0) {
                     return true;
                 }
@@ -436,34 +418,42 @@ public class BlockPlace {
     }
 
     private List<BlockFace> getNearestLookingDirections() {
-        float f = player.pitch * ((float) Math.PI / 180F);
-        float f1 = -player.yaw * ((float) Math.PI / 180F);
-        float f2 = player.trigHandler.sin(f);
-        float f3 = player.trigHandler.cos(f);
-        float f4 = player.trigHandler.sin(f1);
-        float f5 = player.trigHandler.cos(f1);
-        boolean flag = f4 > 0.0F;
-        boolean flag1 = f2 < 0.0F;
-        boolean flag2 = f5 > 0.0F;
-        float f6 = flag ? f4 : -f4;
-        float f7 = flag1 ? -f2 : f2;
-        float f8 = flag2 ? f5 : -f5;
-        float f9 = f6 * f3;
-        float f10 = f8 * f3;
-        BlockFace direction = flag ? BlockFace.EAST : BlockFace.WEST;
-        BlockFace direction1 = flag1 ? BlockFace.UP : BlockFace.DOWN;
-        BlockFace direction2 = flag2 ? BlockFace.SOUTH : BlockFace.NORTH;
-        if (f6 > f8) {
-            if (f7 > f9) {
-                return makeDirList(direction1, direction, direction2);
-            } else {
-                return f10 > f7 ? makeDirList(direction, direction2, direction1) : makeDirList(direction, direction1, direction2);
+        float pitchRadians = player.pitch * ((float) Math.PI / 180F);
+        float yawRadians = -player.yaw * ((float) Math.PI / 180F);
+        float sinPitch = player.trigHandler.sin(pitchRadians);
+        float cosPitch = player.trigHandler.cos(pitchRadians);
+        float sinYaw = player.trigHandler.sin(yawRadians);
+        float cosYaw = player.trigHandler.cos(yawRadians);
+
+        boolean eastward = sinYaw > 0.0F;
+        boolean upward = sinPitch < 0.0F;
+        boolean southward = cosYaw > 0.0F;
+
+        float absSinYaw = eastward ? sinYaw : -sinYaw;
+        float absSinPitch = upward ? -sinPitch : sinPitch;
+        float absCosYaw = southward ? cosYaw : -cosYaw;
+
+        float yawShare = absSinYaw * cosPitch;
+        float yawShareOfCos = absCosYaw * cosPitch;
+
+        BlockFace horizontal = eastward ? BlockFace.EAST : BlockFace.WEST;
+        BlockFace vertical = upward ? BlockFace.UP : BlockFace.DOWN;
+        BlockFace lateral = southward ? BlockFace.SOUTH : BlockFace.NORTH;
+
+        if (absSinYaw > absCosYaw) {
+            if (absSinPitch > yawShare) {
+                return makeDirList(vertical, horizontal, lateral);
             }
-        } else if (f7 > f10) {
-            return makeDirList(direction1, direction2, direction);
-        } else {
-            return f9 > f7 ? makeDirList(direction2, direction, direction1) : makeDirList(direction2, direction1, direction);
+            return yawShareOfCos > absSinPitch
+                    ? makeDirList(horizontal, lateral, vertical)
+                    : makeDirList(horizontal, vertical, lateral);
         }
+        if (absSinPitch > yawShareOfCos) {
+            return makeDirList(vertical, lateral, horizontal);
+        }
+        return yawShare > absSinPitch
+                ? makeDirList(lateral, horizontal, vertical)
+                : makeDirList(lateral, vertical, horizontal);
     }
 
     private List<BlockFace> makeDirList(BlockFace one, BlockFace two, BlockFace three) {
@@ -474,7 +464,6 @@ public class BlockPlace {
         return player.pitch < 0.0F ? BlockFace.UP : BlockFace.DOWN;
     }
 
-    
     @SuppressWarnings("StatementWithEmptyBody")
     public List<BlockFace> getNearestPlacingDirections() {
         BlockFace[] faces = getNearestLookingDirections().toArray(new BlockFace[0]);
@@ -482,7 +471,6 @@ public class BlockPlace {
         if (!replaceClicked) {
             BlockFace direction = getFace();
 
-            
             int i = 0;
             while (i < faces.length && faces[i] != direction.getOppositeFace()) i++;
 
@@ -539,25 +527,14 @@ public class BlockPlace {
     }
 
     public void set(Vector3i position, WrappedBlockState state) {
-        
         CollisionBox box = CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, position.getX(), position.getY(), position.getZ());
 
-
-        
-        
         if (state.getType() != StateTypes.SCAFFOLDING) {
-            
-            
-            
+
             if (box.isIntersected(player.boundingBox)) {
                 return;
             }
 
-            
-            
-            
-            
-            
             if (player.getClientVersion().isNewerThan(ClientVersion.V_1_8)) {
                 for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
                     SimpleCollisionBox interpBox = entity.getPossibleCollisionBoxes();
@@ -568,35 +545,29 @@ public class BlockPlace {
                     double interpWidth = Math.max(interpBox.maxX - interpBox.minX, interpBox.maxZ - interpBox.minZ);
                     double interpHeight = interpBox.maxY - interpBox.minY;
 
-                    
-                    
-                    
                     if (interpWidth - width > 0.05 || interpHeight - height > 0.05) {
                         Vector3d entityPos = entity.trackedServerPosition.getPos();
                         interpBox = GetBoundingBox.getPacketEntityBoundingBox(player, entityPos.getX(), entityPos.getY(), entityPos.getZ(), entity);
                     }
 
                     if (box.isIntersected(interpBox)) {
-                        return; 
+                        return;
                     }
                 }
             }
         }
 
-        
         WrappedBlockState existingState = player.compensatedWorld.getBlock(position);
         if (!replaceClicked && !canBeReplaced(material, existingState, face)) {
             return;
         }
 
-        
         if (player.compensatedWorld.getMaxHeight() <= position.getY() || position.getY() < player.compensatedWorld.getMinHeight()) {
             return;
         }
 
-        
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            if (state.getInternalData().containsKey(StateValue.WATERLOGGED)) { 
+            if (state.getInternalData().containsKey(StateValue.WATERLOGGED)) {
                 state.setWaterlogged(existingState.getType() == StateTypes.WATER && existingState.getLevel() == 0);
             }
         }
@@ -610,7 +581,6 @@ public class BlockPlace {
         return face == BlockFace.NORTH || face == BlockFace.SOUTH;
     }
 
-    
     public void tryCascadeBlockUpdates(Vector3i pos) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) return;
 
@@ -618,7 +588,6 @@ public class BlockPlace {
     }
 
     private void cascadeBlockUpdates(Vector3i pos) {
-
     }
 
     public void set(WrappedBlockState state) {
@@ -629,17 +598,6 @@ public class BlockPlace {
         isCancelled = true;
     }
 
-    
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public Vector3dm getClickedLocation() {
         SimpleCollisionBox box = new SimpleCollisionBox(position);
         Vector3dm look = ReachUtils.getLook(player, player.yaw, player.pitch);
@@ -649,8 +607,6 @@ public class BlockPlace {
         Vector3dm endReachPos = eyePos.clone().add(new Vector3dm(look.getX() * distance, look.getY() * distance, look.getZ() * distance));
         Vector3dm intercept = ReachUtils.calculateIntercept(box, eyePos, endReachPos).first();
 
-        
-        
         if (intercept == null) return new Vector3dm();
 
         intercept.setX(intercept.getX() - box.minX);
@@ -660,7 +616,6 @@ public class BlockPlace {
         return intercept;
     }
 
-    
     public BlockFace getPlayerFacing() {
         return BY_2D[MathUtil.floor(player.yaw / 90.0D + 0.5D) & 3];
     }

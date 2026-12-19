@@ -7,14 +7,20 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 
-@CheckData(utilityClass = true)
+/**
+ * Cancels or rewrites packets a check marked as invalid.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Cancels or rewrites packets a check marked as invalid"
+)
 public final class CancelHandler extends Check implements PacketCheck {
-
     private final boolean hasPrem;
 
     private boolean enableSync;
@@ -32,7 +38,7 @@ public final class CancelHandler extends Check implements PacketCheck {
         hasPrem = playerData.getBukkitPlayer() != null && playerData.getBukkitPlayer().hasPermission("yuki.exempt.cancel");
     }
 
-    public void onPacketReceive(final PacketReceiveEvent event) {
+    public void onPacketReceive(PacketReceiveEvent event) {
         if (player.bypass || hasPrem || !enableSync) {
             return;
         }
@@ -51,12 +57,12 @@ public final class CancelHandler extends Check implements PacketCheck {
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             if (enableMovementWrongOffset && !isExempt(ExemptType.GSIT_ACTION)) {
                 if (player.getSetbackTeleportUtil().shouldBlockMovement()) {
-                    if (buffer++ > 3) { 
+                    if (buffer++ > 3) {
                         event.setCancelled(true);
                         LogUtils.cancel("&b" + player.getName() + "&7 Canceled ALL_PACKET for invalid offset handle (&b" + buffer + "&7)");
                     }
                 } else {
-                    rewardBufferAndVL();
+                    decayBufferOrViolations();
                 }
             }
 
@@ -96,7 +102,6 @@ public final class CancelHandler extends Check implements PacketCheck {
             handleDeathPackets(event);
         }
     }
-
 
     private void handleDeathPackets(PacketReceiveEvent event) {
         boolean bukkitDeath = player.bukkitPlayer != null && player.bukkitPlayer.isDead() && enableMovementDiedBukkit;

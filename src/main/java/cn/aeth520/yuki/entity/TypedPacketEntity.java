@@ -1,6 +1,5 @@
 package cn.aeth520.yuki.entity;
 
-
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import lombok.Getter;
@@ -15,8 +14,8 @@ public abstract class TypedPacketEntity {
         this.isLivingEntity = EntityTypes.isTypeInstanceOf(type, EntityTypes.LIVINGENTITY);
         this.isMinecart = EntityTypes.isTypeInstanceOf(type, EntityTypes.MINECART_ABSTRACT);
         this.isHorse = EntityTypes.isTypeInstanceOf(type, EntityTypes.ABSTRACT_HORSE);
-        
-        this.isAgeable = 
+
+        this.isAgeable =
                 (EntityTypes.isTypeInstanceOf(type, EntityTypes.ABSTRACT_AGEABLE) && !(EntityTypes.isTypeInstanceOf(type, EntityTypes.ABSTRACT_PARROT) || type == EntityTypes.FROG))
                         || EntityTypes.isTypeInstanceOf(type, EntityTypes.ZOMBIE)
                         || EntityTypes.isTypeInstanceOf(type, EntityTypes.ABSTRACT_PIGLIN)
@@ -27,9 +26,7 @@ public abstract class TypedPacketEntity {
     }
 
     public boolean isPushable() {
-        
-        
-        
+
         if (type == EntityTypes.ARMOR_STAND || type == EntityTypes.BAT || type == EntityTypes.PARROT)
             return false;
         return isLivingEntity || isBoat || isMinecart;

@@ -110,7 +110,7 @@ flowchart LR
 
 | 线程 | 运行内容 |
 |------|----------|
-| **Netty I/O（PacketEvents 事件线程）** | 所有 `PacketReceive`/`PacketSend` 回调、检查采样、`flag` 判定。因此所有自定义事件构造使用 `super(true)`（异步），与 `PlayerData` 的初始化线程保持一致。 |
+| **Netty I/O（PacketEvents 事件线程）** | 所有 `PacketReceiveEvent`/`PacketSendEvent` 回调、检查采样、`flag` 判定。因此所有自定义事件构造使用 `super(true)`（异步），与 `PlayerData` 的初始化线程保持一致。 |
 | **主线程（Bukkit Scheduler）** | 方块/背包同步、踢人、执行命令、注册权限等需要 Bukkit API 的操作，通常通过 `Bukkit.getScheduler().runTask(...)` 切回。 |
 | **异步调度线程** | 配置重载、权限刷新、Tick 统计、Discord Webhook 等。 |
 | **可选 Tick 钩子** | `TickInit` 通过反射替换服务端连接列表（`HookedListWrapper`）或 Paper 的 tick-end 事件，在每 tick 末触发 `PacketEntityReplication.onEndOfTickEvent()`；失败时打印「不支持的服务器核心」。 |
@@ -134,7 +134,7 @@ graph TD
     PDM --> PD[PlayerData]
     PD --> CM[CheckManager]
     CM --> CR[CheckRegistry]
-    CR --> CHK[check.impl 检查]
+    CR --> CHK[check 检测域]
     CHK --> PRED[predictionengine]
     CHK --> BLK[block/protocol.nms]
     CHK --> CW[util.latency 镜像]

@@ -3,6 +3,7 @@ package cn.aeth520.yuki.config.file;
 import cn.aeth520.yuki.config.ConfigurationSection;
 import cn.aeth520.yuki.config.InvalidConfigurationException;
 import cn.aeth520.yuki.config.serialization.ConfigurationSerialization;
+
 import com.google.common.base.Preconditions;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +25,6 @@ import java.util.Map;
 import java.util.logging.Level;
 
 public class YamlConfiguration extends FileConfiguration {
-
     private final DumperOptions yamlDumperOptions;
     private final LoaderOptions yamlLoaderOptions;
     private final YamlConstructor constructor;
@@ -35,9 +35,9 @@ public class YamlConfiguration extends FileConfiguration {
         yamlDumperOptions = new DumperOptions();
         yamlDumperOptions.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
         yamlLoaderOptions = new LoaderOptions();
-        yamlLoaderOptions.setMaxAliasesForCollections(Integer.MAX_VALUE); 
-        yamlLoaderOptions.setCodePointLimit(Integer.MAX_VALUE); 
-        yamlLoaderOptions.setNestingDepthLimit(100); 
+        yamlLoaderOptions.setMaxAliasesForCollections(Integer.MAX_VALUE);
+        yamlLoaderOptions.setCodePointLimit(Integer.MAX_VALUE);
+        yamlLoaderOptions.setNestingDepthLimit(100);
 
         constructor = new YamlConstructor(yamlLoaderOptions);
         representer = new YamlRepresenter(yamlDumperOptions);
@@ -46,7 +46,6 @@ public class YamlConfiguration extends FileConfiguration {
         yaml = new Yaml(constructor, representer, yamlDumperOptions, yamlLoaderOptions);
     }
 
-    
     @NotNull
     public static YamlConfiguration loadConfiguration(@NotNull File file) {
         Preconditions.checkArgument(file != null, "File cannot be null");
@@ -65,7 +64,6 @@ public class YamlConfiguration extends FileConfiguration {
         return config;
     }
 
-    
     @NotNull
     public static YamlConfiguration loadConfiguration(@NotNull Reader reader) {
         Preconditions.checkArgument(reader != null, "Stream cannot be null");
@@ -111,7 +109,7 @@ public class YamlConfiguration extends FileConfiguration {
     public void loadFromString(@NotNull String contents) throws InvalidConfigurationException {
         Preconditions.checkArgument(contents != null, "Contents cannot be null");
         yamlLoaderOptions.setProcessComments(options().parseComments());
-        yamlLoaderOptions.setCodePointLimit(options().codePointLimit()); 
+        yamlLoaderOptions.setCodePointLimit(options().codePointLimit());
 
         MappingNode node;
         try (Reader reader = new UnicodeReader(new ByteArrayInputStream(contents.getBytes(StandardCharsets.UTF_8)))) {
@@ -135,8 +133,7 @@ public class YamlConfiguration extends FileConfiguration {
         }
     }
 
-    
-    private void adjustNodeComments(final MappingNode node) {
+    private void adjustNodeComments(MappingNode node) {
         if (node.getBlockComments() == null && !node.getValue().isEmpty()) {
             Node firstNode = node.getValue().get(0).getKeyNode();
             List<CommentLine> lines = firstNode.getBlockComments();
@@ -246,7 +243,6 @@ public class YamlConfiguration extends FileConfiguration {
         return lines;
     }
 
-    
     private List<String> loadHeader(List<String> header) {
         LinkedList<String> list = new LinkedList<>(header);
 
@@ -261,7 +257,6 @@ public class YamlConfiguration extends FileConfiguration {
         return list;
     }
 
-    
     private List<String> saveHeader(List<String> header) {
         LinkedList<String> list = new LinkedList<>(header);
 

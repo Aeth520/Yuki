@@ -1,16 +1,16 @@
 package cn.aeth520.yuki.core.database.dao;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.database.entity.Violation;
 import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.support.ConnectionSource;
 import lombok.SneakyThrows;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 
 import java.sql.SQLException;
@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 
 public class ViolationOrmLiteUtil implements ViolationManager {
-
     private final Dao<Violation, Integer> dao;
 
     public ViolationOrmLiteUtil(ConnectionSource connectionSource) {
@@ -38,7 +37,6 @@ public class ViolationOrmLiteUtil implements ViolationManager {
         String dataType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.data-type", "sqlite").toLowerCase();
         String ip = getPlayerIp(player);
         if (dataType.equals("sqlite")) {
-
             deleteExistingViolations(uuidStr);
 
             violations.forEach((checkName, severity) -> {

@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.functionality;
 
 import cn.aeth520.yuki.PluginLoader;
+
 import lombok.Getter;
 
 import java.util.Collections;
@@ -9,7 +10,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class FeatureManager {
-
     @Getter
     private static final FeatureManager instance = new FeatureManager();
 

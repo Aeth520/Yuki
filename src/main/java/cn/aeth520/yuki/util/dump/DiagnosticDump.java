@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.util.dump;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.functionality.PerformanceMonitor;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -19,7 +20,6 @@ import java.util.logging.Level;
 
 @UtilityClass
 public final class DiagnosticDump {
-
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
 

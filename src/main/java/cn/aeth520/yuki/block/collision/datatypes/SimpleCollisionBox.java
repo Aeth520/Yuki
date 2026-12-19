@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.block.collision.datatypes;
 
-import cn.aeth520.yuki.util.location.PacketLocation;
-import cn.aeth520.yuki.protocol.nms.Ray;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.protocol.nms.Ray;
+import cn.aeth520.yuki.util.location.PacketLocation;
+
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.util.MathUtil;
 import com.github.retrooper.packetevents.util.Vector3d;
@@ -15,21 +16,18 @@ import lombok.Data;
 
 import java.util.List;
 
-
 @Data
 public class SimpleCollisionBox implements CollisionBox {
-
     public static final double COLLISION_EPSILON = 1.0E-7;
 
     public double minX, minY, minZ, maxX, maxY, maxZ;
-    SimpleCollisionBox[] boxes = new SimpleCollisionBox[ComplexCollisionBox.DEFAULT_MAX_COLLISION_BOX_SIZE];
-    private boolean isFullBlock = false;
+    protected SimpleCollisionBox[] boxes = new SimpleCollisionBox[ComplexCollisionBox.DEFAULT_MAX_COLLISION_BOX_SIZE];
+    protected boolean isFullBlock = false;
 
     public SimpleCollisionBox() {
         this(0, 0, 0, 0, 0, 0, false);
     }
 
-    
     public SimpleCollisionBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, boolean fullBlock) {
         this.minX = minX;
         this.maxX = maxX;
@@ -48,12 +46,10 @@ public class SimpleCollisionBox implements CollisionBox {
         this(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
     }
 
-    
     public SimpleCollisionBox(double minX, double minY, double minZ) {
         this(minX, minY, minZ, minX + 1, minY + 1, minZ + 1, true);
     }
 
-    
     public SimpleCollisionBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         this.minX = minX;
         this.maxX = maxX;
@@ -263,7 +259,6 @@ public class SimpleCollisionBox implements CollisionBox {
     }
 
     public boolean isIntersected(CollisionBox other) {
-        
         if (other instanceof SimpleCollisionBox) {
             return isIntersected((SimpleCollisionBox) other);
         }
@@ -324,7 +319,6 @@ public class SimpleCollisionBox implements CollisionBox {
             return true;
         }
 
-        
         final BlockFace faceToSourceConnector = axis.getOppositeFace();
         return switch (faceToSourceConnector) {
             case EAST, WEST -> this.minX == 0 && this.maxX == 1;
@@ -428,54 +422,48 @@ public class SimpleCollisionBox implements CollisionBox {
         return maxZ - minZ;
     }
 
-    
     public double collideX(SimpleCollisionBox other, double offsetX) {
         if (offsetX != 0 && (other.minY - maxY) < -COLLISION_EPSILON && (other.maxY - minY) > COLLISION_EPSILON &&
                 (other.minZ - maxZ) < -COLLISION_EPSILON && (other.maxZ - minZ) > COLLISION_EPSILON) {
             if (offsetX >= 0.0) {
-                double max_move = minX - other.maxX; 
+                double max_move = minX - other.maxX;
                 return max_move < -COLLISION_EPSILON ? offsetX : Math.min(max_move, offsetX);
             } else {
-                double max_move = maxX - other.minX; 
+                double max_move = maxX - other.minX;
                 return max_move > COLLISION_EPSILON ? offsetX : Math.max(max_move, offsetX);
             }
         }
         return offsetX;
     }
 
-    
     public double collideY(SimpleCollisionBox other, double offsetY) {
         if (offsetY != 0 && (other.minX - maxX) < -COLLISION_EPSILON && (other.maxX - minX) > COLLISION_EPSILON &&
                 (other.minZ - maxZ) < -COLLISION_EPSILON && (other.maxZ - minZ) > COLLISION_EPSILON) {
             if (offsetY >= 0.0) {
-                double max_move = minY - other.maxY; 
+                double max_move = minY - other.maxY;
                 return max_move < -COLLISION_EPSILON ? offsetY : Math.min(max_move, offsetY);
             } else {
-                double max_move = maxY - other.minY; 
+                double max_move = maxY - other.minY;
                 return max_move > COLLISION_EPSILON ? offsetY : Math.max(max_move, offsetY);
             }
         }
         return offsetY;
     }
 
-    
     public double collideZ(SimpleCollisionBox other, double offsetZ) {
         if (offsetZ != 0 && (other.minX - maxX) < -COLLISION_EPSILON && (other.maxX - minX) > COLLISION_EPSILON &&
                 (other.minY - maxY) < -COLLISION_EPSILON && (other.maxY - minY) > COLLISION_EPSILON) {
             if (offsetZ >= 0.0) {
-                double max_move = minZ - other.maxZ; 
+                double max_move = minZ - other.maxZ;
                 return max_move < -COLLISION_EPSILON ? offsetZ : Math.min(max_move, offsetZ);
             } else {
-                double max_move = maxZ - other.minZ; 
+                double max_move = maxZ - other.minZ;
                 return max_move > COLLISION_EPSILON ? offsetZ : Math.max(max_move, offsetZ);
             }
         }
         return offsetZ;
     }
 
-    
-    
-    
     public Vector3dm intersectsRay(Ray ray, float minDist, float maxDist) {
         Vector3dm invDir = new Vector3dm(1f / ray.getDirection().getX(), 1f / ray.getDirection().getY(), 1f / ray.getDirection().getZ());
 

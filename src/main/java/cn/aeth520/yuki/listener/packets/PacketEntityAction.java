@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.movement.elytra.ElytraA;
+import cn.aeth520.yuki.check.movement.elytra.ElytraGlideState;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -12,7 +13,6 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
 
 public final class PacketEntityAction extends AbstractPacketListener {
-
     public PacketEntityAction() {
         super(PacketListenerPriority.LOWEST);
     }
@@ -50,12 +50,9 @@ public final class PacketEntityAction extends AbstractPacketListener {
                         break;
                     }
 
-                    
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) return;
-                    player.checkManager.getCheck(ElytraA.class).onStartGliding(event);
+                    player.checkManager.getCheck(ElytraGlideState.class).onStartGliding(event);
 
-                    
-                    
                     if (player.canGlide()) {
                         player.isGliding = true;
                         player.pointThreeEstimator.updatePlayerGliding();
@@ -63,7 +60,6 @@ public final class PacketEntityAction extends AbstractPacketListener {
                         if (PluginLoader.INSTANCE.getConfigManager().isMitigateGhostElytra()) {
                             player.getSetbackTeleportUtil().executeForceResync();
                             if (player.bukkitPlayer != null) {
-                                
                                 player.bukkitPlayer.setSneaking(!player.bukkitPlayer.isSneaking());
                             }
                         }

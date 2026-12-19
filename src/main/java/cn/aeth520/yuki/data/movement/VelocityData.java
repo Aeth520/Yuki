@@ -16,7 +16,6 @@ public class VelocityData {
         this.isSetback = isSetback;
     }
 
-    
     public VelocityData(int entityID, int transaction, Vector3dm vector, boolean isSetback, double offset) {
         this.entityID = entityID;
         this.vector = vector;

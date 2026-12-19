@@ -2,6 +2,7 @@ package cn.aeth520.yuki.functionality;
 
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.check.Check;
+
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Per-player violation tracking with time-based expiry.
  */
 public final class ViolationTracker {
-
     @Getter
     private final List<PunishGroup> groups = new ArrayList<>();
 

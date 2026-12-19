@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.math.vector;
 
 import cn.aeth520.yuki.math.MathUtil;
+
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import jdk.incubator.vector.DoubleVector;
@@ -23,7 +24,7 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
     private static final Random RANDOM = new Random();
     private static final double EPSILON = 1e-6;
 
-    DoubleVector delegate;
+    private DoubleVector delegate;
 
     public SimdVector3() {
         this(0.0, 0.0, 0.0);
@@ -49,18 +50,17 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
         return EPSILON;
     }
 
-    public static @NotNull IVector getMinimum(@NotNull SimdVector3 v1, @NotNull SimdVector3 v2) {
-        return new SimdVector3(v1.delegate.min(v2.delegate));
+    public static @NotNull IVector getMinimum(@NotNull SimdVector3 first, @NotNull SimdVector3 second) {
+        return new SimdVector3(first.delegate.min(second.delegate));
     }
 
-    public static @NotNull IVector getMaximum(@NotNull SimdVector3 v1, @NotNull SimdVector3 v2) {
-        return new SimdVector3(v1.delegate.max(v2.delegate));
+    public static @NotNull IVector getMaximum(@NotNull SimdVector3 first, @NotNull SimdVector3 second) {
+        return new SimdVector3(first.delegate.max(second.delegate));
     }
 
     public static @NotNull IVector getRandom() {
         return new SimdVector3(RANDOM.nextDouble(), RANDOM.nextDouble(), RANDOM.nextDouble());
     }
-
 
     public DoubleVector reverseVector(DoubleVector vector) {
         VectorSpecies<Double> species = DoubleVector.SPECIES_256;
@@ -72,13 +72,11 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
         return DoubleVector.fromArray(species, vector.toArray(), 0, indexMap, 0);
     }
 
-
-    public DoubleVector crossProduct0(@NotNull IVector o) {
+    public DoubleVector crossProductVector(@NotNull IVector o) {
         DoubleVector lanewise = reverseVector(((SimdVector3) o).delegate);
         DoubleVector curLanewise = reverseVector(this.delegate);
         return delegate.mul(lanewise).sub(((SimdVector3) o).delegate.mul(curLanewise));
     }
-
 
     @Override
     public @NotNull IVector add(@NotNull IVector vec) {
@@ -127,7 +125,6 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
 
     @Override
     public double distanceSquared(@NotNull IVector o) {
-
         DoubleVector sub = this.delegate.sub(((SimdVector3) o).delegate);
         return sub.mul(sub).reduceLanes(VectorOperators.ADD);
     }
@@ -166,13 +163,13 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
 
     @Override
     public @NotNull IVector crossProduct(@NotNull IVector o) {
-        this.delegate = crossProduct0(o);
+        this.delegate = crossProductVector(o);
         return this;
     }
 
     @Override
     public @NotNull IVector getCrossProduct(@NotNull IVector o) {
-        return new SimdVector3(crossProduct0(o));
+        return new SimdVector3(crossProductVector(o));
     }
 
     @Override
@@ -195,20 +192,20 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
 
     @Override
     public @NotNull IVector normalizeZeros() {
-        DoubleVector delegate1 = this.delegate;
-        VectorMask<Double> compare = delegate1.test(VectorOperators.IS_DEFAULT);
-        if (compare.laneIsSet(0)) delegate1 = delegate1.withLane(0, 0);
-        if (compare.laneIsSet(1)) delegate1 = delegate1.withLane(1, 0);
-        if (compare.laneIsSet(2)) delegate1 = delegate1.withLane(2, 0);
-        this.delegate = delegate1;
+        DoubleVector sanitizedDelegate = this.delegate;
+        VectorMask<Double> compare = sanitizedDelegate.test(VectorOperators.IS_DEFAULT);
+        if (compare.laneIsSet(0)) sanitizedDelegate = sanitizedDelegate.withLane(0, 0);
+        if (compare.laneIsSet(1)) sanitizedDelegate = sanitizedDelegate.withLane(1, 0);
+        if (compare.laneIsSet(2)) sanitizedDelegate = sanitizedDelegate.withLane(2, 0);
+        this.delegate = sanitizedDelegate;
         return this;
     }
 
     @Override
     public boolean isInAABB(@NotNull IVector min, @NotNull IVector max) {
         VectorMask<Double> compare = this.delegate.compare(VectorOperators.GE, ((SimdVector3) min).delegate);
-        VectorMask<Double> compare1 = this.delegate.compare(VectorOperators.LE, ((SimdVector3) min).delegate);
-        return compare1.allTrue() && compare.allTrue();
+        VectorMask<Double> lowerBoundMask = this.delegate.compare(VectorOperators.LE, ((SimdVector3) min).delegate);
+        return lowerBoundMask.allTrue() && compare.allTrue();
     }
 
     @Override
@@ -258,7 +255,6 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
 
     @Override
     public double getY() {
-
         return this.delegate.lane(1);
     }
 

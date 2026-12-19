@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.api.storage;
 
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
+
 import org.bukkit.OfflinePlayer;
 
 import java.util.List;
 import java.util.Map;
 
 public interface Storage {
-
     void logAlert(OfflinePlayer offlinePlayer, boolean exp, String verbose,
                   String checkName, int violations, String description, String ping,
                   boolean lagging, boolean moveLagging, String tps, String brand, String version);

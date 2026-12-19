@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,14 +17,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class PlayerJoinQuitListener extends AbstractListener {
-
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPlayerJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
         final PlayerData data = getData(player);
 
         Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> {
-
             if (player.hasPermission("yuki.commands.alerts") && player.hasPermission("yuki.commands.alerts.enable-on-join")) {
                 PluginLoader.INSTANCE.getAlertManager().toggleAlerts(player.getUniqueId());
             }
@@ -34,13 +33,12 @@ public final class PlayerJoinQuitListener extends AbstractListener {
 
             if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
                 if (data != null) {
-
                     Map<String, Integer> violations = PluginLoader.INSTANCE.getDatabaseManager().getViolationManager().getViolations(player);
                     if (violations == null || violations.isEmpty()) {
                         return;
                     }
                     for (AbstractCheck checks : data.getCheckManager().allChecks.values()) {
-                        final Integer vl = violations.get(checks.getCheckName());
+                        Integer vl = violations.get(checks.getCheckName());
                         if (vl != null) {
                             checks.setViolations(vl);
                         }
@@ -55,9 +53,9 @@ public final class PlayerJoinQuitListener extends AbstractListener {
         final Player player = event.getPlayer();
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            final PlayerData data = getData(player);
+            PlayerData data = getData(player);
 
-            final Map<String, Double> violations = new HashMap<>();
+            Map<String, Double> violations = new HashMap<>();
 
             if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
                 return;

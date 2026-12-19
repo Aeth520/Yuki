@@ -1,13 +1,14 @@
 package cn.aeth520.yuki.command.sub;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.combat.killaura.KillAuraG;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.combat.killaura.HitAccuracy;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
+
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerHeldItemChange;
 import org.bukkit.Bukkit;
@@ -22,7 +23,6 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class Mitigate extends AbstractCommand {
-
     public static final Set<Entity> teleport_entity = new HashSet<>();
     private static final Map<String, MitigationType> TYPES;
     public static Set<Entity> violationMap = new HashSet<>();
@@ -68,7 +68,7 @@ public final class Mitigate extends AbstractCommand {
 
             if (data.bukkitPlayer != null) {
                 data.bukkitPlayer.updateInventory();
-                data.bukkitPlayer.getInventory().setHeldItemSlot(randomSlot); 
+                data.bukkitPlayer.getInventory().setHeldItemSlot(randomSlot);
             }
 
             NMSUtils.resetItemUsage(target);
@@ -101,7 +101,7 @@ public final class Mitigate extends AbstractCommand {
                 return;
             }
 
-            final Player targetPlayer = Bukkit.getPlayer(targetEntity.getUuid());
+            Player targetPlayer = Bukkit.getPlayer(targetEntity.getUuid());
             Location originalLoc;
             if (targetPlayer != null) {
                 originalLoc = targetPlayer.getLocation().clone();
@@ -109,8 +109,8 @@ public final class Mitigate extends AbstractCommand {
                 originalLoc = null;
             }
 
-            Vector direction = target.getLocation().getDirection().normalize(); 
-            Location behindLoc = target.getLocation().add(direction.multiply(-1.5)); 
+            Vector direction = target.getLocation().getDirection().normalize();
+            Location behindLoc = target.getLocation().add(direction.multiply(-1.5));
 
             behindLoc.setY(target.getLocation().getY() + 0.85);
             behindLoc.setYaw(target.getLocation().getYaw());
@@ -126,8 +126,8 @@ public final class Mitigate extends AbstractCommand {
                     teleport_entity.remove(targetPlayer);
                     if (violationMap.contains(targetPlayer)) {
                         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-                            if (data.getCheckManager().getCheck(KillAuraG.class) != null) {
-                                data.getCheckManager().getCheck(KillAuraG.class).flagAndAlert("impossible attack?");
+                            if (data.getCheckManager().getCheck(HitAccuracy.class) != null) {
+                                data.getCheckManager().getCheck(HitAccuracy.class).reportViolation("impossible attack?");
                                 violationMap.remove(targetPlayer);
                                 sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(targetPlayer, "commands.mitigate.types.killaura.attacked").replace("%target%", target.getName()));
                             }

@@ -2,8 +2,9 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
@@ -26,8 +27,8 @@ public final class PacketWorldBorder extends Check implements PacketCheck {
     }
 
     public double getCurrentDiameter() {
-        double d0 = (double) (System.currentTimeMillis() - startTime) / ((double) endTime - startTime);
-        return d0 < 1.0D ? MathUtil.lerp(d0, oldDiameter, newDiameter) : newDiameter;
+        double progress = (double) (System.currentTimeMillis() - startTime) / ((double) endTime - startTime);
+        return progress < 1.0D ? MathUtil.lerp(progress, oldDiameter, newDiameter) : newDiameter;
     }
 
     @Override
@@ -36,7 +37,7 @@ public final class PacketWorldBorder extends Check implements PacketCheck {
             WrapperPlayServerWorldBorder packet = new WrapperPlayServerWorldBorder(event);
 
             player.sendTransaction();
-            
+
             if (packet.getAction() == WrapperPlayServerWorldBorder.WorldBorderAction.SET_SIZE) {
                 setSize(packet.getRadius());
             } else if (packet.getAction() == WrapperPlayServerWorldBorder.WorldBorderAction.LERP_SIZE) {

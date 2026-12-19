@@ -3,6 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.functionality.FeatureManager;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 
 public class Features extends AbstractCommand {
-
     private static final String COLOR_ACCENT = "&3";
     private static final String COLOR_LABEL = "&7";
     private static final String COLOR_TEXT = "&f";

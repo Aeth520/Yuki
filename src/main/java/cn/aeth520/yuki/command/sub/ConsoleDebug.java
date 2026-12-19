@@ -3,6 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -15,7 +16,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class ConsoleDebug extends AbstractCommand {
-
     public ConsoleDebug() {
         super("Toggle console debug output", "yuki.commands.console-debug", false);
     }

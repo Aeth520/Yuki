@@ -1,13 +1,12 @@
 package cn.aeth520.yuki.listener.packets.patch;
 
-import org.bukkit.Bukkit;
-
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockStateIds;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -16,6 +15,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgeBlockChanges;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -25,8 +25,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ResyncWorldUtil {
-
-    /** 方块状态字符串 → 全局 id 缓存。1.13 以下不使用，故键类型用 String 以免加载 BlockData 类。 */
+    /** Block state string to global id cache. Unused below 1.13, so keys stay String to avoid loading the BlockData class. */
     static Map<String, Integer> blockDataToId = new ConcurrentHashMap<>();
 
     public static void resyncPosition(PlayerData player, Vector3i pos) {
@@ -39,17 +38,17 @@ public final class ResyncWorldUtil {
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
             if (!player.bukkitPlayer.isOnline() || !player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport) return;
 
-            final int chunkX = pos.x >> 4;
-            final int chunkZ = pos.z >> 4;
+            int chunkX = pos.x >> 4;
+            int chunkZ = pos.z >> 4;
 
             if (!player.compensatedWorld.isChunkLoaded(chunkX, chunkZ)) return;
             if (player.bukkitPlayer.getLocation().distance(new Location(player.bukkitPlayer.getWorld(), pos.x, pos.y, pos.z)) >= 64)
                 return;
-            if (!player.bukkitPlayer.getWorld().isChunkLoaded(chunkX, chunkZ)) return; 
+            if (!player.bukkitPlayer.getWorld().isChunkLoaded(chunkX, chunkZ)) return;
 
-            final Block block = player.bukkitPlayer.getWorld().getChunkAt(chunkX, chunkZ).getBlock(pos.x & 15, pos.y, pos.z & 15);
+            Block block = player.bukkitPlayer.getWorld().getChunkAt(chunkX, chunkZ).getBlock(pos.x & 15, pos.y, pos.z & 15);
 
-            final int blockId;
+            int blockId;
 
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
@@ -58,8 +57,8 @@ public final class ResyncWorldUtil {
             }
 
             HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerBlockChange(pos, blockId));
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) { 
-                HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAcknowledgeBlockChanges(sequence)); 
+            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
+                HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAcknowledgeBlockChanges(sequence));
             }
         });
     }
@@ -70,7 +69,6 @@ public final class ResyncWorldUtil {
     }
 
     public static void resyncPositions(PlayerData player, int minBlockX, int mY, int minBlockZ, int maxBlockX, int mxY, int maxBlockZ) {
-        
         if (!player.compensatedWorld.isChunkLoaded(minBlockX >> 4, minBlockZ >> 4) || !player.compensatedWorld.isChunkLoaded(minBlockX >> 4, maxBlockZ >> 4)
                 || !player.compensatedWorld.isChunkLoaded(maxBlockX >> 4, minBlockZ >> 4) || !player.compensatedWorld.isChunkLoaded(maxBlockX >> 4, maxBlockZ >> 4))
             return;
@@ -82,19 +80,16 @@ public final class ResyncWorldUtil {
                     boolean flat = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
 
                     if (player.bukkitPlayer == null) return;
-                    
+
                     if (!player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport) return;
 
-                    
                     if (!world.isChunkLoaded(minBlockX >> 4, minBlockZ >> 4) || !world.isChunkLoaded(minBlockX >> 4, maxBlockZ >> 4)
                             || !world.isChunkLoaded(maxBlockX >> 4, minBlockZ >> 4) || !world.isChunkLoaded(maxBlockX >> 4, maxBlockZ >> 4))
                         return;
 
-                    
-                    
-                    final int minSection = player.compensatedWorld.getMinHeight() >> 4;
-                    final int minBlock = minSection << 4;
-                    final int maxBlock = player.compensatedWorld.getMaxHeight() - 1;
+                    int minSection = player.compensatedWorld.getMinHeight() >> 4;
+                    int minBlock = minSection << 4;
+                    int maxBlock = player.compensatedWorld.getMaxHeight() - 1;
 
                     int minBlockY = Math.max(minBlock, mY);
                     int maxBlockY = Math.min(maxBlock, mxY);
@@ -109,25 +104,24 @@ public final class ResyncWorldUtil {
                     int maxChunkZ = maxBlockZ >> 4;
 
                     for (int currChunkZ = minChunkZ; currChunkZ <= maxChunkZ; ++currChunkZ) {
-                        int minZ = currChunkZ == minChunkZ ? minBlockZ & 15 : 0; 
-                        int maxZ = currChunkZ == maxChunkZ ? maxBlockZ & 15 : 15; 
+                        int minZ = currChunkZ == minChunkZ ? minBlockZ & 15 : 0;
+                        int maxZ = currChunkZ == maxChunkZ ? maxBlockZ & 15 : 15;
 
                         for (int currChunkX = minChunkX; currChunkX <= maxChunkX; ++currChunkX) {
-                            int minX = currChunkX == minChunkX ? minBlockX & 15 : 0; 
-                            int maxX = currChunkX == maxChunkX ? maxBlockX & 15 : 15; 
+                            int minX = currChunkX == minChunkX ? minBlockX & 15 : 0;
+                            int maxX = currChunkX == maxChunkX ? maxBlockX & 15 : 15;
 
                             Chunk chunk = world.getChunkAt(currChunkX, currChunkZ);
 
                             for (int currChunkY = minChunkY; currChunkY <= maxChunkY; ++currChunkY) {
-                                int minY = currChunkY == minChunkY ? minBlockY & 15 : 0; 
-                                int maxY = currChunkY == maxChunkY ? maxBlockY & 15 : 15; 
+                                int minY = currChunkY == minChunkY ? minBlockY & 15 : 0;
+                                int maxY = currChunkY == maxChunkY ? maxBlockY & 15 : 15;
 
                                 int totalBlocks = (maxX - minX + 1) * (maxZ - minZ + 1) * (maxY - minY + 1);
                                 WrapperPlayServerMultiBlockChange.EncodedBlock[] encodedBlocks = new WrapperPlayServerMultiBlockChange.EncodedBlock[totalBlocks];
 
                                 int blockIndex = 0;
-                                
-                                
+
                                 for (int currZ = minZ; currZ <= maxZ; ++currZ) {
                                     for (int currX = minX; currX <= maxX; ++currX) {
                                         for (int currY = minY; currY <= maxY; ++currY) {

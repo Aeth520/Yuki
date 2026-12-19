@@ -4,7 +4,6 @@ import lombok.Data;
 
 @Data
 public class Vec2i {
-
     private int x, y;
 
     public Vec2i(int x, int y) {

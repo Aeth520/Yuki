@@ -1,13 +1,14 @@
 package cn.aeth520.yuki.command.sub;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
 import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
 import cn.aeth520.yuki.util.message.ColorUtils;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.time.TimeUtils;
+
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -23,7 +24,6 @@ import java.util.List;
 import java.util.Objects;
 
 public final class History extends AbstractCommand {
-
     public History() {
         super(
                 "Show or clear player's violation history",
@@ -150,7 +150,6 @@ public final class History extends AbstractCommand {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.history.clean"));
         });
     }
-
 
     private int parsePage(String pageStr) {
         try {

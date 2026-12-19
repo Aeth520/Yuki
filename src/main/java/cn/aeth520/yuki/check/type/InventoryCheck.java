@@ -1,12 +1,11 @@
 package cn.aeth520.yuki.check.type;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -14,10 +13,9 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCloseWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow;
-
+import org.bukkit.Bukkit;
 
 public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, BlockBreakCheck {
-
     protected static final long NONE = Long.MAX_VALUE;
     protected long closeTransaction = NONE;
     protected int closePacketsToSkip;
@@ -26,9 +24,8 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
         super(player);
     }
 
-
     @Override
-    public void onPacketReceive(final PacketReceiveEvent event) {
+    public void onPacketReceive(PacketReceiveEvent event) {
         final PacketTypeCommon packetType = event.getPacketType();
         if (packetType == PacketType.Play.Client.CLICK_WINDOW) {
             final boolean shouldMitigate = PluginLoader.INSTANCE.getConfigManager().isMitigateInventory();
@@ -71,7 +68,6 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
         player.user.flushPackets();
     }
 
-
     public void closeInventory() {
         diffCloseType();
     }
@@ -88,7 +84,6 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
                     () -> player.bukkitPlayer.closeInventory());
         }
     }
-
 
     public VectorData.MoveVectorData findMovement(VectorData vectorData) {
         if (vectorData instanceof VectorData.MoveVectorData) {

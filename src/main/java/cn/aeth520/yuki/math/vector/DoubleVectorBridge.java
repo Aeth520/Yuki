@@ -10,12 +10,11 @@ public class DoubleVectorBridge {
     static {
         try {
             var b = DoubleVector.SPECIES_PREFERRED;
-            
+
             canUse = true;
         } catch (NoClassDefFoundError e) {
             canUse = false;
 
-            
         }
     }
 

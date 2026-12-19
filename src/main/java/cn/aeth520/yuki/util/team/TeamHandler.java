@@ -2,8 +2,9 @@ package cn.aeth520.yuki.util.team;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTeams;
@@ -16,7 +17,6 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class TeamHandler extends Check implements PacketCheck {
-
     private final Map<String, EntityTeam> entityTeams = new Object2ObjectOpenHashMap<>();
     private final Map<String, EntityTeam> entityToTeam = new Object2ObjectOpenHashMap<>();
     private @Getter

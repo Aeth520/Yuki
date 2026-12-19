@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.util.message;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.util.file.LoggerUtil;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -21,14 +22,11 @@ public final class LogUtils {
     private static final String MITIGATE_PREFIX = "&6Yuki &8» &fMitigate ";
     private static final String SETBACK_PREFIX = "&dYuki &8» &fSetBack ";
 
-
-    
-    public static void console(final String info) {
+    public static void console(String info) {
         Bukkit.getConsoleSender().sendMessage(ColorUtils.color(info));
     }
 
-    
-    public static void consolePrefixed(final String info) {
+    public static void consolePrefixed(String info) {
         String prefix = "&3Yuki &8» &f";
         if (PluginLoader.INSTANCE.getConfigManager() != null) {
             prefix = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("anticheat-prefix", prefix);
@@ -36,47 +34,40 @@ public final class LogUtils {
         console(prefix + info);
     }
 
-    
-    public static void debug(final String info) {
+    public static void debug(String info) {
         if (isDevelopEnabled()) {
             processLogging(info, "debug", DEBUG_PREFIX, PluginLoader.INSTANCE.getAlertManager().getEnabledDebug());
         }
     }
 
-    
-    public static void sync(final String info) {
+    public static void sync(String info) {
         if (isDevelopEnabled() && isSubFunctionEnabled("function.develop.sync")) {
             processLogging(info, "sync", SYNC_PREFIX, PluginLoader.INSTANCE.getAlertManager().getEnabledSync());
         }
     }
 
-    
-    public static void cancel(final String info) {
+    public static void cancel(String info) {
         if (isDevelopEnabled() && isSubFunctionEnabled("function.develop.cancel")) {
             processLogging(info, "cancel", CANCEL_PREFIX, PluginLoader.INSTANCE.getAlertManager().getEnabledPacketCancel());
         }
     }
 
-    
-    public static void mitigate(final String info) {
+    public static void mitigate(String info) {
         if (isDevelopEnabled() && isSubFunctionEnabled("function.develop.mitigate")) {
             processLogging(info, "mitigate", MITIGATE_PREFIX, PluginLoader.INSTANCE.getAlertManager().getEnabledMitigate());
         }
     }
 
-    
-    public static void setback(final String info) {
+    public static void setback(String info) {
         if (isDevelopEnabled() && isSubFunctionEnabled("function.develop.setback")) {
             processLogging(info, "setback", SETBACK_PREFIX, PluginLoader.INSTANCE.getAlertManager().getEnabledSetBack());
         }
     }
 
-    
     public static void exception(String description, Throwable throwable) {
         Yuki.getInstance().getLogger().severe(description + ": " + getStackTrace(throwable));
     }
 
-    
     private static String getStackTrace(Throwable throwable) {
         StringWriter sw = new StringWriter();
         try (PrintWriter pw = new PrintWriter(sw)) {
@@ -85,13 +76,10 @@ public final class LogUtils {
         }
     }
 
-
-    
     private static boolean isDevelopEnabled() {
         return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(DEVELOP_ENABLE_KEY, false);
     }
 
-    
     private static void processLogging(String info, String logType, String consolePrefix, Collection<UUID> targetPlayers) {
         if (shouldSendToConsole()) {
             console(consolePrefix + info);
@@ -106,7 +94,6 @@ public final class LogUtils {
         }
     }
 
-    
     private static void sendToPlayers(String originalInfo, Collection<UUID> players, String prefix) {
         final String coloredMessage = ColorUtils.color(prefix + originalInfo);
         for (UUID uuid : players) {
@@ -118,7 +105,6 @@ public final class LogUtils {
         }
     }
 
-    
     private static void logPlayerInfoIfNeeded(Player player, String info, String prefix) {
         if (info.contains(player.getName())) {
             info = ColorUtils.stripColor(info);
@@ -128,7 +114,6 @@ public final class LogUtils {
         }
     }
 
-    
     private static String parseLogTypeFromPrefix(String prefix) {
         if (prefix.contains("Packet")) return "cancel";
         if (prefix.contains("Mitigate")) return "mitigate";
@@ -137,7 +122,6 @@ public final class LogUtils {
         return "debug";
     }
 
-    
     private static void logToFile(String info, String logType) {
         if (Bukkit.getOnlinePlayers().isEmpty()) {
             return;
@@ -150,23 +134,19 @@ public final class LogUtils {
         }
     }
 
-    
     private static boolean shouldSendToConsole() {
         return checkSendType("console");
     }
 
-    
     private static boolean shouldSendToPlayer() {
         return checkSendType("player");
     }
 
-    
     private static boolean checkSendType(String expectedType) {
         String sendType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse(SEND_TYPE_KEY, "both");
         return "both".equalsIgnoreCase(sendType) || sendType.equalsIgnoreCase(expectedType);
     }
 
-    
     private static boolean isSubFunctionEnabled(String configKey) {
         return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(configKey, false);
     }

@@ -3,13 +3,13 @@ package cn.aeth520.yuki.api.storage;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
 import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
 import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
+
 import org.bukkit.OfflinePlayer;
 
 import java.util.List;
 import java.util.Map;
 
 public final class CompositeStorage implements Storage {
-
     private final ViolationManager violationManager;
     private final CheckInfoManager checkInfoManager;
 

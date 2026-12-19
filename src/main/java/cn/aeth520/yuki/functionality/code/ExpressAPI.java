@@ -4,17 +4,18 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
+
 import lombok.AllArgsConstructor;
 import org.bukkit.Bukkit;
 
 @AllArgsConstructor
 public class ExpressAPI {
-    PlayerData playerData;
-    String original;
+    private PlayerData playerData;
+    private String original;
     int vl;
-    Check check;
-    String alertString;
-    String verbose;
+    private Check check;
+    private String alertString;
+    private String verbose;
 
     public void executeCommand(String command) {
         String cmd = playerData.punishmentManager.replaceAlertPlaceholders(command, vl, check, alertString, verbose);

@@ -2,6 +2,7 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.chat.Node;
@@ -16,16 +17,16 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 从服务端下发的 DECLARE_COMMANDS（命令树）中移除反作弊自身的命令节点。
+ * Removes the anti-cheat's own command nodes from the server-sent DECLARE_COMMANDS tree.
  *
- * <p>客户端在输入 "/" 时是根据这份命令树做补全的，因此仅仅过滤 TAB_COMPLETE 响应
- * 并不足以隐藏命令名——必须把节点从树里摘掉。本类只移除字面量命令节点，
- * 不会影响其它插件或原版命令。</p>
+ * <p>The client builds its "/" completion list from this tree, so filtering TAB_COMPLETE
+ * responses alone cannot hide a command name; the nodes themselves must be taken out of the
+ * tree. Only literal command nodes are removed, leaving other plugins and vanilla commands
+ * untouched.</p>
  *
- * <p>1.13 以下没有 DECLARE_COMMANDS 包，本监听器在这些版本上不会触发。</p>
+ * <p>Versions below 1.13 have no DECLARE_COMMANDS packet, so this listener never fires there.</p>
  */
 public final class PacketServerDeclareCommands extends AbstractPacketListener {
-
     public PacketServerDeclareCommands() {
         super(PacketListenerPriority.LOWEST);
     }
@@ -57,7 +58,8 @@ public final class PacketServerDeclareCommands extends AbstractPacketListener {
             return;
         }
 
-        // 标记需要移除的字面量节点（只处理顶层 literal，参数节点不动）。
+        // Mark the literal nodes to drop. Only top-level literals are considered; argument
+        // nodes are left alone.
         final boolean[] removed = new boolean[nodes.size()];
         boolean anyRemoved = false;
         for (int i = 0; i < nodes.size(); i++) {
@@ -79,7 +81,7 @@ public final class PacketServerDeclareCommands extends AbstractPacketListener {
             return;
         }
 
-        // 旧索引 -> 新索引
+        // Old node index -> new node index
         final int[] remap = new int[nodes.size()];
         int cursor = 0;
         for (int i = 0; i < nodes.size(); i++) {
@@ -111,7 +113,8 @@ public final class PacketServerDeclareCommands extends AbstractPacketListener {
             if ((node.getFlags() & Node.FLAG_REDIRECT) != 0) {
                 final int target = node.getRedirectNodeIndex();
                 if (target < 0 || target >= remap.length || remap[target] < 0) {
-                    // 重定向目标被移除：清掉重定向标志，回落到根节点语义。
+                    // The redirect target is gone: clear the redirect flag and fall back to
+                    // root-node semantics.
                     node.setFlags((byte) (node.getFlags() & ~Node.FLAG_REDIRECT));
                     node.setRedirectNodeIndex(0);
                 } else {
@@ -133,16 +136,17 @@ public final class PacketServerDeclareCommands extends AbstractPacketListener {
 
     private static Set<String> hiddenNames() {
         final Set<String> hidden = new HashSet<>(4);
-        // 插件自身命令与别名
+        // The plugin's own command and aliases
         hidden.add("yuki");
         hidden.add("yk");
-        // 伪装名（若玩家仍能通过别名摸到真实名，至少藏掉伪装名对应的节点）
+        // Disguise name. An alias may still expose the real name, but the node carrying the
+        // disguise must be hidden all the same.
         final String disguise = PluginLoader.INSTANCE.getConfigManager().getConfig()
                 .getStringElse("function.command-blocker.plugin-name", "");
         if (disguise != null && !disguise.isBlank()) {
             hidden.add(disguise.toLowerCase(Locale.ROOT));
         }
-        // 配置里追加的隐藏命令
+        // Additional hidden commands from the configuration
         final List<String> extra = PluginLoader.INSTANCE.getConfigManager().getConfig()
                 .getStringListElse("function.command-blocker.hide-declare-commands-list", List.of());
         for (String name : extra) {
@@ -153,7 +157,7 @@ public final class PacketServerDeclareCommands extends AbstractPacketListener {
         return hidden;
     }
 
-    /** 避免与 Bukkit 产生编译期耦合的小工具。 */
+    /** Helper that spells Bukkit types out in full to avoid a compile-time coupling here. */
     private static final class BukkitPermissionCheck {
         private static boolean hasBypass(PacketSendEvent event) {
             final java.util.UUID uuid = event.getUser().getUUID();
@@ -164,8 +168,8 @@ public final class PacketServerDeclareCommands extends AbstractPacketListener {
             if (player == null) {
                 return false;
             }
-            // 拥有反作弊管理权限的玩家（管理员/控制台代理）保留完整命令树，
-            // 否则他们会失去 /yuki 的自动补全。
+            // Players holding anti-cheat management permissions (administrators, console
+            // proxies) keep the full tree; otherwise they would lose /yuki tab completion.
             return player.hasPermission("yuki.antiplugin")
                     || player.hasPermission("yuki.commands");
         }

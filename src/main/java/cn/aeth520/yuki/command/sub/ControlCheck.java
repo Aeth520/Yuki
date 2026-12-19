@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -14,7 +15,6 @@ import java.util.List;
 import java.util.Objects;
 
 public class ControlCheck extends AbstractCommand {
-
     public ControlCheck() {
         super(
                 "Control check",
@@ -39,8 +39,6 @@ public class ControlCheck extends AbstractCommand {
             return;
         }
 
-        
-        
         for (AbstractCheck check : data.getChecks()) {
             if (check.getConfigName() == null) {
                 continue;
@@ -54,8 +52,6 @@ public class ControlCheck extends AbstractCommand {
                     check.setEnabled(true);
                 }
                 break;
-
-
 
             }
         }
@@ -77,6 +73,5 @@ public class ControlCheck extends AbstractCommand {
         }
         return list;
     }
-
 
 }

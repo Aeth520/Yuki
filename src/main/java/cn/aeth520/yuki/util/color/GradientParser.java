@@ -12,7 +12,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class GradientParser {
-
     private static final Pattern GRADIENT_TAG = Pattern.compile(
             "<color from=\"#([0-9a-fA-F]{6})\" to=\"#([0-9a-fA-F]{6})\">(.*?)</color>",
             Pattern.DOTALL

@@ -82,52 +82,52 @@
 ## [26.12.5] - 2026-12-06
 
 ### 新增
-- **SprintD (Blindness)**：失明状态下保持冲刺。原版客户端获得失明效果后会在每个 tick 的
+- **SprintBlindness (Blindness)**：失明状态下保持冲刺。原版客户端获得失明效果后会在每个 tick 的
   `LivingEntity#aiStep` 中清除冲刺，因此失明期间持续 `isSprinting` 说明客户端跳过了该状态限制。
-  与 `NoSlowE` 互补——`NoSlowE` 只覆盖 1.17 以前，本检查从 1.17 起接管，两者合起来覆盖全版本
+  与 `NoSlowBlindness` 互补——`NoSlowBlindness` 只覆盖 1.17 以前，本检查从 1.17 起接管，两者合起来覆盖全版本
   且不重复计数。为排除效果刚生效时的状态残留，要求连续 4 个 tick 成立才计入 `buffer`，
   任一次不成立即清零。
-- **NegativeTimer**：负计时器（计时倒退）检测。常规计时作弊让客户端「跑得更快」，本检查针对
+- **TimerNegative**：负计时器（计时倒退）检测。常规计时作弊让客户端「跑得更快」，本检查针对
   相反方向：客户端故意把移动包发得比 50ms 的客户端 tick 更慢，使服务端累计的移动包数量落后于
   真实时间，后续再突然加速时余额仍然安全，从而绕过正向计时检测。以真实时间为余额锚点，
   每个 tick 包 `+50ms`；若余额比「玩家已知时钟 − 允许漂移」还落后则标记。由于无法在收包时
   判断玩家是否处于稳定 tick，检测放在预测完成之后，并在 0.03 不确定窗口或预测未完成时
   把余额重置回当前时间。`drift` 默认 1200ms（正向计时检查的 10 倍），`setback-vl: -1` 不回弹。
-- **AutoAnchorA (Instant)**：重生锚即时充能检测。正常玩家放锚后需要用萤石右键充能，中间必然
+- **AnchorCharge (Instant)**：重生锚即时充能检测。正常玩家放锚后需要用萤石右键充能，中间必然
   有人为反应时间；作弊客户端可在同一 tick 内完成「放锚 → 充能 → 引爆」。判定放锚到充能的
   间隔低于人类反应下限（`instant-charge-ms`，默认 25ms）。锚的放置走方块放置主路径
   （`onBlockPlace`），充能属于消耗型使用只触发 `onPostFlyingBlockPlace`，因此两个钩子都实现。
   配对窗口默认 3000ms，超过则视为两次无关操作。
-- `checks/` 与 `punishments/` 增加 `SprintD`、`NegativeTimer`、`AutoAnchorA` 三个 punish group
-  与配置段（`AutoAnchorA` 的 punish group 此前已预留但无实现，本次补齐实现）。
+- `checks/` 与 `punishments/` 增加 `SprintBlindness`、`TimerNegative`、`AnchorCharge` 三个 punish group
+  与配置段（`AnchorCharge` 的 punish group 此前已预留但无实现，本次补齐实现）。
 
 ### 变更
-- 检查实现类总数 267 → 270（`check/impl` 下 combat 80 / player 148 / movement 30 / misc 11 / bedrock 1）。
+- 检查实现类从 `check/impl` 的平铺 267 个，改为按域分层：`check/` 下 302 个类（combat 99 / player 129 / movement 30 / misc 11 / bedrock 1，其余为框架与工具类），其中 `@CheckData` 检测类 249 个（combat 84 / player 128 / movement 30 / misc 6 / bedrock 1）。
 - `.gitignore` 改为「仓库根目录下的 jar 一律忽略，仅白名单中的构建输入例外」，避免把本地
   第三方二进制误提交。
 
 ## [26.12.4] - 2026-12-03
 
 ### 新增
-- **SprintB (Wall)**：撞墙时仍在冲刺。判定 `wasHardHorizontalCollision && !startedSprintingThisTick
+- **SprintWall (Wall)**：撞墙时仍在冲刺。判定 `wasHardHorizontalCollision && !startedSprintingThisTick
   && !isNearGlitchyBlock && !inVehicle() && !lastVehicleSwitch.hasOccurredSince(0)
   && (!wasTouchingWater || clientVersion < 1.13) && wasLastPredictionCompleteChecked`，
   冲刺则 setback，否则 reward。
-- **SprintC (Gliding)**：滑翔时仍在冲刺。仅 1.21.4+ 生效（该版本起客户端才会在滑翔时保留
+- **SprintGliding (Gliding)**：滑翔时仍在冲刺。仅 1.21.4+ 生效（该版本起客户端才会在滑翔时保留
   冲刺状态），`wasGliding && isGliding` 时冲刺即 flag。
-- `checks/` 与 `punishments/` 增加 `SprintB`、`SprintC` 两个 punish group（`SprintA` 此前
+- `checks/` 与 `punishments/` 增加 `SprintWall`、`SprintGliding` 两个 punish group（`SprintWater` 此前
   未在 `punishments.yml` 中登记，实际从未启用，本次一并补上）。
 
 ### 修复
-- **高延迟下 SprintA 误判**：`PacketPlayerRespawn` 把进食后的 `food` 值挂在
+- **高延迟下 SprintWater 误判**：`PacketPlayerRespawn` 把进食后的 `food` 值挂在
   `lastTransactionReceived` 上，应挂在 `lastTransactionSent` 上。
-  否则玩家饥饿值下降时，真实时间线与事务线错位，SprintA 会把正常行为判成异常。
+  否则玩家饥饿值下降时，真实时间线与事务线错位，SprintWater 会把正常行为判成异常。
 - **回弹击退导致的 Post 误判**：`MovementCheckRunner` 在判定是否重置 0.03 不确定性时，
   未排除「插件自己下发的 setback 击退」。新增 `VectorData.isSetbackKb(PlayerData)`
   （1.9–1.21.1 生效），命中时不重置，避免回弹落地前一 tick 误触发 Post。
 - **pre-via 检查被重复派发**：`CheckManager.onPacketReceive` 同时派发了 `preViaPacketChecks`
   与 `preViaPostPredictionChecks`，而 `onPreViaPacketReceive` 已经派发过同一批检查。
-  结果是 `SpamA`、`BadPacketsJ/K/N/Q/I` 每个数据包会被调用两次，`buffer` 翻倍、误判概率上升。
+  结果是 `ClientMessageSpam`、`PacketJumpBoost/K/N/Q/I` 每个数据包会被调用两次，`buffer` 翻倍、误判概率上升。
   现从 `onPacketReceive` 中移除这两个桶（pre-via 阶段由独立监听器负责）。
 
 ## [26.12.3] - 2026-12-03

@@ -1,7 +1,8 @@
 package cn.aeth520.yuki.listener.packets.dragon;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import lombok.Getter;
@@ -12,7 +13,6 @@ import java.util.UUID;
 
 @Getter
 public final class PacketEntityEnderDragon extends PacketEntity {
-
     private final List<PacketEntityEnderDragonPart> parts = new ArrayList<>();
 
     public PacketEntityEnderDragon(PlayerData player, UUID uuid, int entityID, double x, double y, double z) {

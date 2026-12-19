@@ -12,8 +12,8 @@ import java.util.List;
 @Getter
 @Setter
 public class BlockPrediction {
-    List<Vector3i> forBlockUpdate;
-    Vector3i blockPosition;
+    private List<Vector3i> forBlockUpdate;
+    private Vector3i blockPosition;
     int originalBlockId;
-    Vector3d playerPosition;
+    private Vector3d playerPosition;
 }

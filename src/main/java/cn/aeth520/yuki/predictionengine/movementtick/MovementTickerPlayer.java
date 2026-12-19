@@ -6,6 +6,7 @@ import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineWater;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineWaterLegacy;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public final class MovementTickerPlayer extends MovementTicker {

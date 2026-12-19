@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -16,18 +17,14 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 
 public final class DynamicCollisionWall extends DynamicConnecting implements CollisionFactory {
-    
-    
+
     private final CollisionBox[] COLLISION_BOXES = makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, false, 1);
     private final boolean isNewServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
 
-
-    
     @Override
     public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         boolean isNewClient = version.isNewerThan(ClientVersion.V_1_12_2);
 
-        
         if (isNewServer && isNewClient) {
             boolean north = block.getNorth() != North.NONE;
             boolean south = block.getSouth() != South.NONE;
@@ -39,13 +36,11 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Col
                     : COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy();
         }
 
-        
         boolean north = isNewServer ? block.getNorth() != North.NONE : connectsTo(player, version, x, y, z, BlockFace.NORTH);
         boolean south = isNewServer ? block.getSouth() != South.NONE : connectsTo(player, version, x, y, z, BlockFace.SOUTH);
         boolean west = isNewServer ? block.getWest() != West.NONE : connectsTo(player, version, x, y, z, BlockFace.WEST);
         boolean east = isNewServer ? block.getEast() != East.NONE : connectsTo(player, version, x, y, z, BlockFace.EAST);
 
-        
         if (!isNewServer && isNewClient) {
             boolean up = connectsTo(player, version, x, y, z, BlockFace.UP);
 
@@ -66,26 +61,25 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Col
             }
         }
 
-        
-        float f = 0.25F;
-        float f1 = 0.75F;
-        float f2 = 0.25F;
-        float f3 = 0.75F;
+        float minX = 0.25F;
+        float maxX = 0.75F;
+        float minZ = 0.25F;
+        float maxZ = 0.75F;
 
-        if (north) f2 = 0.0F;
-        if (south) f3 = 1.0F;
-        if (west) f = 0.0F;
-        if (east) f1 = 1.0F;
+        if (north) minZ = 0.0F;
+        if (south) maxZ = 1.0F;
+        if (west) minX = 0.0F;
+        if (east) maxX = 1.0F;
 
         if (north && south && !west && !east) {
-            f = 0.3125F;
-            f1 = 0.6875F;
+            minX = 0.3125F;
+            maxX = 0.6875F;
         } else if (!north && !south && west && east) {
-            f2 = 0.3125F;
-            f3 = 0.6875F;
+            minZ = 0.3125F;
+            maxZ = 0.6875F;
         }
 
-        return new SimpleCollisionBox(f, 0.0F, f2, f1, 1.5, f3);
+        return new SimpleCollisionBox(minX, 0.0F, minZ, maxX, 1.5, maxZ);
     }
 
     @Override

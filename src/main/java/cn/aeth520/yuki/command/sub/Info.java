@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.command.sub;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +13,6 @@ import org.jetbrains.annotations.NotNull;
 import java.text.DecimalFormat;
 
 public final class Info extends AbstractCommand {
-
     private static final DecimalFormat MEM_FORMAT = new DecimalFormat("#,##0.0");
 
     public Info() {

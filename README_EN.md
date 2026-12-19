@@ -113,40 +113,61 @@ Main command: `/yuki` (alias `/yk`)
 
 ## Check Categories
 
-### Movement Checks
-- **Elytra**: A-K, detects flight cheats
-- **GroundSpoof**: A-C
-- **NoSlow**: A-G
-- **Sprint**: A-C (in water / wall collision / gliding)
-- **Vehicle**: Fly A-B, NoSaddle A-B
-- **MovementValidation**
+**249** checks in total, grouped by detection domain and sub-domain. The names in backticks are the class names, i.e. `@CheckData(name=...)`, the config keys, and the `checks:` match names in `punishments`.
 
-### Combat Checks
-- **Aim**: A-W (23 checks), includes statistical analysis Analysis A-H
-- **KillAura**: A-M
-- **Reach**: A-E
-- **Velocity**: A-F
-- **AutoBlock**: A-G
+### Movement (30)
 
-### Player Checks
-- **AutoClicker**: A-T
-- **BadPackets**: A-AA
-- **Scaffold**: A-K
-- **Timer**: A-AA
-- **Crash**: A-M
-- **Inventory**: A-N
-- **PingSpoof**: A-F
-- **Baritone**: A-D
-- **FastBreak** / **FastPlace** / **FarBreak** and other break/place checks
-- **MultiActions**: A-G
-- **Exploit**: A-G
+| Group | Count | Checks |
+|-------|-------|--------|
+| Elytra | 11 | `ElytraFlying`, `ElytraFrequency`, `ElytraGlideState`, `ElytraGround`, `ElytraLevitation`, `ElytraMotionChange`, `ElytraNoItem`, `ElytraNoJump`, `ElytraPitchDown`, `ElytraVehicle`, `ElytraWater` |
+| No-slow | 7 | `NoSlowBlindness`, `NoSlowBlocking`, `NoSlowExploit`, `NoSlowSneak`, `NoSlowSneakWalk`, `NoSlowUseItem`, `NoSlowWeb` |
+| Sprint | 4 | `SprintBlindness`, `SprintGliding`, `SprintWall`, `SprintWater` |
+| Vehicle | 4 | `VehicleFlyDrift`, `VehicleFlyMotion`, `VehicleNoSaddle`, `VehicleSaddleState` |
+| Ground | 3 | `GroundMath`, `GroundNoFall`, `GroundStats` |
+| Movement validation | 1 | `MovementValidation` |
 
-### Misc Checks
-- **Chat**: A-D
-- **Spam**: A-B
-- **Client**: A
-- **GhostBlock** mitigation
-- **Visual**: Equipment/metadata hiding
+### Combat (84)
+
+| Group | Count | Checks |
+|-------|-------|--------|
+| Rotation / aim | 31 | `RotationAngleStall`, `RotationAxisDeviation`, `RotationConsistencyScore`, `RotationDerivativeFlow`, `RotationDivisorRows`, `RotationDualDeviation`, `RotationEntropyDrift`, `RotationEntropySpike`, `RotationFarSnap`, `RotationGcdCollapse`, `RotationGcdRatio`, `RotationGcdShift`, `RotationIntegerRepeat`, `RotationJerkProfile`, `RotationModelInference`, `RotationModuleFusion`, `RotationModuloResidue`, `RotationMouseDelta`, `RotationOutlierDensity`, `RotationOutlierRank`, `RotationPathDeviation`, `RotationPitchAccel`, `RotationPitchFlat`, `RotationSensitivityGrid`, `RotationSnapLock`, `RotationStrategyChain`, `RotationThresholdRatio`, `RotationVariancePolarity`, `RotationYawAccel`, `RotationYawOnly`, `RotationYawPitchRatio` |
+| Auto-clicker | 19 | `ClickerAverageInterval`, `ClickerAverageSpread`, `ClickerBadRandom`, `ClickerConsistency`, `ClickerCpsLimit`, `ClickerDeviation`, `ClickerDuplicateInterval`, `ClickerFlyingSample`, `ClickerKurtosis`, `ClickerLowDeviation`, `ClickerNegativeInterval`, `ClickerNoRandom`, `ClickerOscillation`, `ClickerPoorRandom`, `ClickerRatioConsistency`, `ClickerRepeatPattern`, `ClickerSqrtFlow`, `ClickerStdConsistency`, `ClickerTickMismatch` |
+| Kill aura | 13 | `AttackAcceleration`, `AttackClickDelay`, `AttackEntityAction`, `AttackFrequency`, `AttackLatencyPattern`, `AttackNoSwing`, `AttackPacketLoss`, `AttackPingSkew`, `AttackProtocolOrder`, `HitAccuracy`, `MultiTargetAttack`, `SprintAttackState`, `TargetLockAngle` |
+| Auto-block | 10 | `AttackOrderConflict`, `AutoblockTickChange`, `BlockActionOrder`, `BlockInteractWhileUse`, `BlockPlacementOrder`, `DiggingAttack`, `DiggingWhileEntity`, `InteractOrder`, `UseItemAttack`, `UseItemMultiAction` |
+| Reach | 5 | `ReachDistance`, `ReachEntity`, `ReachEntityRange`, `ReachMiss`, `ReachRaytrace` |
+| Knockback | 6 | `VelocityExplosion`, `VelocityHorizontal`, `VelocityIgnore`, `VelocityJumpReset`, `VelocityMotionDrift`, `VelocitySpoof` |
+
+### Player (128)
+
+| Group | Count | Checks |
+|-------|-------|--------|
+| Malformed packets | 26 | `PacketActionConflict`, `PacketActionFlood`, `PacketEmptyUseItem`, `PacketEntityExistence`, `PacketEntityTarget`, `PacketInteractSkip`, `PacketInteractSpoof`, `PacketInventoryOrder`, `PacketJumpBoost`, `PacketKeepAliveEcho`, `PacketOffhandSkip`, `PacketOrder`, `PacketRotationRatio`, `PacketSelfInteract`, `PacketSneakState`, `PacketSprintAction`, `PacketTabComplete`, `PacketTransactionBlink`, `PacketTransactionOrder`, `PacketUseItemRotation`, `PacketVerticalDrift`, `PacketWindowOrder`, `SlotChangePacket`, `SlotDuplicate`, `SlotFastSwitch`, `SlotRangeSwitch` |
+| Interaction / multi-action | 13 | `AirPlacement`, `InteractDigAction`, `InteractRate`, `MultiActionAttackDrop`, `MultiActionAttackInteract`, `MultiActionAttackSwitch`, `MultiActionAttackUse`, `MultiActionMultiAttack`, `MultiActionUsePlace`, `PlaceSpeed`, `TotemSwapLimit`, `TotemSwapOrder`, `TotemSwapPattern` |
+| Break / place | 12 | `BreakAbort`, `BreakActionOrder`, `BreakDelay`, `BreakFaceOrder`, `BreakFluid`, `BreakInstant`, `BreakMulti`, `BreakNoSwing`, `BreakNuker`, `BreakReach`, `BreakSpeed`, `BreakTarget` |
+| Inventory | 14 | `InventoryAttack`, `InventoryChestSteal`, `InventoryClickAction`, `InventoryClickButton`, `InventoryClickRate`, `InventoryDig`, `InventoryHeadMove`, `InventoryHeldSlot`, `InventoryJump`, `InventoryMove`, `InventoryMoveClick`, `InventoryPlace`, `InventorySlotAction`, `InventoryUnopened` |
+| Crash | 13 | `CrashBook`, `CrashBundle`, `CrashClientSettings`, `CrashCreative`, `CrashLocation`, `CrashNaN`, `CrashPacketSize`, `CrashPayload`, `CrashSequence`, `CrashSign`, `CrashSlot`, `CrashTabComplete`, `CrashWindowClick` |
+| Scaffold | 12 | `AnchorCharge`, `ScaffoldAnalysis`, `ScaffoldCursor`, `ScaffoldDirection`, `ScaffoldExpand`, `ScaffoldHitVector`, `ScaffoldMultiPlace`, `ScaffoldPitch`, `ScaffoldPlacement`, `ScaffoldRaytrace`, `ScaffoldReach`, `ScaffoldRotation` |
+| Impossible behaviour | 12 | `ImpossibleAbilities`, `ImpossibleDigFace`, `ImpossibleGcd`, `ImpossibleInteract`, `ImpossibleMotion`, `ImpossibleMoveId`, `ImpossiblePitch`, `ImpossibleSlot`, `ImpossibleSpectate`, `ImpossibleText`, `ImpossibleUseItem`, `ImpossibleVehicle` |
+| Exploit | 7 | `ExploitAnvilName`, `ExploitBookEdit`, `ExploitChatBypass`, `ExploitDupeReset`, `ExploitLog4j`, `ExploitPaperDupe`, `ExploitTabComplete` |
+| Timer | 7 | `TimerAverage`, `TimerBalance`, `TimerExploit`, `TimerMitigation`, `TimerNegative`, `TimerSlowdown`, `TimerVehicle` |
+| Ping spoof | 6 | `PingDelta`, `PingDiff`, `PingKeepAliveDuplicate`, `PingKeepAliveId`, `PingKeepAliveMagic`, `PingMagicValue` |
+| Pathfinding | 4 | `BaritonePitchPredict`, `BaritoneRotationDelta`, `BaritoneRotationDivisor`, `BaritoneSmallRotation` |
+| Blink sync | 1 | `BlinkSync` |
+| X-ray | 1 | `XRayHeuristic` |
+
+### Misc (6)
+
+| Group | Count | Checks |
+|-------|-------|--------|
+| Chat | 3 | `ChatFrequency`, `ChatLength`, `CommandFrequency` |
+| Spam | 2 | `ClientMessageSpam`, `MessageRepetition` |
+| Client | 1 | `ClientPayload` |
+
+### Bedrock (1)
+
+| Group | Count | Checks |
+|-------|-------|--------|
+| Bedrock flight | 1 | `BedrockFly` |
 
 ## Configuration
 
@@ -159,7 +180,7 @@ Configuration files are located in `plugins/Yuki/`:
 | `punishments.yml` | Punishment configuration |
 | `messages.yml` | Message text |
 | `database.yml` | Database configuration |
-| `models/analysis-h.json` | AnalysisH ML model weights (externally loaded) |
+| `models/rotation-model.json` | Rotation-model logistic-regression weights (externally loaded, editable, reload with `/yuki reload`) |
 
 ### Database Configuration
 

@@ -2,6 +2,7 @@ package cn.aeth520.yuki.util.item;
 
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.latency.CompensatedWorld;
+
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.FoodProperties;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemBlocksAttacks;
@@ -13,7 +14,6 @@ import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 
 public class ItemBehaviour {
-
     public static final ItemBehaviour INSTANCE = new ItemBehaviour();
 
     public boolean canUse(ItemStack item, CompensatedWorld world, PlayerData player, InteractionHand hand) {

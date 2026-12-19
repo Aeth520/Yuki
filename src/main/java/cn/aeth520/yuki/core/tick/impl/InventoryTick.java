@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.core.tick.impl;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.tick.Tickable;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 
 public final class InventoryTick implements Tickable {
     @Override

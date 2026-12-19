@@ -132,11 +132,11 @@ public ExemptProcessor exemptProcessor;
 
 ### 7.4 `data.util`
 
-`Pair`、`Pair2`、`LastInstance`（最近一次实例，用于跨检查共享）、`ValidatorData`（校验结果缓存）。
+`Pair`、`Pair2`（二元组）、`LastInstance`（最近一次实例，用于跨检查共享）。
 
 ## 8. 与检查的关系
 
-- 检查构造时拿到 `PlayerData`，通过 `player.checkManager` 获取其它检查（如 `CompensatedInventory`、`VelocityA`）。
+- 检查构造时拿到 `PlayerData`，通过 `player.checkManager` 获取其它检查（如 `CompensatedInventory`、`VelocityIgnore`）。
 - 检查读取 `player.compensatedWorld` 判断方块，读取 `player.compensatedEntities` 判断实体，读取 `player.packetStateData` 判断包状态。
 - 检查写入 VL 后由 `player.punishmentManager.handleViolation(this)` 进入惩罚流程（见 [09](09-punishment-alerts.md)）。
 

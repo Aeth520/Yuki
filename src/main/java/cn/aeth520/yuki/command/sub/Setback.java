@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -14,7 +15,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 public final class Setback extends AbstractCommand {
-
     private static final List<String> MODES = Arrays.asList("sync", "normal", "nonsimulating");
 
     public Setback() {
@@ -95,7 +95,6 @@ public final class Setback extends AbstractCommand {
         data.getSetbackTeleportUtil().executeNonSimulatingSetback();
         sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }
-
 
     @Override
     public List<String> tabCompleter(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {

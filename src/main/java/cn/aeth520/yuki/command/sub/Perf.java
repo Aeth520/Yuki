@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.command.sub;
 
-import org.bukkit.Bukkit;
-
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.functionality.PerformanceMonitor;
 import cn.aeth520.yuki.functionality.PerformanceMonitor.CheckStats;
 import cn.aeth520.yuki.functionality.PerformanceMonitor.TickStats;
+import cn.aeth520.yuki.functionality.PerformanceMonitor;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 
 public class Perf extends AbstractCommand {
-
     private static final String COLOR_GOOD = "&a";
     private static final String COLOR_WARN = "&e";
     private static final String COLOR_BAD = "&c";

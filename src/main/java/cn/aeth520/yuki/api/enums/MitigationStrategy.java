@@ -5,7 +5,6 @@ package cn.aeth520.yuki.api.enums;
  * Controls how aggressively a check responds to violations.
  */
 public enum MitigationStrategy {
-
     /** Full mitigation: setback, shuffle hotbar, and reset use item. */
     AGGRESSIVE,
 

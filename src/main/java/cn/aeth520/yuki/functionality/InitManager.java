@@ -41,7 +41,6 @@ import java.util.List;
  * plain ordered list plus a single shared {@link Hook}.</p>
  */
 public final class InitManager {
-
     /** Steps that run once, in this order, during {@link #init()}. */
     private final List<Init> startupSteps = new ArrayList<>(16);
 

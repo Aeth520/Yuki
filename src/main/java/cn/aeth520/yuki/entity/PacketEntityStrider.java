@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 
 import java.util.UUID;

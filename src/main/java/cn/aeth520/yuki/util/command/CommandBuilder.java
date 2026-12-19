@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.util.command;
 
 import cn.aeth520.yuki.Yuki;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandMap;
@@ -17,12 +18,9 @@ import java.util.logging.Level;
 
 public final class CommandBuilder {
 
-    
     public static void registerCommand(JavaPlugin plugin, CommandExecutor commandExecutor, String description, String... aliases) {
         String name = aliases[0];
-        
-        
-        
+
         PluginCommand command = plugin.getCommand(name);
         if (command == null) {
             command = getCommand(name, plugin);
@@ -51,7 +49,6 @@ public final class CommandBuilder {
         }
     }
 
-    
     private static PluginCommand getCommand(String name, Plugin plugin) {
         PluginCommand command = null;
         try {
@@ -64,8 +61,6 @@ public final class CommandBuilder {
         return command;
     }
 
-
-    
     private static CommandMap getCommandMap() {
         CommandMap commandMap;
         try {

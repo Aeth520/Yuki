@@ -8,7 +8,7 @@ public class EvictingQueue<K> extends ArrayList<K> {
     private final int maxSize;
 
     public EvictingQueue(int size) {
-        this.maxSize = Math.max(1, size); 
+        this.maxSize = Math.max(1, size);
     }
 
     @Override

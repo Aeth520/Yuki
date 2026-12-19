@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.predictionengine.predictions;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -17,30 +17,27 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
         super.guessBestMovement(swimmingSpeed, player);
     }
 
-    
     @Override
-    public Vector3dm getMovementResultFromInput(PlayerData player, Vector3dm inputVector, float f, float f2) {
-        float lengthSquared = (float) inputVector.lengthSquared();
+    public Vector3dm getMovementResultFromInput(PlayerData player, Vector3dm inputVector, float speed, float yaw) {
+        float inputLength = (float) inputVector.lengthSquared();
 
-        if (lengthSquared >= 1.0E-4F) {
-            lengthSquared = (float) Math.sqrt(lengthSquared);
-
-            if (lengthSquared < 1.0F) {
-                lengthSquared = 1.0F;
-            }
-
-            lengthSquared = swimmingSpeed / lengthSquared;
-            inputVector.multiply(lengthSquared);
-            float sinResult = player.trigHandler.sin(player.yaw * 0.017453292F);
-            float cosResult = player.trigHandler.cos(player.yaw * 0.017453292F);
-
-            return new Vector3dm(inputVector.getX() * cosResult - inputVector.getZ() * sinResult,
-                    inputVector.getY(), inputVector.getZ() * cosResult + inputVector.getX() * sinResult);
+        if (inputLength < 1.0E-4F) {
+            return new Vector3dm();
         }
 
-        return new Vector3dm();
-    }
+        inputLength = (float) Math.sqrt(inputLength);
+        if (inputLength < 1.0F) {
+            inputLength = 1.0F;
+        }
 
+        inputVector.multiply(swimmingSpeed / inputLength);
+
+        float sinYaw = player.trigHandler.sin(player.yaw * 0.017453292F);
+        float cosYaw = player.trigHandler.cos(player.yaw * 0.017453292F);
+
+        return new Vector3dm(inputVector.getX() * cosYaw - inputVector.getZ() * sinYaw,
+                inputVector.getY(), inputVector.getZ() * cosYaw + inputVector.getX() * sinYaw);
+    }
 
     @Override
     public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
@@ -60,7 +57,6 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
         for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
             vector.vector.multiply(new Vector3dm(swimmingFriction, 0.8F, swimmingFriction));
 
-            
             vector.vector.setY(vector.vector.getY() - 0.02D);
         }
     }

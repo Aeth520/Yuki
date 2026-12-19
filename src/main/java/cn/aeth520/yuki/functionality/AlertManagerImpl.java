@@ -2,6 +2,7 @@ package cn.aeth520.yuki.functionality;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.api.AlertManager;
+
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -13,7 +14,6 @@ import java.util.function.Supplier;
 
 @Getter
 public final class AlertManagerImpl implements AlertManager {
-
     private final Set<UUID> enabledAlerts = ConcurrentHashMap.newKeySet();
     private final Set<UUID> enabledVerbose = ConcurrentHashMap.newKeySet();
     private final Set<UUID> enabledDebug = ConcurrentHashMap.newKeySet();
@@ -21,7 +21,6 @@ public final class AlertManagerImpl implements AlertManager {
     private final Set<UUID> enabledSetBack = ConcurrentHashMap.newKeySet();
     private final Set<UUID> enabledMitigate = ConcurrentHashMap.newKeySet();
     private final Set<UUID> enabledPacketCancel = ConcurrentHashMap.newKeySet();
-
 
     @Override
     public boolean hasAlertsEnabled(UUID uuid) {
@@ -48,7 +47,6 @@ public final class AlertManagerImpl implements AlertManager {
                 () -> PluginLoader.INSTANCE.getLangManager().i18n("output.verbose.disable")
         );
     }
-
 
     @Override
     public boolean debugEnabled(UUID uuid) {

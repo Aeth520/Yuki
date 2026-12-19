@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.core.database.type;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.storage.Backend;
 import cn.aeth520.yuki.api.storage.CompositeStorage;
 import cn.aeth520.yuki.api.storage.Storage;
@@ -10,6 +10,7 @@ import cn.aeth520.yuki.core.database.dao.ViolationOrmLiteUtil;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
 import cn.aeth520.yuki.core.database.entity.Violation;
 import cn.aeth520.yuki.core.database.interfaces.DatabaseManager;
+
 import com.j256.ormlite.jdbc.DataSourceConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
@@ -68,7 +69,6 @@ public final class OrmLiteDatabaseManager implements DatabaseManager, Backend {
                     boolean ssl = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("database-manager.mysql.ssl", false);
                     String sslParam = "sslMode=DISABLED";
                     try {
-
                         Class<?> driverClass = Class.forName("com.mysql.cj.jdbc.Driver");
                         final boolean isLegacy = isLegacySQL(driverClass);
 
@@ -117,8 +117,8 @@ public final class OrmLiteDatabaseManager implements DatabaseManager, Backend {
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException("数据库驱动加载失败");
                     }
-                    File h2FileDefault = new File(plugin.getDataFolder(), "h2/");
-                    jdbcUrl = "jdbc:h2:file:" + h2FileDefault.getAbsolutePath();
+                    File h2Directory = new File(plugin.getDataFolder(), "h2/");
+                    jdbcUrl = "jdbc:h2:file:" + h2Directory.getAbsolutePath();
                     config.setJdbcUrl(jdbcUrl);
                     break;
             }

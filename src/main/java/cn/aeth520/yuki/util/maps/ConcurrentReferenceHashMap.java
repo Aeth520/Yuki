@@ -1,5 +1,4 @@
 
-
 package cn.aeth520.yuki.util.maps;
 
 /*
@@ -36,12 +35,9 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-
 @SuppressWarnings("all")
 public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         implements ConcurrentMap<K, V>, Serializable {
-
-    
 
     static final ReferenceType DEFAULT_KEY_TYPE = ReferenceType.WEAK;
 
@@ -50,34 +46,29 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
 
     ;
 
-    
-    
     static final int DEFAULT_INITIAL_CAPACITY = 16;
-    
+
     static final float DEFAULT_LOAD_FACTOR = 0.75f;
-    
+
     static final int DEFAULT_CONCURRENCY_LEVEL = 16;
-    
+
     static final int MAXIMUM_CAPACITY = 1 << 30;
-    
+
     static final int MAX_SEGMENTS = 1 << 16;
-    
+
     static final int RETRIES_BEFORE_LOCK = 2;
     private static final long serialVersionUID = 7249069246763182397L;
-    
+
     final int segmentMask;
-    
+
     final int segmentShift;
 
-    
-    
     final Segment<K, V>[] segments;
     boolean identityComparisons;
     transient Set<K> keySet;
     transient Set<Map.Entry<K, V>> entrySet;
     transient Collection<V> values;
 
-    
     public ConcurrentReferenceHashMap(int initialCapacity,
                                       float loadFactor, int concurrencyLevel,
                                       ReferenceType keyType, ReferenceType valueType,
@@ -88,7 +79,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         if (concurrencyLevel > MAX_SEGMENTS) {
             concurrencyLevel = MAX_SEGMENTS;
         }
-        
+
         int sshift = 0;
         int ssize = 1;
         while (ssize < concurrencyLevel) {
@@ -115,50 +106,38 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
     public ConcurrentReferenceHashMap(int initialCapacity, float loadFactor, int concurrencyLevel) {
         this(initialCapacity, loadFactor, concurrencyLevel, DEFAULT_KEY_TYPE, DEFAULT_VALUE_TYPE, null);
     }
 
-    
-
-    
     public ConcurrentReferenceHashMap(int initialCapacity, float loadFactor) {
         this(initialCapacity, loadFactor, DEFAULT_CONCURRENCY_LEVEL);
     }
 
-    
     public ConcurrentReferenceHashMap(int initialCapacity,
                                       ReferenceType keyType, ReferenceType valueType) {
         this(initialCapacity, DEFAULT_LOAD_FACTOR, DEFAULT_CONCURRENCY_LEVEL,
                 keyType, valueType, null);
     }
 
-    
     public ConcurrentReferenceHashMap(ReferenceType keyType, ReferenceType valueType) {
         this(DEFAULT_INITIAL_CAPACITY, DEFAULT_LOAD_FACTOR, DEFAULT_CONCURRENCY_LEVEL,
                 keyType, valueType, null);
     }
 
-    
-
-    
     public ConcurrentReferenceHashMap(ReferenceType keyType, ReferenceType valueType, EnumSet<Option> options) {
         this(DEFAULT_INITIAL_CAPACITY, DEFAULT_LOAD_FACTOR, DEFAULT_CONCURRENCY_LEVEL,
                 keyType, valueType, options);
     }
 
-    
     public ConcurrentReferenceHashMap(int initialCapacity) {
         this(initialCapacity, DEFAULT_LOAD_FACTOR, DEFAULT_CONCURRENCY_LEVEL);
     }
 
-    
     public ConcurrentReferenceHashMap() {
         this(DEFAULT_INITIAL_CAPACITY, DEFAULT_LOAD_FACTOR, DEFAULT_CONCURRENCY_LEVEL);
     }
 
-    
     public ConcurrentReferenceHashMap(Map<? extends K, ? extends V> m) {
         this(Math.max((int) (m.size() / DEFAULT_LOAD_FACTOR) + 1,
                         DEFAULT_INITIAL_CAPACITY),
@@ -167,10 +146,8 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         putAll(m);
     }
 
-    
     private static int hash(int h) {
-        
-        
+
         h += (h << 15) ^ 0xffffcd7d;
         h ^= (h >>> 10);
         h += (h << 3);
@@ -179,7 +156,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return h ^ (h >>> 16);
     }
 
-    
     private static <T> T checkNotNull(T argument) {
         if (argument == null) {
             throw new NullPointerException();
@@ -187,21 +163,17 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return argument;
     }
 
-    
     final Segment<K, V> segmentFor(int hash) {
         return segments[(hash >>> segmentShift) & segmentMask];
     }
-
-    
 
     protected int hashOf(Object key) {
         return hash(identityComparisons ? System.identityHashCode(key) : key.hashCode());
     }
 
-    
     public boolean isEmpty() {
         final Segment<K, V>[] segments = this.segments;
-        
+
         int[] mc = new int[segments.length];
         int mcsum = 0;
         for (int i = 0; i < segments.length; ++i) {
@@ -211,9 +183,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 mcsum += mc[i] = segments[i].modCount;
             }
         }
-        
-        
-        
+
         if (mcsum != 0) {
             for (int i = 0; i < segments.length; ++i) {
                 if (segments[i].count != 0 || mc[i] != segments[i].modCount) {
@@ -224,14 +194,12 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return true;
     }
 
-    
     public int size() {
         final Segment<K, V>[] segments = this.segments;
         long sum = 0;
         long check = 0;
         int[] mc = new int[segments.length];
-        
-        
+
         for (int k = 0; k < RETRIES_BEFORE_LOCK; ++k) {
             check = 0;
             sum = 0;
@@ -244,7 +212,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 for (int i = 0; i < segments.length; ++i) {
                     check += segments[i].count;
                     if (mc[i] != segments[i].modCount) {
-                        
                         check = -1;
                         break;
                     }
@@ -255,7 +222,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             }
         }
         if (check != sum) {
-            
             sum = 0;
             for (int i = 0; i < segments.length; ++i) {
                 segments[i].lock();
@@ -270,27 +236,24 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return sum > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) sum;
     }
 
-    
     public V get(Object key) {
         int hash = hashOf(key);
         return segmentFor(hash).get(key, hash);
     }
 
-    
     public boolean containsKey(Object key) {
         int hash = hashOf(key);
         return segmentFor(hash).containsKey(key, hash);
     }
 
-    
     public boolean containsValue(Object value) {
         if (value == null) {
             throw new NullPointerException();
         }
-        
+
         final Segment<K, V>[] segments = this.segments;
         int[] mc = new int[segments.length];
-        
+
         for (int k = 0; k < RETRIES_BEFORE_LOCK; ++k) {
             int sum = 0;
             int mcsum = 0;
@@ -315,7 +278,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 return false;
             }
         }
-        
+
         for (int i = 0; i < segments.length; ++i) {
             segments[i].lock();
         }
@@ -335,12 +298,10 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return found;
     }
 
-    
     public boolean contains(Object value) {
         return containsValue(value);
     }
 
-    
     public V put(K key, V value) {
         if (value == null) {
             throw new NullPointerException();
@@ -349,7 +310,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return segmentFor(hash).put(key, hash, value, null, false);
     }
 
-    
     public V putIfAbsent(K key, V value) {
         if (value == null) {
             throw new NullPointerException();
@@ -358,7 +318,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return segmentFor(hash).put(key, hash, value, null, true);
     }
 
-    
     public V applyIfAbsent(K key, Function<? super K, ? extends V> mappingFunction) {
         checkNotNull(key);
         checkNotNull(mappingFunction);
@@ -392,20 +351,17 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return segment.apply(key, hash, remappingFunction);
     }
 
-    
     public void putAll(Map<? extends K, ? extends V> m) {
         for (Map.Entry<? extends K, ? extends V> e : m.entrySet()) {
             put(e.getKey(), e.getValue());
         }
     }
 
-    
     public V remove(Object key) {
         int hash = hashOf(key);
         return segmentFor(hash).remove(key, hash, null, false);
     }
 
-    
     public boolean remove(Object key, Object value) {
         int hash = hashOf(key);
         if (value == null) {
@@ -414,7 +370,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return segmentFor(hash).remove(key, hash, value, false) != null;
     }
 
-    
     public boolean replace(K key, V oldValue, V newValue) {
         if (oldValue == null || newValue == null) {
             throw new NullPointerException();
@@ -423,7 +378,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return segmentFor(hash).replace(key, hash, oldValue, newValue);
     }
 
-    
     public V replace(K key, V value) {
         if (value == null) {
             throw new NullPointerException();
@@ -432,33 +386,28 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return segmentFor(hash).replace(key, hash, value);
     }
 
-    
     public void clear() {
         for (int i = 0; i < segments.length; ++i) {
             segments[i].clear();
         }
     }
 
-    
     public void purgeStaleEntries() {
         for (int i = 0; i < segments.length; ++i) {
             segments[i].removeStale();
         }
     }
 
-    
     public Set<K> keySet() {
         Set<K> ks = keySet;
         return (ks != null) ? ks : (keySet = new KeySet());
     }
 
-    
     public Collection<V> values() {
         Collection<V> vs = values;
         return (vs != null) ? vs : (values = new Values());
     }
 
-    
     public Set<Map.Entry<K, V>> entrySet() {
         Set<Map.Entry<K, V>> es = entrySet;
         return (es != null) ? es : (entrySet = new EntrySet(false));
@@ -469,17 +418,14 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         return (es != null) ? es : (entrySet = new EntrySet(true));
     }
 
-    
     public Enumeration<K> keys() {
         return new KeyIterator();
     }
 
-    
     public Enumeration<V> elements() {
         return new ValueIterator();
     }
 
-    
     private void writeObject(java.io.ObjectOutputStream s) throws IOException {
         s.defaultWriteObject();
 
@@ -491,7 +437,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 for (int i = 0; i < tab.length; ++i) {
                     for (HashEntry<K, V> e = tab[i]; e != null; e = e.next) {
                         K key = e.key();
-                        
+
                         if (key == null) {
                             continue;
                         }
@@ -507,17 +453,14 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         s.writeObject(null);
     }
 
-    
     @SuppressWarnings("unchecked")
     private void readObject(java.io.ObjectInputStream s) throws IOException, ClassNotFoundException {
         s.defaultReadObject();
 
-        
         for (int i = 0; i < segments.length; ++i) {
             segments[i].setTable(new HashEntry[1]);
         }
 
-        
         while (true) {
             K key = (K) s.readObject();
             V value = (V) s.readObject();
@@ -528,20 +471,15 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-
-    
     public static enum ReferenceType {
-        
         STRONG,
-        
+
         WEAK,
-        
+
         SOFT
     }
 
-    
     public static enum Option {
-        
         IDENTITY_COMPARISONS
     }
 
@@ -551,7 +489,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         Object keyRef();
     }
 
-    
     static final class WeakKeyReference<K> extends WeakReference<K> implements KeyReference {
         final int hash;
 
@@ -569,7 +506,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
     static final class SoftKeyReference<K> extends SoftReference<K> implements KeyReference {
         final int hash;
 
@@ -606,8 +542,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
-
     static final class SoftValueReference<V> extends SoftReference<V> implements KeyReference {
         final Object keyRef;
         final int hash;
@@ -627,7 +561,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
     static final class HashEntry<K, V> {
         final Object keyRef;
         final int hash;
@@ -697,25 +630,23 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
     static final class Segment<K, V> extends ReentrantLock implements Serializable {
-        
 
         private static final long serialVersionUID = 2249069246763182397L;
-        
+
         final float loadFactor;
         final ReferenceType keyType;
         final ReferenceType valueType;
         final boolean identityComparisons;
-        
+
         transient volatile int count;
-        
+
         transient int modCount;
-        
+
         transient int threshold;
-        
+
         transient volatile HashEntry<K, V>[] table;
-        
+
         transient volatile ReferenceQueue<Object> refQueue;
 
         Segment(int initialCapacity, float lf, ReferenceType keyType,
@@ -736,14 +667,12 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             return identityComparisons ? src == dest : src.equals(dest);
         }
 
-        
         void setTable(HashEntry<K, V>[] newTable) {
             threshold = (int) (newTable.length * loadFactor);
             table = newTable;
             refQueue = new ReferenceQueue<Object>();
         }
 
-        
         HashEntry<K, V> getFirst(int hash) {
             HashEntry<K, V>[] tab = table;
             return tab[hash & (tab.length - 1)];
@@ -753,7 +682,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             return new HashEntry<K, V>(key, hash, next, value, keyType, valueType, refQueue);
         }
 
-        
         V readValueUnderLock(HashEntry<K, V> e) {
             lock();
             try {
@@ -764,10 +692,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             }
         }
 
-        
-
         V get(Object key, int hash) {
-            
             if (count != 0) {
                 HashEntry<K, V> e = getFirst(hash);
                 while (e != null) {
@@ -776,7 +701,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                         if (opaque != null) {
                             return e.dereferenceValue(opaque);
                         }
-                        
+
                         return readValueUnderLock(e);
                     }
                     e = e.next;
@@ -786,7 +711,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
 
         boolean containsKey(Object key, int hash) {
-            
             if (count != 0) {
                 HashEntry<K, V> e = getFirst(hash);
                 while (e != null) {
@@ -800,7 +724,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
 
         boolean containsValue(Object value) {
-            
             if (count != 0) {
                 HashEntry<K, V>[] tab = table;
                 int len = tab.length;
@@ -809,7 +732,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                         Object opaque = e.valueRef;
                         V v;
                         if (opaque == null) {
-                            
                             v = readValueUnderLock(e);
                         } else {
                             v = e.dereferenceValue(opaque);
@@ -826,13 +748,13 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         boolean replace(K key, int hash, V oldValue, V newValue) {
             lock();
             try {
-                return replaceInternal2(key, hash, oldValue, newValue);
+                return replaceExisting(key, hash, oldValue, newValue);
             } finally {
                 unlock();
             }
         }
 
-        private boolean replaceInternal2(K key, int hash, V oldValue, V newValue) {
+        private boolean replaceExisting(K key, int hash, V oldValue, V newValue) {
             removeStale();
             HashEntry<K, V> e = getFirst(hash);
             while (e != null && (e.hash != hash || !keyEq(key, e.key()))) {
@@ -898,17 +820,13 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 V newValue = remappingFunction.apply(key, oldValue);
 
                 if (newValue == null) {
-                    
                     if (oldValue != null) {
-                        
                         removeInternal(key, hash, oldValue, false);
                         return null;
                     } else {
-                        
                         return null;
                     }
                 } else {
-                    
                     putInternal(key, hash, newValue, null, false);
                     return newValue;
                 }
@@ -916,7 +834,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 unlock();
             }
         }
-
 
         V merge(K key, V value, int hash, BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
             lock();
@@ -936,7 +853,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             }
         }
 
-        
         V put(K key, int hash, V value, Function<? super K, ? extends V> function, boolean onlyIfAbsent) {
             lock();
             try {
@@ -949,12 +865,11 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         private V putInternal(K key, int hash, V value, Function<? super K, ? extends V> function, boolean onlyIfAbsent) {
             removeStale();
             int c = count;
-            
+
             if (c++ > threshold) {
                 int reduced = rehash();
-                
+
                 if (reduced > 0) {
-                    
                     count = (c -= reduced) - 1;
                 }
             }
@@ -978,7 +893,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 if (v != null) {
                     ++modCount;
                     tab[index] = newHashEntry(key, hash, first, v);
-                    
+
                     count = c;
                 }
             }
@@ -996,24 +911,20 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 return 0;
             }
 
-            
-
             HashEntry<K, V>[] newTable = HashEntry.newArray(oldCapacity << 1);
             threshold = (int) (newTable.length * loadFactor);
             int sizeMask = newTable.length - 1;
             int reduce = 0;
             for (int i = 0; i < oldCapacity; i++) {
-                
-                
+
                 HashEntry<K, V> e = oldTable[i];
                 if (e != null) {
                     HashEntry<K, V> next = e.next;
                     int idx = e.hash & sizeMask;
-                    
+
                     if (next == null) {
                         newTable[idx] = e;
                     } else {
-                        
                         HashEntry<K, V> lastRun = e;
                         int lastIdx = idx;
                         for (HashEntry<K, V> last = next;
@@ -1026,9 +937,8 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                             }
                         }
                         newTable[lastIdx] = lastRun;
-                        
+
                         for (HashEntry<K, V> p = e; p != lastRun; p = p.next) {
-                            
                             K key = p.key();
                             if (key == null) {
                                 reduce++;
@@ -1045,7 +955,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             return reduce;
         }
 
-        
         V remove(Object key, int hash, Object value, boolean refRemove) {
             lock();
             try {
@@ -1064,7 +973,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             int index = hash & (tab.length - 1);
             HashEntry<K, V> first = tab[index];
             HashEntry<K, V> e = first;
-            
+
             while (e != null && key != e.keyRef && (refRemove || hash != e.hash || !keyEq(key, e.key()))) {
                 e = e.next;
             }
@@ -1074,14 +983,12 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                 V v = e.value();
                 if (value == null || value.equals(v)) {
                     oldValue = v;
-                    
-                    
-                    
+
                     ++modCount;
                     HashEntry<K, V> newFirst = e.next;
                     for (HashEntry<K, V> p = first; p != e; p = p.next) {
                         K pKey = p.key();
-                        
+
                         if (pKey == null) {
                             c--;
                             continue;
@@ -1089,7 +996,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                         newFirst = newHashEntry(pKey, p.hash, newFirst, p.value());
                     }
                     tab[index] = newFirst;
-                    
+
                     count = c;
                 }
             }
@@ -1112,9 +1019,9 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
                         tab[i] = null;
                     }
                     ++modCount;
-                    
+
                     refQueue = new ReferenceQueue<Object>();
-                    
+
                     count = 0;
                 } finally {
                     unlock();
@@ -1123,7 +1030,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
     protected static class SimpleEntry<K, V> implements Entry<K, V>, java.io.Serializable {
         private static final long serialVersionUID = -8499721149061103585L;
 
@@ -1140,8 +1046,8 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             this.value = entry.getValue();
         }
 
-        private static boolean eq(Object o1, Object o2) {
-            return o1 == null ? o2 == null : o1.equals(o2);
+        private static boolean eq(Object first, Object second) {
+            return first == null ? second == null : first.equals(second);
         }
 
         public K getKey() {
@@ -1208,7 +1114,7 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         HashEntry<K, V>[] currentTable;
         HashEntry<K, V> nextEntry;
         HashEntry<K, V> lastReturned;
-        
+
         K currentKey;
 
         HashIterator() {
@@ -1295,7 +1201,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
         }
     }
 
-    
     protected class WriteThroughEntry extends SimpleEntry<K, V> {
         private static final long serialVersionUID = -7900634345345313646L;
 
@@ -1303,7 +1208,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             super(k, v);
         }
 
-        
         public V setValue(V value) {
             if (value == null) {
                 throw new NullPointerException();
@@ -1329,8 +1233,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             return entry.init(e.key(), e.value());
         }
     }
-
-    
 
     final class KeySet extends AbstractSet<K> {
         public Iterator<K> iterator() {
@@ -1379,8 +1281,6 @@ public class ConcurrentReferenceHashMap<K, V> extends AbstractMap<K, V>
             ConcurrentReferenceHashMap.this.clear();
         }
     }
-
-    
 
     final class EntrySet extends AbstractSet<Map.Entry<K, V>> {
         private final boolean cached;

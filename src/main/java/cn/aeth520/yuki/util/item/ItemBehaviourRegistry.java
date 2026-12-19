@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 public class ItemBehaviourRegistry {
-
     private static final Map<ItemType, ItemBehaviour> ITEM_MAPPING = Map.of(
             ItemTypes.GOAT_HORN, AlwaysUseItem.INSTANCE,
             ItemTypes.SHIELD, AlwaysUseItem.INSTANCE,

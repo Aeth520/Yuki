@@ -1,16 +1,17 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.util.enums.BoatEntityStatus;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.util.enums.BoatEntityStatus;
+
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
@@ -21,123 +22,137 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Movement model for players riding a boat. Each tick the boat is classified as in water,
+ * under water, under flowing water, on land or in air, and that classification selects the
+ * friction and buoyancy applied to the rider's velocity.
+ */
 public class PredictionEngineBoat extends PredictionEngine {
+
     public PredictionEngineBoat(PlayerData player) {
-        player.uncertaintyHandler.collidingEntities.add(0); 
+        player.uncertaintyHandler.collidingEntities.add(0);
         player.vehicleData.midTickY = 0;
 
-        
         player.vehicleData.oldStatus = player.vehicleData.status;
-        player.vehicleData.status = getStatus(player);
+        player.vehicleData.status = classifyStatus(player);
     }
 
-    private static BoatEntityStatus getStatus(PlayerData player) {
-        BoatEntityStatus status = isUnderwater(player);
+    private static BoatEntityStatus classifyStatus(PlayerData player) {
+        BoatEntityStatus status = findSubmergedStatus(player);
         if (status != null) {
             player.vehicleData.waterLevel = player.boundingBox.maxY;
             return status;
-        } else if (checkInWater(player)) {
-            return BoatEntityStatus.IN_WATER;
-        } else {
-            float friction = getGroundFriction(player);
-            if (friction > 0.0F) {
-                player.vehicleData.landFriction = friction;
-                return BoatEntityStatus.ON_LAND;
-            } else {
-                return BoatEntityStatus.IN_AIR;
-            }
         }
+        if (checkInWater(player)) {
+            return BoatEntityStatus.IN_WATER;
+        }
+
+        float friction = getGroundFriction(player);
+        if (friction > 0.0F) {
+            player.vehicleData.landFriction = friction;
+            return BoatEntityStatus.ON_LAND;
+        }
+        return BoatEntityStatus.IN_AIR;
     }
 
-    private static @Nullable BoatEntityStatus isUnderwater(@NotNull PlayerData player) {
-        SimpleCollisionBox axisalignedbb = player.boundingBox;
-        double d0 = axisalignedbb.maxY + 0.001D;
-        int i = MathUtil.floor(axisalignedbb.minX);
-        int j = MathUtil.ceil(axisalignedbb.maxX);
-        int k = MathUtil.floor(axisalignedbb.maxY);
-        int l = MathUtil.ceil(d0);
-        int i1 = MathUtil.floor(axisalignedbb.minZ);
-        int j1 = MathUtil.ceil(axisalignedbb.maxZ);
-        boolean flag = false;
+    private static @Nullable BoatEntityStatus findSubmergedStatus(@NotNull PlayerData player) {
+        SimpleCollisionBox boatBox = player.boundingBox;
+        double waterTop = boatBox.maxY + 0.001D;
 
-        for (int k1 = i; k1 < j; ++k1) {
-            for (int l1 = k; l1 < l; ++l1) {
-                for (int i2 = i1; i2 < j1; ++i2) {
-                    double level = player.compensatedWorld.getWaterFluidLevelAt(k1, l1, i2);
-                    if (d0 < l1 + level) {
-                        if (!player.compensatedWorld.isWaterSourceBlock(k1, l1, i2)) {
+        int xMin = MathUtil.floor(boatBox.minX);
+        int xMax = MathUtil.ceil(boatBox.maxX);
+        int yMin = MathUtil.floor(boatBox.maxY);
+        int yMax = MathUtil.ceil(waterTop);
+        int zMin = MathUtil.floor(boatBox.minZ);
+        int zMax = MathUtil.ceil(boatBox.maxZ);
+
+        boolean submerged = false;
+
+        for (int x = xMin; x < xMax; x++) {
+            for (int y = yMin; y < yMax; y++) {
+                for (int z = zMin; z < zMax; z++) {
+                    double level = player.compensatedWorld.getWaterFluidLevelAt(x, y, z);
+                    if (waterTop < y + level) {
+                        if (!player.compensatedWorld.isWaterSourceBlock(x, y, z)) {
                             return BoatEntityStatus.UNDER_FLOWING_WATER;
                         }
-
-                        flag = true;
+                        submerged = true;
                     }
                 }
             }
         }
 
-        return flag ? BoatEntityStatus.UNDER_WATER : null;
+        return submerged ? BoatEntityStatus.UNDER_WATER : null;
     }
 
-    private static boolean checkInWater(PlayerData PlayerData) {
-        SimpleCollisionBox axisalignedbb = PlayerData.boundingBox;
-        int i = MathUtil.floor(axisalignedbb.minX);
-        int j = MathUtil.ceil(axisalignedbb.maxX);
-        int k = MathUtil.floor(axisalignedbb.minY);
-        int l = MathUtil.ceil(axisalignedbb.minY + 0.001D);
-        int i1 = MathUtil.floor(axisalignedbb.minZ);
-        int j1 = MathUtil.ceil(axisalignedbb.maxZ);
-        boolean flag = false;
-        PlayerData.vehicleData.waterLevel = -Double.MAX_VALUE;
+    private static boolean checkInWater(PlayerData player) {
+        SimpleCollisionBox boatBox = player.boundingBox;
 
-        for (int k1 = i; k1 < j; ++k1) {
-            for (int l1 = k; l1 < l; ++l1) {
-                for (int i2 = i1; i2 < j1; ++i2) {
-                    double level = PlayerData.compensatedWorld.getWaterFluidLevelAt(k1, l1, i2);
+        int xMin = MathUtil.floor(boatBox.minX);
+        int xMax = MathUtil.ceil(boatBox.maxX);
+        int yMin = MathUtil.floor(boatBox.minY);
+        int yMax = MathUtil.ceil(boatBox.minY + 0.001D);
+        int zMin = MathUtil.floor(boatBox.minZ);
+        int zMax = MathUtil.ceil(boatBox.maxZ);
+
+        boolean touchesWater = false;
+        player.vehicleData.waterLevel = -Double.MAX_VALUE;
+
+        for (int x = xMin; x < xMax; x++) {
+            for (int y = yMin; y < yMax; y++) {
+                for (int z = zMin; z < zMax; z++) {
+                    double level = player.compensatedWorld.getWaterFluidLevelAt(x, y, z);
                     if (level > 0) {
-                        float f = (float) ((float) l1 + level);
-                        PlayerData.vehicleData.waterLevel = Math.max(f, PlayerData.vehicleData.waterLevel);
-                        flag |= axisalignedbb.minY < (double) f;
+                        float surface = (float) (y + level);
+                        player.vehicleData.waterLevel = Math.max(surface, player.vehicleData.waterLevel);
+                        touchesWater |= boatBox.minY < (double) surface;
                     }
                 }
             }
         }
 
-        return flag;
+        return touchesWater;
     }
 
     public static float getGroundFriction(PlayerData player) {
-        SimpleCollisionBox axisalignedbb = player.boundingBox;
-        SimpleCollisionBox axisalignedbb1 = new SimpleCollisionBox(axisalignedbb.minX, axisalignedbb.minY - 0.001D, axisalignedbb.minZ, axisalignedbb.maxX, axisalignedbb.minY, axisalignedbb.maxZ, false);
-        int i = (int) (Math.floor(axisalignedbb1.minX) - 1);
-        int j = (int) (Math.ceil(axisalignedbb1.maxX) + 1);
-        int k = (int) (Math.floor(axisalignedbb1.minY) - 1);
-        int l = (int) (Math.ceil(axisalignedbb1.maxY) + 1);
-        int i1 = (int) (Math.floor(axisalignedbb1.minZ) - 1);
-        int j1 = (int) (Math.ceil(axisalignedbb1.maxZ) + 1);
+        SimpleCollisionBox boatBox = player.boundingBox;
+        SimpleCollisionBox probe = new SimpleCollisionBox(boatBox.minX, boatBox.minY - 0.001D, boatBox.minZ,
+                boatBox.maxX, boatBox.minY, boatBox.maxZ, false);
 
-        float f = 0.0F;
-        int k1 = 0;
+        int xMin = (int) (Math.floor(probe.minX) - 1);
+        int xMax = (int) (Math.ceil(probe.maxX) + 1);
+        int yMin = (int) (Math.floor(probe.minY) - 1);
+        int yMax = (int) (Math.ceil(probe.maxY) + 1);
+        int zMin = (int) (Math.floor(probe.minZ) - 1);
+        int zMax = (int) (Math.ceil(probe.maxZ) + 1);
 
-        for (int l1 = i; l1 < j; ++l1) {
-            for (int i2 = i1; i2 < j1; ++i2) {
-                int j2 = (l1 != i && l1 != j - 1 ? 0 : 1) + (i2 != i1 && i2 != j1 - 1 ? 0 : 1);
-                if (j2 != 2) {
-                    for (int k2 = k; k2 < l; ++k2) {
-                        if (j2 <= 0 || k2 != k && k2 != l - 1) {
-                            WrappedBlockState blockData = player.compensatedWorld.getBlock(l1, k2, i2);
-                            StateType blockMaterial = blockData.getType();
+        float frictionSum = 0.0F;
+        int frictionBlocks = 0;
 
-                            if (blockMaterial != StateTypes.LILY_PAD && CollisionData.getData(blockMaterial).getMovementCollisionBox(player, player.getClientVersion(), blockData, l1, k2, i2).isIntersected(axisalignedbb1)) {
-                                f += BlockProperties.getMaterialFriction(player, blockMaterial);
-                                ++k1;
-                            }
+        for (int x = xMin; x < xMax; x++) {
+            for (int z = zMin; z < zMax; z++) {
+                // Count how many of the two horizontal axes sit on the outer edge of the probe.
+                int edges = (x != xMin && x != xMax - 1 ? 0 : 1) + (z != zMin && z != zMax - 1 ? 0 : 1);
+                if (edges == 2) continue;
+
+                for (int y = yMin; y < yMax; y++) {
+                    if (edges <= 0 || y != yMin && y != yMax - 1) {
+                        WrappedBlockState blockData = player.compensatedWorld.getBlock(x, y, z);
+                        StateType blockMaterial = blockData.getType();
+
+                        boolean collides = CollisionData.getData(blockMaterial)
+                                .getMovementCollisionBox(player, player.getClientVersion(), blockData, x, y, z)
+                                .isIntersected(probe);
+                        if (blockMaterial != StateTypes.LILY_PAD && collides) {
+                            frictionSum += BlockProperties.getMaterialFriction(player, blockMaterial);
+                            frictionBlocks++;
                         }
                     }
                 }
             }
         }
 
-        return f / (float) k1;
+        return frictionSum / (float) frictionBlocks;
     }
 
     @Override
@@ -145,24 +160,20 @@ public class PredictionEngineBoat extends PredictionEngine {
         List<VectorData> vectors = new ArrayList<>();
 
         for (VectorData data : possibleVectors) {
-            
             data.input = new Vector3dm(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
 
-            for (int applyStuckSpeed = 1; applyStuckSpeed >= 0; applyStuckSpeed--) {
-                if (applyStuckSpeed == 0 && player.isForceStuckSpeed()) break;
+            for (int stuckPass = 1; stuckPass >= 0; stuckPass--) {
+                if (stuckPass == 0 && player.isForceStuckSpeed()) break;
 
-                
-                
-                
                 if (player.vehicleData.vehicleForward == 0) {
-                    Vector3dm vector = data.vector.clone();
-                    controlBoat(player, vector, true);
-                    if (applyStuckSpeed != 0) vector.multiply(player.stuckSpeedMultiplier);
-                    vectors.add(data.returnNewModified(vector, VectorData.VectorType.InputResult));
+                    Vector3dm sideways = data.vector.clone();
+                    steer(player, sideways, true);
+                    if (stuckPass != 0) sideways.multiply(player.stuckSpeedMultiplier);
+                    vectors.add(data.returnNewModified(sideways, VectorData.VectorType.InputResult));
                 }
 
-                controlBoat(player, data.vector, false);
-                if (applyStuckSpeed != 0) data.vector.multiply(player.stuckSpeedMultiplier);
+                steer(player, data.vector, false);
+                if (stuckPass != 0) data.vector.multiply(player.stuckSpeedMultiplier);
                 vectors.add(data);
             }
         }
@@ -194,11 +205,15 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     private void floatBoat(PlayerData player, Vector3dm vector) {
-        double d1 = player.hasGravity ? -0.04f : 0;
-        double d2 = 0.0D;
-        float invFriction = 0.05F;
+        double gravity = player.hasGravity ? -0.04f : 0;
+        double buoyancy = 0.0D;
+        float friction = 0.05F;
 
-        if (player.vehicleData.oldStatus == BoatEntityStatus.IN_AIR && player.vehicleData.status != BoatEntityStatus.IN_AIR && player.vehicleData.status != BoatEntityStatus.ON_LAND) {
+        boolean justEnteredWater = player.vehicleData.oldStatus == BoatEntityStatus.IN_AIR
+                && player.vehicleData.status != BoatEntityStatus.IN_AIR
+                && player.vehicleData.status != BoatEntityStatus.ON_LAND;
+
+        if (justEnteredWater) {
             player.vehicleData.waterLevel = player.lastY + player.boundingBox.maxY - player.boundingBox.minY;
 
             player.lastY = getWaterLevelAbove(player) - 0.5625F + 0.101D;
@@ -208,82 +223,82 @@ public class PredictionEngineBoat extends PredictionEngine {
 
             player.vehicleData.lastYd = 0.0D;
             player.vehicleData.status = BoatEntityStatus.IN_WATER;
-        } else {
-            if (player.vehicleData.status == BoatEntityStatus.IN_WATER) {
-                d2 = (player.vehicleData.waterLevel - player.lastY) / (player.boundingBox.maxY - player.boundingBox.minY);
-                invFriction = 0.9F;
-            } else if (player.vehicleData.status == BoatEntityStatus.UNDER_FLOWING_WATER) {
-                d1 = -7.0E-4D;
-                invFriction = 0.9F;
-            } else if (player.vehicleData.status == BoatEntityStatus.UNDER_WATER) {
-                d2 = 0.01F;
-                invFriction = 0.45F;
-            } else if (player.vehicleData.status == BoatEntityStatus.IN_AIR) {
-                invFriction = 0.9F;
-            } else if (player.vehicleData.status == BoatEntityStatus.ON_LAND) {
-                invFriction = player.vehicleData.landFriction;
-                player.vehicleData.landFriction /= 2.0F;
-            }
+            return;
+        }
 
-            vector.setX(vector.getX() * invFriction);
-            vector.setY(vector.getY() + d1);
-            vector.setZ(vector.getZ() * invFriction);
+        if (player.vehicleData.status == BoatEntityStatus.IN_WATER) {
+            buoyancy = (player.vehicleData.waterLevel - player.lastY) / (player.boundingBox.maxY - player.boundingBox.minY);
+            friction = 0.9F;
+        } else if (player.vehicleData.status == BoatEntityStatus.UNDER_FLOWING_WATER) {
+            gravity = -7.0E-4D;
+            friction = 0.9F;
+        } else if (player.vehicleData.status == BoatEntityStatus.UNDER_WATER) {
+            buoyancy = 0.01F;
+            friction = 0.45F;
+        } else if (player.vehicleData.status == BoatEntityStatus.IN_AIR) {
+            friction = 0.9F;
+        } else if (player.vehicleData.status == BoatEntityStatus.ON_LAND) {
+            friction = player.vehicleData.landFriction;
+            player.vehicleData.landFriction /= 2.0F;
+        }
 
-            if (d2 > 0.0D) {
-                double yVel = vector.getY();
-                vector.setY((yVel + d2 * 0.06153846016296973D) * 0.75D);
-            }
+        vector.setX(vector.getX() * friction);
+        vector.setY(vector.getY() + gravity);
+        vector.setZ(vector.getZ() * friction);
+
+        if (buoyancy > 0.0D) {
+            double yVel = vector.getY();
+            vector.setY((yVel + buoyancy * 0.06153846016296973D) * 0.75D);
         }
     }
 
     public float getWaterLevelAbove(PlayerData player) {
-        SimpleCollisionBox axisalignedbb = player.boundingBox;
-        int i = (int) Math.floor(axisalignedbb.minX);
-        int j = (int) Math.ceil(axisalignedbb.maxX);
-        int k = (int) Math.floor(axisalignedbb.maxY);
-        int l = (int) Math.ceil(axisalignedbb.maxY - player.vehicleData.lastYd);
-        int i1 = (int) Math.floor(axisalignedbb.minZ);
-        int j1 = (int) Math.ceil(axisalignedbb.maxZ);
+        SimpleCollisionBox boatBox = player.boundingBox;
 
-        label39:
-        for (int k1 = k; k1 < l; ++k1) {
-            float f = 0.0F;
+        int xMin = (int) Math.floor(boatBox.minX);
+        int xMax = (int) Math.ceil(boatBox.maxX);
+        int yMin = (int) Math.floor(boatBox.maxY);
+        int yMax = (int) Math.ceil(boatBox.maxY - player.vehicleData.lastYd);
+        int zMin = (int) Math.floor(boatBox.minZ);
+        int zMax = (int) Math.ceil(boatBox.maxZ);
 
-            for (int l1 = i; l1 < j; ++l1) {
-                for (int i2 = i1; i2 < j1; ++i2) {
-                    double level = player.compensatedWorld.getWaterFluidLevelAt(l1, k1, i2);
+        for (int y = yMin; y < yMax; y++) {
+            float highest = 0.0F;
 
-                    f = (float) Math.max(f, level);
-
-                    if (f >= 1.0F) {
-                        continue label39;
+            for (int x = xMin; x < xMax; x++) {
+                for (int z = zMin; z < zMax; z++) {
+                    highest = (float) Math.max(highest, player.compensatedWorld.getWaterFluidLevelAt(x, y, z));
+                    if (highest >= 1.0F) {
+                        // This layer is a full water block, keep looking one layer up.
+                        break;
                     }
                 }
+                if (highest >= 1.0F) break;
             }
 
-            if (f < 1.0F) {
-                return (float) k1 + f;
+            if (highest < 1.0F) {
+                return (float) y + highest;
             }
         }
 
-        return (float) (l + 1);
+        return (float) (yMax + 1);
     }
 
-    private void controlBoat(PlayerData player, Vector3dm vector, boolean intermediate) {
-        float f = 0.0F;
+    private void steer(PlayerData player, Vector3dm vector, boolean intermediate) {
+        float push = 0.0F;
         if (player.vehicleData.vehicleHorizontal != 0 && (!intermediate && player.vehicleData.vehicleForward == 0)) {
-            f += 0.005F;
+            push += 0.005F;
         }
 
-        
         if (intermediate || player.vehicleData.vehicleForward > 0.1) {
-            f += 0.04F;
+            push += 0.04F;
         }
 
         if (intermediate || player.vehicleData.vehicleForward < -0.01) {
-            f -= 0.005F;
+            push -= 0.005F;
         }
 
-        vector.add(new Vector3dm(player.trigHandler.sin(-player.yaw * ((float) Math.PI / 180F)) * f, 0, (double) (player.trigHandler.cos(player.yaw * ((float) Math.PI / 180F)) * f)));
+        float yawRadians = player.yaw * ((float) Math.PI / 180F);
+        vector.add(new Vector3dm(player.trigHandler.sin(-yawRadians) * push, 0, (double) (player.trigHandler.cos(yawRadians) * push)));
     }
 }

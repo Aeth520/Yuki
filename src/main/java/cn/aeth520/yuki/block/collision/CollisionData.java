@@ -1,16 +1,17 @@
 package cn.aeth520.yuki.block.collision;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.movementtick.MovementTickerStrider;
 import cn.aeth520.yuki.block.collision.blocks.*;
 import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicCollisionFence;
 import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicCollisionPane;
 import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicCollisionWall;
 import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.entity.PacketEntityStrider;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.movementtick.MovementTickerStrider;
 import cn.aeth520.yuki.util.materials.Materials;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
@@ -25,14 +26,6 @@ import com.viaversion.viaversion.api.Via;
 
 import java.util.*;
 import java.util.stream.Stream;
-
-
-
-
-
-
-
-
 
 public enum CollisionData implements CollisionFactory {
     VINE((player, version, block, x, y, z) -> {
@@ -53,7 +46,6 @@ public enum CollisionData implements CollisionFactory {
         if (block.getSouth() == South.TRUE)
             boxes.add(new HexCollisionBox(0.0D, 0.0D, 15.0D, 16.0D, 16.0D, 16.0D));
 
-        
         if (block.getType() == StateTypes.FIRE && boxes.isNull())
             return new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 1.0D, 16.0D);
 
@@ -73,13 +65,9 @@ public enum CollisionData implements CollisionFactory {
 
     BREWING_STAND((player, version, block, x, y, z) -> {
         int base = 0;
-        
-        
-        
+
         int maxIndex = 3;
 
-        
-        
         if (version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
             maxIndex = 2;
             base = 1;
@@ -92,7 +80,6 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.BREWING_STAND),
 
     BAMBOO((player, version, block, x, y, z) -> {
-        
         if (version.isOlderThan(ClientVersion.V_1_14)) {
             return NoCollisionBox.INSTANCE;
         }
@@ -122,13 +109,10 @@ public enum CollisionData implements CollisionFactory {
 
     ANVIL((player, version, data, x, y, z) -> {
         BlockFace face = data.getFacing();
-        
-        
-        
-        
+
         if (version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
             ComplexCollisionBox complexAnvil = new ComplexCollisionBox(4);
-            
+
             complexAnvil.add(new HexCollisionBox(2, 0, 2, 14, 4, 14));
             if (face == BlockFace.NORTH || face == BlockFace.SOUTH) {
                 complexAnvil.add(new HexCollisionBox(4.0D, 4.0D, 3.0D, 12.0D, 5.0D, 13.0D));
@@ -142,7 +126,6 @@ public enum CollisionData implements CollisionFactory {
 
             return complexAnvil;
         } else {
-            
             if (face == BlockFace.NORTH || face == BlockFace.SOUTH) {
                 return new SimpleCollisionBox(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F, false);
             } else {
@@ -162,8 +145,7 @@ public enum CollisionData implements CollisionFactory {
         }
 
         return new SimpleCollisionBox(0, 0.5, 0, 1, 1, 1, false);
-        
-        
+
     }, BlockTags.SLABS.getStates().toArray(new StateType[0])),
 
     SKULL(new SimpleCollisionBox(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F, false),
@@ -172,7 +154,6 @@ public enum CollisionData implements CollisionFactory {
 
     PIGLIN_HEAD(new HexCollisionBox(3.0D, 0.0D, 3.0D, 13.0D, 8.0D, 13.0D), StateTypes.PIGLIN_HEAD),
 
-    
     WALL_SKULL((player, version, data, x, y, z) -> {
         return switch (data.getFacing()) {
             case SOUTH -> new SimpleCollisionBox(0.25F, 0.25F, 0.0F, 0.75F, 0.75F, 0.5F, false);
@@ -270,7 +251,6 @@ public enum CollisionData implements CollisionFactory {
 
     BUTTON(NoCollisionBox.INSTANCE, BlockTags.BUTTONS.getStates().toArray(new StateType[0])),
 
-    
     NO_COLLISION(NoCollisionBox.INSTANCE, StateTypes.TWISTING_VINES_PLANT, StateTypes.WEEPING_VINES_PLANT,
             StateTypes.TWISTING_VINES, StateTypes.WEEPING_VINES, StateTypes.CAVE_VINES, StateTypes.CAVE_VINES_PLANT,
             StateTypes.TALL_SEAGRASS, StateTypes.SEAGRASS, StateTypes.SHORT_GRASS, StateTypes.FERN, StateTypes.NETHER_SPROUTS,
@@ -283,7 +263,6 @@ public enum CollisionData implements CollisionFactory {
             StateTypes.VOID_AIR, StateTypes.LIGHT, StateTypes.WATER),
 
     KELP(new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 9.0D, 16.0D), StateTypes.KELP),
-    
 
     BELL((player, version, data, x, y, z) -> {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_13_2))
@@ -327,7 +306,6 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.BELL),
 
     SCAFFOLDING((player, version, data, x, y, z) -> {
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_13_2))
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
 
@@ -359,9 +337,7 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.LADDER),
 
     CAMPFIRE((player, version, data, x, y, z) -> {
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_13_2)) {
-
             if (data.isLit()) {
                 return NoCollisionBox.INSTANCE;
             }
@@ -388,22 +364,20 @@ public enum CollisionData implements CollisionFactory {
 
     }, StateTypes.LANTERN, StateTypes.SOUL_LANTERN),
 
-
     LECTERN((player, version, data, x, y, z) -> {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_13_2))
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
 
         return new ComplexCollisionBox(2,
-                new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 2.0D, 16.0D), 
-                new HexCollisionBox(4.0D, 2.0D, 4.0D, 12.0D, 14.0D, 12.0D)); 
+                new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 2.0D, 16.0D),
+                new HexCollisionBox(4.0D, 2.0D, 4.0D, 12.0D, 14.0D, 12.0D));
     }, StateTypes.LECTERN),
-
 
     HONEY_BLOCK((player, version, data, x, y, z) -> {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_14_4))
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
 
-        return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 15.0D, 15.0D); 
+        return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 15.0D, 15.0D);
     }, StateTypes.HONEY_BLOCK),
 
     DRAGON_EGG_BLOCK(new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D), StateTypes.DRAGON_EGG),
@@ -411,9 +385,7 @@ public enum CollisionData implements CollisionFactory {
     GRINDSTONE((player, version, data, x, y, z) -> {
         BlockFace facing = data.getFacing();
 
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
-            
             if (facing == BlockFace.NORTH || facing == BlockFace.SOUTH) {
                 return new SimpleCollisionBox(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F, false);
             } else {
@@ -423,7 +395,7 @@ public enum CollisionData implements CollisionFactory {
 
         if (version.isOlderThanOrEquals(ClientVersion.V_1_13_2)) {
             ComplexCollisionBox complexAnvil = new ComplexCollisionBox(4);
-            
+
             complexAnvil.add(new HexCollisionBox(2, 0, 2, 14, 4, 14));
 
             if (facing == BlockFace.NORTH || facing == BlockFace.SOUTH) {
@@ -513,7 +485,6 @@ public enum CollisionData implements CollisionFactory {
 
     CHAIN_BLOCK((player, version, data, x, y, z) -> {
         if (version.isOlderThan(ClientVersion.V_1_16)) {
-            
             return PANE.fetch(player, version, data, x, y, z);
         }
 
@@ -535,7 +506,7 @@ public enum CollisionData implements CollisionFactory {
         return switch (data.getFacing()) {
             case NORTH, SOUTH -> new SimpleCollisionBox(0.0F, 0.0F, 0.375F, 1.0F, 1.5F, 0.625F, false);
             case WEST, EAST -> new SimpleCollisionBox(0.375F, 0.0F, 0.0F, 0.625F, 1.5F, 1.0F, false);
-            default -> 
+            default ->
                     NoCollisionBox.INSTANCE;
         };
     }, BlockTags.FENCE_GATES.getStates().toArray(new StateType[0])),
@@ -571,9 +542,9 @@ public enum CollisionData implements CollisionFactory {
         ComplexCollisionBox complexCollisionBox = new ComplexCollisionBox(2, new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 13.0D, 16.0D));
 
         if (data.isEye()) {
-            if (version.isNewerThanOrEquals(ClientVersion.V_1_13)) {  
+            if (version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
                 complexCollisionBox.add(new HexCollisionBox(4.0D, 13.0D, 4.0D, 12.0D, 16.0D, 12.0D));
-            } else { 
+            } else {
                 complexCollisionBox.add(new HexCollisionBox(5.0D, 13.0D, 5.0D, 11.0D, 16.0D, 11.0D));
             }
         }
@@ -607,8 +578,7 @@ public enum CollisionData implements CollisionFactory {
             StateTypes.DAYLIGHT_DETECTOR),
 
     FARMLAND((player, version, data, x, y, z) -> {
-        
-        
+
         if (version == ClientVersion.V_1_10) {
             if (Math.abs(player.y % 1.0) < 0.001) {
                 return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
@@ -632,7 +602,6 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.DIRT_PATH),
 
     LILYPAD((player, version, data, x, y, z) -> {
-        
         if (player.inVehicle() && player.compensatedEntities.getSelf().getRiding().isBoat() && version.isOlderThanOrEquals(ClientVersion.V_1_12_2))
             return NoCollisionBox.INSTANCE;
 
@@ -642,7 +611,6 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.LILY_PAD),
 
     BED((player, version, data, x, y, z) -> {
-        
         if (version.isOlderThan(ClientVersion.V_1_14))
             return new SimpleCollisionBox(0.0F, 0.0F, 0.0F, 1.0F, 0.5625, 1.0F, false);
 
@@ -672,7 +640,6 @@ public enum CollisionData implements CollisionFactory {
 
     TRAPDOOR(new TrapDoorHandler(), BlockTags.TRAPDOORS.getStates().toArray(new StateType[0])),
 
-
     DIODES(new SimpleCollisionBox(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F, false),
             StateTypes.REPEATER, StateTypes.COMPARATOR),
 
@@ -685,7 +652,7 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.END_ROD, StateTypes.LIGHTNING_ROD),
 
     CAULDRON((player, version, data, x, y, z) -> {
-        if (version.isNewerThan(ClientVersion.V_1_13_2)) { 
+        if (version.isNewerThan(ClientVersion.V_1_13_2)) {
             return new ComplexCollisionBox(15,
                     new SimpleCollisionBox(0.0, 0.0, 0.0, 0.125, 1.0, 0.25, false),
                     new SimpleCollisionBox(0.0, 0.0, 0.75, 0.125, 1.0, 1.0, false),
@@ -720,7 +687,6 @@ public enum CollisionData implements CollisionFactory {
     CACTUS(new SimpleCollisionBox(0.0625, 0, 0.0625,
             1 - 0.0625, 1 - 0.0625, 1 - 0.0625, false), StateTypes.CACTUS),
 
-
     PISTON_BASE(new PistonBaseCollision(), StateTypes.PISTON, StateTypes.STICKY_PISTON),
 
     PISTON_HEAD(new PistonHeadCollision(), StateTypes.PISTON_HEAD),
@@ -733,7 +699,6 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.SEA_PICKLE),
 
     TURTLEEGG((player, version, data, x, y, z) -> {
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             return getCocoa(version, data.getEggs(), BlockFace.WEST);
         }
@@ -746,7 +711,6 @@ public enum CollisionData implements CollisionFactory {
     }, StateTypes.TURTLE_EGG),
 
     CONDUIT((player, version, data, x, y, z) -> {
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2))
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
 
@@ -782,7 +746,7 @@ public enum CollisionData implements CollisionFactory {
                     Stream.of(StateTypes.DEAD_HORN_CORAL, StateTypes.DEAD_TUBE_CORAL, StateTypes.DEAD_BRAIN_CORAL,
                             StateTypes.DEAD_BUBBLE_CORAL, StateTypes.DEAD_FIRE_CORAL)
             )
-            .distinct()  
+            .distinct()
             .toArray(StateType[]::new)
     ),
 
@@ -790,7 +754,7 @@ public enum CollisionData implements CollisionFactory {
             BlockTags.STANDING_SIGNS.getStates().toArray(new StateType[0])),
 
     STONE_PRESSURE_PLATE((player, version, data, x, y, z) -> {
-        if (data.isPowered()) { 
+        if (data.isPowered()) {
             return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 0.5D, 15.0D);
         }
 
@@ -798,7 +762,7 @@ public enum CollisionData implements CollisionFactory {
     }, BlockTags.STONE_PRESSURE_PLATES.getStates().toArray(new StateType[0])),
 
     WOOD_PRESSURE_PLATE((player, version, data, x, y, z) -> {
-        if (data.isPowered()) { 
+        if (data.isPowered()) {
             return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 0.5D, 15.0D);
         }
 
@@ -806,7 +770,7 @@ public enum CollisionData implements CollisionFactory {
     }, BlockTags.WOODEN_PRESSURE_PLATES.getStates().toArray(new StateType[0])),
 
     OTHER_PRESSURE_PLATE((player, version, data, x, y, z) -> {
-        if (data.getPower() > 0) { 
+        if (data.getPower() > 0) {
             return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 0.5D, 15.0D);
         }
 
@@ -838,12 +802,11 @@ public enum CollisionData implements CollisionFactory {
             case SOUTH -> new HexCollisionBox(5.5D, 3.0D, 0.0D, 10.5D, 13.0D, 5.0D);
             case WEST -> new HexCollisionBox(11.0D, 3.0D, 5.5D, 16.0D, 13.0D, 10.5D);
             case EAST -> new HexCollisionBox(0.0D, 3.0D, 5.5D, 5.0D, 13.0D, 10.5D);
-            
+
             default -> new HexCollisionBox(6.0D, 0.0D, 6.0D, 10.0D, 10.0D, 10.0D);
         };
     }, StateTypes.WALL_TORCH, StateTypes.REDSTONE_WALL_TORCH),
 
-    
     CANDLE((player, version, data, x, y, z) -> {
         if (version.isNewerThanOrEquals(ClientVersion.V_1_17)) {
             return switch (data.getCandles()) {
@@ -873,7 +836,7 @@ public enum CollisionData implements CollisionFactory {
     DECORATED_POT((player, version, data, x, y, z) -> {
         if (version.isNewerThan(ClientVersion.V_1_19_3)) {
             return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0);
-        } else { 
+        } else {
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
         }
     }, StateTypes.DECORATED_POT),
@@ -926,9 +889,7 @@ public enum CollisionData implements CollisionFactory {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_16_4))
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
 
-        
         if (player.fallDistance > 2.5) {
-            
             return player.getClientVersion() == ClientVersion.V_1_21_4 ?
                     new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
                     : new SimpleCollisionBox(0.0, 0.0, 0.0, 1.0, 0.9, 1.0, false);
@@ -1029,8 +990,7 @@ public enum CollisionData implements CollisionFactory {
     }, BlockTags.WALL_HANGING_SIGNS.getStates().toArray(new StateType[0])),
 
     DRIED_GHAST((player, version, data, x, y, z) -> {
-        
-        
+
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_21_5)) {
             return CHORUS_PLANT.fetch(player, version, data, x, y, z);
         }
@@ -1039,7 +999,6 @@ public enum CollisionData implements CollisionFactory {
 
     DEFAULT(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true), StateTypes.STONE);
 
-    
     private static final Map<StateType, CollisionData> rawLookupMap = new IdentityHashMap<>();
     public final StateType[] materials;
     public CollisionBox box;
@@ -1048,33 +1007,32 @@ public enum CollisionData implements CollisionFactory {
     CollisionData(CollisionBox box, StateType... states) {
         this.box = box;
         Set<StateType> mList = new HashSet<>(Arrays.asList(states));
-        mList.remove(null); 
+        mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
     CollisionData(CollisionFactory dynamic, StateType... states) {
         this.dynamic = dynamic;
         Set<StateType> mList = new HashSet<>(Arrays.asList(states));
-        mList.remove(null); 
+        mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    private static CollisionBox getAmethystBox(ClientVersion version, com.github.retrooper.packetevents.protocol.world.BlockFace facing, int param_0, int param_1) {
+    private static CollisionBox getAmethystBox(ClientVersion version, com.github.retrooper.packetevents.protocol.world.BlockFace facing, int span, int inset) {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_16_4))
             return NoCollisionBox.INSTANCE;
 
         return switch (facing) {
-            case DOWN -> new HexCollisionBox(param_1, 16 - param_0, param_1, 16 - param_1, 16.0, 16 - param_1);
-            case NORTH -> new HexCollisionBox(param_1, param_1, 16 - param_0, 16 - param_1, 16 - param_1, 16.0);
-            case SOUTH -> new HexCollisionBox(param_1, param_1, 0.0, 16 - param_1, 16 - param_1, param_0);
-            case EAST -> new HexCollisionBox(0.0, param_1, param_1, param_0, 16 - param_1, 16 - param_1);
-            case WEST -> new HexCollisionBox(16 - param_0, param_1, param_1, 16.0, 16 - param_1, 16 - param_1);
-            default -> new HexCollisionBox(param_1, 0.0, param_1, 16 - param_1, param_0, 16 - param_1);
+            case DOWN -> new HexCollisionBox(inset, 16 - span, inset, 16 - inset, 16.0, 16 - inset);
+            case NORTH -> new HexCollisionBox(inset, inset, 16 - span, 16 - inset, 16 - inset, 16.0);
+            case SOUTH -> new HexCollisionBox(inset, inset, 0.0, 16 - inset, 16 - inset, span);
+            case EAST -> new HexCollisionBox(0.0, inset, inset, span, 16 - inset, 16 - inset);
+            case WEST -> new HexCollisionBox(16 - span, inset, inset, 16.0, 16 - inset, 16 - inset);
+            default -> new HexCollisionBox(inset, 0.0, inset, 16 - inset, span, 16 - inset);
         };
     }
 
     private static CollisionBox getPicklesBox(ClientVersion version, int pickles) {
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             return getCocoa(version, pickles, BlockFace.WEST);
         }
@@ -1089,8 +1047,7 @@ public enum CollisionData implements CollisionFactory {
     }
 
     public static CollisionBox getCocoa(ClientVersion version, int age, BlockFace direction) {
-        
-        
+
         if (version.isNewerThanOrEquals(ClientVersion.V_1_9_1) && version.isOlderThan(ClientVersion.V_1_11))
             age = Math.min(age, 1);
 
@@ -1136,7 +1093,6 @@ public enum CollisionData implements CollisionFactory {
     }
 
     private static CollisionBox getEndRod(ClientVersion version, BlockFace face) {
-        
         if (version.isOlderThan(ClientVersion.V_1_9))
             return NoCollisionBox.INSTANCE;
 
@@ -1147,13 +1103,10 @@ public enum CollisionData implements CollisionFactory {
         };
     }
 
-    
-    public static CollisionData getData(StateType state) { 
-        
+    public static CollisionData getData(StateType state) {
         return state.isSolid() || state == StateTypes.LAVA || state == StateTypes.SCAFFOLDING || state == StateTypes.PITCHER_CROP || state == StateTypes.HEAVY_CORE || state == StateTypes.PALE_MOSS_CARPET || BlockTags.WALL_HANGING_SIGNS.contains(state) ? rawLookupMap.getOrDefault(state, DEFAULT) : NO_COLLISION;
     }
 
-    
     public static CollisionData getRawData(StateType state) {
         return rawLookupMap.getOrDefault(state, DEFAULT);
     }

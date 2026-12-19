@@ -9,15 +9,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 与版本无关的轴对齐包围盒。
+ * Version-independent axis-aligned bounding box.
  *
- * <p>Bukkit 的 {@code org.bukkit.util.BoundingBox} 从 1.13 才开始提供，
- * {@code Entity#getBoundingBox()} 同样是 1.13+。为了让插件能在 1.8-1.12
- * 上加载，这里用自带的轻量实现替代，并按照
- * “1.13+ Bukkit API → 1.8-1.12 NMS 反射 → 按坐标估算” 的顺序获取实体碰撞箱。</p>
+ * <p>Bukkit's {@code org.bukkit.util.BoundingBox} exists only since 1.13, and
+ * {@code Entity#getBoundingBox()} is 1.13+ as well. So that the plugin still loads on 1.8-1.12,
+ * this bundled lightweight implementation replaces them and resolves entity hitboxes in the order
+ * "1.13+ Bukkit API → 1.8-1.12 NMS reflection → coordinate estimate".</p>
  */
 public final class AABB {
-
     private final double minX;
     private final double minY;
     private final double minZ;
@@ -88,7 +87,7 @@ public final class AABB {
     }
 
     // ------------------------------------------------------------------
-    // 实体包围盒获取
+    // Entity bounding box lookup
     // ------------------------------------------------------------------
 
     private static final Map<Class<?>, Method> BUKKIT_BOX_CACHE = new ConcurrentHashMap<>();
@@ -96,12 +95,13 @@ public final class AABB {
     private static final Map<Class<?>, Method> NMS_BOX_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Field[]> NMS_FIELD_CACHE = new ConcurrentHashMap<>();
 
-    /** 标记 1.13+ 的 {@code Entity#getBoundingBox()} 是否可用，避免每次命中都抛异常。 */
+    /** Flags whether the 1.13+ {@code Entity#getBoundingBox()} is usable, so each hit does not have to throw first. */
     private static volatile Boolean bukkitBoxAvailable;
 
     /**
-     * 获取实体的碰撞箱。任何反射失败都会静默回退到下一层实现，
-     * 最坏情况下按坐标估算一个玩家体型的盒子，绝不抛异常。
+     * Returns the entity hitbox. Any reflection failure falls back silently to the next
+     * implementation; in the worst case a player-sized box is estimated from the coordinates, and
+     * no exception ever escapes.
      */
     public static AABB of(Entity entity) {
         if (entity == null) {
@@ -155,9 +155,9 @@ public final class AABB {
     }
 
     /**
-     * 1.8-1.12 回退：{@code CraftEntity#getHandle()} 得到 NMS 实体，
-     * 再读 {@code getBoundingBox()} 返回的 {@code AxisAlignedBB}。
-     * 该类的字段在 1.8-1.12 一直是 {@code a}(minX) … {@code f}(maxZ)。
+     * 1.8-1.12 fallback: {@code CraftEntity#getHandle()} yields the NMS entity, then read the
+     * {@code AxisAlignedBB} returned by {@code getBoundingBox()}.
+     * That class keeps its fields as {@code a}(minX) … {@code f}(maxZ) throughout 1.8-1.12.
      */
     private static AABB fromNms(Entity entity) {
         try {
@@ -213,7 +213,7 @@ public final class AABB {
         }
     }
 
-    /** 最坏情况兜底：以实体坐标为中心、按玩家体型估算。 */
+    /** Last-resort fallback: estimate a player-sized box centred on the entity coordinates. */
     private static AABB fromLocation(Entity entity) {
         Location location = entity.getLocation();
         double halfWidth = 0.3D;

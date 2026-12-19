@@ -8,6 +8,7 @@ import cn.aeth520.yuki.functionality.moderation.ModerationManager;
 import cn.aeth520.yuki.util.AntiCheatUtil;
 import cn.aeth520.yuki.util.encrypt.AESUtil;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import org.bukkit.Bukkit;
 
 import java.util.ArrayList;
@@ -26,7 +27,6 @@ import java.util.List;
  * Shutdown: reverse of startup.</p>
  */
 public final class RootService {
-
     private final Yuki plugin;
     private final ServiceRegistry services;
     private final long startTime;
@@ -104,7 +104,8 @@ public final class RootService {
             services.setLagManager(new LagManager());
             services.setTickManager(new TickManager());
             services.setModerationManager(new ModerationManager());
-            // 代理桥需要在配置就绪后注册出站通道；未启用时内部直接返回。
+            // The proxy bridge registers its outbound channel once the configuration is ready;
+            // when it is disabled the call returns immediately.
             ProxyBridge.init();
         }
     };

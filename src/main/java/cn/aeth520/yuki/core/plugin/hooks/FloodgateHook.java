@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.functionality.AbstractHook;
+
 import org.bukkit.Bukkit;
 import org.geysermc.floodgate.api.FloodgateApi;
 
 import java.util.UUID;
 
 public final class FloodgateHook extends AbstractHook {
-
     public FloodgateApi api;
 
     @Override

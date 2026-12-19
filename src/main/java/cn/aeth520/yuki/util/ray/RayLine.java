@@ -3,7 +3,6 @@ package cn.aeth520.yuki.util.ray;
 import java.util.Objects;
 
 public class RayLine {
-
     private final double x;
     private final double z;
 

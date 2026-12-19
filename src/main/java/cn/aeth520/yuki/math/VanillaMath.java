@@ -1,7 +1,6 @@
 package cn.aeth520.yuki.math;
 
 public final class VanillaMath {
-
     private static final float[] SIN = new float[65536];
 
     public VanillaMath() {

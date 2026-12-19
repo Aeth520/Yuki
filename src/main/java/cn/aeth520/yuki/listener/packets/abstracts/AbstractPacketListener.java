@@ -1,10 +1,9 @@
 package cn.aeth520.yuki.listener.packets.abstracts;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -12,6 +11,7 @@ import com.github.retrooper.packetevents.event.UserDisconnectEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.User;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -20,7 +20,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Getter
 public abstract class AbstractPacketListener extends PacketListenerAbstract {
-
     private final PacketListenerPriority priority;
     private final Map<UUID, PlayerData> playerDataMap = new ConcurrentHashMap<>();
 
@@ -64,7 +63,6 @@ public abstract class AbstractPacketListener extends PacketListenerAbstract {
         }
         playerDataMap.remove(uuid);
     }
-
 
     protected PlayerData getData(User user) {
         return playerDataMap.get(user.getUUID()) == null ? PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(user) : playerDataMap.get(user.getUUID());

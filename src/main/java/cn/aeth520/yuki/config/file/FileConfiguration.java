@@ -3,6 +3,7 @@ package cn.aeth520.yuki.config.file;
 import cn.aeth520.yuki.config.Configuration;
 import cn.aeth520.yuki.config.InvalidConfigurationException;
 import cn.aeth520.yuki.config.MemoryConfiguration;
+
 import com.google.common.base.Charsets;
 import com.google.common.base.Preconditions;
 import com.google.common.io.Files;
@@ -12,20 +13,16 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.*;
 
-
 public abstract class FileConfiguration extends MemoryConfiguration {
 
-    
     public FileConfiguration() {
         super();
     }
 
-    
     public FileConfiguration(@Nullable Configuration defaults) {
         super(defaults);
     }
 
-    
     public void save(@NotNull File file) throws IOException {
         Preconditions.checkArgument(file != null, "File cannot be null");
 
@@ -42,18 +39,15 @@ public abstract class FileConfiguration extends MemoryConfiguration {
         }
     }
 
-    
     public void save(@NotNull String file) throws IOException {
         Preconditions.checkArgument(file != null, "File cannot be null");
 
         save(new File(file));
     }
 
-    
     @NotNull
     public abstract String saveToString();
 
-    
     public void load(@NotNull File file) throws FileNotFoundException, IOException, InvalidConfigurationException {
         Preconditions.checkArgument(file != null, "File cannot be null");
 
@@ -62,7 +56,6 @@ public abstract class FileConfiguration extends MemoryConfiguration {
         load(new InputStreamReader(stream, Charsets.UTF_8));
     }
 
-    
     @SneakyThrows
     public void load(@NotNull Reader reader) throws IOException, InvalidConfigurationException {
         BufferedReader input = reader instanceof BufferedReader ? (BufferedReader) reader : new BufferedReader(reader);
@@ -83,14 +76,12 @@ public abstract class FileConfiguration extends MemoryConfiguration {
         loadFromString(builder.toString());
     }
 
-    
     public void load(@NotNull String file) throws FileNotFoundException, IOException, InvalidConfigurationException {
         Preconditions.checkArgument(file != null, "File cannot be null");
 
         load(new File(file));
     }
 
-    
     public abstract void loadFromString(@NotNull String contents) throws InvalidConfigurationException, org.bukkit.configuration.InvalidConfigurationException;
 
     @Override

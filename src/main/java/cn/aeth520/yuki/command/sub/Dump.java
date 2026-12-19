@@ -1,14 +1,14 @@
 package cn.aeth520.yuki.command.sub;
 
-import cn.aeth520.yuki.util.dump.DiagnosticDump;
 import cn.aeth520.yuki.command.AbstractCommand;
+import cn.aeth520.yuki.util.dump.DiagnosticDump;
+
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 
 public final class Dump extends AbstractCommand {
-
     public Dump() {
         super("Export plugin diagnostic dump", "yuki.commands.dump", false);
     }

@@ -2,6 +2,7 @@ package cn.aeth520.yuki.functionality.code;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.ql.util.express.DefaultContext;
 import com.ql.util.express.ExpressRunner;
 import com.ql.util.express.InstructionSet;
@@ -27,9 +28,9 @@ public class ExpressCommandInstance {
         QLExpressRunStrategy.setMaxArrLength(100);
     }
 
-    DefaultContext<String, Object> context;
-    ExpressRunner runner;
-    InstructionSet instructionSet;
+    private DefaultContext<String, Object> context;
+    private ExpressRunner runner;
+    private InstructionSet instructionSet;
 
     public void initContext(
             PlayerData data,
@@ -42,7 +43,6 @@ public class ExpressCommandInstance {
         context = new DefaultContext<>();
         ExpressAPI expressAPI = new ExpressAPI(data, original, vl, check, alertString, verbose);
 
-        
         context.put("vl", vl);
         context.put("checkName", check.getCheckName());
         context.put("alertString", alertString);
@@ -51,7 +51,6 @@ public class ExpressCommandInstance {
         context.put("transaction", data.getTransactionPing());
         context.put("keepalive", data.getKeepAlivePing());
 
-        
         try {
             runner.addFunctionOfServiceMethod("executeCommand", expressAPI, "executeCommand", new Class[]{String.class}, null);
             runner.addFunctionOfServiceMethod("hasPermission", expressAPI, "hasPermission", new Class[]{String.class}, null);
@@ -65,7 +64,7 @@ public class ExpressCommandInstance {
             if (!runner.checkSyntax(value)) {
                 return false;
             }
-            instructionSet = runner.getInstructionSetFromLocalCache(value); 
+            instructionSet = runner.getInstructionSetFromLocalCache(value);
             return true;
         } catch (Exception e) {
             throw new RuntimeException(e);

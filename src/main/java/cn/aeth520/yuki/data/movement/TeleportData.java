@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.AllArgsConstructor;
@@ -10,9 +11,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 public class TeleportData {
-    Vector3d location;
-    Vector3d velocity;
-    RelativeFlag flags;
+    private Vector3d location;
+    private Vector3d velocity;
+    private RelativeFlag flags;
     @Setter
     int transaction;
     @Setter
@@ -27,8 +28,8 @@ public class TeleportData {
 
             if (!isRelativeY()) {
                 vector.setY(0);
-                player.lastWasClimbing = 0; 
-                player.canSwimHop = false; 
+                player.lastWasClimbing = 0;
+                player.canSwimHop = false;
             }
 
             if (!isRelativeZ()) {
@@ -37,7 +38,6 @@ public class TeleportData {
         }
 
         if (velocity != null && isStupidTeleportSystem) {
-            
             if (isRelativeDeltaX()) {
                 vector.setX(vector.getX() + velocity.getX());
             } else {
@@ -48,9 +48,9 @@ public class TeleportData {
                 vector.setY(vector.getY() + velocity.getY());
             } else {
                 vector.setY(velocity.getY());
-                
-                player.lastWasClimbing = 0; 
-                player.canSwimHop = false; 
+
+                player.lastWasClimbing = 0;
+                player.canSwimHop = false;
             }
 
             if (isRelativeDeltaZ()) {

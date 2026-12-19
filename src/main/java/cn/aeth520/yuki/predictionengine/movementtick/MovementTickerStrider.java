@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.entity.PacketEntityStrider;
-import cn.aeth520.yuki.protocol.nms.BlockProperties;
+import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.BlockProperties;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
@@ -16,7 +17,6 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 import java.util.ArrayList;
 
 public final class MovementTickerStrider extends MovementTickerRideable {
-
     private static final WrapperPlayServerUpdateAttributes.PropertyModifier SUFFOCATING_MODIFIER = new WrapperPlayServerUpdateAttributes.PropertyModifier(
             ResourceLocation.minecraft("suffocating"), -0.34F, WrapperPlayServerUpdateAttributes.PropertyModifier.Operation.MULTIPLY_BASE);
 
@@ -57,8 +57,7 @@ public final class MovementTickerStrider extends MovementTickerRideable {
         PacketEntityStrider strider = (PacketEntityStrider) player.compensatedEntities.getSelf().getRiding();
         final boolean newSpeed = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20);
         final float coldSpeed = newSpeed ? 0.35F : 0.23F;
-        
-        
+
         final ValuedAttribute movementSpeedAttr = strider.getAttribute(Attributes.MOVEMENT_SPEED).get();
         float updatedMovementSpeed = (float) movementSpeedAttr.get();
         if (newSpeed) {

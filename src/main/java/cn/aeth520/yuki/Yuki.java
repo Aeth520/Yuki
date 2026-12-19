@@ -1,11 +1,12 @@
 package cn.aeth520.yuki;
 
+import cn.aeth520.yuki.functionality.PacketEventsManager;
 import cn.aeth520.yuki.listener.bukkit.PluginLoadListener;
 import cn.aeth520.yuki.listener.bukkit.ViaVersionCompatListener;
-import cn.aeth520.yuki.functionality.PacketEventsManager;
 import cn.aeth520.yuki.platform.Platform;
 import cn.aeth520.yuki.platform.bukkit.BukkitPlatform;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -15,7 +16,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 @Getter
 @Setter
 public final class Yuki extends JavaPlugin {
-
     @Getter
     private static Yuki instance;
     @Getter
@@ -29,13 +29,14 @@ public final class Yuki extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // 这里不能再用 Validate 硬断言：PacketEvents 可能在 onEnable() 的 init() 阶段
-        // 就把插件禁用（触发本方法），此时内部状态尚未完整建立，抛异常只会掩盖真正的根因。
+        // A hard Validate assertion is not used here: PacketEvents can disable the plugin during
+        // init() inside onEnable() (which calls this method) while internal state is still incomplete,
+        // and a thrown exception would only obscure the real root cause.
         if (packetEventsManager != null) {
             try {
                 HandlerList.unregisterAll(this);
                 packetEventsManager.disable();
-            } catch (final Throwable throwable) {
+            } catch (Throwable throwable) {
                 this.getLogger().warning("Yuki 关闭时出现异常（已忽略）：" + throwable);
             }
         }
@@ -58,18 +59,20 @@ public final class Yuki extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        // PacketEvents 在遇到它不认识的服务端版本（或 ViaVersion/ProtocolLib 版本过低）时，
-        // 会在 init() 内部直接调用 Bukkit 的 disablePlugin()。此时若继续往下走到 Main.start()，
-        // Bukkit 会抛 IllegalPluginAccessException，把真正的根因（版本不兼容）埋在一堆堆栈里。
-        // 这里显式拦下，并给出可操作的提示。
+        // When PacketEvents meets a server version it does not recognize (or a ViaVersion/ProtocolLib
+        // version that is too old), it calls Bukkit's disablePlugin() directly from inside init().
+        // Continuing on to Main.start() then makes Bukkit throw IllegalPluginAccessException, which
+        // buries the real root cause (version incompatibility) under a stack trace.
+        // Trap that case explicitly and emit an actionable message.
         try {
             packetEventsManager.init();
-        } catch (final Throwable throwable) {
-            // 注意：PacketEvents 可能已经在 init() 内部把插件禁用，从而触发过 onDisable
-            // （此时静态 instance 已被清空），所以这里只能用 this.getLogger()，不能走 LogUtils。
+        } catch (Throwable throwable) {
+            // Note: PacketEvents may already have disabled the plugin inside init(), which runs
+            // onDisable and clears the static instance, so this must use this.getLogger() and not LogUtils.
             this.getLogger().severe("PacketEvents 初始化失败，Yuki 将禁用自身：" + throwable);
             throwable.printStackTrace();
-            // 此时插件可能已被 PacketEvents 禁用，不能再走调度器（会抛 IllegalPluginAccessException）。
+            // The plugin may already be disabled by PacketEvents, so the scheduler must not be used
+            // here (it throws IllegalPluginAccessException).
             if (isEnabled()) {
                 Bukkit.getServer().getPluginManager().disablePlugin(this);
             }
@@ -77,7 +80,7 @@ public final class Yuki extends JavaPlugin {
         }
 
         if (!isEnabled()) {
-            // PacketEvents 在 init() 内部直接禁用了本插件，onDisable 已经跑过。
+            // PacketEvents disabled the plugin directly inside init(), so onDisable has already run.
             this.getLogger().severe("PacketEvents 已禁用 Yuki（通常是服务端版本或依赖插件版本不受支持），请检查上方 PacketEvents 的提示。");
             return;
         }
@@ -99,7 +102,7 @@ public final class Yuki extends JavaPlugin {
         platform.disablePlugin();
     }
 
-    public void console(final String info) {
+    public void console(String info) {
         platform.console(info);
     }
 

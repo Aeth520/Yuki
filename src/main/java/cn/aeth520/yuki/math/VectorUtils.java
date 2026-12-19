@@ -2,6 +2,7 @@ package cn.aeth520.yuki.math;
 
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.util.Vector3d;
 
 public final class VectorUtils {
@@ -16,7 +17,6 @@ public final class VectorUtils {
                 MathUtil.clamp(vectorCutTo.getZ(), box.minZ, box.maxZ));
     }
 
-    
     public static Vector3d clampVector(Vector3d toClamp) {
         double x = MathUtil.clamp(toClamp.getX(), -3.0E7D, 3.0E7D);
         double y = MathUtil.clamp(toClamp.getY(), -2.0E7D, 2.0E7D);

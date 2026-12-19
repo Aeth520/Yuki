@@ -4,6 +4,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 import cn.aeth520.yuki.util.inventory.slot.Slot;
+
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 
 public final class BasicInventoryMenu extends AbstractContainerMenu {
@@ -24,24 +25,26 @@ public final class BasicInventoryMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(int slotID) {
-        ItemStack itemstack = ItemStack.EMPTY;
         Slot slot = this.slots.get(slotID);
-        if (slot != null && slot.hasItem()) {
-            ItemStack itemstack1 = slot.getItem();
-            itemstack = itemstack1.copy();
-            if (slotID < this.rows * 9) {
-                if (!this.moveItemStackTo(itemstack1, this.rows * 9, this.slots.size(), true)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (!this.moveItemStackTo(itemstack1, 0, this.rows * 9, false)) {
-                return ItemStack.EMPTY;
-            }
-
-            if (itemstack1.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
-            }
+        if (slot == null || !slot.hasItem()) {
+            return ItemStack.EMPTY;
         }
 
-        return itemstack;
+        ItemStack moved = slot.getItem();
+        ItemStack original = moved.copy();
+        int containerSlots = this.rows * 9;
+
+        boolean success = slotID < containerSlots
+                ? this.moveItemStackTo(moved, containerSlots, this.slots.size(), true)
+                : this.moveItemStackTo(moved, 0, containerSlots, false);
+        if (!success) {
+            return ItemStack.EMPTY;
+        }
+
+        if (moved.isEmpty()) {
+            slot.set(ItemStack.EMPTY);
+        }
+
+        return original;
     }
 }

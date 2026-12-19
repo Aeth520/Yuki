@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.check.util.rotation.entity;
 
 import cn.aeth520.yuki.math.MathUtil;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,13 +23,11 @@ public class Rotation {
         this.timestamp = System.currentTimeMillis();
     }
 
-    
-    public static float getAngleDifference(final float a, final float b) {
+    public static float getAngleDifference(float a, float b) {
         return MathUtil.wrapAngleTo180_float(MathUtil.wrapAngleTo180_float(a) - MathUtil.wrapAngleTo180_float(b));
     }
 
-    
-    public static Rotation limitAngleChange(final Rotation currentRotation, final Rotation targetRotation, final float turnSpeed) {
+    public static Rotation limitAngleChange(Rotation currentRotation, Rotation targetRotation, float turnSpeed) {
         final float yawDifference = getAngleDifference(targetRotation.getYaw(), currentRotation.getYaw());
         final float pitchDifference = getAngleDifference(targetRotation.getPitch(), currentRotation.getPitch());
 
@@ -38,7 +37,6 @@ public class Rotation {
         );
     }
 
-    
     public static float limitAngleChange(float current, float intended,
                                          float maxChange) {
         maxChange = Math.abs(maxChange);
@@ -57,13 +55,13 @@ public class Rotation {
     }
 
     public double getAngleTo(Rotation other) {
-        float yaw1 = MathUtil.wrapAngleTo180_float(yaw);
-        float yaw2 = MathUtil.wrapAngleTo180_float(other.yaw);
-        float diffYaw = MathUtil.wrapAngleTo180_float(yaw1 - yaw2);
+        float thisYaw = MathUtil.wrapAngleTo180_float(yaw);
+        float otherYaw = MathUtil.wrapAngleTo180_float(other.yaw);
+        float diffYaw = MathUtil.wrapAngleTo180_float(thisYaw - otherYaw);
 
-        float pitch1 = MathUtil.wrapAngleTo180_float(pitch);
-        float pitch2 = MathUtil.wrapAngleTo180_float(other.pitch);
-        float diffPitch = MathUtil.wrapAngleTo180_float(pitch1 - pitch2);
+        float thisPitch = MathUtil.wrapAngleTo180_float(pitch);
+        float otherPitch = MathUtil.wrapAngleTo180_float(other.pitch);
+        float diffPitch = MathUtil.wrapAngleTo180_float(thisPitch - otherPitch);
 
         return Math.sqrt(diffYaw * diffYaw + diffPitch * diffPitch);
     }

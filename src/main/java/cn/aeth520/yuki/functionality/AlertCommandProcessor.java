@@ -7,6 +7,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.encrypt.AESUtil;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import github.scarsz.configuralize.DynamicConfig;
 
 import java.util.Arrays;
@@ -16,7 +17,6 @@ import java.util.stream.Collectors;
  * Handles alert message rendering and command execution for punishment groups.
  */
 public final class AlertCommandProcessor {
-
     private final PlayerData player;
     private final ViolationTracker violationTracker;
     private String experimentalSymbol;

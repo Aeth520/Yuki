@@ -1,15 +1,16 @@
 package cn.aeth520.yuki.util.latency;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.listener.packets.dragon.PacketEntityEnderDragon;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.block.ShulkerData;
 import cn.aeth520.yuki.data.movement.TrackerData;
-import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.entity.*;
+import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
+import cn.aeth520.yuki.listener.packets.dragon.PacketEntityEnderDragon;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.WatchableIndexUtil;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -34,7 +35,6 @@ import lombok.Getter;
 import java.util.*;
 
 public final class CompensatedEntities {
-
     public static final UUID SPRINTING_MODIFIER_UUID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
     public static final UUID SNOW_MODIFIER_UUID = UUID.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
 
@@ -106,7 +106,6 @@ public final class CompensatedEntities {
 
     public void updateAttributes(int entityID, List<WrapperPlayServerUpdateAttributes.Property> objects) {
         if (entityID == player.entityID) {
-            
             for (WrapperPlayServerUpdateAttributes.Property snapshotWrapper : objects) {
                 final Attribute attribute = snapshotWrapper.getAttribute();
                 if (attribute != Attributes.MOVEMENT_SPEED) continue;
@@ -121,7 +120,6 @@ public final class CompensatedEntities {
                     }
                 }
 
-                
                 hasSprintingAttributeEnabled = found;
                 break;
             }
@@ -133,16 +131,14 @@ public final class CompensatedEntities {
         for (WrapperPlayServerUpdateAttributes.Property snapshotWrapper : objects) {
             Attribute attribute = snapshotWrapper.getAttribute();
             if (attribute == null)
-                continue; 
+                continue;
 
-            
             if (attribute == Attributes.HORSE_JUMP_STRENGTH) {
                 attribute = Attributes.JUMP_STRENGTH;
             }
 
             final Optional<ValuedAttribute> valuedAttribute = entity.getAttribute(attribute);
             if (valuedAttribute.isEmpty()) {
-                
                 continue;
             }
 
@@ -163,7 +159,6 @@ public final class CompensatedEntities {
     }
 
     public void addEntity(int entityID, UUID uuid, EntityType entityType, Vector3d position, float xRot, int data) {
-        
         if (entityType == EntityTypes.ITEM) return;
 
         PacketEntity packetEntity;
@@ -202,7 +197,7 @@ public final class CompensatedEntities {
         } else if (EntityTypes.PAINTING.equals(entityType)) {
             packetEntity = new PacketEntityPainting(player, uuid, position.x, position.y, position.z, Direction.values()[data]);
         } else if (EntityTypes.GUARDIAN.equals(entityType)) {
-            packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, false); 
+            packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, false);
         } else if (EntityTypes.ELDER_GUARDIAN.equals(entityType)) {
             packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, true);
         } else {
@@ -226,7 +221,6 @@ public final class CompensatedEntities {
         return serverPositionsMap.get(id);
     }
 
-    
     public void updateEntityMetadata(int entityID, List<EntityData<?>> watchableObjects) {
         PacketEntity entity = player.compensatedEntities.getEntity(entityID);
         if (entity == null) return;
@@ -247,11 +241,10 @@ public final class CompensatedEntities {
                 id = 16;
             }
 
-            
             EntityData<?> ageableObject = WatchableIndexUtil.getIndex(watchableObjects, id);
             if (ageableObject != null) {
                 Object value = ageableObject.getValue();
-                
+
                 if (value instanceof Boolean) {
                     entity.isBaby = (boolean) value;
                 } else if (value instanceof Byte) {
@@ -305,7 +298,6 @@ public final class CompensatedEntities {
             EntityData<?> shulkerAttached = WatchableIndexUtil.getIndex(watchableObjects, id);
 
             if (shulkerAttached != null) {
-                
                 shulker.facing = BlockFace.valueOf(shulkerAttached.getValue().toString().toUpperCase());
             }
 
@@ -352,7 +344,7 @@ public final class CompensatedEntities {
                 }
 
                 EntityData<?> pigBoost = WatchableIndexUtil.getIndex(watchableObjects, 18 - offset);
-                if (pigBoost != null) { 
+                if (pigBoost != null) {
                     rideable.boostTimeMax = (int) pigBoost.getValue();
                     rideable.currentBoostTime = 0;
                 }
@@ -398,7 +390,6 @@ public final class CompensatedEntities {
                     horse.isRearing = (info & 0x20) != 0;
                 }
 
-                
                 if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)) {
                     if (entity instanceof PacketEntityCamel camel) {
                         EntityData<?> entityData = WatchableIndexUtil.getIndex(watchableObjects, 18);
@@ -414,9 +405,9 @@ public final class CompensatedEntities {
                     int info = (int) horseByte.getValue();
 
                     horse.isTame = (info & 0x02) != 0;
-                    
+
                     horse.hasSaddle = (info & 0x04) != 0;
-                    
+
                     horse.isRearing = (info & 0x40) != 0;
                 }
             }
@@ -429,8 +420,7 @@ public final class CompensatedEntities {
                 Object gravityObject = gravity.getValue();
 
                 if (gravityObject instanceof Boolean) {
-                    
-                    
+
                     entity.hasGravity = !((Boolean) gravityObject);
                 }
             }
@@ -447,12 +437,12 @@ public final class CompensatedEntities {
             EntityData<?> fireworkWatchableObject = WatchableIndexUtil.getIndex(watchableObjects, 9 - offset);
             if (fireworkWatchableObject == null) return;
 
-            if (fireworkWatchableObject.getValue() instanceof Integer) { 
+            if (fireworkWatchableObject.getValue() instanceof Integer) {
                 int attachedEntityID = (Integer) fireworkWatchableObject.getValue();
                 if (attachedEntityID == player.entityID) {
                     player.compensatedFireworks.addNewFirework(entityID);
                 }
-            } else { 
+            } else {
                 Optional<Integer> attachedEntityID = (Optional<Integer>) fireworkWatchableObject.getValue();
 
                 if (attachedEntityID.isPresent() && attachedEntityID.get().equals(player.entityID)) {
@@ -477,7 +467,7 @@ public final class CompensatedEntities {
             if (hookWatchableObject == null) return;
 
             Integer attachedEntityID = (Integer) hookWatchableObject.getValue();
-            hook.attached = attachedEntityID - 1; 
+            hook.attached = attachedEntityID - 1;
         }
 
         if (entity instanceof PacketEntityArmorStand) {
@@ -498,7 +488,7 @@ public final class CompensatedEntities {
             if (armorStandByte != null) {
                 byte info = (Byte) armorStandByte.getValue();
 
-                entity.isBaby = (info & 0x01) != 0; 
+                entity.isBaby = (info & 0x01) != 0;
                 ((PacketEntityArmorStand) entity).isMarker = (info & 0x10) != 0;
             }
         }
@@ -508,7 +498,7 @@ public final class CompensatedEntities {
             int isElderlyBitMask;
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
                 index = 16;
-                isElderlyBitMask = 0x04; 
+                isElderlyBitMask = 0x04;
             } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_10)) {
                 index = 11;
                 isElderlyBitMask = 0x04;
@@ -519,7 +509,7 @@ public final class CompensatedEntities {
 
             EntityData<?> guardianByte = WatchableIndexUtil.getIndex(watchableObjects, index);
             if (guardianByte != null) {
-                int info = (Integer) guardianByte.getValue(); 
+                int info = (Integer) guardianByte.getValue();
                 ((PacketEntityGuardian) entity).isElder = (info & isElderlyBitMask) != 0;
             }
         }

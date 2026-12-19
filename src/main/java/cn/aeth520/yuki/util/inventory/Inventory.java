@@ -6,6 +6,7 @@ import cn.aeth520.yuki.util.inventory.slot.EquipmentSlot;
 import cn.aeth520.yuki.util.inventory.slot.ResultSlot;
 import cn.aeth520.yuki.util.inventory.slot.Slot;
 import cn.aeth520.yuki.util.lists.CorrectingPlayerInventoryStorage;
+
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
@@ -23,7 +24,7 @@ public final class Inventory extends AbstractContainerMenu {
     private static final int TOTAL_SIZE = 46;
     public int selected = 0;
     @Getter
-    CorrectingPlayerInventoryStorage inventoryStorage;
+    private CorrectingPlayerInventoryStorage inventoryStorage;
 
     public Inventory(PlayerData player, CorrectingPlayerInventoryStorage inventoryStorage) {
         this.inventoryStorage = inventoryStorage;
@@ -31,20 +32,19 @@ public final class Inventory extends AbstractContainerMenu {
         super.setPlayer(player);
         super.setPlayerInventory(this);
 
-        
         addSlot(new ResultSlot(inventoryStorage, 0));
-        
+
         for (int i = 0; i < 4; i++) {
             addSlot(new Slot(inventoryStorage, i));
         }
         for (int i = 0; i < 4; i++) {
             addSlot(new EquipmentSlot(EquipmentType.byArmorID(i), inventoryStorage, i + 4));
         }
-        
+
         for (int i = 0; i < 9 * 4; i++) {
             addSlot(new Slot(inventoryStorage, i + 9));
         }
-        
+
         addSlot(new Slot(inventoryStorage, 45));
     }
 
@@ -101,14 +101,14 @@ public final class Inventory extends AbstractContainerMenu {
         return inventoryStorage.getItem(SLOT_OFFHAND);
     }
 
-    public boolean add(ItemStack p_36055_) {
-        return this.add(-1, p_36055_);
+    public boolean add(ItemStack stack) {
+        return this.add(-1, stack);
     }
 
     public int getFreeSlot() {
-        for (int i = 0; i < inventoryStorage.items.length; ++i) {
-            if (inventoryStorage.getItem(i).isEmpty()) {
-                return i;
+        for (int slot = 0; slot < inventoryStorage.items.length; ++slot) {
+            if (inventoryStorage.getItem(slot).isEmpty()) {
+                return slot;
             }
         }
 
@@ -121,9 +121,9 @@ public final class Inventory extends AbstractContainerMenu {
         } else if (this.hasRemainingSpaceForItem(getOffhandItem(), toAdd)) {
             return 40;
         } else {
-            for (int i = ITEMS_START; i <= ITEMS_END; ++i) {
-                if (this.hasRemainingSpaceForItem(inventoryStorage.getItem(i), toAdd)) {
-                    return i;
+            for (int slot = ITEMS_START; slot <= ITEMS_END; ++slot) {
+                if (this.hasRemainingSpaceForItem(inventoryStorage.getItem(slot), toAdd)) {
+                    return slot;
                 }
             }
 
@@ -136,53 +136,49 @@ public final class Inventory extends AbstractContainerMenu {
     }
 
     private int addResource(ItemStack resource) {
-        int i = this.getSlotWithRemainingSpace(resource);
-        if (i == -1) {
-            i = this.getFreeSlot();
+        int slot = this.getSlotWithRemainingSpace(resource);
+        if (slot == -1) {
+            slot = this.getFreeSlot();
         }
 
-        return i == -1 ? resource.getAmount() : this.addResource(i, resource);
+        return slot == -1 ? resource.getAmount() : this.addResource(slot, resource);
     }
 
     private int addResource(int slot, ItemStack stack) {
-        int i = stack.getAmount();
-        ItemStack itemstack = inventoryStorage.getItem(slot);
+        int remaining = stack.getAmount();
+        ItemStack target = inventoryStorage.getItem(slot);
 
-        if (itemstack.isEmpty()) {
-            itemstack = stack.copy();
-            itemstack.setAmount(0);
-            inventoryStorage.setItem(slot, itemstack);
+        if (target.isEmpty()) {
+            target = stack.copy();
+            target.setAmount(0);
+            inventoryStorage.setItem(slot, target);
         }
 
-        int j = Math.min(i, itemstack.getMaxStackSize() - itemstack.getAmount());
-        if (j > this.getMaxStackSize() - itemstack.getAmount()) {
-            j = this.getMaxStackSize() - itemstack.getAmount();
+        int room = Math.min(remaining, target.getMaxStackSize() - target.getAmount());
+        room = Math.min(room, this.getMaxStackSize() - target.getAmount());
+        if (room == 0) {
+            return remaining;
         }
 
-        if (j == 0) {
-            return i;
-        } else {
-            i = i - j;
-            itemstack.grow(j);
-            return i;
-        }
+        target.grow(room);
+        return remaining - room;
     }
 
-    public boolean add(int p_36041_, ItemStack p_36042_) {
-        if (p_36042_.isEmpty()) {
+    public boolean add(int slotIndex, ItemStack stack) {
+        if (stack.isEmpty()) {
             return false;
         } else {
-            if (p_36042_.isDamaged()) {
-                if (p_36041_ == -1) {
-                    p_36041_ = this.getFreeSlot();
+            if (stack.isDamaged()) {
+                if (slotIndex == -1) {
+                    slotIndex = this.getFreeSlot();
                 }
 
-                if (p_36041_ >= 0) {
-                    inventoryStorage.setItem(p_36041_, p_36042_.copy());
-                    p_36042_.setAmount(0);
+                if (slotIndex >= 0) {
+                    inventoryStorage.setItem(slotIndex, stack.copy());
+                    stack.setAmount(0);
                     return true;
                 } else if (player.gamemode == GameMode.CREATIVE) {
-                    p_36042_.setAmount(0);
+                    stack.setAmount(0);
                     return true;
                 } else {
                     return false;
@@ -190,19 +186,19 @@ public final class Inventory extends AbstractContainerMenu {
             } else {
                 int i;
                 do {
-                    i = p_36042_.getAmount();
-                    if (p_36041_ == -1) {
-                        p_36042_.setAmount(this.addResource(p_36042_));
+                    i = stack.getAmount();
+                    if (slotIndex == -1) {
+                        stack.setAmount(this.addResource(stack));
                     } else {
-                        p_36042_.setAmount(this.addResource(p_36041_, p_36042_));
+                        stack.setAmount(this.addResource(slotIndex, stack));
                     }
-                } while (!p_36042_.isEmpty() && p_36042_.getAmount() < i);
+                } while (!stack.isEmpty() && stack.getAmount() < i);
 
-                if (p_36042_.getAmount() == i && player.gamemode == GameMode.CREATIVE) {
-                    p_36042_.setAmount(0);
+                if (stack.getAmount() == i && player.gamemode == GameMode.CREATIVE) {
+                    stack.setAmount(0);
                     return true;
                 } else {
-                    return p_36042_.getAmount() < i;
+                    return stack.getAmount() < i;
                 }
             }
         }
@@ -263,7 +259,7 @@ public final class Inventory extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean canTakeItemForPickAll(ItemStack p_38908_, Slot p_38909_) {
-        return p_38909_.inventoryStorageSlot != 0; 
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.inventoryStorageSlot != 0;
     }
 }

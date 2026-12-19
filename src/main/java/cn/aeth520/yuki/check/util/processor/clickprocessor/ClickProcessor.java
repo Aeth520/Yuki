@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.check.util.processor.clickprocessor;
 
-
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingList;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -19,7 +19,6 @@ import lombok.Setter;
 @Setter
 @EqualsAndHashCode(callSuper = false)
 public final class ClickProcessor extends Check implements PacketCheck {
-
     public final EvictingList<Long> samples;
     public int cps;
     public int lastCps;
@@ -41,7 +40,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
             int needTick = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) ? 20 : 19;
             if (done++ >= needTick) {
                 if (isExempt(ExemptType.LAGGING, ExemptType.TELEPORT) || player.getPacketStateData().lastPacketWasOnePointSeventeenDuplicate) {
-                    done = 0; 
+                    done = 0;
                     swings = 0;
                 }
                 cps = swings;
@@ -64,7 +63,6 @@ public final class ClickProcessor extends Check implements PacketCheck {
         }
     }
 
-    
     public double calculateDeviation() {
         double mean = samples.stream().mapToLong(l -> l).average().orElse(0.0);
         return Math.sqrt(samples.stream()
@@ -72,7 +70,6 @@ public final class ClickProcessor extends Check implements PacketCheck {
                 .average().orElse(0.0));
     }
 
-    
     public double calculateVariance() {
         double mean = samples.stream().mapToLong(l -> l).average().orElse(0.0);
         return samples.stream()
@@ -80,7 +77,6 @@ public final class ClickProcessor extends Check implements PacketCheck {
                 .average().orElse(0.0);
     }
 
-    
     public double calculateKurtosis() {
         double mean = samples.stream().mapToLong(l -> l).average().orElse(0.0);
         double n = samples.size();
@@ -89,7 +85,6 @@ public final class ClickProcessor extends Check implements PacketCheck {
         return (n * sumFourthMoment) / Math.pow(calculateVariance(), 2);
     }
 
-    
     public double calculateSkewness() {
         double mean = samples.stream().mapToLong(l -> l).average().orElse(0.0);
         double n = samples.size();
@@ -98,19 +93,17 @@ public final class ClickProcessor extends Check implements PacketCheck {
         return (n * sumThirdMoment) / Math.pow(calculateDeviation(), 3);
     }
 
-    
     public boolean checkClickConsistency(double threshold) {
         if (samples.size() < 5) return false;
 
         double mean = samples.stream().mapToLong(l -> l).average().orElse(0.0);
         long withinThreshold = samples.stream()
-                .filter(l -> Math.abs(l - mean) < 5) 
+                .filter(l -> Math.abs(l - mean) < 5)
                 .count();
         double consistency = (double) withinThreshold / samples.size();
         return consistency >= threshold;
     }
 
-    
     public boolean hasRepeatedPattern(int threshold) {
         if (samples.size() < 3) return false;
 
@@ -118,7 +111,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
         int repeatCount = 1;
 
         for (int i = 1; i < samples.size(); i++) {
-            if (Math.abs(samples.get(i) - first) < 3) { 
+            if (Math.abs(samples.get(i) - first) < 3) {
                 if (++repeatCount >= threshold) return true;
             } else {
                 first = samples.get(i);

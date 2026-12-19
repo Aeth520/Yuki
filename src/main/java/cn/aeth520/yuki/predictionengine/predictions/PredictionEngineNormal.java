@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.predictionengine.predictions;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.JumpPower;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -18,13 +19,12 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 public class PredictionEngineNormal extends PredictionEngine {
-
     public static void staticVectorEndOfTick(PlayerData player, Vector3dm vector) {
         double adjustedY = vector.getY();
         final OptionalInt levitation = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
         if (levitation.isPresent()) {
             adjustedY += (0.05 * (levitation.getAsInt() + 1) - vector.getY()) * 0.2;
-            
+
             player.fallDistance = 0;
         } else if (player.hasGravity) {
             adjustedY -= player.gravity;
@@ -45,11 +45,7 @@ public class PredictionEngineNormal extends PredictionEngine {
             Vector3dm jump = vector.vector.clone();
 
             if (!player.isFlying) {
-                
-                
-                
-                
-                
+
                 final OptionalInt jumpBoost = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
                 if (((jumpBoost.isEmpty() || jumpBoost.getAsInt() >= 0) && player.onGround) || !player.lastOnGround)
                     return;
@@ -82,7 +78,6 @@ public class PredictionEngineNormal extends PredictionEngine {
 
         player.isClimbing = Collisions.onClimbable(player, player.x, player.y, player.z);
 
-        
         if (player.lastWasClimbing == 0 && (player.pointThreeEstimator.isNearClimbable() || player.isClimbing) && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)
                 || !Collisions.isEmpty(player, player.boundingBox.copy().expand(
                 player.clientVelocity.getX(), 0, player.clientVelocity.getZ()).expand(0.5, -SimpleCollisionBox.COLLISION_EPSILON, 0.5))) || walkingOnPowderSnow) {
@@ -99,7 +94,6 @@ public class PredictionEngineNormal extends PredictionEngine {
     @Override
     public Vector3dm handleOnClimbable(Vector3dm vector, PlayerData player) {
         if (player.isClimbing) {
-            
             player.fallDistance = 0;
 
             vector.setX(MathUtil.clamp(vector.getX(), -0.15F, 0.15F));

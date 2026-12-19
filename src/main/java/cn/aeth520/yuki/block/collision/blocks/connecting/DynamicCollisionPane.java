@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
 import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -20,11 +21,9 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
 public final class DynamicCollisionPane extends DynamicConnecting implements CollisionFactory {
-
     private final CollisionBox[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
 
     public DynamicCollisionPane() {
-
     }
 
     @Override
@@ -34,7 +33,6 @@ public final class DynamicCollisionPane extends DynamicConnecting implements Col
         boolean south;
         boolean west;
 
-        
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                 && version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
             east = block.getEast() != East.FALSE;
@@ -48,14 +46,13 @@ public final class DynamicCollisionPane extends DynamicConnecting implements Col
             west = connectsTo(player, version, x, y, z, BlockFace.WEST);
         }
 
-        
         if (!north && !south && !east && !west && (version.isOlderThanOrEquals(ClientVersion.V_1_8) || (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) && version.isNewerThanOrEquals(ClientVersion.V_1_13)))) {
             north = south = east = west = true;
         }
 
         if (version.isNewerThanOrEquals(ClientVersion.V_1_9)) {
             return COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy();
-        } else { 
+        } else {
             ComplexCollisionBox boxes = new ComplexCollisionBox(2);
             if ((!west || !east) && (west || east || north || south)) {
                 if (west) {

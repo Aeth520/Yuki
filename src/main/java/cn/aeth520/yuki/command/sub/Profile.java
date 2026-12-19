@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -13,7 +14,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 public final class Profile extends AbstractCommand {
-
     public Profile() {
         super(
                 "Show player profile",
@@ -46,7 +46,6 @@ public final class Profile extends AbstractCommand {
         String formattedMessage = PluginLoader.INSTANCE.getExternalAPI().replaceVariables(playerData, profileMessage, true);
         sender.sendMessage(formattedMessage);
     }
-
 
     @Override
     public List<String> tabCompleter(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {

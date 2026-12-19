@@ -2,13 +2,13 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCooldown;
 
 public final class PacketPlayerCooldown extends AbstractPacketListener {
-
     public PacketPlayerCooldown() {
         super(PacketListenerPriority.HIGH);
     }
@@ -23,7 +23,7 @@ public final class PacketPlayerCooldown extends AbstractPacketListener {
 
             int lastTransactionSent = player.lastTransactionSent.get();
 
-            if (cooldown.getCooldownTicks() == 0) { 
+            if (cooldown.getCooldownTicks() == 0) {
                 player.latencyUtils.addRealTimeTask(lastTransactionSent + 1, () -> player.checkManager.getCompensatedCooldown().removeCooldown(cooldown.getCooldownGroup()));
             } else {
                 player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> player.checkManager.getCompensatedCooldown().addCooldown(cooldown.getCooldownGroup(),

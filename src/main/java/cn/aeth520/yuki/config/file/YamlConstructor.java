@@ -14,14 +14,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class YamlConstructor extends SafeConstructor {
-
     public YamlConstructor(@NotNull LoaderOptions loaderOptions) {
         super(loaderOptions);
         this.yamlConstructors.put(Tag.MAP, new ConstructCustomObject());
     }
 
     @Override
-    public void flattenMapping(@NotNull final MappingNode node) {
+    public void flattenMapping(@NotNull MappingNode node) {
         super.flattenMapping(node);
     }
 
@@ -31,7 +30,6 @@ public class YamlConstructor extends SafeConstructor {
     }
 
     private class ConstructCustomObject extends ConstructYamlMap {
-
         @Nullable
         @Override
         public Object construct(@NotNull Node node) {

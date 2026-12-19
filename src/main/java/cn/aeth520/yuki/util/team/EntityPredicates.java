@@ -4,20 +4,28 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTe
 
 public final class EntityPredicates {
 
-    public static boolean canBePushedBy(EntityTeam entityTeam, EntityTeam playersTeam) {
-        WrapperPlayServerTeams.CollisionRule collisionRule = entityTeam == null ? WrapperPlayServerTeams.CollisionRule.ALWAYS : entityTeam.getCollisionRule();
-        if (collisionRule == WrapperPlayServerTeams.CollisionRule.NEVER) return false;
-        WrapperPlayServerTeams.CollisionRule collisionRule2 = playersTeam == null ? WrapperPlayServerTeams.CollisionRule.ALWAYS : playersTeam.getCollisionRule();
-        if (collisionRule2 == WrapperPlayServerTeams.CollisionRule.NEVER) {
-            return false;
-        } else {
-            final boolean bl = entityTeam != null && entityTeam.equals(playersTeam);
-            if ((collisionRule == WrapperPlayServerTeams.CollisionRule.PUSH_OWN_TEAM || collisionRule2 == WrapperPlayServerTeams.CollisionRule.PUSH_OWN_TEAM) && bl) {
-                return false;
+    private EntityPredicates() {
+    }
 
-            } else {
-                return collisionRule != WrapperPlayServerTeams.CollisionRule.PUSH_OTHER_TEAMS && collisionRule2 != WrapperPlayServerTeams.CollisionRule.PUSH_OTHER_TEAMS || bl;
-            }
-        }
+    public static boolean canBePushedBy(EntityTeam entityTeam, EntityTeam playersTeam) {
+        final WrapperPlayServerTeams.CollisionRule sourceRule = resolveRule(entityTeam);
+        if (sourceRule == WrapperPlayServerTeams.CollisionRule.NEVER) return false;
+
+        final WrapperPlayServerTeams.CollisionRule targetRule = resolveRule(playersTeam);
+        if (targetRule == WrapperPlayServerTeams.CollisionRule.NEVER) return false;
+
+        final boolean sameTeam = entityTeam != null && entityTeam.equals(playersTeam);
+
+        final boolean pushesOwnTeam = sourceRule == WrapperPlayServerTeams.CollisionRule.PUSH_OWN_TEAM
+                || targetRule == WrapperPlayServerTeams.CollisionRule.PUSH_OWN_TEAM;
+        if (pushesOwnTeam && sameTeam) return false;
+
+        final boolean pushesOtherTeams = sourceRule == WrapperPlayServerTeams.CollisionRule.PUSH_OTHER_TEAMS
+                || targetRule == WrapperPlayServerTeams.CollisionRule.PUSH_OTHER_TEAMS;
+        return !pushesOtherTeams || sameTeam;
+    }
+
+    private static WrapperPlayServerTeams.CollisionRule resolveRule(EntityTeam team) {
+        return team == null ? WrapperPlayServerTeams.CollisionRule.ALWAYS : team.getCollisionRule();
     }
 }

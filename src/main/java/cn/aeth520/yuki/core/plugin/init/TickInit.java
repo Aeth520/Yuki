@@ -1,13 +1,14 @@
 package cn.aeth520.yuki.core.plugin.init;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.functionality.PerformanceMonitor;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
+import cn.aeth520.yuki.functionality.PerformanceMonitor;
 import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.PaperUtils;
 import cn.aeth520.yuki.util.lists.HookedListWrapper;
 import cn.aeth520.yuki.util.message.LogUtils;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+
 import com.github.retrooper.packetevents.util.reflection.Reflection;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import org.bukkit.Bukkit;
@@ -19,10 +20,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.logging.Level;
 
-
 @SuppressWarnings(value = {"unchecked", "deprecated"})
 public final class TickInit implements Init, Listener {
-
     public TickInit() {
     }
 
@@ -47,10 +46,9 @@ public final class TickInit implements Init, Listener {
         if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.sender.post", false)) {
             return;
         }
-        
+
         boolean useUnsafe = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("function.sender.unsafe");
 
-        
         if (!hookTickList(useUnsafe) && !PaperUtils.registerTickEndEvent(this, this::tickAllPlayers)) {
             logUnsupportedCoreError();
         }

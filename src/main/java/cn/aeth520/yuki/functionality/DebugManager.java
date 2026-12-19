@@ -4,12 +4,13 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.update.PredictionComplete;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import lombok.Getter;
@@ -20,7 +21,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-@CheckData(utilityClass = true)
+/**
+ * Collects and exposes debug output for the running checks.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Collects and exposes debug output for the running checks"
+)
 public final class DebugManager extends Check implements PostPredictionCheck {
     public static final Map<Integer, StringBuilder> flags = new ConcurrentHashMap<>();
     private static final String TITLE_COLOR = "§6§l";
@@ -42,14 +49,12 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         super(player);
     }
 
-    
     public static StringBuilder getFlag(int identifier) {
         return flags.get(identifier);
     }
 
-    
     @Override
-    public void onPredictionComplete(final PredictionComplete predictionComplete) {
+    public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!predictionComplete.isChecked() || !enable) return;
 
         PacketLocation location = new PacketLocation(
@@ -67,7 +72,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         generateNewDebugInfo(id);
     }
 
-    
     private void cleanContinuedDebug(PacketLocation location) {
         Iterator<Map.Entry<StringBuilder, Integer>> iterator = continuedDebug.entrySet().iterator();
         while (iterator.hasNext()) {
@@ -81,7 +85,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         }
     }
 
-    
     private void collectPlayerData(PacketLocation location) {
         predicted.add(player.predictedVelocity);
         actually.add(player.actualMovement);
@@ -91,7 +94,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         baseTickWater.add(player.baseTickWaterPushing);
     }
 
-    
     private void generateNewDebugInfo(int identifier) {
         StringBuilder sb = buildBaseInfo();
         appendHistoricalData(sb);
@@ -100,7 +102,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         continuedDebug.put(sb, 40);
     }
 
-    
     private StringBuilder buildBaseInfo() {
         StringBuilder sb = new StringBuilder();
         sb.append(TITLE_COLOR).append("---- AntiCheat Debug Info ----\n")
@@ -110,7 +111,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         return sb;
     }
 
-    
     private void appendHistoricalData(StringBuilder sb) {
         sb.append("\n").append(TITLE_COLOR).append("-- Historical Movement --\n");
         for (int i = 0; i < predicted.size(); i++) {
@@ -118,14 +118,12 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         }
     }
 
-    
     private void appendEnvironmentInfo(StringBuilder sb) {
         sb.append("\n").append(TITLE_COLOR).append("-- Environment Info --\n");
         appendBoundingBoxInfo(sb);
         appendFluidState(sb);
     }
 
-    
     private void appendBoundingBoxInfo(StringBuilder sb) {
         sb.append(LABEL_COLOR).append("Bounding Box:\n")
                 .append(VALUE_COLOR).append(String.format(
@@ -136,7 +134,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
                 ));
     }
 
-    
     private void appendFluidState(StringBuilder sb) {
         sb.append(LABEL_COLOR).append("Fluid State: ")
                 .append(VALUE_COLOR).append(player.wasTouchingWater ? "In Water" : "Dry")
@@ -144,7 +141,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
                 .append("\n");
     }
 
-    
     private void appendMovementDiff(StringBuilder sb, VectorData predict, Vector3dm actual, PacketLocation location) {
         Vector3dm offset = actual.clone().subtract(predict.vector);
         sb.append(LABEL_COLOR).append("Tick: ").append(VALUE_COLOR)
@@ -152,43 +148,32 @@ public final class DebugManager extends Check implements PostPredictionCheck {
                         vectorToString(predict.vector), vectorToString(actual), vectorToString(offset), offset.length(), location));
     }
 
-    
     private void appendDebug(StringBuilder sb, PacketLocation location) {
-        
         sb.append(TITLE_COLOR).append("---- Movement Debug ----\n");
 
-        
         appendMovementDiff(sb, player.predictedVelocity, player.actualMovement, location);
 
-        
         Vector3dm offset = player.actualMovement.clone().subtract(player.predictedVelocity.vector);
         sb.append(LABEL_COLOR).append("Offset: ").append(VALUE_COLOR).append(vectorToString(offset))
                 .append(" (Distance: ").append(String.format("%.3f", offset.length())).append(")\n");
 
-        
         sb.append(LABEL_COLOR).append("Location: ").append(VALUE_COLOR).append(location).append("\n");
 
-        
         sb.append(LABEL_COLOR).append("Start Velocity: ").append(VALUE_COLOR).append(vectorToString(player.startTickClientVel)).append("\n");
 
-        
         if (player.baseTickAddition.lengthSquared() > 0) {
             sb.append(LABEL_COLOR).append("Additional Velocity: ").append(VALUE_COLOR).append(vectorToString(player.baseTickAddition)).append("\n");
         }
 
-        
         if (player.baseTickWaterPushing.lengthSquared() > 0) {
             sb.append(LABEL_COLOR).append("Water Push: ").append(VALUE_COLOR).append(vectorToString(player.baseTickWaterPushing)).append("\n");
         }
 
-        
         checkMovementState(sb);
 
-        
         sb.append(TITLE_COLOR).append("-----------------------\n\n");
     }
 
-    
     private void checkMovementState(StringBuilder sb) {
         if (player.predictedVelocity.isZeroPointZeroThree()) {
             sb.append(WARN_COLOR).append("Movement threshold/tick skipping detected!\n");
@@ -216,7 +201,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         }
     }
 
-    
     private void appendKnockbackInfo(StringBuilder sb) {
         if (player.firstBreadKB != null) {
             sb.append(WARN_COLOR).append("First knockback: ").append(vectorToString(player.firstBreadKB.vector)).append("\n");
@@ -226,7 +210,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         }
     }
 
-    
     private void appendExplosionInfo(StringBuilder sb) {
         if (player.firstBreadExplosion != null) {
             sb.append(WARN_COLOR).append("First explosion: ").append(vectorToString(player.firstBreadExplosion.vector)).append("\n");
@@ -236,7 +219,6 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         }
     }
 
-    
     private String vectorToString(Vector3dm vec) {
         return String.format("(%.5f, %.5f, %.5f)", vec.getX(), vec.getY(), vec.getZ());
     }

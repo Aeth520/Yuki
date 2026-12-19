@@ -3,6 +3,7 @@ package cn.aeth520.yuki.functionality;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.util.yaml.YamlUtil;
+
 import github.scarsz.configuralize.DynamicConfig;
 import github.scarsz.configuralize.Language;
 import lombok.Getter;
@@ -17,7 +18,6 @@ import java.util.regex.PatternSyntaxException;
 
 @Getter
 public final class ConfigManager {
-
     private final File settingsFile;
     private final File messagesFile;
     private final File checkConfigFile;
@@ -43,7 +43,7 @@ public final class ConfigManager {
     private boolean hookMythicMobs, hookGeyser, hookGeyserBrand, hookGeyserAPI, hookGeyserUUID,
             hookGeyserBungee, hook7yPay, hookWorldGuard;
 
-    /** 性能模式：实体过多时放宽移动预测的实体偏差补偿。 */
+    /** Performance mode: relaxes the entity-deviation compensation of movement prediction when too many entities are present. */
     private boolean performanceMode;
     private double performanceTolerance = 1.5;
     private int performanceMaxEntities = 80;

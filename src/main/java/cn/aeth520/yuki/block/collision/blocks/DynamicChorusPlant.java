@@ -1,11 +1,12 @@
 package cn.aeth520.yuki.block.collision.blocks;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
 import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -20,18 +21,14 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import java.util.HashSet;
 import java.util.Set;
 
-
-
-
-
 public final class DynamicChorusPlant implements CollisionFactory {
     private static final BlockFace[] directions = new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN};
     private static final CollisionBox[] modernShapes = makeShapes();
 
     private static CollisionBox[] makeShapes() {
-        float f = 0.5F - (float) 0.3125;
-        float f1 = 0.5F + (float) 0.3125;
-        SimpleCollisionBox baseShape = new SimpleCollisionBox(f, f, f, f1, f1, f1, false);
+        float min = 0.5F - 0.3125F;
+        float max = 0.5F + 0.3125F;
+        SimpleCollisionBox baseShape = new SimpleCollisionBox(min, min, min, max, max, max, false);
         SimpleCollisionBox[] avoxelshape = new SimpleCollisionBox[directions.length];
 
         for (int i = 0; i < directions.length; ++i) {
@@ -39,10 +36,10 @@ public final class DynamicChorusPlant implements CollisionFactory {
             avoxelshape[i] = new SimpleCollisionBox(0.5D + Math.min(-(float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModZ() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModZ() * 0.5D), false);
         }
 
-        CollisionBox[] avoxelshape1 = new CollisionBox[64];
+        CollisionBox[] directionalShapes = new CollisionBox[64];
 
         for (int k = 0; k < 64; ++k) {
-            ComplexCollisionBox directionalShape = new ComplexCollisionBox(7, baseShape); 
+            ComplexCollisionBox directionalShape = new ComplexCollisionBox(7, baseShape);
 
             for (int j = 0; j < directions.length; ++j) {
                 if ((k & 1 << j) != 0) {
@@ -50,20 +47,17 @@ public final class DynamicChorusPlant implements CollisionFactory {
                 }
             }
 
-            avoxelshape1[k] = directionalShape;
+            directionalShapes[k] = directionalShape;
         }
 
-        return avoxelshape1;
+        return directionalShapes;
     }
 
     @Override
     public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
             return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
 
-        
-        
         if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             return getLegacyBoundingBox(player, version, x, y, z);
         }
@@ -71,7 +65,6 @@ public final class DynamicChorusPlant implements CollisionFactory {
         Set<BlockFace> directions;
 
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            
             directions = new HashSet<>();
             if (block.getWest() == West.TRUE) directions.add(BlockFace.WEST);
             if (block.getEast() == East.TRUE) directions.add(BlockFace.EAST);
@@ -80,30 +73,28 @@ public final class DynamicChorusPlant implements CollisionFactory {
             if (block.isUp()) directions.add(BlockFace.UP);
             if (block.isDown()) directions.add(BlockFace.DOWN);
         } else {
-            
             directions = getLegacyStates(player, version, x, y, z);
         }
-        
+
         return modernShapes[getAABBIndex(directions)].copy();
     }
 
     public CollisionBox getLegacyBoundingBox(PlayerData player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = getLegacyStates(player, version, x, y, z);
 
-        float f1 = faces.contains(BlockFace.WEST) ? 0.0F : 0.1875F;
-        float f2 = faces.contains(BlockFace.DOWN) ? 0.0F : 0.1875F;
-        float f3 = faces.contains(BlockFace.NORTH) ? 0.0F : 0.1875F;
-        float f4 = faces.contains(BlockFace.EAST) ? 1.0F : 0.8125F;
-        float f5 = faces.contains(BlockFace.UP) ? 1.0F : 0.8125F;
-        float f6 = faces.contains(BlockFace.SOUTH) ? 1.0F : 0.8125F;
+        float minX = faces.contains(BlockFace.WEST) ? 0.0F : 0.1875F;
+        float minY = faces.contains(BlockFace.DOWN) ? 0.0F : 0.1875F;
+        float minZ = faces.contains(BlockFace.NORTH) ? 0.0F : 0.1875F;
+        float maxX = faces.contains(BlockFace.EAST) ? 1.0F : 0.8125F;
+        float maxY = faces.contains(BlockFace.UP) ? 1.0F : 0.8125F;
+        float maxZ = faces.contains(BlockFace.SOUTH) ? 1.0F : 0.8125F;
 
-        return new SimpleCollisionBox(f1, f2, f3, f4, f5, f6);
+        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public Set<BlockFace> getLegacyStates(PlayerData player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = new HashSet<>();
 
-        
         StateType versionFlower = version.isOlderThanOrEquals(ClientVersion.V_1_12_2) ? StateTypes.CHORUS_FLOWER : null;
 
         StateType downBlock = player.compensatedWorld.getBlockType(x, y - 1, z);
@@ -136,11 +127,11 @@ public final class DynamicChorusPlant implements CollisionFactory {
         return faces;
     }
 
-    private int getAABBIndex(Set<BlockFace> p_196486_1_) {
+    private int getAABBIndex(Set<BlockFace> faces) {
         int i = 0;
 
         for (int j = 0; j < directions.length; ++j) {
-            if (p_196486_1_.contains(directions[j])) {
+            if (faces.contains(directions[j])) {
                 i |= 1 << j;
             }
         }

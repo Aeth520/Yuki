@@ -1,14 +1,15 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.check.impl.movement.elytra.ElytraC;
-import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.data.player.KnownInput;
+import cn.aeth520.yuki.check.movement.elytra.ElytraFrequency;
 import cn.aeth520.yuki.data.movement.TrackerData;
+import cn.aeth520.yuki.data.player.KnownInput;
 import cn.aeth520.yuki.entity.PacketEntitySelf;
-import cn.aeth520.yuki.util.enums.Pose;
+import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.util.enums.Pose;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -23,10 +24,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 import java.util.List;
 import java.util.Objects;
 
-
-
 public class PacketPlayerRespawn extends AbstractPacketListener {
-
     private static final byte KEEP_ATTRIBUTES = 1;
     private static final byte KEEP_TRACKED_DATA = 2;
     private static final byte KEEP_ALL = 3;
@@ -36,15 +34,12 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
     }
 
     private boolean hasFlag(WrapperPlayServerRespawn respawn, byte flag) {
-        
         if (flag == KEEP_ATTRIBUTES) {
-            
-            
+
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_15)) {
                 return false;
             }
         } else if (flag == KEEP_TRACKED_DATA) {
-            
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_15)) {
                 return true;
             }
@@ -72,9 +67,9 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
 
             player.sendTransaction();
 
-            // 食物值必须绑定在本次发出的 transaction 上（lastTransactionSent），
-            // 而不是上一个已收到的（lastTransactionReceived），否则高延迟玩家会在
-            // 饥饿值下降时被 SprintA 误判为"饥饿却仍在冲刺"。
+            // The food value must be bound to the transaction just sent (lastTransactionSent), not
+            // to the previously received one (lastTransactionReceived); otherwise a high-latency
+            // player whose hunger drops is misreported by SprintWater as "sprinting while hungry".
             if (health.getFood() == 20) {
                 player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.food = 20);
             } else {
@@ -114,19 +109,14 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
             List<Runnable> tasks = event.getTasksAfterSend();
             tasks.add(player::sendTransaction);
 
-            
-            
-            
             player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport = false;
             player.getSetbackTeleportUtil().lastKnownGoodPosition = null;
 
-            
             if (isWorldChange(player, respawn)) {
                 player.compensatedEntities.serverPositionsMap.clear();
             }
 
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
-                
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_16) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20)) {
                     player.isSneaking = false;
                 }
@@ -136,7 +126,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 player.onGround = false;
                 player.isInBed = false;
                 player.packetStateData.setSlowedByUsingItem(false);
-                player.packetStateData.packetPlayerOnGround = false; 
+                player.packetStateData.packetPlayerOnGround = false;
                 player.packetStateData.lastClaimedPosition = new Vector3d();
                 player.filterMojangStupidityOnMojangStupidity = new Vector3d();
                 player.isAttacking = false;
@@ -144,16 +134,15 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 player.worldChange = true;
 
                 player.respawnTick = 0;
-                final boolean keepTrackedData = this.hasFlag(respawn, KEEP_TRACKED_DATA);
+                boolean keepTrackedData = this.hasFlag(respawn, KEEP_TRACKED_DATA);
 
                 if (!keepTrackedData) {
                     player.powderSnowFrozenTicks = 0;
                     player.compensatedEntities.self.hasGravity = true;
                     player.playerEntityHasGravity = true;
                     player.packetStateData.knownInput = new KnownInput(false, false, false, false, false, false, false);
-                    player.checkManager.getCheck(ElytraC.class).exempt = true;
+                    player.checkManager.getCheck(ElytraFrequency.class).exempt = true;
 
-                    
                     if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19_4)) {
                         player.isSprinting = false;
                     } else {
@@ -161,7 +150,6 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                     }
                 }
 
-                
                 if (isWorldChange(player, respawn)) {
                     player.compensatedEntities.entityMap.clear();
                     player.compensatedWorld.activePistons.clear();
@@ -172,14 +160,13 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 player.dimensionType = respawn.getDimensionType();
                 player.worldName = respawn.getWorldName().orElse(null);
 
-                player.compensatedEntities.serverPlayerVehicle = null; 
+                player.compensatedEntities.serverPlayerVehicle = null;
                 player.compensatedEntities.self = new PacketEntitySelf(player, player.compensatedEntities.self);
                 player.compensatedEntities.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
 
-                if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) { 
+                if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) {
                     player.isSprinting = false;
-                    
-                    
+
                     player.compensatedEntities.hasSprintingAttributeEnabled = false;
                 }
                 player.pose = Pose.STANDING;
@@ -190,7 +177,6 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 }
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && !this.hasFlag(respawn, KEEP_ATTRIBUTES)) {
-                    
                     player.compensatedEntities.self.resetAttributes();
                     player.compensatedEntities.hasSprintingAttributeEnabled = false;
                 }

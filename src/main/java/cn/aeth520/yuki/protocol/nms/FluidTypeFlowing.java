@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.blocks.DoorHandler;
-import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.util.materials.Materials;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -19,49 +20,42 @@ public final class FluidTypeFlowing {
 
         if (fluidLevel == 0) return new Vector3dm();
 
-        double d0 = 0.0D;
-        double d1 = 0.0D;
-        for (BlockFace enumdirection : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
-            int modifiedX = originalX + enumdirection.getModX();
-            int modifiedZ = originalZ + enumdirection.getModZ();
+        double flowX = 0.0D;
+        double flowZ = 0.0D;
+        for (BlockFace direction : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
+            int neighbourX = originalX + direction.getModX();
+            int neighbourZ = originalZ + direction.getModZ();
 
-            if (affectsFlow(player, originalX, originalY, originalZ, modifiedX, originalY, modifiedZ)) {
-                float f = (float) Math.min(player.compensatedWorld.getFluidLevelAt(modifiedX, originalY, modifiedZ), 8 / 9D);
-                float f1 = 0.0F;
-                if (f == 0.0F) {
-                    StateType mat = player.compensatedWorld.getBlockType(modifiedX, originalY, modifiedZ);
+            if (!affectsFlow(player, originalX, originalY, originalZ, neighbourX, originalY, neighbourZ)) continue;
 
-                    
-                    
-                    
-                    if (Materials.isSolidBlockingBlacklist(mat, version)) {
-                        if (affectsFlow(player, originalX, originalY, originalZ, modifiedX, originalY - 1, modifiedZ)) {
-                            f = (float) Math.min(player.compensatedWorld.getFluidLevelAt(modifiedX, originalY - 1, modifiedZ), 8 / 9D);
-                            if (f > 0.0F) {
-                                f1 = fluidLevel - (f - 0.8888889F);
-                            }
-                        }
+            float neighbourLevel = (float) Math.min(player.compensatedWorld.getFluidLevelAt(neighbourX, originalY, neighbourZ), 8 / 9D);
+            float heightDifference = 0.0F;
+
+            if (neighbourLevel == 0.0F) {
+                StateType mat = player.compensatedWorld.getBlockType(neighbourX, originalY, neighbourZ);
+                if (Materials.isSolidBlockingBlacklist(mat, version)
+                        && affectsFlow(player, originalX, originalY, originalZ, neighbourX, originalY - 1, neighbourZ)) {
+                    neighbourLevel = (float) Math.min(player.compensatedWorld.getFluidLevelAt(neighbourX, originalY - 1, neighbourZ), 8 / 9D);
+                    if (neighbourLevel > 0.0F) {
+                        heightDifference = fluidLevel - (neighbourLevel - 0.8888889F);
                     }
-
-                } else if (f > 0.0F) {
-                    f1 = fluidLevel - f;
                 }
+            } else {
+                heightDifference = fluidLevel - neighbourLevel;
+            }
 
-                if (f1 != 0.0F) {
-                    d0 += (float) enumdirection.getModX() * f1;
-                    d1 += (float) enumdirection.getModZ() * f1;
-                }
+            if (heightDifference != 0.0F) {
+                flowX += (float) direction.getModX() * heightDifference;
+                flowZ += (float) direction.getModZ() * heightDifference;
             }
         }
 
-        Vector3dm vec3d = new Vector3dm(d0, 0.0D, d1);
+        Vector3dm vec3d = new Vector3dm(flowX, 0.0D, flowZ);
 
-        
-        
         WrappedBlockState state = player.compensatedWorld.getBlock(originalX, originalY, originalZ);
         if ((state.getType() == StateTypes.WATER || state.getType() == StateTypes.LAVA) && state.getLevel() >= 8) {
-            for (BlockFace enumdirection : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
-                if (isSolidFace(player, originalX, originalY, originalZ, enumdirection) || isSolidFace(player, originalX, originalY + 1, originalZ, enumdirection)) {
+            for (BlockFace direction : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
+                if (isSolidFace(player, originalX, originalY, originalZ, direction) || isSolidFace(player, originalX, originalY + 1, originalZ, direction)) {
                     vec3d = normalizeVectorWithoutNaN(vec3d).add(new Vector3dm(0.0D, -6.0D, 0.0D));
                     break;
                 }
@@ -70,8 +64,8 @@ public final class FluidTypeFlowing {
         return normalizeVectorWithoutNaN(vec3d);
     }
 
-    private static boolean affectsFlow(PlayerData player, int originalX, int originalY, int originalZ, int x2, int y2, int z2) {
-        return isEmpty(player, x2, y2, z2) || isSame(player, originalX, originalY, originalZ, x2, y2, z2);
+    private static boolean affectsFlow(PlayerData player, int originalX, int originalY, int originalZ, int x, int y, int z) {
+        return isEmpty(player, x, y, z) || isSame(player, originalX, originalY, originalZ, x, y, z);
     }
 
     private static boolean isSolidFace(PlayerData player, int originalX, int y, int originalZ, BlockFace direction) {
@@ -84,7 +78,6 @@ public final class FluidTypeFlowing {
         if (isSame(player, x, y, z, originalX, y, originalZ)) return false;
         if (type == StateTypes.ICE) return false;
 
-        
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_12)) {
             if (type == StateTypes.PISTON || type == StateTypes.STICKY_PISTON) {
                 return data.getFacing().getOppositeFace() == direction ||
@@ -95,19 +88,10 @@ public final class FluidTypeFlowing {
         }
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_12)) {
-            
-            
-            
-            
-            
-            
+
             return !Materials.isSolidBlockingBlacklist(type, player.getClientVersion());
         } else if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_12) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_13_2)) {
-            
-            
-            
-            
-            
+
             if (Materials.isStairs(type) || Materials.isLeaves(type)
                     || Materials.isShulker(type) || Materials.isGlassBlock(type)
                     || BlockTags.TRAPDOORS.contains(type))
@@ -123,7 +107,6 @@ public final class FluidTypeFlowing {
             return type == StateTypes.SOUL_SAND || (CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z).isFullBlock());
         } else {
             if (Materials.isLeaves(type)) {
-                
                 return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_15_2);
             } else if (type == StateTypes.SNOW) {
                 return data.getLayers() == 8;
@@ -146,26 +129,23 @@ public final class FluidTypeFlowing {
                 }
             }
 
-            
             return (CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z).isFullBlock());
         }
     }
 
     private static Vector3dm normalizeVectorWithoutNaN(Vector3dm vector) {
-        double var0 = vector.length();
-        return var0 < 1.0E-4 ? new Vector3dm() : vector.multiply(1 / var0);
+        double length = vector.length();
+        return length < 1.0E-4 ? new Vector3dm() : vector.multiply(1 / length);
     }
 
     public static boolean isEmpty(PlayerData player, int x, int y, int z) {
         return player.compensatedWorld.getFluidLevelAt(x, y, z) == 0;
     }
 
-    
-    
-    public static boolean isSame(PlayerData player, int x1, int y1, int z1, int x2, int y2, int z2) {
-        return player.compensatedWorld.getWaterFluidLevelAt(x1, y1, z1) > 0 &&
-                player.compensatedWorld.getWaterFluidLevelAt(x2, y2, z2) > 0 ||
-                player.compensatedWorld.getLavaFluidLevelAt(x1, y1, z1) > 0 &&
-                        player.compensatedWorld.getLavaFluidLevelAt(x2, y2, z2) > 0;
+    public static boolean isSame(PlayerData player, int firstX, int firstY, int firstZ, int secondX, int secondY, int secondZ) {
+        return player.compensatedWorld.getWaterFluidLevelAt(firstX, firstY, firstZ) > 0 &&
+                player.compensatedWorld.getWaterFluidLevelAt(secondX, secondY, secondZ) > 0 ||
+                player.compensatedWorld.getLavaFluidLevelAt(firstX, firstY, firstZ) > 0 &&
+                        player.compensatedWorld.getLavaFluidLevelAt(secondX, secondY, secondZ) > 0;
     }
 }

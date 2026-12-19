@@ -3,7 +3,6 @@ package cn.aeth520.yuki.data.util;
 import java.util.Objects;
 
 public record Pair<A, B>(A first, B second) {
-
     public static <T, K> Pair<T, K> of(T a, K b) {
         return new Pair<>(a, b);
     }

@@ -8,15 +8,21 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
+
 import org.bukkit.entity.Player;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-@CheckData(utilityClass = true)
+/**
+ * Emits rotation diagnostics for debugging.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Emits rotation diagnostics for debugging"
+)
 public class RotationDebugHandler extends Check implements RotationCheck {
-
     private static final String GOLD = "§6";
     private static final String GRAY = "§7";
 
@@ -26,16 +32,16 @@ public class RotationDebugHandler extends Check implements RotationCheck {
     boolean enabledFlags = false;
     boolean lastRotationIsFlag = false;
 
-    EvictingQueue<String> yawHistory = new EvictingQueue<>(3);
-    EvictingQueue<String> pitchHistory = new EvictingQueue<>(3);
-    EvictingQueue<String> divisorHistory = new EvictingQueue<>(3);
+    private EvictingQueue<String> yawHistory = new EvictingQueue<>(3);
+    private EvictingQueue<String> pitchHistory = new EvictingQueue<>(3);
+    private EvictingQueue<String> divisorHistory = new EvictingQueue<>(3);
 
     public RotationDebugHandler(PlayerData player) {
         super(player);
     }
 
     @Override
-    public void process(final RotationUpdate rotationUpdate) {
+    public void process(RotationUpdate rotationUpdate) {
         final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
         final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
         final float accelYaw = Math.abs(rotationUpdate.getProcessor().getYawAccel());
@@ -99,7 +105,6 @@ public class RotationDebugHandler extends Check implements RotationCheck {
         for (Player listener : listeners) {
             boolean isSelf = listener == getPlayer().bukkitPlayer;
 
-
             if (enabledFlags) {
                 listener.sendMessage(header);
                 for (int i = 0; i < yawHistory.size(); i++) {
@@ -127,9 +132,6 @@ public class RotationDebugHandler extends Check implements RotationCheck {
     }
 
     private String pickColor(float value, float yellowThreshold, float redThreshold) {
-
-
-
 
         return GRAY;
     }

@@ -5,7 +5,6 @@ import org.bukkit.entity.Player;
 import java.util.function.Function;
 
 public interface AbstractAPI {
-
     PlayerAPI getUser(Player player);
 
     void setServerName(String name);

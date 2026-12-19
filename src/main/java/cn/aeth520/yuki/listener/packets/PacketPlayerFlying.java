@@ -1,15 +1,16 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.movement.groundspoof.GroundSpoofA;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.util.location.PacketLocation;
+import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -19,7 +20,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 public final class PacketPlayerFlying extends AbstractPacketListener {
-
     public PacketPlayerFlying() {
         super(PacketListenerPriority.LOWEST);
     }
@@ -32,7 +32,6 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
 
         final PlayerData data = getData(event.getUser());
         if (data == null) return;
-
 
         if (data.packetStateData.lastPacketWasTeleport || data.packetStateData.lastPacketWasOnePointSeventeenDuplicate) {
             data.totalMovePacketsSent = 0;
@@ -90,11 +89,11 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
             if (wrapper.hasPositionChanged()) {
                 updateMovementData(data, newLoc);
                 if ((data.isClimbing || data.isWasTouchingWater()) && data.getDeltaY() > 0.005 && data.isOnGround()) {
-                    final GroundSpoofA check = data.getCheckManager().getCheck(GroundSpoofA.class);
+                    final GroundNoFall check = data.getCheckManager().getCheck(GroundNoFall.class);
                     if (check != null) {
                         check.flipPlayerGroundStatus = true;
-                        if (!data.isClientClaimsLastOnGround()) { 
-                            check.flagAndAlert("ground= " + wrapper.isOnGround() + " | " + data.isOnGround());
+                        if (!data.isClientClaimsLastOnGround()) {
+                            check.reportViolation("ground= " + wrapper.isOnGround() + " | " + data.isOnGround());
                         }
                     }
                 }
@@ -130,7 +129,6 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
                 && !data.isBypass()
                 && !data.isRiptidePose()
                 && !data.getSetbackTeleportUtil().insideUnloadedChunk()) {
-
             double diff = MathUtil.calculateDistance(from, to);
             final double threshold = PluginLoader.INSTANCE.getConfigManager()
                     .getConfig().getDoubleElse("mitigates.invalid-pos.teleport.need", 12);

@@ -1,11 +1,12 @@
 package cn.aeth520.yuki.block.collision.blocks;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
 import cn.aeth520.yuki.block.collision.datatypes.HexCollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.NoCollisionBox;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -14,7 +15,6 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.Half;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Hinge;
 
 public final class DoorHandler implements CollisionFactory {
-
     private static final CollisionBox SOUTH_AABB = new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 3.0D);
     private static final CollisionBox NORTH_AABB = new HexCollisionBox(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
     private static final CollisionBox WEST_AABB = new HexCollisionBox(13.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
@@ -37,11 +37,6 @@ public final class DoorHandler implements CollisionFactory {
         boolean isClosed;
         boolean isRightHinge;
 
-        
-        
-        
-        
-        
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)
                 || version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             if (door.getHalf() == Half.LOWER) {
@@ -50,12 +45,9 @@ public final class DoorHandler implements CollisionFactory {
                 facingDirection = door.getFacing();
                 isClosed = !door.isOpen();
 
-                
-                
                 if (above.getType() == door.getType()) {
                     isRightHinge = above.getHinge() == Hinge.RIGHT;
                 } else {
-                    
                     isRightHinge = false;
                 }
             } else {

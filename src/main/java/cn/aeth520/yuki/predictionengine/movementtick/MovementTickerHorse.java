@@ -1,14 +1,14 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntityHorse;
-import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.Collisions;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public class MovementTickerHorse extends MovementTickerLivingVehicle {
-
     public MovementTickerHorse(PlayerData player) {
         super(player);
 
@@ -17,7 +17,7 @@ public class MovementTickerHorse extends MovementTickerLivingVehicle {
         if (!horsePacket.hasSaddle) return;
 
         player.speed = horsePacket.getAttributeValue(Attributes.MOVEMENT_SPEED) + getExtraSpeed();
-        
+
         float horizInput = player.vehicleData.vehicleHorizontal * 0.5F;
         float forwardsInput = player.vehicleData.vehicleForward;
 

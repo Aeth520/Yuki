@@ -1,6 +1,5 @@
 package cn.aeth520.yuki.entity.tag;
 
-
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTags;
 
@@ -10,7 +9,6 @@ import java.util.Set;
 import java.util.function.Function;
 
 public final class SyncedTag<T> {
-
     private final ResourceLocation location;
     private final Set<T> values;
     private final Function<Integer, T> remapper;

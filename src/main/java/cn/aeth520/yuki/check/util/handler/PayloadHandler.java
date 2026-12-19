@@ -1,14 +1,14 @@
 package cn.aeth520.yuki.check.util.handler;
 
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
-import cn.aeth520.yuki.check.impl.player.exploit.ExploitA;
+import cn.aeth520.yuki.check.player.exploit.ExploitLog4j;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -21,9 +21,14 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-@CheckData(utilityClass = true)
+/**
+ * Validates custom payload packets against the declared channel.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Validates custom payload packets against the declared channel"
+)
 public final class PayloadHandler extends Check implements PacketCheck {
-
     public static final String clientChannel = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) ? "minecraft:brand" : "MC|Brand";
     @Getter
     private String brand = "Vanilla";
@@ -36,7 +41,7 @@ public final class PayloadHandler extends Check implements PacketCheck {
     }
 
     @Override
-    public void onPacketReceive(final PacketReceiveEvent event) {
+    public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.PLUGIN_MESSAGE) {
             WrapperPlayClientPluginMessage packet = new WrapperPlayClientPluginMessage(event);
             String channelName = packet.getChannelName();
@@ -55,11 +60,6 @@ public final class PayloadHandler extends Check implements PacketCheck {
             return;
         }
 
-        
-        
-        
-        
-        
         final boolean enable = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.kick-invalid-forge-player", false);
         final boolean hasReachHacks = brand.contains("forge")
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2)
@@ -92,7 +92,7 @@ public final class PayloadHandler extends Check implements PacketCheck {
         brand = new String(minusLength).replace(" (Velocity)", "")
                 .replace("§", "")
                 .replace("&", "");
-        if (player.checkManager.getCheck(ExploitA.class).checkString(brand)) {
+        if (player.checkManager.getCheck(ExploitLog4j.class).checkString(brand)) {
             brand = "Log4j2 Exploit";
         }
 

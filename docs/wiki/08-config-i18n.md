@@ -109,7 +109,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 `checks/<lang>.yml` 以**检查类名**为一级键：
 
 ```yaml
-NoSlowA:
+NoSlowBlocking:
   threshold: 0.018
   setback-vl: 15
   decay: 0.15

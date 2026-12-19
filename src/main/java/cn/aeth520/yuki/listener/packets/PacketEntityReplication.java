@@ -1,18 +1,19 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.movement.TrackerData;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityHook;
 import cn.aeth520.yuki.entity.PacketEntityTrackYaw;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -33,33 +34,19 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@CheckData(utilityClass = true)
+/**
+ * Replicates entity state needed by the packet checks.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Replicates entity state needed by the packet checks"
+)
 public class PacketEntityReplication extends Check implements PacketCheck {
-
     private final AtomicBoolean hasSentPreWavePacket = new AtomicBoolean(true);
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     private final List<Integer> despawnedEntitiesThisTransaction = new ArrayList<>();
 
-    
     private int maxFireworkBoostPing;
-
 
     public PacketEntityReplication(PlayerData player) {
         super(player);
@@ -67,7 +54,6 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        
         if (!isTickPacket(event.getPacketType())) return;
         player.compensatedEntities.entitiesRemovedThisTick.clear();
         boolean isTickingReliably = player.isTickingReliablyFor(3);
@@ -75,8 +61,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         PacketEntity playerVehicle = player.compensatedEntities.self.getRiding();
         for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
             if (entity == playerVehicle && !player.vehicleData.lastDummy) {
-                
-                
+
                 entity.setPositionRaw(player, entity.getPossibleLocationBoxes());
             } else {
                 entity.onMovement(isTickingReliably);
@@ -86,7 +71,6 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
-        
         if ((event.getPacketType() == PacketType.Play.Server.PING || event.getPacketType() == PacketType.Play.Server.WINDOW_CONFIRMATION) && player.packetStateData.lastServerTransWasValid) {
             despawnedEntitiesThisTransaction.clear();
         } else if (event.getPacketType() == PacketType.Play.Server.SPAWN_LIVING_ENTITY) {
@@ -112,14 +96,12 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             Vector3d pos = move.getPosition();
             handleMoveEntity(event, move.getEntityId(), pos.getX(), pos.getY(), pos.getZ(), move.getYaw(), move.getPitch(), false, true);
         } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_POSITION_SYNC) {
-            
             WrapperPlayServerEntityPositionSync move = new WrapperPlayServerEntityPositionSync(event);
             final EntityPositionData values = move.getValues();
             final Vector3d pos = values.getPosition();
-            
-            
+
             handleMoveEntity(event, move.getId(), pos.getX(), pos.getY(), pos.getZ(), values.getYaw(), values.getPitch(), false, true);
-        } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_ROTATION) { 
+        } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_ROTATION) {
             WrapperPlayServerEntityRotation move = new WrapperPlayServerEntityRotation(event);
             handleMoveEntity(event, move.getEntityId(), 0, 0, 0, move.getYaw() * 0.7111111F, move.getPitch() * 0.7111111F, true, false);
         } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
@@ -130,13 +112,12 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.compensatedEntities.updateEntityEquipment(equipment.getEntityId(), equipment.getEquipment()));
         }
 
-        
         else if (event.getPacketType() == PacketType.Play.Server.PLAYER_INFO_UPDATE) {
             WrapperPlayServerPlayerInfoUpdate info = new WrapperPlayServerPlayerInfoUpdate(event);
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 for (WrapperPlayServerPlayerInfoUpdate.PlayerInfo entry : info.getEntries()) {
-                    final UserProfile gameProfile = entry.getGameProfile();
-                    final UUID uuid = gameProfile.getUUID();
+                    UserProfile gameProfile = entry.getGameProfile();
+                    UUID uuid = gameProfile.getUUID();
                     player.compensatedEntities.profiles.put(uuid, gameProfile);
                 }
             });
@@ -148,8 +129,8 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 if (info.getAction() == WrapperPlayServerPlayerInfo.Action.ADD_PLAYER) {
                     for (WrapperPlayServerPlayerInfo.PlayerData entry : info.getPlayerDataList()) {
-                        final UserProfile gameProfile = entry.getUserProfile();
-                        final UUID uuid = gameProfile.getUUID();
+                        UserProfile gameProfile = entry.getUserProfile();
+                        UUID uuid = gameProfile.getUUID();
                         player.compensatedEntities.profiles.put(uuid, gameProfile);
                     }
                 } else if (info.getAction() == WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER) {
@@ -161,18 +142,11 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
             PotionType type = effect.getPotionType();
 
-            
-            
-            
-            
-            
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9) && HookInit.getViaPluginHook().isEnabled() && type.getId(player.getClientVersion()) > 23) {
                 event.setCancelled(true);
                 return;
             }
 
-            
-            
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_13) && HookInit.getViaPluginHook().isEnabled() && type.getId(player.getClientVersion()) == 30) {
                 event.setCancelled(true);
                 return;
@@ -202,15 +176,13 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
             int entityID = attributes.getEntityId();
 
-            
             if (isDirectlyAffectingPlayer(player, entityID)) player.sendTransaction();
 
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
                     () -> player.compensatedEntities.updateAttributes(entityID, attributes.getProperties()));
         } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_STATUS) {
             WrapperPlayServerEntityStatus status = new WrapperPlayServerEntityStatus(event);
-            
-            
+
             if (status.getStatus() == 3) {
                 PacketEntity entity = player.compensatedEntities.getEntity(status.getEntityId());
 
@@ -231,7 +203,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
                 if (hookEntity.attached == player.entityID) {
                     player.sendTransaction();
-                    
+
                     player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.uncertaintyHandler.fishingRodPulls.add(hookEntity.owner));
                 }
             }
@@ -264,7 +236,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         } else if (event.getPacketType() == PacketType.Play.Server.WINDOW_ITEMS) {
             WrapperPlayServerWindowItems items = new WrapperPlayServerWindowItems(event);
 
-            if (items.getWindowId() == 0) { 
+            if (items.getWindowId() == 0) {
                 Runnable task = () -> {
                     if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
                         player.packetStateData.setSlowedByUsingItem(false);
@@ -299,7 +271,6 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             }
         }
 
-        
         else if (event.getPacketType() == PacketType.Play.Server.OPEN_WINDOW) {
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.packetStateData.setSlowedByUsingItem(false));
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.packetStateData.setSlowedByUsingItem(false));
@@ -316,29 +287,24 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         } else if (event.getPacketType() == PacketType.Play.Server.ATTACH_ENTITY) {
             WrapperPlayServerAttachEntity attach = new WrapperPlayServerAttachEntity(event);
 
-            
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9))
                 return;
 
-            
             if (!attach.isLeash()) {
-                
                 int vehicleID = attach.getHoldingId();
                 int attachID = attach.getAttachedId();
                 TrackerData trackerData = player.compensatedEntities.getTrackedEntity(attachID);
 
                 if (trackerData != null) {
-                    
-                    
-                    if (vehicleID == -1) { 
+
+                    if (vehicleID == -1) {
                         vehicleID = trackerData.getLegacyPointEightMountedUpon();
-                        handleMountVehicle(event, vehicleID, new int[]{}); 
-                    } else { 
+                        handleMountVehicle(event, vehicleID, new int[]{});
+                    } else {
                         trackerData.setLegacyPointEightMountedUpon(vehicleID);
                         handleMountVehicle(event, vehicleID, new int[]{attachID});
                     }
                 } else {
-                    
                     LogUtils.consolePrefixed("&cServer sent invalid attach entity packet: " + vehicleID + " -> " + attachID);
                 }
             }
@@ -350,7 +316,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             for (int entityID : destroyEntityIds) {
                 despawnedEntitiesThisTransaction.add(entityID);
                 player.compensatedEntities.serverPositionsMap.remove(entityID);
-                
+
                 if (player.compensatedEntities.serverPlayerVehicle != null && player.compensatedEntities.serverPlayerVehicle == entityID) {
                     player.compensatedEntities.serverPlayerVehicle = null;
                 }
@@ -365,13 +331,10 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                 }
             });
 
-            
-            
             if (maxFireworkBoostPing > 0) {
                 player.runNettyTaskInMs(() -> {
                     if (player.lastTransactionReceived.get() >= destroyTransaction) return;
                     for (int entityID : destroyEntityIds) {
-                        
                         if (player.compensatedFireworks.hasFirework(entityID)) {
                             player.getSetbackTeleportUtil().executeViolationSetback();
                             break;
@@ -398,22 +361,19 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         if (!inThisVehicle && wasInVehicle) {
             player.handleDismountVehicle(event);
         }
-        
+
         if (wasInVehicle || inThisVehicle) {
             player.sendTransaction();
         }
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             PacketEntity vehicle = player.compensatedEntities.getEntity(vehicleID);
 
-            
             if (vehicle == null) return;
 
-            
             for (PacketEntity passenger : new ArrayList<>(vehicle.passengers)) {
                 passenger.eject();
             }
 
-            
             for (int entityID : passengers) {
                 PacketEntity passenger = player.compensatedEntities.getEntity(entityID);
                 if (passenger == null) continue;
@@ -429,25 +389,15 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         if (didNotSendPreWave) player.sendTransaction();
 
         if (data != null) {
-            
             if (isRelative) {
-                
-                
-                
-                
-                
+
                 boolean vanillaVehicleFlight = player.compensatedEntities.serverPlayerVehicle != null
                         && player.compensatedEntities.serverPlayerVehicle == entityId
                         && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
-                        
-                        
+
                         && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21_2)
                         && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9);
 
-                
-                
-                
-                
                 if (vanillaVehicleFlight ||
                         ((Math.abs(deltaX) >= 3.9375 || Math.abs(deltaY) >= 3.9375 || Math.abs(deltaZ) >= 3.9375) && player.getClientVersion().isOlderThan(ClientVersion.V_1_9) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9))) {
                     player.user.writePacket(new WrapperPlayServerEntityTeleport(entityId, new Vector3d(data.getX() + deltaX, data.getY() + deltaY, data.getZ() + deltaZ), yaw == null ? data.getYaw() : yaw, pitch == null ? data.getPitch() : pitch, false));
@@ -468,7 +418,6 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                 data.setPitch(pitch);
             }
 
-            
             if (data.getLastTransactionHung() == player.lastTransactionSent.get()) {
                 player.sendTransaction();
             }
@@ -510,14 +459,12 @@ public class PacketEntityReplication extends Check implements PacketCheck {
     }
 
     private boolean isDirectlyAffectingPlayer(PlayerData player, int entityID) {
-        
         return (player.compensatedEntities.serverPlayerVehicle == null && entityID == player.entityID) ||
                 (player.compensatedEntities.serverPlayerVehicle != null && entityID == player.compensatedEntities.serverPlayerVehicle);
     }
 
     public void onEndOfTickEvent() {
-        
-        player.sendTransaction(true); 
+        player.sendTransaction(true);
     }
 
     public void tickStartTick() {

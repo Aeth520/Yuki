@@ -1,7 +1,8 @@
 package cn.aeth520.yuki.entity;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
@@ -9,7 +10,6 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import java.util.UUID;
 
 public class PacketEntityHappyGhast extends PacketEntityTrackYaw {
-
     public PacketEntityHappyGhast(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z, xRot);
         this.trackEntityEquipment = true;

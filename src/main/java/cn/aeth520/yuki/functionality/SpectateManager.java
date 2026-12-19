@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.functionality;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
+
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
 import lombok.ToString;
 import org.bukkit.Bukkit;
@@ -16,7 +17,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SpectateManager implements Init {
-
     public final Map<UUID, PreviousState> spectatingPlayers = new ConcurrentHashMap<>();
     private final Set<UUID> hiddenPlayers = ConcurrentHashMap.newKeySet();
     private final Set<String> allowedWorlds = new HashSet<>();
@@ -28,13 +28,11 @@ public final class SpectateManager implements Init {
         checkWorld = !allowedWorlds.isEmpty();
     }
 
-    
     public boolean shouldHidePlayer(PlayerData receiver, WrapperPlayServerPlayerInfo.PlayerData playerData) {
         UUID uuid = playerData.getUser() != null ? playerData.getUser().getUUID() : null;
         return uuid != null && shouldHidePlayer(receiver, uuid);
     }
 
-    
     public boolean shouldHidePlayer(PlayerData receiver, UUID uuid) {
         if (uuid.equals(receiver.uuid)) return false;
 
@@ -47,28 +45,19 @@ public final class SpectateManager implements Init {
         return isSpectatorOrHidden && !receiverIsSpectator && !notInAllowedWorld;
     }
 
-    
-
     public boolean enable(Player player) {
         return spectatingPlayers.putIfAbsent(player.getUniqueId(),
                 new PreviousState(player.getGameMode(), player.getLocation())) == null;
     }
 
-    
-
     public void onLogin(Player player) {
         hiddenPlayers.add(player.getUniqueId());
     }
-
-    
 
     public void onQuit(UUID uuid) {
         hiddenPlayers.remove(uuid);
         disable(uuid, true);
     }
-
-
-    
 
     public void disable(UUID uuid, boolean teleportBack) {
         PreviousState previousState = spectatingPlayers.remove(uuid);

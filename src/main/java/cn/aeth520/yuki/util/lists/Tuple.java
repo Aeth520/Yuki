@@ -7,9 +7,9 @@ public class Tuple<X, Y> {
     private final X x;
     private final Y y;
 
-    public Tuple(X var1, Y var2) {
-        this.x = var1;
-        this.y = var2;
+    public Tuple(X first, Y second) {
+        this.x = first;
+        this.y = second;
     }
 
 }

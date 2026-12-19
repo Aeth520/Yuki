@@ -1,16 +1,15 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineLava;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineLava;
 
 import java.util.List;
 import java.util.Set;
 
 public final class PredictionEngineRideableLava extends PredictionEngineLava {
-
-    Vector3dm movementVector;
+    private Vector3dm movementVector;
 
     public PredictionEngineRideableLava(Vector3dm movementVector) {
         this.movementVector = movementVector;

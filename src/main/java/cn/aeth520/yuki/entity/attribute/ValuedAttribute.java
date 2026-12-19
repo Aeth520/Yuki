@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.entity.attribute;
 
+import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.latency.CompensatedEntities;
-import cn.aeth520.yuki.math.MathUtil;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes;
@@ -13,19 +14,15 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public final class ValuedAttribute {
-
     private static final Function<Double, Double> DEFAULT_GET_REWRITE = Function.identity();
 
     private final Attribute attribute;
-    
-    
+
     private final double min, max;
     private final double defaultValue;
     private WrapperPlayServerUpdateAttributes.Property lastProperty;
     private double value;
 
-    
-    
     private BiFunction<Double, Double, Double> setRewriter;
     private Function<Double, Double> getRewriter;
 
@@ -52,7 +49,6 @@ public final class ValuedAttribute {
         return this;
     }
 
-    
     public ValuedAttribute requiredVersion(PlayerData player, ClientVersion requiredVersion) {
         withSetRewriter((oldValue, newValue) -> {
             if (player.getClientVersion().isOlderThan(requiredVersion)) {
@@ -75,7 +71,7 @@ public final class ValuedAttribute {
     public void reset() {
         this.value = defaultValue;
         this.lastProperty =
-                null; 
+                null;
     }
 
     public double get() {

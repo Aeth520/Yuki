@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.block.collision.datatypes;
 
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import lombok.Getter;
@@ -11,7 +12,6 @@ import java.util.List;
 @Getter
 @Setter
 public final class DynamicCollisionBox implements CollisionBox {
-
     private final PlayerData player;
     private final CollisionFactory box;
     private ClientVersion version;
@@ -24,9 +24,6 @@ public final class DynamicCollisionBox implements CollisionBox {
         this.box = box;
         this.block = block;
     }
-
-    
-    
 
     public CollisionBox union(SimpleCollisionBox other) {
         CollisionBox dynamicBox = box.fetch(player, version, block, x, y, z).offset(x, y, z);

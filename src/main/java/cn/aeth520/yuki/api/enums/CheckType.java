@@ -6,7 +6,6 @@ package cn.aeth520.yuki.api.enums;
  * are kept out of the API package to avoid leaking platform dependencies.
  */
 public enum CheckType {
-
     ELYTRA,
     GROUNDSPOOF,
     NOSLOW,

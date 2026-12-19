@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.command.sub;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.data.player.FreezeData;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -13,7 +14,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 public final class Freeze extends AbstractCommand {
-
     public Freeze() {
         super("freeze", "yuki.commands.freeze", false);
     }

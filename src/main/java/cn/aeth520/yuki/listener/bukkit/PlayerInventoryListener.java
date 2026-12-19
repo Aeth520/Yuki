@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import org.bukkit.Bukkit;
-
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.check.impl.player.autototem.AutoTotemA;
+import cn.aeth520.yuki.check.player.interaction.TotemSwapLimit;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -20,7 +20,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerInventoryListener extends AbstractListener {
-
     private final Map<UUID, PlayerTotemState> playerStates = new ConcurrentHashMap<>();
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -29,7 +28,7 @@ public class PlayerInventoryListener extends AbstractListener {
         PlayerTotemState state = getOrCreateState(player);
         EntityEquipment equipment = player.getEquipment();
 
-        // 事件在图腾被消耗前触发, 此时快照双手物品作为"复活前状态"
+        // The event fires before the totem is consumed, so snapshot both hands as the pre-resurrect state.
         state.preResurrectOffhand = equipment.getItemInOffHand().clone();
         state.preResurrectMainhand = equipment.getItemInMainHand().clone();
 
@@ -50,7 +49,6 @@ public class PlayerInventoryListener extends AbstractListener {
                 && state.preResurrectOffhand.getType() == Material.TOTEM_OF_UNDYING
                 && currentOffhand.getType() == Material.TOTEM_OF_UNDYING
                 && state.preResurrectOffhand.isSimilar(currentOffhand)) {
-
             triggerDetection(player);
         }
 
@@ -58,7 +56,6 @@ public class PlayerInventoryListener extends AbstractListener {
                 && state.preResurrectMainhand.getType() == Material.TOTEM_OF_UNDYING
                 && currentMainhand.getType() == Material.TOTEM_OF_UNDYING
                 && state.preResurrectMainhand.isSimilar(currentMainhand)) {
-
             triggerDetection(player);
         }
     }
@@ -68,11 +65,10 @@ public class PlayerInventoryListener extends AbstractListener {
             PlayerData data = getData(player);
             if (data == null) return;
 
-            AutoTotemA check = data.getCheckManager().getCheck(AutoTotemA.class);
+            TotemSwapLimit check = data.getCheckManager().getCheck(TotemSwapLimit.class);
             if (check == null) return;
 
-
-            check.flagAndAlert("5L");
+            check.reportViolation("5L");
         });
 
     }

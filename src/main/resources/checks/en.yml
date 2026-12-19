@@ -31,8 +31,8 @@ MovementValidation:
   # Default: 0.85
   decay: 0.85
 
-# NoSlowA check: Used to detect player no-slow behavior.
-NoSlowA:
+# NoSlowBlocking check: Used to detect player no-slow behavior.
+NoSlowBlocking:
   # threshold: Detection threshold, below which detection may be triggered.
   # Default: 0.018
   threshold: 0.018
@@ -43,8 +43,8 @@ NoSlowA:
   # Default: 0.15
   decay: 0.15
 
-# GroundSpoofA check: Detects player ground spoofing behavior.
-GroundSpoofA:
+# GroundNoFall check: Detects player ground spoofing behavior.
+GroundNoFall:
   # setback-vl: Offset value.
   # Default: 5
   setback-vl: 5
@@ -52,8 +52,8 @@ GroundSpoofA:
   # Default: true
   ignore-ghost: true
 
-# GroundSpoofB check: Another set of ground spoofing detection parameters.
-GroundSpoofB:
+# GroundStats check: Another set of ground spoofing detection parameters.
+GroundStats:
   # setback-vl: Offset value.
   # Default: 10
   setback-vl: 10
@@ -61,8 +61,8 @@ GroundSpoofB:
   # Default: false
   ignore-ghost: false
 
-# GroundSpoofC check: Another set of ground spoofing detection parameters.
-GroundSpoofC:
+# GroundMath check: Another set of ground spoofing detection parameters.
+GroundMath:
   # setback-vl: Offset value.
   # Default: 7
   setback-vl: 7
@@ -73,8 +73,8 @@ GroundSpoofC:
   # Default: false
   mitigate-ground: false
 
-# NoSaddleB check: Detects player controlling rideable entities without a saddle.
-NoSaddleB:
+# VehicleSaddleState check: Detects player controlling rideable entities without a saddle.
+VehicleSaddleState:
   # setback-vl: Offset value for entity control.
   # Default: 8
   setback-vl: 1
@@ -83,8 +83,8 @@ NoSaddleB:
 # Scaffold Checks
 ##############################################
 
-# AirPlaceA check: Detects air placement behavior.
-AirPlaceA:
+# AirPlacement check: Detects air placement behavior.
+AirPlacement:
   # cancel-vl: Cancel threshold when abnormal air placement behavior is detected.
   # Default: 4
   cancel-vl: 4
@@ -98,14 +98,14 @@ FarPlace:
   # Default: 5
   cancel-vl: 2
 
-# ScaffoldI check: Detects fabricated placement behavior.
-ScaffoldI:
+# ScaffoldHitVector check: Detects fabricated placement behavior.
+ScaffoldHitVector:
   # cancel-vl: Cancel behavior threshold.
   # Default: 5
   cancel-vl: 5
 
-# ScaffoldA check: Detects rotation anomalies during building.
-ScaffoldA:
+# ScaffoldRaytrace check: Detects rotation anomalies during building.
+ScaffoldRaytrace:
   # cancel-vl: Cancel behavior threshold.
   # Default: 5
   cancel-vl: 5
@@ -114,8 +114,8 @@ ScaffoldA:
 # Combat Checks
 ##############################################
 
-# AimF check: Used to detect rotation cheating, mainly detects X-axis rotation changes, acceleration, and rotation angle.
-AimF:
+# RotationGcdRatio check: Used to detect rotation cheating, mainly detects X-axis rotation changes, acceleration, and rotation angle.
+RotationGcdRatio:
   # buffer: Detection buffer score; when accumulated score exceeds this value, it's judged as cheating.
   # Default: 9
   buffer: 9
@@ -129,8 +129,8 @@ AimF:
   # Default: 5D
   max-rotation-angle: 5D
 
-# AimG check: Detects Y-axis rotation changes and acceleration.
-AimG:
+# RotationPitchAccel check: Detects Y-axis rotation changes and acceleration.
+RotationPitchAccel:
   # buffer: Detection buffer score.
   # Default: 7
   buffer: 7
@@ -141,8 +141,8 @@ AimG:
   # Default: 0.1D
   max-deltaY-accel: 0.1D
 
-# AimH check: Detection for X-axis rotation changes and Y-axis acceleration.
-AimH:
+# RotationThresholdRatio check: Detection for X-axis rotation changes and Y-axis acceleration.
+RotationThresholdRatio:
   # buffer: Detection buffer score.
   # Default: 7
   buffer: 7
@@ -153,8 +153,8 @@ AimH:
   # Default: 0.0001D
   max-deltaY: 0.0001D
 
-# AimJ check: Detection for version check, sample size, invalid rows, row length, and average rotation.
-AimJ:
+# RotationYawAccel check: Detection for version check, sample size, invalid rows, row length, and average rotation.
+RotationYawAccel:
   # sample-size: Number of samples used to calculate the average.
   # Default: 30
   sample-size: 30
@@ -171,14 +171,14 @@ AimJ:
   # Default: 5
   buffer: 5
 
-# AimL check: Simple buffer configuration for rotation detection.
-AimL:
+# RotationDualDeviation check: Simple buffer configuration for rotation detection.
+RotationDualDeviation:
   # buffer: Detection buffer score.
   # Default: 4
   buffer: 4
 
-# AimR check: Detection for X-axis rotation, Y-axis acceleration, ratio threshold, and window size.
-AimR:
+# RotationYawPitchRatio check: Detection for X-axis rotation, Y-axis acceleration, ratio threshold, and window size.
+RotationYawPitchRatio:
   # min-deltaX: Minimum X-axis rotation change threshold.
   # Default: 1D
   min-deltaX: 1D
@@ -195,8 +195,8 @@ AimR:
   # Default: 8
   buffer: 8
 
-# AimM check: Sample size, invalid rows, row length, average rotation, and buffer settings.
-AimM:
+# RotationDivisorRows check: Sample size, invalid rows, row length, average rotation, and buffer settings.
+RotationDivisorRows:
   # sampleSize: Number of samples used for analysis.
   # Default: 25
   sample-size: 25
@@ -216,8 +216,8 @@ AimM:
   # Default: 5
   mitigate-vl: 4
 
-# AnalysisA check: Identifies smooth aimbot through buffer score, dynamic threshold, smoothness, and jitter
-AnalysisA:
+# RotationDerivativeFlow check: Identifies smooth aimbot through buffer score, dynamic threshold, smoothness, and jitter
+RotationDerivativeFlow:
   buffer:
     # Per-frame buffer decays at this rate (higher → slower integral decline)
     # Default: 0.965
@@ -269,7 +269,7 @@ AnalysisA:
     # Default: 6
     flip-threshold: 6
 
-AnalysisF:
+RotationModuleFusion:
   gcd:
     # Detects fixed angle changes (e.g., 0.1/0.01 regular changes)
     # max-buffer: Maximum allowed anomaly count (default: 3.0)
@@ -318,8 +318,8 @@ AnalysisF:
     max-buffer: 6.0
     fail-increase: 1.0
 
-# AnalysisH check: Lightweight ML inference detection (logistic regression model, infers aimbot probability through 8-dimensional rotation features)
-AnalysisH:
+# RotationModelInference check: Lightweight ML inference detection (logistic regression model, infers aimbot probability through 8-dimensional rotation features)
+RotationModelInference:
   buffer:
     # Per-frame buffer decays at this rate
     # Default: 0.94
@@ -364,8 +364,8 @@ AnalysisH:
     # Default: 0.6
     max: 0.6
 
-# KillAuraG check: Checks accuracy
-KillAuraG:
+# HitAccuracy check: Checks accuracy
+HitAccuracy:
   # accuracy: Detection accuracy percentage.
   # Default: 95
   accuracy: 95
@@ -388,7 +388,7 @@ KillAuraG:
   # Default: false
   should-cancel: false
 
-KillAuraJ:
+AttackPingSkew:
   # max-sample: Sample queue size, used to store detection data.
   # The larger the value, the more accurate but higher latency; the smaller the value, the faster but may cause false positives.
   # Default: 1600
@@ -406,7 +406,7 @@ KillAuraJ:
   # Default: 16
   min-invalid-samples: 16
 
-KillAuraM:
+AttackLatencyPattern:
   # ping-offset: Latency offset compensation
   # The smaller this is, the stricter the backtrack (false positive warning)
   # Default: 1.1
@@ -416,8 +416,8 @@ KillAuraM:
   # Default: 1.1
   buffer-multiplier: 1.1
 
-# VelocityA check: Detects abnormal knockback data.
-VelocityA:
+# VelocityIgnore check: Detects abnormal knockback data.
+VelocityIgnore:
   # strictness: Detection strictness, options: "strict" / "balanced" / "lenient" / "chaos".
   # balanced: detects cheats reducing knockback by >=2.5% (catches 97.5% velocity)
   # lenient: detects cheats reducing knockback by >=5% (reliably catches 90% velocity)
@@ -428,8 +428,8 @@ VelocityA:
   # Experimental, this may cause some bypasses or vulnerabilities
   temp-fixed-sync: false
 
-# VelocityB check: Detects abnormal data caused by player explosions.
-VelocityB:
+# VelocityExplosion check: Detects abnormal data caused by player explosions.
+VelocityExplosion:
   # threshold: Explosion detection threshold.
   # Default: 0.05
   threshold: 0.05
@@ -440,8 +440,8 @@ VelocityB:
   # Default: false
   ignore-invalid: false
 
-# VelocityD check: Detects some horizontal KB reduction
-VelocityD:
+# VelocityHorizontal check: Detects some horizontal KB reduction
+VelocityHorizontal:
   # min-velocity: Minimum horizontal reduction to detect
   # Default: 90
   min-velocity: 90
@@ -485,7 +485,7 @@ Reach:
   # tolerant-box-moving: Tolerant handling of player's collision box when moving; this should reduce some false positives
   # Default: false
   tolerant-box-moving: false
-  # ray-trace-blacklist: Blocks ignored during raytrace, used for ReachE
+  # ray-trace-blacklist: Blocks ignored during raytrace, used for ReachRaytrace
   # Note: Bukkit Material enum differs per server version. Keep BOTH legacy names
   # (1.8-1.12) and modern names (1.13+); each server parses only the entries it
   # knows, unknown ones warn once and are skipped harmlessly.
@@ -542,8 +542,8 @@ Reach:
 # Player Checks
 ##############################################
 
-# AutoClickerA check: Detects if player's left-click frequency exceeds the limit
-AutoClickerA:
+# ClickerCpsLimit check: Detects if player's left-click frequency exceeds the limit
+ClickerCpsLimit:
   # max-cps: Maximum allowed left-clicks per second (CPS).
   # Default: 30
   max-cps: 30
@@ -554,8 +554,8 @@ AutoClickerA:
   # Default: -1
   setback-vl: -1
 
-# AutoClickerE check: Detects if player's left-click frequency is abnormal when too high.
-AutoClickerE:
+# ClickerKurtosis check: Detects if player's left-click frequency is abnormal when too high.
+ClickerKurtosis:
   # min-cps: At what CPS detection starts
   # Default: 16
   min-cps: 16
@@ -575,8 +575,8 @@ Interacts:
   buffer:
     a: 4
 
-# BadPacketsO check: Detects abnormal packet behavior.
-BadPacketsO:
+# PacketTransactionOrder check: Detects abnormal packet behavior.
+PacketTransactionOrder:
   # skips: Number of detection skips.
   # Default: 0
   skips: 0
@@ -584,8 +584,8 @@ BadPacketsO:
   # Default: 5
   join-time: 5
 
-# TimerA check: Detects timer-related abnormal behavior.
-TimerA:
+# TimerBalance check: Detects timer-related abnormal behavior.
+TimerBalance:
   # setback-vl: Offset value.
   # Default: 10
   setback-vl: 10
@@ -596,14 +596,14 @@ TimerA:
   # Default: 500
   ping-abuse-limit-threshold: 500
 
-# TimerB check: Another set of timer detection parameters.
-TimerB:
+# TimerVehicle check: Another set of timer detection parameters.
+TimerVehicle:
   # setback-vl: Offset value.
   # Default: 6
   setback-vl: 6
 
-# TimerD check: Threshold configuration for strict mode and normal mode in timer detection.
-TimerD:
+# TimerAverage check: Threshold configuration for strict mode and normal mode in timer detection.
+TimerAverage:
   # setback-vl: Offset value.
   # Default: 12
   setback-vl: 12
@@ -618,8 +618,8 @@ TimerD:
     # Default: 1.07
     normal: 1.07
 
-# NegativeTimer check: Detects timer regression where movement packets are sent slower than the client tick rate.
-NegativeTimer:
+# TimerNegative check: Detects timer regression where movement packets are sent slower than the client tick rate.
+TimerNegative:
   # setback-vl: Offset value, -1 disables setback.
   # Default: -1
   setback-vl: -1
@@ -627,8 +627,8 @@ NegativeTimer:
   # Default: 1200
   drift: 1200
 
-# SprintD check: Detects sprinting while blinded (vanilla clients cancel sprint when blindness is applied).
-SprintD:
+# SprintBlindness check: Detects sprinting while blinded (vanilla clients cancel sprint when blindness is applied).
+SprintBlindness:
   # setback-vl: Offset value.
   # Default: 5
   setback-vl: 5
@@ -639,8 +639,8 @@ SprintD:
   # Default: 500
   flag-interval-ms: 500
 
-# InventoryM check: Detects abnormal player inventory operations (swap, quick-move, throw).
-InventoryM:
+# InventoryChestSteal check: Detects abnormal player inventory operations (swap, quick-move, throw).
+InventoryChestSteal:
   # mitigate: Whether to punish players when abnormal behavior is detected, such as canceling player packets and restoring player inventory
   # Default: true
   mitigate: true
@@ -664,7 +664,7 @@ InventoryM:
     # Default: 6
     pick-up: 6
 
-BlinkA:
+BlinkSync:
   # max-lagging-time: Tolerable lag time
   # Default: 1200 (1000 is one second)
   max-lagging-time: 1200
@@ -719,7 +719,7 @@ PingSpoof:
   history-size: 25
 
 # FastPlace check: Detects if the number of blocks placed by the player within a certain time exceeds the limit
-FastPlaceA:
+PlaceSpeed:
   # need-time: Detection time
   # Default: 1000L (1 second)
   need-time: 1000
@@ -727,8 +727,8 @@ FastPlaceA:
   # Default: 20
   limit: 20
 
-# AutoAnchorA check: Detects automation that charges a respawn anchor immediately after placing it.
-AutoAnchorA:
+# AnchorCharge check: Detects automation that charges a respawn anchor immediately after placing it.
+AnchorCharge:
   # instant-charge-ms: Minimum human reaction time between placing the anchor and charging it; below this is treated as machine input.
   # Default: 25
   instant-charge-ms: 25
@@ -740,7 +740,7 @@ AutoAnchorA:
   cancel-vl: 5
 
 # XRay check: Detects players using illegal mods such as auto-mining and illegal resource packs for precise block mining
-XRayA:
+XRayHeuristic:
   # blocks: Blocks to detect
   blocks:
     - DIAMOND_ORE
@@ -751,15 +751,15 @@ XRayA:
 # Misc Checks
 ##############################################
 
-# ClientA check: Detects players sending illegal client brands
-ClientA:
+# ClientPayload check: Detects players sending illegal client brands
+ClientPayload:
   # check-for-meteor: Whether to detect meteor client brand
   # Recommended to be false in most cases, as some mods also send client brands similar to meteor
   # Default: false
   check-for-meteor: false
 
-# SpamB check: Detects player chat spam behavior
-SpamB:
+# MessageRepetition check: Detects player chat spam behavior
+MessageRepetition:
   # should-cancel: Whether to cancel packets after reaching this violation level
   # Default: true
   should-cancel: true
@@ -790,8 +790,8 @@ SpamB:
 # Chat Checks
 ##############################################
 
-# ChatA check: Detects chat messages sent by the client that exceed the vanilla limit (256 characters)
-ChatA:
+# ChatLength check: Detects chat messages sent by the client that exceed the vanilla limit (256 characters)
+ChatLength:
   # enabled: Whether to enable this check
   # Default: true
   enabled: true
@@ -799,8 +799,8 @@ ChatA:
   # Default: 256
   max-length: 256
 
-# ChatB check: Detects players sending chat messages too frequently
-ChatB:
+# ChatFrequency check: Detects players sending chat messages too frequently
+ChatFrequency:
   # enabled: Whether to enable this check
   # Default: true
   enabled: true
@@ -808,8 +808,8 @@ ChatB:
   # Default: 200
   min-interval: 200
 
-# ChatC check: Detects players sending commands too frequently
-ChatC:
+# CommandFrequency check: Detects players sending commands too frequently
+CommandFrequency:
   # enabled: Whether to enable this check
   # Default: true
   enabled: true
@@ -821,28 +821,28 @@ ChatC:
 # MultiActions Checks
 ##############################################
 
-# MultiActionsA check: Detects attack and use-item packets sent simultaneously within the same tick
-MultiActionsA:
+# MultiActionAttackUse check: Detects attack and use-item packets sent simultaneously within the same tick
+MultiActionAttackUse:
   enabled: true
 
-# MultiActionsB check: Detects attack and item switching within the same tick
-MultiActionsB:
+# MultiActionAttackSwitch check: Detects attack and item switching within the same tick
+MultiActionAttackSwitch:
   enabled: true
 
-# MultiActionsC check: Detects use-item and block placement within the same tick
-MultiActionsC:
+# MultiActionUsePlace check: Detects use-item and block placement within the same tick
+MultiActionUsePlace:
   enabled: true
 
-# MultiActionsD check: Detects attack and item dropping within the same tick
-MultiActionsD:
+# MultiActionAttackDrop check: Detects attack and item dropping within the same tick
+MultiActionAttackDrop:
   enabled: true
 
-# MultiActionsE check: Detects multiple attacks within the same tick
-MultiActionsE:
+# MultiActionMultiAttack check: Detects multiple attacks within the same tick
+MultiActionMultiAttack:
   enabled: true
 
-# MultiActionsF check: Detects attack and entity interaction within the same tick
-MultiActionsF:
+# MultiActionAttackInteract check: Detects attack and entity interaction within the same tick
+MultiActionAttackInteract:
   enabled: true
 
 

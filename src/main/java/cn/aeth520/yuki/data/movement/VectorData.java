@@ -2,6 +2,7 @@ package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
+
 import lombok.Getter;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
@@ -15,9 +16,8 @@ public class VectorData {
     public @MonotonicNonNull Vector3dm input;
 
     @Getter
-    private boolean isKnockback, firstBreadKb, isExplosion, firstBreadExplosion, isTrident, isZeroPointZeroThree, isSwimHop, isFlipSneaking, isFlipItem, isJump, isAttackSlow = false, isWithInput;
+    protected boolean isKnockback, firstBreadKb, isExplosion, firstBreadExplosion, isTrident, isZeroPointZeroThree, isSwimHop, isFlipSneaking, isFlipItem, isJump, isAttackSlow = false, isWithInput;
 
-    
     public VectorData(Vector3dm vector, VectorData lastVector, VectorType vectorType) {
         this.vector = vector;
         this.lastVector = lastVector;
@@ -50,12 +50,13 @@ public class VectorData {
     }
 
     /**
-     * 本 tick 的击退是否是插件自己下发的回弹（setback）产生的。
+     * Whether this tick's knockback comes from a setback the plugin issued itself.
      * <p>
-     * 回弹击退是服务端强制产生的位移，客户端在收到之前那一 tick 可能已经按原速度移动过了，
-     * 因此不能拿它去惩罚玩家。
+     * Setback knockback is server-forced displacement, and the client may already have moved at its
+     * original velocity during the tick before receiving it, so it must never be used to punish the
+     * player.
      */
-    public boolean isSetbackKb(final PlayerData player) {
+    public boolean isSetbackKb(PlayerData player) {
         if (!isKnockback) {
             return false;
         }
@@ -109,8 +110,6 @@ public class VectorData {
                 '}';
     }
 
-    
-    
     public enum VectorType {
         Normal,
         Swimhop,

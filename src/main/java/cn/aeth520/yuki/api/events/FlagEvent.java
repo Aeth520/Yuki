@@ -3,6 +3,7 @@ package cn.aeth520.yuki.api.events;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.PlayerAPI;
 import cn.aeth520.yuki.api.enums.CheckType;
+
 import lombok.Getter;
 
 /**
@@ -28,6 +29,6 @@ public class FlagEvent extends YukiCancellableEvent {
     }
 
     public boolean isSetback() {
-        return check.getViolations() > check.getSetbackVL();
+        return check.getViolations() > check.getSetbackThreshold();
     }
 }

@@ -106,7 +106,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 | `isExempt(ExemptType...)` | 豁免判断（`protected`） |
 | `isFlying` / `isUpdate` / `isTickPacket` / `isTickPacketIncludingNonMovement` | 包类型判断 |
 | `formatOffset(double)` | 偏移格式化 |
-| `getConfig()` | 该检查的 `DynamicConfig` 视图 |
+| `getConfig()` | 该检查的 `DynamicConfig` 视图（来自 configuralize 库） |
 | `clearMaxVLCache()` | 清理 maxVL 缓存 |
 
 ---
@@ -149,7 +149,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 | `PlayerUnregisterEvent` | `player` | —（API 预留） | ✗ |
 | `CheckToggleEvent` | `player`、`check`、`enabled` | 惩罚组重载时启/停检查 | ✓ |
 | `CommandExecuteEvent` | `player`、`check`、`command` | 每次执行惩罚命令前 | ✓ |
-| `PlayerFoundOreEvent` | `player`、`oreType`、`position` | `XRayA` | ✓ |
+| `PlayerFoundOreEvent` | `player`、`oreType`、`position` | `XRayHeuristic` | ✓ |
 
 > 标注 ✗ 的 5 个事件已在 `api/events` 中定义并保留为扩展点，但当前代码没有 `callEvent` 调用点。接入前请先补触发。
 

@@ -17,7 +17,7 @@
 
 ```java
 @CheckData(
-    name = "AimA",                 // 展示名
+    name = "RotationAngleStall",                 // 展示名
     configName = "DEFAULT",        // 配置键，DEFAULT 时= name
     description = "NONE",          // 描述（告警 hover 使用）
     type = CheckType.NONE,         // 分类
@@ -141,7 +141,7 @@ flowchart TD
 | `onBlockPlace` / `onPostFlyingBlockPlace` | blockPlaceCheck |
 | `onBlockBreak` / `onPostFlyingBlockBreak` | blockBreakCheck |
 
-> **注意**：pre-via 检查（`SpamA`、`BadPacketsJ/K/N/Q/I` 等）只由 `onPreViaPacketReceive` /
+> **注意**：pre-via 检查（`ClientMessageSpam`、`PacketJumpBoost/K/N/Q/I` 等）只由 `onPreViaPacketReceive` /
 > `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
 > 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
@@ -163,7 +163,7 @@ flowchart TD
 | 杂项 | `CLIENT, SPAM, CHAT` |
 | 其它 | `BEDROCK, NONE` |
 
-`check/impl` 下的实际分布：combat 80、player 148、movement 30、misc 11、bedrock 1（共 270 个实现类）。
+`check/` 下按域分层：combat 99、player 129、movement 30、misc 11、bedrock 1（共 302 个类，含框架与工具类）。其中带 `@CheckData` 的检测类 249 个，按域为 combat 84、player 128、movement 30、misc 6、bedrock 1。
 
 ## 7. 检查工具（`check/util`）
 
@@ -205,7 +205,7 @@ flowchart TD
 
 > **常见陷阱**：`PunishmentManager` 只会把 `punishments.yml` 中**被某个 group 引用到**的检查
 > `setEnabled(true)`。只在 `CheckRegistry` 注册、却忘了在 `punishments.yml` 登记的检查会永远
-> `isEnabled() == false`，既不检测也不报错。`SprintA` 在 26.12.4 之前就是这种状态。
+> `isEnabled() == false`，既不检测也不报错。`SprintWater` 在 26.12.4 之前就是这种状态。
 
 删除检查需同时删除源码、注册项与两份惩罚配置，避免残留。
 

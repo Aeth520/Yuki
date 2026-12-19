@@ -12,17 +12,16 @@ import java.util.Locale;
  * <p>Documented syntax (see the header of {@code punishments/*.yml}):</p>
  * <ul>
  *     <li>{@code KillAura} &mdash; prefix match (default, equivalent to {@code KillAura*})</li>
- *     <li>{@code $KillAuraC} &mdash; exact match only</li>
+ *     <li>{@code $AttackPacketLoss} &mdash; exact match only</li>
  *     <li>{@code Aim*} &mdash; explicit prefix match</li>
- *     <li>{@code !KillAuraB} &mdash; remove everything added so far that matches</li>
+ *     <li>{@code !MultiTargetAttack} &mdash; remove everything added so far that matches</li>
  *     <li>{@code !$AimY} &mdash; remove exactly {@code AimY}</li>
  * </ul>
  *
- * <p>A token matches when it matches either the check's config name ({@code TimerA}) or its
- * display name ({@code TimerA (Balance)}), case-insensitively.</p>
+ * <p>A token matches when it matches either the check's config name ({@code TimerBalance}) or its
+ * display name ({@code TimerBalance (Balance)}), case-insensitively.</p>
  */
 public final class CheckNameMatcher {
-
     private CheckNameMatcher() {
     }
 
@@ -30,7 +29,6 @@ public final class CheckNameMatcher {
      * A parsed {@code checks:} entry.
      */
     public record Token(boolean negated, boolean exact, String pattern) {
-
         public static Token parse(String raw) {
             String value = raw == null ? "" : raw.trim();
             boolean negated = false;

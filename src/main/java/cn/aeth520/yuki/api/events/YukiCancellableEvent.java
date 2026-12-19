@@ -2,6 +2,7 @@ package cn.aeth520.yuki.api.events;
 
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.PlayerAPI;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.event.Cancellable;
@@ -19,7 +20,7 @@ public abstract class YukiCancellableEvent extends Event implements Cancellable 
 
     @Getter
     @Setter
-    private Reaction reaction = Reaction.INTERRUPT_AND_REPORT;
+    protected Reaction reaction = Reaction.INTERRUPT_AND_REPORT;
 
     protected YukiCancellableEvent() {
         super(true);

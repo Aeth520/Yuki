@@ -14,24 +14,23 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 视线遮挡判定。
+ * Line-of-sight occlusion test.
  *
- * <p>原实现直接使用 1.13+ 的 {@code World#rayTraceBlocks(Location, Vector, double,
- * FluidCollisionMode, boolean)}、{@code RayTraceResult} 与 {@code BoundingBox}，
- * 在 1.8-1.12 上会因类缺失导致插件无法加载。</p>
+ * <p>Direct use of the 1.13+ {@code World#rayTraceBlocks(Location, Vector, double,
+ * FluidCollisionMode, boolean)}, {@code RayTraceResult} and {@code BoundingBox} types makes the
+ * plugin fail to load on 1.8-1.12, where those classes are absent.</p>
  *
- * <p>现在改为：</p>
+ * <p>Resolution order:</p>
  * <ol>
- *     <li>1.13+：反射调用 {@code rayTraceBlocks}，行为与旧实现完全一致；</li>
- *     <li>1.8-1.12（或反射失败）：使用逐体素 DDA 步进，遇到非穿透方块即视为遮挡。</li>
+ *     <li>1.13+: reflectively invoke {@code rayTraceBlocks}, matching a direct call exactly;</li>
+ *     <li>1.8-1.12 (or reflection failure): step voxel by voxel with DDA and treat the first non-passthrough block as an occluder.</li>
  * </ol>
  */
 public final class RayTraceUtil {
-
     private static final Map<Class<?>, Method> RAY_TRACE_CACHE = new ConcurrentHashMap<>();
     private static volatile Boolean rayTraceAvailable;
 
-    /** 反射 {@code RayTraceResult} 的取值方法缓存。 */
+    /** Cache of the reflective accessors on {@code RayTraceResult}. */
     private static final Map<Class<?>, Method[]> RAY_TRACE_RESULT_CACHE = new ConcurrentHashMap<>();
 
     private RayTraceUtil() {
@@ -67,24 +66,25 @@ public final class RayTraceUtil {
     }
 
     /**
-     * 沿射线找到第一个“能挡住视线”的方块；没有则返回 {@code null}。
+     * Walks the ray and returns the first block that occludes the line of sight, or {@code null}
+     * when the ray stays clear.
      */
     private static Block firstOccludingBlock(World world, Location origin, Vector direction, double distance, Set<Material> passthroughMaterials) {
         Block block = reflectedRayTrace(world, origin, direction, distance);
         if (Boolean.TRUE.equals(rayTraceAvailable)) {
-            // 反射调用成功：null 表示射线没有命中任何方块，视线通畅
+            // Reflection succeeded: null means the ray hit no block, so the sight line is clear
             if (block == null) {
                 return null;
             }
             return passthroughMaterials.contains(block.getType()) ? null : block;
         }
-        // 服务端没有 rayTraceBlocks（1.12 及以下）或反射失败：退回逐体素采样
+        // No rayTraceBlocks on this server (1.12 and below) or reflection failed: sample voxels instead
         return voxelTrace(world, origin, direction, distance, passthroughMaterials);
     }
 
     /**
-     * 1.13+ 反射调用 {@code World#rayTraceBlocks(Location, Vector, double, FluidCollisionMode, boolean)}。
-     * 返回命中方块；未命中或不可用时返回 {@code null}。
+     * Reflective call to 1.13+ {@code World#rayTraceBlocks(Location, Vector, double, FluidCollisionMode, boolean)}.
+     * Returns the hit block, or {@code null} when nothing is hit or the call is unavailable.
      */
     private static Block reflectedRayTrace(World world, Location origin, Vector direction, double distance) {
         if (Boolean.FALSE.equals(rayTraceAvailable)) {
@@ -113,7 +113,7 @@ public final class RayTraceUtil {
             args[0] = origin;
             args[1] = direction;
             args[2] = distance;
-            // FluidCollisionMode.NEVER：取枚举常量，避免直接引用 1.13+ 类型
+            // FluidCollisionMode.NEVER: resolved as an enum constant, so no 1.13+ type is referenced
             args[3] = Enum.valueOf((Class<Enum>) params[3].asSubclass(Enum.class), "NEVER");
             args[4] = Boolean.TRUE;
             Object result = method.invoke(world, args);
@@ -147,7 +147,7 @@ public final class RayTraceUtil {
     }
 
     /**
-     * 1.8-1.12 回退：以 0.1 格为步长沿射线采样，命中第一个不可穿透方块。
+     * 1.8-1.12 fallback: sample the ray in 0.1-block steps and stop at the first non-passthrough block.
      */
     private static Block voxelTrace(World world, Location origin, Vector direction, double distance, Set<Material> passthroughMaterials) {
         double step = 0.1D;
@@ -181,7 +181,7 @@ public final class RayTraceUtil {
         return null;
     }
 
-    /** 原实现里的“半透明/可穿透”方块判定，保留原语义。 */
+    /** Semi-transparent or passable block test: these materials do not fully occlude the sight line. */
     private static boolean isSoftMaterial(Material material) {
         String name = material.name();
         return name.contains("STAIRS")
@@ -212,10 +212,10 @@ public final class RayTraceUtil {
         points.add(new Vector(centerX, centerY, centerZ));
         points.add(new Vector(centerX, maxY, centerZ));
         points.add(new Vector(centerX, minY, centerZ));
-        double midY1 = minY + box.getHeight() * 0.33D;
-        double midY2 = minY + box.getHeight() * 0.66D;
-        points.add(new Vector(minX, midY1, minZ));
-        points.add(new Vector(maxX, midY2, maxZ));
+        double lowerMidY = minY + box.getHeight() * 0.33D;
+        double upperMidY = minY + box.getHeight() * 0.66D;
+        points.add(new Vector(minX, lowerMidY, minZ));
+        points.add(new Vector(maxX, upperMidY, maxZ));
 
         return points;
     }

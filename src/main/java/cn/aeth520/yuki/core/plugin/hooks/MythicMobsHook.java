@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.functionality.AbstractHook;
 import cn.aeth520.yuki.util.hook.MythicMobsReflect;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -13,7 +14,8 @@ public final class MythicMobsHook extends AbstractHook {
     public void hook() {
         final Plugin mythicMobs = Bukkit.getPluginManager().getPlugin("MythicMobs");
         if (PluginLoader.INSTANCE.getConfigManager().isHookMythicMobs() && mythicMobs != null) {
-            // 不再限制必须 5.x：反射桥接同时兼容 4.x/5.x，解析失败则视为未启用
+            // No 5.x-only restriction: the reflective bridge handles both 4.x and 5.x, and a failed
+            // resolve leaves the hook disabled
             if (!MythicMobsReflect.resolve()) {
                 LogUtils.consolePrefixed("&cMythicMobs的版本不受支持! (" + mythicMobs.getDescription().getVersion() + ")!");
                 return;

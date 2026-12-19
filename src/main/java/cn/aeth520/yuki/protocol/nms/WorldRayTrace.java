@@ -1,6 +1,5 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.HitboxData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
@@ -9,6 +8,8 @@ import cn.aeth520.yuki.data.player.HitData;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -46,7 +47,7 @@ public class WorldRayTrace {
 
             for (SimpleCollisionBox box : boxes) {
                 Pair<Vector3dm, BlockFace> intercept = ReachUtils.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
-                if (intercept.first() == null) continue; 
+                if (intercept.first() == null) continue;
 
                 Vector3dm hitLoc = intercept.first();
 
@@ -78,15 +79,9 @@ public class WorldRayTrace {
         });
     }
 
-    
-    
-    
-    
-    
     public static HitData traverseBlocks(PlayerData player, Vector3d start, Vector3d end, BiFunction<WrappedBlockState, Vector3i, HitData> predicate) {
-        
         double endX = MathUtil.lerp(-1.0E-7D, end.x, start.x);
-        double endY = MathUtil.lerp(-1.0E-7D, end.y, start.y); 
+        double endY = MathUtil.lerp(-1.0E-7D, end.y, start.y);
         double endZ = MathUtil.lerp(-1.0E-7D, end.z, start.z);
         double startX = MathUtil.lerp(-1.0E-7D, start.x, end.x);
         double startY = MathUtil.lerp(-1.0E-7D, start.y, end.y);
@@ -94,7 +89,6 @@ public class WorldRayTrace {
         int floorStartX = MathUtil.floor(startX);
         int floorStartY = MathUtil.floor(startY);
         int floorStartZ = MathUtil.floor(startZ);
-
 
         if (start.equals(end)) return null;
 
@@ -116,26 +110,25 @@ public class WorldRayTrace {
         double posYInverse = ySign == 0 ? Double.MAX_VALUE : ySign / yDiff;
         double posZInverse = zSign == 0 ? Double.MAX_VALUE : zSign / zDiff;
 
-        double d12 = posXInverse * (xSign > 0 ? 1.0D - MathUtil.frac(startX) : MathUtil.frac(startX));
-        double d13 = posYInverse * (ySign > 0 ? 1.0D - MathUtil.frac(startY) : MathUtil.frac(startY));
-        double d14 = posZInverse * (zSign > 0 ? 1.0D - MathUtil.frac(startZ) : MathUtil.frac(startZ));
+        double xStep = posXInverse * (xSign > 0 ? 1.0D - MathUtil.frac(startX) : MathUtil.frac(startX));
+        double yStep = posYInverse * (ySign > 0 ? 1.0D - MathUtil.frac(startY) : MathUtil.frac(startY));
+        double zStep = posZInverse * (zSign > 0 ? 1.0D - MathUtil.frac(startZ) : MathUtil.frac(startZ));
 
-        
-        while (d12 <= 1.0D || d13 <= 1.0D || d14 <= 1.0D) {
-            if (d12 < d13) {
-                if (d12 < d14) {
+        while (xStep <= 1.0D || yStep <= 1.0D || zStep <= 1.0D) {
+            if (xStep < yStep) {
+                if (xStep < zStep) {
                     floorStartX += xSign;
-                    d12 += posXInverse;
+                    xStep += posXInverse;
                 } else {
                     floorStartZ += zSign;
-                    d14 += posZInverse;
+                    zStep += posZInverse;
                 }
-            } else if (d13 < d14) {
+            } else if (yStep < zStep) {
                 floorStartY += ySign;
-                d13 += posYInverse;
+                yStep += posYInverse;
             } else {
                 floorStartZ += zSign;
-                d14 += posZInverse;
+                zStep += posZInverse;
             }
 
             state = player.compensatedWorld.getBlock(floorStartX, floorStartY, floorStartZ);

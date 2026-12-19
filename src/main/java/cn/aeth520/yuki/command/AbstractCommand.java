@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.command;
 
 import cn.aeth520.yuki.PluginLoader;
+
 import lombok.Getter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -14,7 +15,6 @@ import java.util.Locale;
 
 @Getter
 public abstract class AbstractCommand implements TabExecutor, Command {
-
     private final String description;
     private final String permission;
     private final boolean onlyPlayer;

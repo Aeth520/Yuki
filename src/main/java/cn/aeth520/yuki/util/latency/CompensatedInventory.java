@@ -12,6 +12,7 @@ import cn.aeth520.yuki.util.inventory.menu.MenuType;
 import cn.aeth520.yuki.util.inventory.menu.NotImplementedMenu;
 import cn.aeth520.yuki.util.lists.CorrectingPlayerInventoryStorage;
 import cn.aeth520.yuki.util.update.BlockPlace;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -35,23 +36,26 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-
-@CheckData(utilityClass = true)
+/**
+ * Compensates inventory transaction timing for the player latency.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Compensates inventory transaction timing for the player latency"
+)
 public final class CompensatedInventory extends Check implements PacketCheck {
     private static final int PLAYER_INVENTORY_CASE = -1;
     private static final int UNSUPPORTED_INVENTORY_CASE = -2;
-    
+
     public Inventory inventory;
-    
+
     public AbstractContainerMenu menu;
-    
+
     public boolean isPacketInventoryActive = true;
     public boolean requiresRefresh = false;
-    public int stateID = 0; 
+    public int stateID = 0;
     public int openWindowID = 0;
-    
-    
-    
+
     private int packetSendingInventorySize = PLAYER_INVENTORY_CASE;
 
     public CompensatedInventory(PlayerData playerData) {
@@ -63,50 +67,40 @@ public final class CompensatedInventory extends Check implements PacketCheck {
         menu = inventory;
     }
 
-    
     public int getBukkitSlot(int packetSlot) {
-        
         if (packetSlot <= 4) {
             return -1;
         }
-        
+
         if (packetSlot <= 8) {
-            
             return (7 - packetSlot) + 36;
         }
-        
+
         if (packetSlot <= 35) {
             return packetSlot;
         }
-        
+
         if (packetSlot <= 44) {
-            
             return packetSlot - 36;
         }
-        
+
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && packetSlot == 45) {
             return 40;
         }
         return -1;
     }
 
-    
     private void markPlayerSlotAsChanged(int clicked) {
-        
         if (openWindowID == 0) {
             inventory.getInventoryStorage().handleClientClaimedSlotSet(clicked);
             return;
         }
 
-        
-        
         if (menu instanceof NotImplementedMenu) return;
 
-        
-        
         int nonPlayerInvSize = menu.getSlots().size() - 36 + 9;
         int playerInvSlotclicked = clicked - nonPlayerInvSize;
-        
+
         inventory.getInventoryStorage().handleClientClaimedSlotSet(playerInvSlotclicked);
     }
 
@@ -114,17 +108,14 @@ public final class CompensatedInventory extends Check implements PacketCheck {
         return hand == InteractionHand.MAIN_HAND ? getHeldItem() : getOffHand();
     }
 
-    
     private void markServerForChangingSlot(int clicked, int windowID) {
-        
         if (packetSendingInventorySize == -2) return;
-        
+
         if (packetSendingInventorySize == PLAYER_INVENTORY_CASE || windowID == 0) {
-            
             inventory.getInventoryStorage().handleServerCorrectSlot(clicked);
             return;
         }
-        
+
         int nonPlayerInvSize = menu.getSlots().size() - 36 + 9;
         int playerInvSlotclicked = clicked - nonPlayerInvSize;
 
@@ -184,7 +175,6 @@ public final class CompensatedInventory extends Check implements PacketCheck {
         if (isPacketInventoryActive || player.bukkitPlayer == null)
             return inventory.hasItemType(type);
 
-        
         for (org.bukkit.inventory.ItemStack item : player.bukkitPlayer.getInventory().getContents()) {
             ItemStack itemStack = SpigotConversionUtil.fromBukkitItemStack(item);
             if (itemStack != null && itemStack.getType() == type) return true;
@@ -193,7 +183,7 @@ public final class CompensatedInventory extends Check implements PacketCheck {
     }
 
     @Override
-    public void onPacketReceive(final PacketReceiveEvent event) {
+    public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.USE_ITEM) {
             WrapperPlayClientUseItem item = new WrapperPlayClientUseItem(event);
 
@@ -215,24 +205,20 @@ public final class CompensatedInventory extends Check implements PacketCheck {
                     case FEET:
                         slot = Inventory.SLOT_BOOTS;
                         break;
-                    default: 
+                    default:
                         return;
                 }
 
                 ItemStack currentEquippedItem = getByEquipmentType(equipmentType);
-                
+
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_19_4) && !currentEquippedItem.isEmpty())
                     return;
 
-                
                 int swapItemSlot = item.getHand() == InteractionHand.MAIN_HAND ? inventory.selected + Inventory.HOTBAR_OFFSET : Inventory.SLOT_OFFHAND;
 
-                
-                
                 inventory.getInventoryStorage().handleClientClaimedSlotSet(swapItemSlot);
                 inventory.getInventoryStorage().setItem(swapItemSlot, currentEquippedItem);
 
-                
                 inventory.getInventoryStorage().handleClientClaimedSlotSet(slot);
                 inventory.getInventoryStorage().setItem(slot, use);
             }
@@ -241,7 +227,6 @@ public final class CompensatedInventory extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
             WrapperPlayClientPlayerDigging dig = new WrapperPlayClientPlayerDigging(event);
 
-            
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) return;
 
             if (dig.getAction() == DiggingAction.DROP_ITEM) {
@@ -265,7 +250,6 @@ public final class CompensatedInventory extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.HELD_ITEM_CHANGE) {
             final int slot = new WrapperPlayClientHeldItemChange(event).getSlot();
 
-            
             if (slot > 8 || slot < 0) return;
 
             inventory.selected = slot;
@@ -288,27 +272,21 @@ public final class CompensatedInventory extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW && !event.isCancelled()) {
             WrapperPlayClientClickWindow click = new WrapperPlayClientClickWindow(event);
 
-            
             if (click.getWindowId() != openWindowID) {
                 return;
             }
 
-            
             if (menu instanceof NotImplementedMenu) {
                 return;
             }
 
-            
             Optional<Map<Integer, ItemStack>> slots = click.getSlots();
             slots.ifPresent(integerItemStackMap -> integerItemStackMap.keySet().forEach(this::markPlayerSlotAsChanged));
 
-            
-            
             int button = click.getButton();
-            
-            
+
             int slot = click.getSlot();
-            
+
             WrapperPlayClientClickWindow.WindowClickType clickType = click.getWindowClickType();
 
             if (slot == -1 || slot == -999 || slot < menu.getSlots().size()) {
@@ -322,7 +300,6 @@ public final class CompensatedInventory extends Check implements PacketCheck {
     }
 
     public void markSlotAsResyncing(BlockPlace place) {
-        
         if (place.hand == InteractionHand.MAIN_HAND) {
             inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetStateData.lastSlotSelected);
         } else {
@@ -338,10 +315,8 @@ public final class CompensatedInventory extends Check implements PacketCheck {
     }
 
     @Override
-    public void onPacketSend(final PacketSendEvent event) {
-        
-        
-        
+    public void onPacketSend(PacketSendEvent event) {
+
         if (event.getPacketType() == PacketType.Play.Server.OPEN_WINDOW) {
             WrapperPlayServerOpenWindow open = new WrapperPlayServerOpenWindow(event);
 
@@ -356,8 +331,6 @@ public final class CompensatedInventory extends Check implements PacketCheck {
 
             packetSendingInventorySize = newMenu instanceof NotImplementedMenu ? UNSUPPORTED_INVENTORY_CASE : newMenu.getSlots().size();
 
-            
-            
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 openWindowID = open.getContainerId();
                 menu = newMenu;
@@ -366,7 +339,6 @@ public final class CompensatedInventory extends Check implements PacketCheck {
             });
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Server.OPEN_HORSE_WINDOW) {
             WrapperPlayServerOpenHorseWindow open = new WrapperPlayServerOpenHorseWindow(event);
 
@@ -378,16 +350,12 @@ public final class CompensatedInventory extends Check implements PacketCheck {
             });
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Server.CLOSE_WINDOW) {
             packetSendingInventorySize = PLAYER_INVENTORY_CASE;
 
-            
-            
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), this::closeActiveInventory);
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Server.WINDOW_ITEMS) {
             WrapperPlayServerWindowItems items = new WrapperPlayServerWindowItems(event);
             stateID = items.getStateId();
@@ -400,18 +368,14 @@ public final class CompensatedInventory extends Check implements PacketCheck {
             final int cachedPacketInvSize = packetSendingInventorySize;
             final AtomicBoolean updatedValue = new AtomicBoolean();
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
-                
-                
-                
-                
-                
+
                 if (slots.size() == cachedPacketInvSize || items.getWindowId() == 0) {
                     isPacketInventoryActive = true;
                     updatedValue.set(true);
                 }
             });
 
-            if (items.getWindowId() == 0) { 
+            if (items.getWindowId() == 0) {
                 player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     if (!isPacketInventoryActive) return;
                     for (int i = 0; i < slots.size(); i++) {
@@ -436,23 +400,19 @@ public final class CompensatedInventory extends Check implements PacketCheck {
             }
 
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
-                
                 if (updatedValue.get() && !menu.equals(inventory)) {
                     isPacketInventoryActive = false;
                 }
             });
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Server.SET_SLOT) {
-            
-            
-            
+
             WrapperPlayServerSetSlot slot = new WrapperPlayServerSetSlot(event);
 
-            if (slot.getWindowId() == -2) { 
+            if (slot.getWindowId() == -2) {
                 inventory.getInventoryStorage().handleServerCorrectSlot(slot.getSlot());
-            } else if (slot.getWindowId() == 0) { 
+            } else if (slot.getWindowId() == 0) {
                 inventory.getInventoryStorage().handleServerCorrectSlot(slot.getSlot());
             } else {
                 markServerForChangingSlot(slot.getSlot(), slot.getWindowId());
@@ -462,37 +422,33 @@ public final class CompensatedInventory extends Check implements PacketCheck {
 
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 if (!isPacketInventoryActive) return;
-                if (slot.getWindowId() == -1) { 
+                if (slot.getWindowId() == -1) {
                     inventory.setCarried(slot.getItem());
-                } else if (slot.getWindowId() == -2) { 
+                } else if (slot.getWindowId() == -2) {
                     if (inventory.getInventoryStorage().getSize() > slot.getSlot() && slot.getSlot() >= 0) {
                         inventory.getInventoryStorage().setItem(slot.getSlot(), slot.getItem());
                     }
-                } else if (slot.getWindowId() == 0) { 
-                    
-                    
-                    
+                } else if (slot.getWindowId() == 0) {
+
                     if (slot.getSlot() >= 0 && slot.getSlot() <= 45) {
                         inventory.getSlot(slot.getSlot()).set(slot.getItem());
                     }
-                } else if (slot.getWindowId() == openWindowID) { 
+                } else if (slot.getWindowId() == openWindowID) {
                     menu.getSlot(slot.getSlot()).set(slot.getItem());
                 }
             });
         }
     }
 
-    
     private void closeActiveInventory() {
         openWindowID = 0;
         menu = inventory;
-        menu.setCarried(ItemStack.EMPTY); 
+        menu.setCarried(ItemStack.EMPTY);
     }
 
     public boolean hasAnyOfItemType(ItemType... items) {
         if (isPacketInventoryActive || player.bukkitPlayer == null) return inventory.hasAnyOfItemType(items);
 
-        
         for (org.bukkit.inventory.ItemStack item : player.bukkitPlayer.getInventory().getContents()) {
             ItemStack itemStack = SpigotConversionUtil.fromBukkitItemStack(item);
             if (itemStack != null) {

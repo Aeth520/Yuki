@@ -130,7 +130,7 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 | 依赖 | 版本 | 对应插件 | 代码侧接入 |
 |------|------|----------|------------|
 | `ViaVersion-5.10.1-SNAPSHOT.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaVersionCompatListener`、`PreViaCheckManagerListener` |
-| `org.geysermc.floodgate:api` | 2.2.4-SNAPSHOT | Floodgate（基岩版玩家识别） | 基岩版检查分支、`check/impl/bedrock` |
+| `org.geysermc.floodgate:api` | 2.2.4-SNAPSHOT | Floodgate（基岩版玩家识别） | 基岩版检查分支、`check/bedrock` |
 | `me.clip:placeholderapi` | 2.11.6 | PlaceholderAPI | 告警/消息变量 |
 | `io.lumine:Mythic-Dist` | 5.6.1 | MythicMobs | 实体来源判定 |
 | `MyPet`（无编译期依赖） | — | MyPet | 仅 `softdepend` 声明，运行时反射/存在性判断 |
@@ -368,11 +368,11 @@ cn.aeth520.yuki
 
 关键约束：
 
-1. `api/` 只定义契约，不反向依赖 `check/impl` 或 `functionality` 具体实现。
+1. `api/` 只定义契约，不反向依赖 `check` 或 `functionality` 具体实现。
 2. `util/` 是叶子层，除 `api/` 枚举外不依赖上层；`util.latency` 是特例，被 `predictionengine` 与 `player` 同时使用。
-3. `check/impl/*` 可以依赖 `predictionengine`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
+3. `check/*` 可以依赖 `predictionengine`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
 4. `functionality/` 可依赖下层一切，但不被下层直接 new；下层通过 `PluginLoader.INSTANCE` 反查。
-5. `command/` 只依赖 `functionality` + `api`，不直接触碰 `check/impl`。
+5. `command/` 只依赖 `functionality` + `api`，不直接触碰 `check`。
 
 > 循环依赖风险点：`PluginLoader` 作为服务定位器被几乎所有层引用，它本身只持有字段。新增字段时应保持「只存不建」，构造逻辑放在 `RootService`。
 

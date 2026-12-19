@@ -1,7 +1,8 @@
 package cn.aeth520.yuki.block.collision;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
@@ -12,9 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-
 public enum RaycastData {
-
     HOPPER((player, item, version, data, isTarget, x, y, z) -> {
         HexCollisionBox insideShape = new HexCollisionBox(2.0, 11.0, 2.0, 14.0, 16.0, 14.0);
         switch (data.getFacing()) {
@@ -48,14 +47,14 @@ public enum RaycastData {
     RaycastData(CollisionBox box, StateType... materials) {
         this.box = box;
         Set<StateType> mList = new HashSet<>(Arrays.asList(materials));
-        mList.remove(null); 
+        mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
     RaycastData(HitBoxFactory dynamic, StateType... materials) {
         this.dynamic = dynamic;
         Set<StateType> mList = new HashSet<>(Arrays.asList(materials));
-        mList.remove(null); 
+        mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
@@ -68,16 +67,13 @@ public enum RaycastData {
         RaycastData data = getData(block.getType());
 
         if (data == null) {
-            
-            
+
             return NoCollisionBox.INSTANCE;
         }
 
-        
         if (data.box != null)
             return data.box.copy().offset(x, y, z);
 
-        
         HitBoxFactory hitBoxFactory = data.dynamic;
         CollisionBox collisionBox = hitBoxFactory.fetch(player, heldItem, version, block, false, x, y, z);
         collisionBox.offset(x, y, z);

@@ -169,7 +169,7 @@ function:
     print-stacktrace: false
     # message: Send a message to the console when a player cheats while the server is lagging
     # Default: false
-    message: "&cDetected abnormal operation from player &f%player%&c, but the server has stopped running for &f%time%&7/&f%time2% &cms! &7(%check_name%)"
+    message: "&cDetected abnormal operation from player &f%player%&c, but the server has stopped running for &f%time%&7/&f%tick-gap% &cms! &7(%check_name%)"
 
   # Command blocker
   command-blocker:

@@ -1,23 +1,20 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntityRideable;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public class MovementTickerRideable extends MovementTickerLivingVehicle {
-
     public MovementTickerRideable(PlayerData player) {
         super(player);
 
-        
         float f = getSteeringSpeed();
 
         PacketEntityRideable boost = ((PacketEntityRideable) player.compensatedEntities.getSelf().getRiding());
 
-        
         if (boost.currentBoostTime++ < boost.boostTimeMax) {
-            
             f += f * 1.15F * player.trigHandler.sin((float) boost.currentBoostTime / (float) boost.boostTimeMax * (float) Math.PI);
         }
 
@@ -25,7 +22,6 @@ public class MovementTickerRideable extends MovementTickerLivingVehicle {
 
     }
 
-    
     public float getSteeringSpeed() {
         throw new IllegalStateException("Not implemented");
     }

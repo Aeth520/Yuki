@@ -1,20 +1,20 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.combat.killaura.KillAuraD;
-import cn.aeth520.yuki.check.impl.combat.reach.ReachE;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.combat.killaura.AttackProtocolOrder;
+import cn.aeth520.yuki.check.combat.reach.ReachRaytrace;
 import cn.aeth520.yuki.command.sub.Mitigate;
+import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.ray.AABB;
 import cn.aeth520.yuki.util.ray.RayTraceUtil;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -28,7 +28,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PlayerAttackListener extends AbstractListener {
-
     public static final Set<String> user = ConcurrentHashMap.newKeySet();
 
     private static volatile List<String> cachedBlacklistRaw = List.of();
@@ -71,11 +70,11 @@ public final class PlayerAttackListener extends AbstractListener {
             if (!isVisible) {
                 Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
                     PlayerData data = getData(damager);
-                    ReachE check = data.getCheckManager().getCheck(ReachE.class);
+                    ReachRaytrace check = data.getCheckManager().getCheck(ReachRaytrace.class);
                     if (check != null) {
-                        if (check.flagAndAlert("target= " + target.getName() + "\nloc= " + damager.getEyeLocation().clone())) {
+                        if (check.reportViolation("target= " + target.getName() + "\nloc= " + damager.getEyeLocation().clone())) {
                             data.mitigateDamage();
-                            
+
                             Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), (Runnable) data::mitigateDamage, 40L);
                         }
                     }
@@ -87,22 +86,21 @@ public final class PlayerAttackListener extends AbstractListener {
     private void postCheck(PlayerData data) {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
             if (data != null) {
-                KillAuraD check2 = data.getCheckManager().getCheck(KillAuraD.class);
-                if (check2 != null) {
+                AttackProtocolOrder orderCheck = data.getCheckManager().getCheck(AttackProtocolOrder.class);
+                if (orderCheck != null) {
                     double diff = Math.abs(System.currentTimeMillis() - data.getLastFlying());
-                    
-                    
+
                     if (data.getClientVersion().isOlderThan(ClientVersion.V_1_9)
                             && diff <= 3 && (System.currentTimeMillis() - data.getTranDelay()) < 60
                             && data.getTransactionPing() < 300) {
-                        if (check2.buffer++ > 6) {
-                            if (check2.flagAndAlert("(Order)\ndiff= " + diff)) {
-                                if (check2.getViolations() > 4) {
+                        if (orderCheck.buffer++ > 6) {
+                            if (orderCheck.reportViolation("(Order)\ndiff= " + diff)) {
+                                if (orderCheck.getViolations() > 4) {
                                     data.mitigateDamage();
                                 }
                             }
                         } else {
-                            check2.rewardBufferAndVL();
+                            orderCheck.decayBufferOrViolations();
                         }
                     }
                 }
@@ -202,7 +200,8 @@ public final class PlayerAttackListener extends AbstractListener {
     }
 
     private Set<Material> parseMaterials(List<String> names) {
-        // 缓存解析结果: 该方法在每次攻击的 wallHack 中调用, 不应每次都重读配置并解析枚举
+        // Cache the parsed result: this runs from wallHack on every attack, so re-reading the config
+        // and resolving the enums on each call is wasted work.
         List<String> snapshot = List.copyOf(names);
         if (snapshot.equals(cachedBlacklistRaw)) {
             return cachedBlacklist;
@@ -224,7 +223,7 @@ public final class PlayerAttackListener extends AbstractListener {
         try {
             return Enum.valueOf(enumClass, name.toUpperCase());
         } catch (IllegalArgumentException e) {
-            // 同一个无效名只警告一次, 避免每次攻击刷屏控制台
+            // Warn once per invalid name so repeated attacks cannot flood the console.
             if (warnedInvalid.add(typeName + ":" + name.toUpperCase())) {
                 LogUtils.console("&cInvalid " + typeName + " | " + name);
             }

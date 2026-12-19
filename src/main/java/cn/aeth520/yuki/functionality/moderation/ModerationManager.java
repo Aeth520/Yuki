@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.functionality.moderation;
 
 import cn.aeth520.yuki.Yuki;
+
 import org.bukkit.BanList;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -11,7 +12,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class ModerationManager {
-
     private static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)([smhdwMy])", Pattern.CASE_INSENSITIVE);
 
     public void kick(Player player, String reason) {

@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.entity.PacketEntitySelf;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.entity.PacketEntitySelf;
-import cn.aeth520.yuki.util.enums.InventoryDesyncStatus;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.util.enums.InventoryDesyncStatus;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -36,7 +37,6 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
             }
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Client.CLIENT_STATUS) {
             WrapperPlayClientClientStatus wrapper = new WrapperPlayClientClientStatus(event);
 
@@ -52,7 +52,6 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
             }
         }
 
-        
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
             final WrapperPlayClientClickWindow wrapper = new WrapperPlayClientClickWindow(event);
             PlayerData player = getData(event.getUser());
@@ -66,10 +65,6 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
                 NMSUtils.resetItemUsage(player.getBukkitPlayer());
             }
 
-            
-            
-            
-            
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
                     && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
                 handleInventoryOpen(player);
@@ -151,7 +146,6 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
     }
 
     public InventoryDesyncStatus getContainerDesyncStatus(PlayerData player, String legacyType, int modernType) {
-        
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) &&
                 ("minecraft:beacon".equals(legacyType) || modernType == 8)) {
             return player.inventoryDesyncStatus = InventoryDesyncStatus.BEACON;
@@ -165,11 +159,10 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
     }
 
     public boolean isNearNetherPortal(PlayerData player) {
-        
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_1) &&
                 player.pointThreeEstimator.isNearNetherPortal) {
             PacketEntitySelf playerEntity = player.compensatedEntities.getSelf();
-            
+
             return !playerEntity.inVehicle() && playerEntity.passengers.isEmpty();
         }
 

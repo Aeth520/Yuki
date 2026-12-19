@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.util.team;
 
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTeams;
 import lombok.Getter;
@@ -10,7 +11,6 @@ import java.util.Objects;
 import java.util.Set;
 
 public final class EntityTeam {
-
     @Getter
     private final String name;
     @Getter
@@ -50,7 +50,6 @@ public final class EntityTeam {
             label:
             for (String teamPlayer : teams.getPlayers()) {
                 if (teamPlayer.equals(player.user.getName())) {
-                    
                     teamHandler.setPlayerTeam(null);
                     continue;
                 }
@@ -62,17 +61,17 @@ public final class EntityTeam {
                         continue label;
                     }
                 }
-                
+
                 teamHandler.removeEntityFromTeam(teamPlayer);
                 entries.remove(teamPlayer);
             }
         } else if (mode == WrapperPlayServerTeams.TeamMode.REMOVE) {
             EntityTeam playersTeam = teamHandler.getPlayerTeam();
-            
+
             if (playersTeam != null && playersTeam.name.equals(name)) {
                 teamHandler.setPlayerTeam(null);
             }
-            
+
             for (String entry : entries) {
                 teamHandler.removeEntityFromTeam(entry);
             }

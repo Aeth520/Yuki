@@ -2,6 +2,7 @@ package cn.aeth520.yuki.entity.tag;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
@@ -14,9 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-
 public final class SyncedTags {
-
     public static final ResourceLocation CLIMBABLE = ResourceLocation.minecraft("climbable");
     public static final ResourceLocation MINEABLE_AXE = ResourceLocation.minecraft("mineable/axe");
     public static final ResourceLocation MINEABLE_PICKAXE = ResourceLocation.minecraft("mineable/pickaxe");
@@ -68,7 +67,7 @@ public final class SyncedTags {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_13)) return;
         tags.getTagMap().forEach((location, tagList) -> {
             if (!synced.containsKey(location)) return;
-            final Map<ResourceLocation, SyncedTag<?>> syncedTags = synced.get(location);
+            Map<ResourceLocation, SyncedTag<?>> syncedTags = synced.get(location);
             tagList.forEach(tag -> {
                 if (!syncedTags.containsKey(tag.getKey())) return;
                 syncedTags.get(tag.getKey()).readTagValues(tag);

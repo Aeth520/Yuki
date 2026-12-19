@@ -6,16 +6,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-
 public class MemoryConfiguration extends MemorySection implements Configuration {
     protected Configuration defaults;
     protected MemoryConfigurationOptions options;
 
-    
     public MemoryConfiguration() {
     }
 
-    
     public MemoryConfiguration(@Nullable Configuration defaults) {
         this.defaults = defaults;
     }

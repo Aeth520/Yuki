@@ -2,6 +2,7 @@ package cn.aeth520.yuki.util.inventory.slot;
 
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
+
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 
 import java.util.Optional;
@@ -9,7 +10,7 @@ import java.util.Optional;
 public class Slot {
     public final int inventoryStorageSlot;
     public int slotListIndex;
-    InventoryStorage container;
+    protected InventoryStorage container;
 
     public Slot(InventoryStorage container, int slot) {
         this.container = container;
@@ -24,87 +25,84 @@ public class Slot {
         return !this.getItem().isEmpty();
     }
 
-    public boolean mayPlace(ItemStack itemstack) {
+    public boolean mayPlace(ItemStack stack) {
         return true;
     }
 
-    public void set(ItemStack itemstack2) {
-        container.setItem(inventoryStorageSlot, itemstack2);
+    public void set(ItemStack stack) {
+        container.setItem(inventoryStorageSlot, stack);
     }
 
     public int getMaxStackSize() {
         return container.getMaxStackSize();
     }
 
-    public int getMaxStackSize(ItemStack itemstack2) {
-        return Math.min(itemstack2.getMaxStackSize(), getMaxStackSize());
+    public int getMaxStackSize(ItemStack stack) {
+        return Math.min(stack.getMaxStackSize(), getMaxStackSize());
     }
 
-    
-    
     public boolean mayPickup() {
         return true;
     }
 
-    public ItemStack safeTake(int p_150648_, int p_150649_, PlayerData p_150650_) {
-        Optional<ItemStack> optional = this.tryRemove(p_150648_, p_150649_, p_150650_);
-        optional.ifPresent((p_150655_) -> {
-            this.onTake(p_150650_, p_150655_);
+    public ItemStack safeTake(int amount, int maxAmount, PlayerData player) {
+        Optional<ItemStack> optional = this.tryRemove(amount, maxAmount, player);
+        optional.ifPresent((taken) -> {
+            this.onTake(player, taken);
         });
         return optional.orElse(ItemStack.EMPTY);
     }
 
-    public Optional<ItemStack> tryRemove(int p_150642_, int p_150643_, PlayerData p_150644_) {
-        if (!this.mayPickup(p_150644_)) {
+    public Optional<ItemStack> tryRemove(int amount, int maxAmount, PlayerData player) {
+        if (!this.mayPickup(player)) {
             return Optional.empty();
-        } else if (!this.allowModification(p_150644_) && p_150643_ < this.getItem().getAmount()) {
+        } else if (!this.allowModification(player) && maxAmount < this.getItem().getAmount()) {
             return Optional.empty();
-        } else {
-            p_150642_ = Math.min(p_150642_, p_150643_);
-            ItemStack itemstack = this.remove(p_150642_);
-            if (itemstack.isEmpty()) {
-                return Optional.empty();
-            } else {
-                if (this.getItem().isEmpty()) {
-                    this.set(ItemStack.EMPTY);
-                }
-
-                return Optional.of(itemstack);
-            }
         }
+
+        amount = Math.min(amount, maxAmount);
+        ItemStack removed = this.remove(amount);
+        if (removed.isEmpty()) {
+            return Optional.empty();
+        }
+
+        if (this.getItem().isEmpty()) {
+            this.set(ItemStack.EMPTY);
+        }
+
+        return Optional.of(removed);
     }
 
     public ItemStack safeInsert(ItemStack stack, int amount) {
-        if (!stack.isEmpty() && this.mayPlace(stack)) {
-            ItemStack itemstack = this.getItem();
-            int i = Math.min(Math.min(amount, stack.getAmount()), this.getMaxStackSize(stack) - itemstack.getAmount());
-            if (itemstack.isEmpty()) {
-                this.set(stack.split(i));
-            } else if (ItemStack.isSameItemSameTags(itemstack, stack)) {
-                stack.shrink(i);
-                itemstack.grow(i);
-                this.set(itemstack);
-            }
-            return stack;
-        } else {
+        if (stack.isEmpty() || !this.mayPlace(stack)) {
             return stack;
         }
+
+        ItemStack current = this.getItem();
+        int insertAmount = Math.min(Math.min(amount, stack.getAmount()), this.getMaxStackSize(stack) - current.getAmount());
+        if (current.isEmpty()) {
+            this.set(stack.split(insertAmount));
+        } else if (ItemStack.isSameItemSameTags(current, stack)) {
+            stack.shrink(insertAmount);
+            current.grow(insertAmount);
+            this.set(current);
+        }
+
+        return stack;
     }
 
-    public ItemStack remove(int p_40227_) {
-        return this.container.removeItem(this.inventoryStorageSlot, p_40227_);
+    public ItemStack remove(int amount) {
+        return this.container.removeItem(this.inventoryStorageSlot, amount);
     }
 
-    public void onTake(PlayerData p_150645_, ItemStack p_150646_) {
-
+    public void onTake(PlayerData player, ItemStack stack) {
     }
 
-    
-    public boolean allowModification(PlayerData p_150652_) {
-        return this.mayPickup(p_150652_) && this.mayPlace(this.getItem());
+    public boolean allowModification(PlayerData player) {
+        return this.mayPickup(player) && this.mayPlace(this.getItem());
     }
 
-    public boolean mayPickup(PlayerData p_40228_) {
+    public boolean mayPickup(PlayerData player) {
         return true;
     }
 }

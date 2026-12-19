@@ -2,6 +2,7 @@ package cn.aeth520.yuki.command;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.sub.*;
+
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -11,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public final class MainCommand implements TabExecutor {
-
     private final Map<String, AbstractCommand> subCommands = new HashMap<>();
 
     public MainCommand() {

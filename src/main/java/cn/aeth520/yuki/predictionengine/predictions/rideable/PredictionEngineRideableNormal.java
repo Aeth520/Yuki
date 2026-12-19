@@ -1,16 +1,15 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 
 import java.util.List;
 import java.util.Set;
 
 public final class PredictionEngineRideableNormal extends PredictionEngineNormal {
-
-    Vector3dm movementVector;
+    private Vector3dm movementVector;
 
     public PredictionEngineRideableNormal(Vector3dm movementVector) {
         this.movementVector = movementVector;

@@ -3,6 +3,7 @@ package cn.aeth520.yuki.check.util.exempts;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 
 import java.util.function.Function;
@@ -13,10 +14,9 @@ import java.util.function.Function;
  * into a single evaluation chain.
  */
 public final class ExemptProcessor {
-
     final PlayerData data;
 
-    public ExemptProcessor(final PlayerData data) {
+    public ExemptProcessor(PlayerData data) {
         this.data = data;
     }
 
@@ -55,15 +55,15 @@ public final class ExemptProcessor {
     //  Legacy ExemptType API
     // ============================
 
-    public boolean isExempt(final ExemptType exemptType) {
+    public boolean isExempt(ExemptType exemptType) {
         if (exemptType == null || exemptType.getException() == null) {
             return false;
         }
         return exemptType.getException().apply(data);
     }
 
-    public boolean isExempt(final ExemptType... exemptTypes) {
-        for (final ExemptType exemptType : exemptTypes) {
+    public boolean isExempt(ExemptType... exemptTypes) {
+        for (ExemptType exemptType : exemptTypes) {
             if (this.isExempt(exemptType)) {
                 return true;
             }
@@ -71,7 +71,7 @@ public final class ExemptProcessor {
         return false;
     }
 
-    public boolean isExempt(final Function<PlayerData, Boolean> exception) {
+    public boolean isExempt(Function<PlayerData, Boolean> exception) {
         if (exception == null) {
             throw new IllegalArgumentException("Exception function cannot be null");
         }

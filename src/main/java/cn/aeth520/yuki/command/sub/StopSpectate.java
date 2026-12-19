@@ -2,11 +2,11 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
+
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public final class StopSpectate extends AbstractCommand {
-
     public StopSpectate() {
         super(
                 "Stop spectating",

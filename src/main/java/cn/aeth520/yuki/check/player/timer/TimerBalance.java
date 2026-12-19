@@ -1,0 +1,109 @@
+package cn.aeth520.yuki.check.player.timer;
+
+import cn.aeth520.yuki.api.enums.CheckType;
+import cn.aeth520.yuki.check.Check;
+import cn.aeth520.yuki.check.CheckData;
+import cn.aeth520.yuki.check.type.PacketCheck;
+import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
+import cn.aeth520.yuki.player.PlayerData;
+
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Faster Game Speed.
+ */
+@CheckData(
+        name = "TimerBalance",
+        type = CheckType.TIMER,
+        configName = "TimerBalance",
+        description = "Faster Game Speed",
+        setback = 12
+)
+public class TimerBalance extends Check implements PacketCheck {
+    long timerBalanceRealTime = 0;
+
+    long knownPlayerClockTime = (long) (System.nanoTime() - 6e10);
+    long lastMovementPlayerClock = (long) (System.nanoTime() - 6e10);
+
+    long clockDrift;
+
+    long limitAbuseOverPing;
+
+    long lastFlag;
+
+    boolean hasGottenMovementAfterTransaction = false;
+
+    public TimerBalance(PlayerData player) {
+        super(player);
+    }
+
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (isExempt(ExemptType.CLIENT_ANTICHEAT)) return;
+
+        if (hasGottenMovementAfterTransaction && isTransaction(event.getPacketType())) {
+            knownPlayerClockTime = lastMovementPlayerClock;
+            lastMovementPlayerClock = player.getPlayerClockAtLeast();
+            hasGottenMovementAfterTransaction = false;
+        }
+
+        if (!shouldCountPacketForTimer(event.getPacketType())) return;
+
+        hasGottenMovementAfterTransaction = true;
+        timerBalanceRealTime += (long) 50e6;
+
+        doCheck(event);
+    }
+
+    public void doCheck(PacketReceiveEvent event) {
+        double transactionPing = player.getTransactionPing();
+
+        long diff = timerBalanceRealTime - System.nanoTime();
+        boolean needsAdjustment = limitAbuseOverPing != -1 && transactionPing >= limitAbuseOverPing;
+        boolean wouldFailNormal = timerBalanceRealTime > System.nanoTime();
+        boolean failsAdjusted = needsAdjustment && (timerBalanceRealTime + ((transactionPing * 1e6) - clockDrift - 100e6)) > System.nanoTime();
+
+        if (event.isCancelled()) {
+            return;
+        }
+
+        if (wouldFailNormal || failsAdjusted) {
+            timerBalanceRealTime -= (long) 50e6;
+            if (time() - lastFlag < 500L) {
+                return;
+            }
+            if (flag()) {
+                lastFlag = time();
+
+                if (wouldFailNormal && shouldModifyPackets()) {
+                    event.setCancelled(true);
+                    player.onPacketCancel();
+                }
+
+                if (isOverSetbackThreshold()) player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+
+                if (wouldFailNormal) {
+
+                    alert("timeShit= " + TimeUnit.NANOSECONDS.toMillis(diff) + "ms");
+                }
+            }
+
+        }
+
+        timerBalanceRealTime = Math.max(timerBalanceRealTime, lastMovementPlayerClock - clockDrift);
+    }
+
+    public boolean shouldCountPacketForTimer(PacketTypeCommon packetType) {
+        return isTickPacket(packetType);
+    }
+
+    @Override
+    public void reload() {
+        super.reload();
+        clockDrift = (long) (getConfig().getDoubleElse(getConfigName() + ".drift", 120.0) * 1e6);
+        limitAbuseOverPing = (long) (getConfig().getDoubleElse(getConfigName() + ".ping-abuse-limit-threshold", 1000) * 1e6);
+    }
+}

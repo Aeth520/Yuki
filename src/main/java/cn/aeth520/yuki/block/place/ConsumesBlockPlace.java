@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.block.place;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.AxisUtil;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.latency.CompensatedWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
+
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -15,11 +16,9 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
-
 @UtilityClass
 public class ConsumesBlockPlace {
     public static boolean consumesPlace(@NotNull PlayerData player, @NotNull WrappedBlockState state, @NotNull BlockPlace place) {
-        
         if (state.getType() == StateTypes.BELL) {
             return goodBellHit(state, place);
         }
@@ -103,8 +102,8 @@ public class ConsumesBlockPlace {
         return place.hitData != null && isProperHit(bell, direction, place.hitData.getRelativeBlockHitLocation().getY());
     }
 
-    private static boolean isProperHit(@NotNull WrappedBlockState bell, @NotNull BlockFace direction, double p_49742_) {
-        return direction != BlockFace.UP && direction != BlockFace.DOWN && !(p_49742_ > (double) 0.8124F) && switch (bell.getAttachment()) {
+    private static boolean isProperHit(@NotNull WrappedBlockState bell, @NotNull BlockFace direction, double player) {
+        return direction != BlockFace.UP && direction != BlockFace.DOWN && !(player > (double) 0.8124F) && switch (bell.getAttachment()) {
             case FLOOR -> AxisUtil.isSameAxis(bell.getFacing(), direction);
             case SINGLE_WALL, DOUBLE_WALL -> !AxisUtil.isSameAxis(bell.getFacing(), direction);
             case CEILING -> true;

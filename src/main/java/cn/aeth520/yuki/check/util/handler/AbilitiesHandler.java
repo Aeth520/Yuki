@@ -5,18 +5,21 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerAbilities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerAbilities;
 
-
-
-
-@CheckData(utilityClass = true)
+/**
+ * Applies client ability packets to the server-side player state.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Applies client ability packets to the server-side player state"
+)
 public final class AbilitiesHandler extends Check implements PacketCheck {
-
     private boolean lastSentPlayerCanFly = false;
     private int maxFlyingPing = 1000;
 

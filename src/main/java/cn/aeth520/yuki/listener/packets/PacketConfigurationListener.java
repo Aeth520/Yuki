@@ -3,13 +3,13 @@ package cn.aeth520.yuki.listener.packets;
 import cn.aeth520.yuki.check.util.handler.PayloadHandler;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.configuration.client.WrapperConfigClientPluginMessage;
 
 public final class PacketConfigurationListener extends AbstractPacketListener {
-
     public PacketConfigurationListener() {
         super(PacketListenerPriority.LOWEST);
     }

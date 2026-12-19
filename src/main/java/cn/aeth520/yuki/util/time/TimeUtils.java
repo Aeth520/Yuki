@@ -3,12 +3,10 @@ package cn.aeth520.yuki.util.time;
 import java.time.Duration;
 
 public final class TimeUtils {
-    
     public static boolean hasExpired(long timestamp, long seconds) {
         return System.currentTimeMillis() - timestamp > seconds * 1000L;
     }
 
-    
     public static String formatCompactDuration(long duration) {
         if (duration < 1000) {
             return duration + "ms";
@@ -34,7 +32,6 @@ public final class TimeUtils {
         return seconds + "s";
     }
 
-    
     private static String formatRemaining(Duration remaining) {
         if (remaining.toMillis() == 0) {
             return "";
@@ -42,17 +39,14 @@ public final class TimeUtils {
         return formatCompactDuration(remaining.toMillis());
     }
 
-    
     public static boolean elapsed(long from, long required) {
         return System.currentTimeMillis() - from > required;
     }
 
-    
     public static long elapsed(long starttime) {
         return System.currentTimeMillis() - starttime;
     }
 
-    
     public static String formatRelativeTime(long createdAt) {
         Duration duration = Duration.ofMillis(System.currentTimeMillis() - createdAt);
 

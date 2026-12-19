@@ -1,15 +1,16 @@
 package cn.aeth520.yuki.block.place;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.listener.packets.CheckManagerListener;
-import cn.aeth520.yuki.block.helper.BlockFaceHelper;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
+import cn.aeth520.yuki.block.helper.BlockFaceHelper;
+import cn.aeth520.yuki.listener.packets.CheckManagerListener;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.protocol.nms.Dripstone;
 import cn.aeth520.yuki.util.latency.CompensatedWorld;
 import cn.aeth520.yuki.util.materials.Materials;
-import cn.aeth520.yuki.protocol.nms.Dripstone;
 import cn.aeth520.yuki.util.update.BlockPlace;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
@@ -29,16 +30,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public enum BlockPlaceResult {
 
-    
     ANVIL((player, place) -> {
         WrappedBlockState data = place.material.createBlockState(CompensatedWorld.blockVersion);
         data.setFacing(BlockFaceHelper.getClockWise(place.getPlayerFacing()));
         place.set(data);
     }, ItemTags.ANVIL),
 
-    
     BED((player, place) -> {
-        
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) return;
 
         BlockFace facing = place.getPlayerFacing();
@@ -52,7 +50,7 @@ public enum BlockPlaceResult {
         WrappedBlockState blockState = place.getExistingBlockData();
         int layers = 0;
         if (blockState.getType() == StateTypes.SNOW) {
-            layers = blockState.getLayers(); 
+            layers = blockState.getLayers();
         }
 
         WrappedBlockState below = place.getBelowState();
@@ -60,10 +58,10 @@ public enum BlockPlaceResult {
         if (!BlockTags.ICE.contains(below.getType()) && below.getType() != StateTypes.BARRIER) {
             boolean set = false;
             if (below.getType() != StateTypes.HONEY_BLOCK && below.getType() != StateTypes.SOUL_SAND) {
-                if (place.isFullFace(BlockFace.DOWN)) { 
+                if (place.isFullFace(BlockFace.DOWN)) {
                     set = true;
                 }
-            } else { 
+            } else {
                 set = true;
             }
 
@@ -114,7 +112,6 @@ public enum BlockPlaceResult {
     }, ItemTypes.END_ROD, ItemTypes.LIGHTNING_ROD),
 
     LADDER((player, place) -> {
-        
         if (!place.replaceClicked) {
             WrappedBlockState existing = player.compensatedWorld.getBlock(place.position);
             if (existing.getType() == StateTypes.LADDER && existing.getFacing() == place.getFace()) {
@@ -123,9 +120,7 @@ public enum BlockPlaceResult {
         }
 
         for (BlockFace face : place.getNearestPlacingDirections()) {
-            
-            
-            
+
             if (BlockFaceHelper.isFaceHorizontal(face) && place.isFullFace(face)) {
                 WrappedBlockState ladder = place.material.createBlockState(CompensatedWorld.blockVersion);
                 ladder.setFacing(face.getOppositeFace());
@@ -136,14 +131,12 @@ public enum BlockPlaceResult {
     }, ItemTypes.LADDER),
 
     FARM_BLOCK((player, place) -> {
-        
         WrappedBlockState above = place.getAboveState();
         if (!above.getType().isBlocking() && !BlockTags.FENCE_GATES.contains(above.getType()) && above.getType() != StateTypes.MOVING_PISTON) {
             place.set(place.material);
         }
     }, ItemTypes.FARMLAND),
 
-    
     AMETHYST_CLUSTER((player, place) -> {
         WrappedBlockState amethyst = place.material.createBlockState(CompensatedWorld.blockVersion);
         amethyst.setFacing(place.getFace());
@@ -175,7 +168,7 @@ public enum BlockPlaceResult {
         WrappedBlockState bell = place.material.createBlockState(CompensatedWorld.blockVersion);
 
         boolean canSurvive = !BlockTags.FENCE_GATES.contains(place.getPlacedAgainstMaterial());
-        
+
         if (!canSurvive) return;
 
         if (place.isFaceVertical()) {
@@ -206,9 +199,9 @@ public enum BlockPlaceResult {
                 return;
             }
 
-            boolean flag1 = place.isFullFace(BlockFace.DOWN);
-            bell.setAttachment(flag1 ? Attachment.FLOOR : Attachment.CEILING);
-            canSurvive = place.isFullFace(flag1 ? BlockFace.DOWN : BlockFace.UP);
+            boolean facesFloor = place.isFullFace(BlockFace.DOWN);
+            bell.setAttachment(facesFloor ? Attachment.FLOOR : Attachment.CEILING);
+            canSurvive = place.isFullFace(facesFloor ? BlockFace.DOWN : BlockFace.UP);
         }
         if (canSurvive) place.set(bell);
     }, ItemTypes.BELL),
@@ -218,7 +211,6 @@ public enum BlockPlaceResult {
         WrappedBlockState candle = place.material.createBlockState(CompensatedWorld.blockVersion);
 
         if (BlockTags.CANDLES.contains(existing.getType())) {
-            
             if (existing.getCandles() == 4) return;
             candle.setCandles(existing.getCandles() + 1);
         }
@@ -228,14 +220,12 @@ public enum BlockPlaceResult {
         }
     }, ItemTags.CANDLES),
 
-    
     SEA_PICKLE((player, place) -> {
         WrappedBlockState existing = place.getExistingBlockData();
 
         if (!place.isFullFace(BlockFace.DOWN) && !place.isFaceEmpty(BlockFace.DOWN)) return;
 
         if (existing.getType() == StateTypes.SEA_PICKLE) {
-            
             if (existing.getPickles() == 4) return;
             existing.setPickles(existing.getPickles() + 1);
         } else {
@@ -282,7 +272,7 @@ public enum BlockPlaceResult {
 
     DIRT_PATH((player, place) -> {
         WrappedBlockState state = place.getDirectionalState(BlockFace.UP);
-        
+
         if (!state.getType().isBlocking() || BlockTags.FENCE_GATES.contains(state.getType())) {
             place.set(place.material);
         } else {
@@ -314,40 +304,28 @@ public enum BlockPlaceResult {
     }, ItemTypes.LANTERN, ItemTypes.SOUL_LANTERN),
 
     POINTED_DRIPSTONE((player, place) -> {
-        
-        BlockFace primaryDir = place.getNearestVerticalDirection().getOppositeFace(); 
-        WrappedBlockState typePlacingOn = place.getDirectionalState(primaryDir.getOppositeFace()); 
+        BlockFace primaryDir = place.getNearestVerticalDirection().getOppositeFace();
+        WrappedBlockState typePlacingOn = place.getDirectionalState(primaryDir.getOppositeFace());
 
-        
         boolean primarySameType = typePlacingOn.getInternalData().containsKey(StateValue.VERTICAL_DIRECTION) && typePlacingOn.getVerticalDirection().name().equals(primaryDir.name());
         boolean primaryValid = place.isFullFace(primaryDir.getOppositeFace()) || primarySameType;
 
-        
         if (!primaryValid) {
-            BlockFace secondaryDirection = primaryDir.getOppositeFace(); 
-            WrappedBlockState secondaryType = place.getDirectionalState(secondaryDirection.getOppositeFace()); 
-            
+            BlockFace secondaryDirection = primaryDir.getOppositeFace();
+            WrappedBlockState secondaryType = place.getDirectionalState(secondaryDirection.getOppositeFace());
+
             boolean secondarySameType = secondaryType.getInternalData().containsKey(StateValue.VERTICAL_DIRECTION) && secondaryType.getVerticalDirection().name().equals(primaryDir.name());
 
             primaryDir = secondaryDirection;
-            
+
             primaryValid = place.isFullFace(secondaryDirection.getOppositeFace()) || secondarySameType;
         }
 
-        
         if (!primaryValid) return;
 
         WrappedBlockState toPlace = StateTypes.POINTED_DRIPSTONE.createBlockState(CompensatedWorld.blockVersion);
-        toPlace.setVerticalDirection(VerticalDirection.valueOf(primaryDir.name())); 
+        toPlace.setVerticalDirection(VerticalDirection.valueOf(primaryDir.name()));
 
-        
-        
-        
-        
-        
-        
-
-        
         Vector3i placedPos = place.getPlacedBlockPos();
         Dripstone.update(player, toPlace, placedPos.getX(), placedPos.getY(), placedPos.getZ(), place.isSecondaryUse());
 
@@ -395,7 +373,6 @@ public enum BlockPlaceResult {
     CROP((player, place) -> {
         WrappedBlockState below = place.getBelowState();
         if (below.getType() == StateTypes.FARMLAND) {
-            
             place.set();
         }
     }, ItemTypes.CARROT, ItemTypes.BEETROOT, ItemTypes.POTATO,
@@ -431,59 +408,63 @@ public enum BlockPlaceResult {
         }
     }, ItemTags.WOOL_CARPETS),
 
-    
     MOSS_CARPET(CARPET.data, ItemTypes.MOSS_CARPET, ItemTypes.PALE_MOSS_CARPET),
 
     CHORUS_FLOWER((player, place) -> {
-        WrappedBlockState blockstate = place.getBelowState();
-        if (blockstate.getType() != StateTypes.CHORUS_PLANT && blockstate.getType() != StateTypes.END_STONE) {
-            if (blockstate.getType().isAir()) {
-                boolean flag = false;
+        WrappedBlockState below = place.getBelowState();
+        StateType belowType = below.getType();
 
-                for (BlockFace direction : BlockPlace.BY_2D) {
-                    WrappedBlockState blockstate1 = place.getDirectionalState(direction);
-                    if (blockstate1.getType() == StateTypes.CHORUS_PLANT) {
-                        if (flag) {
-                            return;
-                        }
+        if (belowType == StateTypes.CHORUS_PLANT || belowType == StateTypes.END_STONE) {
+            place.set();
+            return;
+        }
 
-                        flag = true;
-                    } else if (!blockstate.getType().isAir()) {
-                        return;
-                    }
+        if (!belowType.isAir()) {
+            return;
+        }
+
+        boolean supportedByPlant = false;
+        for (BlockFace direction : BlockPlace.BY_2D) {
+            WrappedBlockState neighbour = place.getDirectionalState(direction);
+            if (neighbour.getType() == StateTypes.CHORUS_PLANT) {
+                if (supportedByPlant) {
+                    return;
                 }
 
-                if (flag) {
-                    place.set();
-                }
+                supportedByPlant = true;
+            } else if (!belowType.isAir()) {
+                return;
             }
-        } else {
+        }
+
+        if (supportedByPlant) {
             place.set();
         }
     }, ItemTypes.CHORUS_FLOWER),
 
     CHORUS_PLANT((player, place) -> {
-        WrappedBlockState blockstate = place.getBelowState();
-        boolean flag = !place.getAboveState().getType().isAir() && !blockstate.getType().isAir();
+        WrappedBlockState below = place.getBelowState();
+        boolean enclosed = !place.getAboveState().getType().isAir() && !below.getType().isAir();
 
         for (BlockFace direction : BlockPlace.BY_2D) {
-            WrappedBlockState blockstate1 = place.getDirectionalState(direction);
-            if (blockstate1.getType() == StateTypes.CHORUS_PLANT) {
-                if (flag) {
-                    return;
-                }
+            WrappedBlockState neighbour = place.getDirectionalState(direction);
+            if (neighbour.getType() != StateTypes.CHORUS_PLANT) {
+                continue;
+            }
 
-                Vector3i placedPos = place.getPlacedBlockPos();
-                placedPos = placedPos.add(direction.getModX(), -1, direction.getModZ());
+            if (enclosed) {
+                return;
+            }
 
-                WrappedBlockState blockstate2 = player.compensatedWorld.getBlock(placedPos);
-                if (blockstate2.getType() == StateTypes.CHORUS_PLANT || blockstate2.getType() == StateTypes.END_STONE) {
-                    place.set();
-                }
+            Vector3i belowNeighbourPos = place.getPlacedBlockPos().add(direction.getModX(), -1, direction.getModZ());
+            StateType belowNeighbour = player.compensatedWorld.getBlock(belowNeighbourPos).getType();
+            if (belowNeighbour == StateTypes.CHORUS_PLANT || belowNeighbour == StateTypes.END_STONE) {
+                place.set();
             }
         }
 
-        if (blockstate.getType() == StateTypes.CHORUS_PLANT || blockstate.getType() == StateTypes.END_STONE) {
+        StateType belowType = below.getType();
+        if (belowType == StateTypes.CHORUS_PLANT || belowType == StateTypes.END_STONE) {
             place.set();
         }
     }, ItemTypes.CHORUS_PLANT),
@@ -533,18 +514,15 @@ public enum BlockPlaceResult {
         }
     }, ItemTypes.WITHER_ROSE),
 
-    
     TORCH_OR_HEAD((player, place) -> {
-        
-        
-        
+
         WrappedBlockState dir;
         boolean isTorch = place.material.getName().contains("torch");
         boolean isHead = place.material.getName().contains("head") || place.material.getName().contains("skull");
         boolean isWallSign = !isTorch && !isHead;
 
         if (isHead && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2))
-            return; 
+            return;
 
         if (isTorch) {
             dir = StateTypes.WALL_TORCH.createBlockState(CompensatedWorld.blockVersion);
@@ -555,13 +533,11 @@ public enum BlockPlaceResult {
         }
 
         for (BlockFace face : place.getNearestPlacingDirections()) {
-            
-            
-            
+
             if (face != BlockFace.UP) {
                 if (BlockFaceHelper.isFaceHorizontal(face)) {
                     boolean canPlace = isHead || ((isWallSign || place.isFullFace(face)) && (isTorch || place.isSolidBlocking(face)));
-                    if (canPlace && face != BlockFace.UP) { 
+                    if (canPlace && face != BlockFace.UP) {
                         dir.setFacing(face.getOppositeFace());
                         place.set(dir);
                         return;
@@ -576,9 +552,9 @@ public enum BlockPlaceResult {
             }
         }
     }, ItemTypes.values().stream().filter(mat ->
-                    mat.getName().getKey().contains("torch") 
-                            || (mat.getName().getKey().contains("head") || mat.getName().getKey().contains("skull")) && !mat.getName().getKey().contains("piston") 
-                            || mat.getName().getKey().contains("sign")) 
+                    mat.getName().getKey().contains("torch")
+                            || (mat.getName().getKey().contains("head") || mat.getName().getKey().contains("skull")) && !mat.getName().getKey().contains("piston")
+                            || mat.getName().getKey().contains("sign"))
             .toArray(ItemType[]::new)),
 
     MULTI_FACE_BLOCK((player, place) -> {
@@ -645,11 +621,11 @@ public enum BlockPlaceResult {
                 return;
             }
         }
-    }, ItemTypes.values().stream().filter(mat -> mat.getName().getKey().contains("button") 
-                    || mat.getName().getKey().contains("lever")) 
+    }, ItemTypes.values().stream().filter(mat -> mat.getName().getKey().contains("button")
+                    || mat.getName().getKey().contains("lever"))
             .toArray(ItemType[]::new)),
 
-    GRINDSTONE((player, place) -> { 
+    GRINDSTONE((player, place) -> {
         WrappedBlockState stone = place.material.createBlockState(CompensatedWorld.blockVersion);
         if (place.isFaceVertical()) {
             stone.setFace(place.getPlayerFacing() == BlockFace.UP ? Face.CEILING : Face.FLOOR);
@@ -660,15 +636,11 @@ public enum BlockPlaceResult {
         place.set(stone);
     }, ItemTypes.GRINDSTONE),
 
-    
-    
     BANNER((player, place) -> {
         for (BlockFace face : place.getNearestPlacingDirections()) {
             if (place.isSolidBlocking(face) && face != BlockFace.UP) {
                 if (BlockFaceHelper.isFaceHorizontal(face)) {
-                    
-                    
-                    
+
                     WrappedBlockState dir = StateTypes.BLACK_WALL_BANNER.createBlockState(CompensatedWorld.blockVersion);
                     dir.setFacing(face.getOppositeFace());
                     place.set(dir);
@@ -718,14 +690,13 @@ public enum BlockPlaceResult {
 
         boolean byFlammable = false;
         for (BlockFace face : BlockFace.values()) {
-            
             byFlammable = true;
         }
 
         if (byFlammable || place.isFullFace(BlockFace.DOWN)) {
             place.set(place.material);
         }
-    }, ItemTypes.FLINT_AND_STEEL, ItemTypes.FIRE_CHARGE), 
+    }, ItemTypes.FLINT_AND_STEEL, ItemTypes.FIRE_CHARGE),
 
     TRIPWIRE_HOOK((player, place) -> {
         if (place.isFaceHorizontal() && place.isFullFace(place.getFace().getOppositeFace())) {
@@ -743,13 +714,11 @@ public enum BlockPlaceResult {
 
     CORAL_FAN((player, place) -> {
         for (BlockFace face : place.getNearestPlacingDirections()) {
-            
-            
-            
+
             if (face != BlockFace.UP) {
                 boolean canPlace = place.isFullFace(face);
                 if (BlockFaceHelper.isFaceHorizontal(face)) {
-                    if (canPlace) { 
+                    if (canPlace) {
                         WrappedBlockState coralFan = StateTypes.FIRE_CORAL_WALL_FAN.createBlockState(CompensatedWorld.blockVersion);
                         coralFan.setFacing(face);
                         place.set(coralFan);
@@ -786,9 +755,9 @@ public enum BlockPlaceResult {
         if (Materials.isWater(player.getClientVersion(), existing)) {
             if (existing.getType() == StateTypes.WATER) {
                 int level = existing.getLevel();
-                
+
                 fluidLevel = ((level & 0x8) == 8) ? (8.0 / 9.0f) : (8 - level) / 9.0f;
-            } else { 
+            } else {
                 fluidLevel = 1.0;
             }
         }
@@ -819,12 +788,6 @@ public enum BlockPlaceResult {
         }
     }, ItemTypes.TWISTING_VINES),
 
-    
-    
-    
-    
-    
-    
     VINE((player, place) -> {
         if (place.getAboveState().getType() == StateTypes.VINE) {
             place.set();
@@ -849,7 +812,6 @@ public enum BlockPlaceResult {
         WrappedBlockState gate = place.material.createBlockState(CompensatedWorld.blockVersion);
         gate.setFacing(place.getPlayerFacing());
 
-        
         if (place.isBlockPlacedPowered()) {
             gate.setOpen(true);
         }
@@ -866,18 +828,16 @@ public enum BlockPlaceResult {
             boolean clickedTop = place.getClickedLocation().getY() > 0.5;
             Half half = clickedTop ? Half.TOP : Half.BOTTOM;
             door.setHalf(half);
-        } else if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) { 
+        } else if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
             door.setFacing(place.getPlayerFacing().getOppositeFace());
             Half half = direction == BlockFace.UP ? Half.BOTTOM : Half.TOP;
             door.setHalf(half);
         }
 
-        
         if (place.isBlockPlacedPowered()) {
             door.setOpen(true);
         }
 
-        
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
             WrappedBlockState dirState = place.getDirectionalState(door.getFacing().getOppositeFace());
             boolean fullFace = CollisionData.getData(dirState.getType()).getMovementCollisionBox(player, player.getClientVersion(), dirState).isFullBlock();
@@ -887,12 +847,10 @@ public enum BlockPlaceResult {
             boolean whitelisted = dirState.getType() == StateTypes.GLOWSTONE || BlockTags.SLABS.contains(dirState.getType()) ||
                     BlockTags.STAIRS.contains(dirState.getType());
 
-            
             if (!((dirState.getType().isBlocking() && !blacklisted && fullFace) || whitelisted)) {
                 return;
             }
         }
-
 
         place.set(door);
     }, ItemTags.TRAPDOORS),
@@ -902,7 +860,6 @@ public enum BlockPlaceResult {
             WrappedBlockState door = place.material.createBlockState(CompensatedWorld.blockVersion);
             door.setFacing(place.getPlayerFacing());
 
-            
             BlockFace playerFacing = place.getPlayerFacing();
 
             BlockFace ccw = BlockFaceHelper.getCounterClockwise(playerFacing);
@@ -936,10 +893,10 @@ public enum BlockPlaceResult {
                 if ((!isCWLower || isCCWLower) && i >= 0) {
                     int j = playerFacing.getModX();
                     int k = playerFacing.getModZ();
-                    Vector3dm vec3 = place.getClickedLocation();
-                    double d0 = vec3.getX();
-                    double d1 = vec3.getY();
-                    hinge = (j >= 0 || d1 >= 0.5D) && (j <= 0 || d1 <= 0.5D) && (k >= 0 || d0 <= 0.5D) && (k <= 0 || d0 >= 0.5D) ? Hinge.LEFT : Hinge.RIGHT;
+                    Vector3dm hitLocation = place.getClickedLocation();
+                    double hitX = hitLocation.getX();
+                    double hitY = hitLocation.getY();
+                    hinge = (j >= 0 || hitY >= 0.5D) && (j <= 0 || hitY <= 0.5D) && (k >= 0 || hitX <= 0.5D) && (k <= 0 || hitX >= 0.5D) ? Hinge.LEFT : Hinge.RIGHT;
                 } else {
                     hinge = Hinge.LEFT;
                 }
@@ -947,25 +904,22 @@ public enum BlockPlaceResult {
                 hinge = Hinge.RIGHT;
             }
 
-            
             if (place.isBlockPlacedPowered()) {
                 door.setOpen(true);
             }
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) { 
+            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 door.setHinge(hinge);
             }
 
             door.setHalf(Half.LOWER);
             place.set(door);
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) { 
+            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 door.setHalf(Half.UPPER);
                 place.setAbove(door);
             } else {
-                
-                
-                
+
                 WrappedBlockState above = WrappedBlockState.getByString(CompensatedWorld.blockVersion, "minecraft:" + place.material.getName().toLowerCase(Locale.ROOT) + "[half=upper,hinge=" + hinge.toString().toLowerCase(Locale.ROOT) + "]");
                 place.setAbove(above);
             }
@@ -973,13 +927,10 @@ public enum BlockPlaceResult {
     }, ItemTags.DOORS),
 
     SCAFFOLDING((player, place) -> {
-        place.replaceClicked = false; 
+        place.replaceClicked = false;
 
-        
-        
         if (place.getPlacedAgainstMaterial() == StateTypes.SCAFFOLDING) {
-            
-            
+
             BlockFace direction;
             if (place.isSecondaryUse()) {
                 direction = place.isInside ? place.getFace().getOppositeFace() : place.getFace();
@@ -989,9 +940,6 @@ public enum BlockPlaceResult {
 
             place.setFace(direction);
 
-            
-            
-            
             int i = 0;
 
             Vector3i starting = new Vector3i(place.position.x + direction.getModX(), place.position.y + direction.getModY(), place.position.z + direction.getModZ());
@@ -1000,9 +948,9 @@ public enum BlockPlaceResult {
                     if (player.compensatedWorld.getBlock(starting).getType().isReplaceable()) {
                         place.position = starting;
                         place.replaceClicked = true;
-                        break; 
+                        break;
                     }
-                    return; 
+                    return;
                 }
 
                 starting = new Vector3i(starting.x + direction.getModX(), starting.y + direction.getModY(), starting.z + direction.getModZ());
@@ -1010,12 +958,9 @@ public enum BlockPlaceResult {
                     i++;
                 }
             }
-            if (i == 7) return; 
-        } 
+            if (i == 7) return;
+        }
 
-
-        
-        
         boolean sturdyBelow = place.isFullFace(BlockFace.DOWN);
         boolean isBelowScaffolding = place.getBelowMaterial() == StateTypes.SCAFFOLDING;
         boolean isBottom = !sturdyBelow && !isBelowScaffolding;
@@ -1029,7 +974,7 @@ public enum BlockPlaceResult {
     DOUBLE_PLANT((player, place) -> {
         if (place.isBlockFaceOpen(BlockFace.UP) && place.isOnDirt() || place.isOn(StateTypes.FARMLAND)) {
             place.set();
-            place.setAbove(); 
+            place.setAbove();
         }
     }, ItemTypes.TALL_GRASS, ItemTypes.LARGE_FERN, ItemTypes.SUNFLOWER,
             ItemTypes.LILAC, ItemTypes.ROSE_BUSH, ItemTypes.PEONY),
@@ -1037,17 +982,16 @@ public enum BlockPlaceResult {
     MUSHROOM((player, place) -> {
         if (BlockTags.MUSHROOM_GROW_BLOCK.contains(place.getBelowMaterial())) {
             place.set();
-        } else if (place.isFullFace(BlockFace.DOWN)) { 
+        } else if (place.isFullFace(BlockFace.DOWN)) {
             Vector3i placedPos = place.getPlacedBlockPos();
-            
+
             place.set();
         }
     }, ItemTypes.BROWN_MUSHROOM, ItemTypes.RED_MUSHROOM),
 
     MANGROVE_PROPAGULE((player, place) -> {
-        
         if (place.getAboveState().getType() != StateTypes.MANGROVE_LEAVES) return;
-        
+
         if (place.isOnDirt() || place.isOn(StateTypes.FARMLAND)) {
             place.set();
         }

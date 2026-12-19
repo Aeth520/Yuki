@@ -3,6 +3,7 @@ package cn.aeth520.yuki.listener.channel;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.functionality.GeyserManager;
 import cn.aeth520.yuki.player.PlayerData;
+
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,11 +18,9 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class GeyserChannelListener implements PluginMessageListener {
-
     @Getter
     private static final Set<UUID> bedRockUser = new HashSet<>();
 
-    
     @Override
     public void onPluginMessageReceived(@NotNull String channel, @NotNull Player player, byte[] message) {
         if (!"yuki:bedrock".equalsIgnoreCase(channel)

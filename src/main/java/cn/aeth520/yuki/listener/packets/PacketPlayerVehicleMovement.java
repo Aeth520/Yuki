@@ -1,15 +1,15 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientVehicleMove;
 
 public final class PacketPlayerVehicleMovement extends AbstractPacketListener {
-
     public PacketPlayerVehicleMovement() {
         super(PacketListenerPriority.LOWEST);
     }

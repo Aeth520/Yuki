@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.data.player.FreezeData;
+import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -19,7 +20,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.*;
 
 public final class ServerFreezeListener extends AbstractListener {
-
     final String message;
 
     public ServerFreezeListener() {
@@ -127,7 +127,6 @@ public final class ServerFreezeListener extends AbstractListener {
             player.sendMessage(message);
         }
     }
-
 
     @EventHandler
     public void onEntityDamage(EntityDamageEvent event) {

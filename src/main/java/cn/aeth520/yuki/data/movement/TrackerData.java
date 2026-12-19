@@ -5,7 +5,6 @@ import lombok.Data;
 
 @Data
 public class TrackerData {
-
     private double x, y, z;
     private float yaw, pitch;
     private EntityType entityType;

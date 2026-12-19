@@ -3,6 +3,7 @@ package cn.aeth520.yuki.protocol.nms;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -14,28 +15,27 @@ import org.bukkit.block.Block;
 
 public class BlockUtils {
 
-    
     public static void refreshBlocksAroundPlayer(PlayerData data, Location location) {
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-            final Location loc = location.clone();
-            final World world = loc.getWorld();
+            Location loc = location.clone();
+            World world = loc.getWorld();
             if (world == null) return;
 
-            final int radius = 3;
-            final int px = loc.getBlockX();
-            final int py = loc.getBlockY();
-            final int pz = loc.getBlockZ();
-            final int maxY = world.getMaxHeight() - 1;
+            int radius = 3;
+            int px = loc.getBlockX();
+            int py = loc.getBlockY();
+            int pz = loc.getBlockZ();
+            int maxY = world.getMaxHeight() - 1;
 
-            final boolean isNewVersion = Yuki.getInstance().getPacketEventsManager()
+            boolean isNewVersion = Yuki.getInstance().getPacketEventsManager()
                     .getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
-            final com.github.retrooper.packetevents.protocol.player.ClientVersion clientVersion =
+            com.github.retrooper.packetevents.protocol.player.ClientVersion clientVersion =
                     Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
 
-            final int minChunkX = (px - radius) >> 4;
-            final int maxChunkX = (px + radius) >> 4;
-            final int minChunkZ = (pz - radius) >> 4;
-            final int maxChunkZ = (pz + radius) >> 4;
+            int minChunkX = (px - radius) >> 4;
+            int maxChunkX = (px + radius) >> 4;
+            int minChunkZ = (pz - radius) >> 4;
+            int maxChunkZ = (pz + radius) >> 4;
 
             for (int cx = minChunkX; cx <= maxChunkX; cx++) {
                 for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
@@ -49,8 +49,8 @@ public class BlockUtils {
                     if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
 
                     for (int y = Math.max(0, py - radius); y <= Math.min(maxY, py + radius); y++) {
-                        final Block block = world.getBlockAt(x, y, z);
-                        final Vector3i position = new Vector3i(x, y, z);
+                        Block block = world.getBlockAt(x, y, z);
+                        Vector3i position = new Vector3i(x, y, z);
 
                         try {
                             WrapperPlayServerBlockChange blockChange;
@@ -73,7 +73,6 @@ public class BlockUtils {
         });
     }
 
-    
     public static void refreshBlocksAroundPlayer(PlayerData data, Vector3i location, World world) {
         refreshBlocksAroundPlayer(data, new Location(world, location.x, location.y, location.z));
     }

@@ -4,7 +4,6 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.enums.MitigationStrategy;
 
 public interface AbstractCheck {
-
     String getCheckName();
 
     String getDescription();
@@ -21,7 +20,7 @@ public interface AbstractCheck {
 
     double getDecay();
 
-    double getSetbackVL();
+    double getSetbackThreshold();
 
     double getBuffer();
 

@@ -1,41 +1,41 @@
 package cn.aeth520.yuki.util.message;
 
 import cn.aeth520.yuki.Yuki;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import net.kyori.adventure.text.format.TextColor;
 
 import java.awt.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class ColorUtils {
-
     private static final LegacyComponentSerializer LEGACY_AMPERSAND = LegacyComponentSerializer.legacyAmpersand();
     private static final LegacyComponentSerializer LEGACY_SECTION = LegacyComponentSerializer.legacySection();
     private static final PlainTextComponentSerializer PLAIN_TEXT = PlainTextComponentSerializer.plainText();
 
-    public static Color blend(Color color1, Color color2, double ratio) {
+    public static Color blend(Color first, Color second, double ratio) {
         float r = (float) ratio;
         float ir = 1.0f - r;
-        float[] rgb1 = new float[3];
-        float[] rgb2 = new float[3];
-        color1.getColorComponents(rgb1);
-        color2.getColorComponents(rgb2);
-        return new Color(rgb1[0] * r + rgb2[0] * ir, rgb1[1] * r + rgb2[1] * ir, rgb1[2] * r + rgb2[2] * ir, color1.getAlpha() / 255f);
+        float[] firstComponents = new float[3];
+        float[] secondComponents = new float[3];
+        first.getColorComponents(firstComponents);
+        second.getColorComponents(secondComponents);
+        return new Color(firstComponents[0] * r + secondComponents[0] * ir, firstComponents[1] * r + secondComponents[1] * ir, firstComponents[2] * r + secondComponents[2] * ir, first.getAlpha() / 255f);
     }
 
-    public static Color blend(Color color1, Color color2) {
-        return ColorUtils.blend(color1, color2, 0.5);
+    public static Color blend(Color first, Color second) {
+        return ColorUtils.blend(first, second, 0.5);
     }
 
     public static Color getRainbow(int speed, float sat, int alpha, int index) {
         int angle = (int) ((System.currentTimeMillis() / speed + index) % 360);
         float hue = angle / 360f;
-        Color color2 = new Color(Color.HSBtoRGB(hue, sat, 1.0f));
-        return new Color(color2.getRed(), color2.getGreen(), color2.getBlue(), alpha);
+        Color second = new Color(Color.HSBtoRGB(hue, sat, 1.0f));
+        return new Color(second.getRed(), second.getGreen(), second.getBlue(), alpha);
     }
 
     public static Color reAlpha(int color, float alpha) {
@@ -72,24 +72,24 @@ public final class ColorUtils {
         return interpolate(oldValue, newValue, (float) interpolationValue).intValue();
     }
 
-    public static Color interpolateColor_(Color color1, Color color2, float amount) {
+    public static Color interpolateColor_(Color first, Color second, float amount) {
         amount = Math.min(1, Math.max(0, amount));
-        return new Color(interpolateInt(color1.getRed(), color2.getRed(), amount),
-                interpolateInt(color1.getGreen(), color2.getGreen(), amount),
-                interpolateInt(color1.getBlue(), color2.getBlue(), amount),
-                interpolateInt(color1.getAlpha(), color2.getAlpha(), amount));
+        return new Color(interpolateInt(first.getRed(), second.getRed(), amount),
+                interpolateInt(first.getGreen(), second.getGreen(), amount),
+                interpolateInt(first.getBlue(), second.getBlue(), amount),
+                interpolateInt(first.getAlpha(), second.getAlpha(), amount));
     }
 
-    public static Color interpolateColorHue(Color color1, Color color2, float amount) {
+    public static Color interpolateColorHue(Color first, Color second, float amount) {
         amount = Math.min(1, Math.max(0, amount));
 
-        float[] color1HSB = Color.RGBtoHSB(color1.getRed(), color1.getGreen(), color1.getBlue(), null);
-        float[] color2HSB = Color.RGBtoHSB(color2.getRed(), color2.getGreen(), color2.getBlue(), null);
+        float[] firstHsb = Color.RGBtoHSB(first.getRed(), first.getGreen(), first.getBlue(), null);
+        float[] secondHsb = Color.RGBtoHSB(second.getRed(), second.getGreen(), second.getBlue(), null);
 
-        Color resultColor = Color.getHSBColor(interpolateFloat(color1HSB[0], color2HSB[0], amount),
-                interpolateFloat(color1HSB[1], color2HSB[1], amount), interpolateFloat(color1HSB[2], color2HSB[2], amount));
+        Color resultColor = Color.getHSBColor(interpolateFloat(firstHsb[0], secondHsb[0], amount),
+                interpolateFloat(firstHsb[1], secondHsb[1], amount), interpolateFloat(firstHsb[2], secondHsb[2], amount));
 
-        return reAlpha(resultColor, interpolateInt(color1.getAlpha(), color2.getAlpha(), amount) / 255f);
+        return reAlpha(resultColor, interpolateInt(first.getAlpha(), second.getAlpha(), amount) / 255f);
     }
 
     public static String color(String message) {

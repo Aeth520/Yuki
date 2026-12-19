@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.core.database.type;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.storage.Backend;
 import cn.aeth520.yuki.api.storage.CompositeStorage;
 import cn.aeth520.yuki.api.storage.Storage;
 import cn.aeth520.yuki.core.database.dao.HistoryMongoDBUtil;
 import cn.aeth520.yuki.core.database.interfaces.DatabaseManager;
+
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -46,7 +47,6 @@ public final class MongoDBDatabaseManager implements DatabaseManager, Backend {
         violationsCollection.createIndex(new Document("uuid", 1));
         storage = new CompositeStorage(new HistoryMongoDBUtil(violationsCollection));
     }
-
 
     @Override
     public void start() {

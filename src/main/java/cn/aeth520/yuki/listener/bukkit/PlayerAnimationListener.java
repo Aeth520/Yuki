@@ -1,16 +1,15 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerAnimationEvent;
 
 public final class PlayerAnimationListener extends AbstractListener {
-
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onClick(PlayerAnimationEvent event) {

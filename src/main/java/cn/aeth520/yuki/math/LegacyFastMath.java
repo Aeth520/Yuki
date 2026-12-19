@@ -1,18 +1,17 @@
 package cn.aeth520.yuki.math;
 
-
 public final class LegacyFastMath {
     private static final float[] SIN_TABLE_FAST = new float[4096];
 
     public LegacyFastMath() {
     }
 
-    public static float sin(float par0) {
-        return SIN_TABLE_FAST[(int) (par0 * 651.8986F) & 4095];
+    public static float sin(float angle) {
+        return SIN_TABLE_FAST[(int) (angle * 651.8986F) & 4095];
     }
 
-    public static float cos(float par0) {
-        return SIN_TABLE_FAST[(int) ((par0 + ((float) Math.PI / 2F)) * 651.8986F) & 4095];
+    public static float cos(float angle) {
+        return SIN_TABLE_FAST[(int) ((angle + ((float) Math.PI / 2F)) * 651.8986F) & 4095];
     }
 
     public static void register() {

@@ -3,11 +3,11 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.util.encrypt.AESUtil;
+
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
 public final class Decrypt extends AbstractCommand {
-
     public Decrypt() {
         super(
                 "Decrypt code",

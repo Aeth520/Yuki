@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.functionality.AbstractHook;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
+import cn.aeth520.yuki.functionality.AbstractHook;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import org.bukkit.Bukkit;
 
 public final class PayPluginHook extends AbstractHook {
@@ -13,7 +14,6 @@ public final class PayPluginHook extends AbstractHook {
 
         if (Bukkit.getPluginManager().getPlugin("7yPay") != null
                 && PluginLoader.INSTANCE.getConfigManager().isHook7yPay()) {
-
             if (!serverName.contains("hub")
                     && !serverName.contains("大厅")
                     && !serverName.contains("lobby")

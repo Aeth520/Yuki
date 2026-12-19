@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.functionality.AbstractHook;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.chat.ChatTypes;
@@ -25,7 +26,6 @@ import java.util.concurrent.Executors;
 
 public final class PacketEventsHook extends AbstractHook {
 
-    
     private static final String[][] CONFLICT_PLUGINS = {
             {"Matrix", "检查到您使用了 Matrix 这可能会造反作弊的异常!"},
             {"Vulcan", "检查到您使用了 Vulcan 这可能会造反作弊的异常!"},
@@ -43,10 +43,8 @@ public final class PacketEventsHook extends AbstractHook {
             {"ThePitUltimate", "检查到您使用了 ThePitUltimate 这可能会造反作弊的异常!"}
     };
 
-    
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    
     @Override
     public void hook() {
         preloadClasses();
@@ -65,7 +63,6 @@ public final class PacketEventsHook extends AbstractHook {
         }
     }
 
-    
     private void preloadClasses() {
         Executors.defaultThreadFactory().newThread(() -> {
             StateTypes.AIR.getName();
@@ -78,7 +75,6 @@ public final class PacketEventsHook extends AbstractHook {
         }).start();
     }
 
-    
     private void checkConflictPlugins() {
         PluginManager pluginManager = Bukkit.getPluginManager();
         for (String[] pluginInfo : CONFLICT_PLUGINS) {
@@ -89,15 +85,12 @@ public final class PacketEventsHook extends AbstractHook {
         }
     }
 
-    
     @Override
     public void unhook() {
         LogUtils.consolePrefixed("&fTerminate PacketEvent...");
 
-
         if (Bukkit.getOnlinePlayers().isEmpty()) {
             terminatePacketEvents();
-
 
             if (PacketEvents.getAPI().isTerminated()) {
                 executor.shutdownNow();
@@ -106,108 +99,16 @@ public final class PacketEventsHook extends AbstractHook {
         }
     }
 
-    
     private void kickAllPlayers() {
         Bukkit.getOnlinePlayers().forEach(player ->
                 player.kickPlayer(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.maintenance"))
         );
     }
 
-    
     private void terminatePacketEvents() {
         PacketEvents.getAPI().terminate();
 
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     public User getUser(Player player) {
         if (player == null) {
@@ -219,29 +120,24 @@ public final class PacketEventsHook extends AbstractHook {
         return PacketEvents.getAPI().getPlayerManager().getUser(player);
     }
 
-    
     public void sendPacket(User user, PacketWrapper<?> packet) {
         if (isEnabled()) {
             user.sendPacket(packet);
         }
     }
 
-    
     public void sendPacket(Player player, PacketWrapper<?> packet) {
         if (isEnabled()) {
             PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet);
         }
     }
 
-
-    
     public void sendPacketSilently(User user, PacketWrapper<?> packet) {
         if (isEnabled()) {
             user.sendPacketSilently(packet);
         }
     }
 
-    
     public void sendPacketSilently(Player player, PacketWrapper<?> packet) {
         if (isEnabled()) {
             PacketEvents.getAPI().getPlayerManager().sendPacketSilently(player, packet);

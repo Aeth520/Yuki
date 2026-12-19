@@ -1,6 +1,5 @@
 package cn.aeth520.yuki.block.chunk;
 
-
 import com.github.retrooper.packetevents.protocol.world.chunk.BaseChunk;
 import lombok.Data;
 
@@ -18,8 +17,6 @@ public final class Column {
         this.transaction = transaction;
     }
 
-    
-    
     public void mergeChunks(BaseChunk[] toMerge) {
         for (int i = 0; i < 16; i++) {
             if (toMerge[i] != null) chunks[i] = toMerge[i];

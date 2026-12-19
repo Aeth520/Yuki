@@ -1,17 +1,17 @@
 package cn.aeth520.yuki.util.lists;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.ReflectionUtils;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
-import cn.aeth520.yuki.protocol.nms.ReflectionUtils;
+
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.SneakyThrows;
+import org.bukkit.Bukkit;
 
 import java.lang.reflect.Method;
 import java.util.Iterator;
@@ -33,20 +33,17 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
     private Method getTypeMethod;
     private Method typeToStringMethod;
 
-    
     public CorrectingPlayerInventoryStorage(PlayerData player, int size) {
         super(size);
         this.player = player;
     }
 
-    
     public void handleClientClaimedSlotSet(int slot) {
         if (isValidSlot(slot)) {
             pendingSlots.put(slot, PluginLoader.INSTANCE.getTickManager().currentTick + 5);
         }
     }
 
-    
     public void handleServerCorrectSlot(int slot) {
         if (isValidSlot(slot)) {
             serverPredictions.put(slot, player.lastTransactionSent.get());
@@ -66,7 +63,6 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
         super.setItem(slot, item);
     }
 
-    
     public void tickWithBukkit() {
         if (player.bukkitPlayer == null) return;
 

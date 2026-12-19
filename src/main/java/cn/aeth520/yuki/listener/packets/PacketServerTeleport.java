@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.data.player.RotationData;
+import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.data.player.RotationData;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -18,7 +19,6 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerVe
 import org.bukkit.Location;
 
 public final class PacketServerTeleport extends AbstractPacketListener {
-
     private static final boolean STUPID_TELEPORT_SYSTEM = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2);
 
     public PacketServerTeleport() {
@@ -36,9 +36,7 @@ public final class PacketServerTeleport extends AbstractPacketListener {
 
             if (player == null) return;
 
-            
             if (player.getSetbackTeleportUtil().getRequiredSetBack() == null) {
-                
                 player.x = teleport.getX();
                 player.y = teleport.getY();
                 player.z = teleport.getZ();
@@ -54,12 +52,6 @@ public final class PacketServerTeleport extends AbstractPacketListener {
                 player.pollData();
             }
 
-            
-            
-            
-            
-            
-            
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) || player.inVehicle()) {
                 boolean relativeX = teleport.isRelativeFlag(RelativeFlag.X),
                         relativeY = teleport.isRelativeFlag(RelativeFlag.Y),
@@ -117,11 +109,9 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             event.getTasksAfterSend().add(player::sendTransaction);
 
             if (teleport.isDismountVehicle()) {
-                
                 event.getTasksAfterSend().add(() -> player.compensatedEntities.self.eject());
             }
 
-            
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_8))
                 pos = pos.withY(pos.getY() - 1.62);
 
@@ -135,7 +125,6 @@ public final class PacketServerTeleport extends AbstractPacketListener {
 
             WrapperPlayServerPlayerRotation packet = new WrapperPlayServerPlayerRotation(event);
 
-            
             if (!Float.isFinite(packet.getPitch())) {
                 packet.setPitch(0);
                 event.markForReEncode(true);
@@ -150,7 +139,8 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             }
 
             player.sendTransaction();
-            // 按客户端版本归一化 pitch：1.21.9 起服务端先 clamp 再 setXRot，不能再对 pitch 取余。
+            // Normalise pitch per client version: from 1.21.9 the server clamps before setXRot, so pitch
+            // must no longer be reduced modulo 360.
             player.pendingRotations.add(RotationData.fromServer(player.getClientVersion(), packet.getYaw(),
                     packet.getPitch(), packet.isRelativePitch(), player.getLastTransactionSent()));
             event.getTasksAfterSend().add(player::sendTransaction);
@@ -162,7 +152,6 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             PlayerData player = getData(event.getUser());
             if (player == null) return;
 
-            
             player.setVehicleX(vehicleMove.getPosition().getX());
             player.setVehicleY(vehicleMove.getPosition().getY());
             player.setVehicleZ(vehicleMove.getPosition().getZ());

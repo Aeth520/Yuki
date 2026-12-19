@@ -2,6 +2,7 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -13,14 +14,15 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * 过滤服务端下发的 TAB_COMPLETE 补全结果，避免玩家通过补全列表枚举出反作弊命令。
+ * Filters the TAB_COMPLETE results the server sends so a player cannot enumerate anti-cheat
+ * commands from the completion list.
  *
- * <p>注意：本类只处理 TAB_COMPLETE 响应包。客户端命令树（DECLARE_COMMANDS）中的命令名
- * 由 {@code PacketServerDeclareCommands} 负责隐藏——只有从命令树里删掉节点，
- * 客户端才不会在输入 "/" 时自动补出插件命令。</p>
+ * <p>Note: this class handles only TAB_COMPLETE response packets. Command names in the client
+ * command tree (DECLARE_COMMANDS) are hidden by {@code PacketServerDeclareCommands} — only removing
+ * the node from that tree stops the client from auto-completing plugin commands as soon as "/" is
+ * typed.</p>
  */
 public final class PacketPlayerTabComplete extends AbstractPacketListener {
-
     public PacketPlayerTabComplete() {
         super(PacketListenerPriority.LOWEST);
     }
@@ -89,8 +91,8 @@ public final class PacketPlayerTabComplete extends AbstractPacketListener {
     }
 
     /**
-     * 从补全文本里剔除受保护的命令名。只做整段前缀匹配，避免把 "/pluginsomething" 之类的
-     * 无关命令一起吃掉。
+     * Removes protected command names from a completion text. Matching covers the whole prefix
+     * only, so unrelated commands such as "/pluginsomething" survive untouched.
      */
     private static String stripHiddenCommands(String text) {
         for (String hidden : HIDDEN_COMMANDS) {
@@ -104,7 +106,7 @@ public final class PacketPlayerTabComplete extends AbstractPacketListener {
         return text;
     }
 
-    /** 默认隐藏的命令（不带斜杠）。可由配置追加。 */
+    /** Commands hidden by default (without the leading slash). Configuration may extend the set. */
     private static final String[] HIDDEN_COMMANDS = {
             "/yuki", "/yk",
             "/plugins", "/pl", "/ver", "/version",

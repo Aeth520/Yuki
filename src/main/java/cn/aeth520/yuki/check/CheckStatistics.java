@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.LongAdder;
  *   <li>{@code totalProcessed} — every flag() invocation (total traffic)</li>
  *   <li>{@code totalViolations} — flag() actually increased VL</li>
  *   <li>{@code totalFails} — flag() was gated (exempt/TPS/event-cancel)</li>
- *   <li>{@code totalPassed} — rewardVL() calls (clean behavior observed)</li>
+ *   <li>{@code totalPassed} — decayViolations() calls (clean behavior observed)</li>
  * </ul>
  * A check with heavy {@code totalFails} but zero violations is likely
  * mis-exempted (config issue); a check with zero traffic is dead code.</p>

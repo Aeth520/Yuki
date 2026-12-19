@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.check.type;
 
-import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.HitboxData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.check.Check;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.BlockPlace;
+
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
@@ -30,7 +31,6 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
         buggyBoxes.add(StateTypes.TRAPPED_CHEST);
         buggyBoxes.add(StateTypes.CHORUS_PLANT);
 
-        
         buggyBoxes.add(StateTypes.KELP);
         buggyBoxes.add(StateTypes.KELP_PLANT);
         buggyBoxes.add(StateTypes.TWISTING_VINES);
@@ -47,11 +47,9 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
         super(player);
     }
 
-    
-    public void onBlockPlace(final BlockPlace place) {
+    public void onBlockPlace(BlockPlace place) {
     }
 
-    
     public void onPostFlyingBlockPlace(BlockPlace place) {
     }
 
@@ -77,8 +75,7 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
         return cancelVL >= 0 && violations >= cancelVL;
     }
 
-    protected SimpleCollisionBox getCombinedBox(final BlockPlace place) {
-        
+    protected SimpleCollisionBox getCombinedBox(BlockPlace place) {
         Vector3i clicked = place.position;
         CollisionBox placedOn = HitboxData.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), player.compensatedWorld.getBlock(clicked), true, clicked.getX(), clicked.getY(), clicked.getZ());
 
@@ -99,12 +96,10 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
         }
 
         if (weirdBoxes.contains(place.getPlacedAgainstMaterial())) {
-            
             combined = new SimpleCollisionBox(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
         }
 
         if (buggyBoxes.contains(place.getPlacedAgainstMaterial())) {
-            
             combined = new SimpleCollisionBox(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
         }
 

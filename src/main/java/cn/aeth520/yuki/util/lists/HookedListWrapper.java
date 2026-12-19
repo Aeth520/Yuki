@@ -5,14 +5,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
 
-
 @SuppressWarnings({"unchecked"})
 public abstract class HookedListWrapper<T> extends ListWrapper<T> {
     public HookedListWrapper(List<T> base) {
         super(base);
     }
 
-    
     public abstract void onIterator();
 
     @Override

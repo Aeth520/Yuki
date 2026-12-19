@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-
 public class ClassLoadingMap<T> extends Object2ObjectLinkedOpenHashMap<Class<? extends T>, T> {
     Function<Class<? extends T>, T> classTFunction;
 

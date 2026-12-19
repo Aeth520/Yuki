@@ -3,10 +3,11 @@ package cn.aeth520.yuki.listener.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.functionality.ConfigManager;
+import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
@@ -23,7 +24,6 @@ import java.util.Map;
 import java.util.UUID;
 
 public class PlayerElytraListener extends AbstractListener {
-
     private final Map<UUID, Long> cooldownMap = new HashMap<>();
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -76,8 +76,8 @@ public class PlayerElytraListener extends AbstractListener {
         }
 
         boolean isUsingFirework = false;
-        // HumanEntity#isHandRaised 是 1.13+ API；1.9-1.12 上调用会抛 NoSuchMethodError。
-        // 方法引用是惰性解析的，所以只要不执行到就不会影响类加载。
+        // HumanEntity#isHandRaised is a 1.13+ API and throws NoSuchMethodError on 1.9-1.12.
+        // The reference resolves lazily, so it cannot affect class loading unless actually reached.
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion()
                 .isNewerThanOrEquals(ServerVersion.V_1_13) && player.isHandRaised()) {
             boolean mainHandFirework = data.getInventory().getItemInHand(InteractionHand.MAIN_HAND).getType() == ItemTypes.FIREWORK_ROCKET;

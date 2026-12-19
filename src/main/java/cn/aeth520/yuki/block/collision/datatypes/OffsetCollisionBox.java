@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.block.collision.datatypes;
 
 import cn.aeth520.yuki.math.MathUtil;
+
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
@@ -8,7 +9,6 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import java.util.HashSet;
 
 public class OffsetCollisionBox extends SimpleCollisionBox {
-
     private static final HashSet<StateType> XZ_OFFSET_BLOCKSTATES = new HashSet<>();
     private static final HashSet<StateType> XYZ_OFFSET_BLOCKSTATES = new HashSet<>();
     float maxHorizontalModelOffset = 0.25F;
@@ -16,17 +16,13 @@ public class OffsetCollisionBox extends SimpleCollisionBox {
     double offsetX = 0;
     double offsetY = 0;
     double offsetZ = 0;
-    OffsetType offsetType;
-
+    protected OffsetType offsetType;
 
     public OffsetCollisionBox(StateType block, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         super(minX, minY, minZ, maxX, maxY, maxZ);
         if (block.equals(StateTypes.POINTED_DRIPSTONE)) {
             maxHorizontalModelOffset = 0.125F;
         }
-
-
-
 
         if (XZ_OFFSET_BLOCKSTATES.contains(block)) {
             offsetType = OffsetType.XZ;
@@ -47,10 +43,8 @@ public class OffsetCollisionBox extends SimpleCollisionBox {
         XZ_OFFSET_BLOCKSTATES.add(StateTypes.POINTED_DRIPSTONE);
     }
 
-
     @Override
     public SimpleCollisionBox offset(double x, double y, double z) {
-        
         resetBlockStateOffSet();
         long l;
         switch (offsetType) {
@@ -68,7 +62,7 @@ public class OffsetCollisionBox extends SimpleCollisionBox {
                 offsetZ = MathUtil.clamp(((double) ((float) (l >> 8 & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
                 return super.offset(x + offsetX, offsetY, z + offsetZ);
         }
-        
+
         return null;
     }
 

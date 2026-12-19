@@ -46,9 +46,9 @@ ViolationTracker
 关键行为：
 
 - `handleViolation(check)`：把当前时间戳与该检查放入组内，并删除超过 `removeViolationsAfter` 的旧记录。
-  `removeViolationsAfter` 单位为秒，构造 `PunishGroup` 时转成毫秒。
+  `removeViolationsAfter` 单位为秒，构造 `ViolationTracker.PunishGroup` 时转成毫秒。
 - `getViolations(group, check)`：通过遍历值找到该检查当前 VL（`Check.getViolations()`），找不到返回 0。
-- `ParsedCommand`：`threshold`（首次触发 VL）、`interval`（之后每多少 VL 再触发）、`command`、`executeCount`。
+- `ViolationTracker.ParsedCommand`：`threshold`（首次触发 VL）、`interval`（之后每多少 VL 再触发）、`command`、`executeCount`。
   间隔判定：`interval == 0 ? executeCount == 0 : vl % interval == 0`。
 
 ---
@@ -90,7 +90,7 @@ Punishments:
 4. `isUtilityClass()` 的检查（handler/processor 之类）**永远不参与匹配**。
 5. 命中的检查若 `enabled == false` 会被**自动启用**，并触发 `CheckToggleEvent`。
 
-示例：`- "Reach"` 前缀启用 `ReachA~E`；`- "TimerA"` 会连带命中 `TimerAA (Exploit)`（因为 `TimerAA`.startsWith(`TimerA`)），要只要前者就写 `- "$TimerA"`。
+示例：`- "Reach"` 前缀启用 `ReachDistance~E`；`- "TimerBalance"` 会连带命中 `TimerExploit (Exploit)`（因为 `TimerExploit`.startsWith(`TimerBalance`)），要只要前者就写 `- "$TimerBalance"`。
 
 `getMaxVLFromConfig()` 用同一 matcher 判定「该检查属于哪些组」，因此 `!` 否定组不会给检查赋 `maxVL`。
 
@@ -107,8 +107,8 @@ Punishments:
 [PunishmentManager.handleAlert(...)](../../src/main/java/cn/aeth520/yuki/functionality/PunishmentManager.java#L141-L195)：
 
 1. 取 `output.alerts.format.normal` 作为告警模板。
-2. 遍历所有 `PunishGroup`，命中当前检查后取 VL。
-3. 遍历该组 `ParsedCommand`：
+2. 遍历所有 `ViolationTracker.PunishGroup`，命中当前检查后取 VL。
+3. 遍历该组 `ViolationTracker.ParsedCommand`：
    - 用 `AlertCommandProcessor` 替换占位符，得到最终命令文本 `cmd`。
    - 构造 `TextComponent`：悬停显示 `output.hover` 渲染结果，点击执行 `commands.action`（默认观察玩家）。
 4. **详细模式**：若命令是 `[alert]` 且存在 verbose 订阅者，把消息发给开发者/订阅者；`output.verbose.console` 为真时同时输出控制台。
@@ -254,4 +254,4 @@ Punishments:
 - 想「只观察不处理」：把组内命令改成只有 `[alert]` / `[save]`，或把检查的 `MitigationStrategy` 设为 `SILENT`。
 - 想「降低误判」：提高 `threshold`、调大 `decay`、缩短 `remove-violations-after`，并确认组内 `checks` 没有误纳入无关检查（默认前缀匹配会连带同前缀检查，需要精确时写 `$名字`）。
 - 想「加重处罚」：在组内增加 `90:0 [kick]` 一类命令；`[code]` 适合做条件分支。
-- 修改后执行 `/yuki reload` 即可生效（会重建所有玩家的 `PunishGroup` 并重置检查开关）。
+- 修改后执行 `/yuki reload` 即可生效（会重建所有玩家的 `ViolationTracker.PunishGroup` 并重置检查开关）。

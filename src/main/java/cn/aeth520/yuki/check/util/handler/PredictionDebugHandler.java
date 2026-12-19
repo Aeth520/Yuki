@@ -5,11 +5,12 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.functionality.DebugManager;
+import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import org.bukkit.entity.Player;
 
@@ -17,9 +18,14 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-@CheckData(utilityClass = true)
+/**
+ * Emits prediction diagnostics for debugging.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Emits prediction diagnostics for debugging"
+)
 public final class PredictionDebugHandler extends Check implements PostPredictionCheck {
-
     private static final String GRAY = "§7";
     private static final String GREEN = "§a";
     private static final String DARK_GREEN = "§2";
@@ -33,23 +39,22 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
     boolean enabledFlags = false;
     boolean lastMovementIsFlag = false;
 
-    EvictingQueue<String> predicted = new EvictingQueue<>(5);
-    EvictingQueue<String> actually = new EvictingQueue<>(5);
-    EvictingQueue<String> offset = new EvictingQueue<>(5);
+    private EvictingQueue<String> predicted = new EvictingQueue<>(5);
+    private EvictingQueue<String> actually = new EvictingQueue<>(5);
+    private EvictingQueue<String> offset = new EvictingQueue<>(5);
 
     public PredictionDebugHandler(PlayerData player) {
         super(player);
     }
 
     @Override
-    public void onPredictionComplete(final PredictionComplete predictionComplete) {
+    public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!predictionComplete.isChecked()) return;
 
         double offset = predictionComplete.getOffset();
 
-        
         if (listeners.isEmpty() && !outputToConsole) return;
-        
+
         if (player.predictedVelocity.vector.lengthSquared() == 0 && offset == 0) return;
 
         String color = pickColor(offset, offset);
@@ -72,13 +77,12 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
 
         boolean thisFlag = !GRAY.equals(color) && !GREEN.equals(color);
         if (enabledFlags) {
-            
             if (lastMovementIsFlag) {
                 this.predicted.clear();
                 this.actually.clear();
                 this.offset.clear();
             }
-            
+
             this.predicted.add(p);
             this.actually.add(a);
             this.offset.add(o);
@@ -95,13 +99,11 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
         }
 
         for (Player player : listeners) {
-            
             player.sendMessage((player == getPlayer().bukkitPlayer ? "" : prefix) + p);
             player.sendMessage((player == getPlayer().bukkitPlayer ? "" : prefix) + a);
             player.sendMessage((player == getPlayer().bukkitPlayer ? "" : prefix) + o);
         }
 
-        
         listeners.removeIf(player -> !player.isOnline());
 
         if (outputToConsole) {
@@ -139,7 +141,6 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
             player.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(player, "commands.debug.disable").replace("%type%", "prediction"));
         }
     }
-
 
     public boolean toggleConsoleOutput() {
         this.outputToConsole = !outputToConsole;

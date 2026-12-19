@@ -3,13 +3,14 @@ package cn.aeth520.yuki.check.util.processor.rotateprocessor;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.lists.RunningMode;
-import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.util.ray.RayUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
+
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
@@ -18,11 +19,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-
 @Getter
-@CheckData(utilityClass = true)
+/**
+ * Tracks rotation samples and derives the statistics the rotation checks consume.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Tracks rotation samples and derives the statistics the rotation checks consume"
+)
 public final class RotateProcessor extends Check implements RotationCheck {
-
     private static final int SIGNIFICANT_SAMPLES_THRESHOLD = 15;
     private static final int SAMPLE_WINDOW = 100;
     private static final float ANGLE_WRAP_THRESHOLD = 180.0f;
@@ -113,14 +118,14 @@ public final class RotateProcessor extends Check implements RotationCheck {
         super(player);
     }
 
-    public static double convertToSensitivity(double var13) {
-        if (var13 == 0) return 0.0;
-        double var11 = var13 / 0.15F / 8.0D;
-        double var9 = Math.cbrt(var11);
-        return (var9 - 0.2f) / 0.6f;
+    public static double convertToSensitivity(double delta) {
+        if (delta == 0) return 0.0;
+        double scaled = delta / 0.15F / 8.0D;
+        double cubeRoot = Math.cbrt(scaled);
+        return (cubeRoot - 0.2f) / 0.6f;
     }
 
-    public static double getGcd(final double a, final double b) {
+    public static double getGcd(double a, double b) {
         if (Math.abs(b) < 0.001 || a == b) {
             return a;
         }
@@ -130,12 +135,12 @@ public final class RotateProcessor extends Check implements RotationCheck {
         return getGcd(b, a - Math.floor(a / b) * b);
     }
 
-    public static int getMode(final Collection<? extends Number> array) {
+    public static int getMode(Collection<? extends Number> array) {
         int mode = (int) array.toArray()[0];
         int maxCount = 0;
-        for (final Number value : array) {
+        for (Number value : array) {
             int count = 1;
-            for (final Number i : array) {
+            for (Number i : array) {
                 if (i.equals(value)) {
                     ++count;
                 }
@@ -148,13 +153,12 @@ public final class RotateProcessor extends Check implements RotationCheck {
         return mode;
     }
 
-
     public static double scaleVal(double value, double scale) {
         return RayUtils.scaleVal(value, scale);
     }
 
     @Override
-    public void process(final RotationUpdate rotationUpdate) {
+    public void process(RotationUpdate rotationUpdate) {
         rotationUpdate.setProcessor(this);
         this.lastLastYaw = this.lastYaw;
         this.lastYaw = yaw;
@@ -167,7 +171,8 @@ public final class RotateProcessor extends Check implements RotationCheck {
         this.lastDeltaYaw = deltaYaw;
         this.lastDeltaPitch = deltaPitch;
 
-        // yaw 差值必须处理 360° 环绕: 179 -> -179 实际只转了 2°, 直接相减会得到 358°
+        // The yaw delta must handle the 360 degree wrap: 179 to -179 is a 2 degree turn, but a plain
+        // subtraction yields 358
         this.deltaYaw = Math.abs(MagicValue(yaw, lastYaw));
         this.deltaPitch = Math.abs(MagicValue(pitch, lastPitch));
 
@@ -177,7 +182,8 @@ public final class RotateProcessor extends Check implements RotationCheck {
         this.yawAccel = Math.abs(deltaYaw - lastDeltaYaw);
         this.pitchAccel = Math.abs(deltaPitch - lastDeltaPitch);
 
-        // 原公式把 delta 一并包进强转, 展开 deltaYaw*2.074+0.15 / deltaPitch*0.074+0.15, 特征共线失真
+        // Only the delta term is scaled; folding the constant offset into the same cast leaves the
+        // expected values collinear with the observed ones and flattens the feature
         this.expectedYaw = deltaYaw * 1.073742f + 0.15f;
         this.expectedPitch = deltaPitch * 1.073742f - 0.15f;
 
@@ -192,7 +198,8 @@ public final class RotateProcessor extends Check implements RotationCheck {
         this.fuckedPredictedPitch = Math.abs(deltaPitch - pitchDiff);
         this.fuckedPredictedYaw = Math.abs(deltaYaw - yawDiff);
 
-        // EvictingList 已自动驱逐到 SAMPLE_WINDOW=100, size 永远达不到 120, 原 while 清空是死代码
+        // EvictingList already caps itself at SAMPLE_WINDOW=100, so the size can never reach 120 and
+        // no explicit clearing loop is needed here
 
         yawSamples.add(Math.abs(deltaYaw));
         pitchSamples.add(Math.abs(deltaPitch));
@@ -206,7 +213,8 @@ public final class RotateProcessor extends Check implements RotationCheck {
                 optimalYaw = playerLoc.setDirection(targetVec.subtract(playerLoc.toVector())).getYaw() % 360.0F;
             }
         }
-        // GCD 灵敏度检测的对象是连续 delta 的最小步长, 必须用 delta 配对, 不可用绝对角度
+        // GCD sensitivity detection targets the smallest step between consecutive deltas, so it must
+        // pair deltas, never absolute angles
         divisorX = MathUtil.gcd(deltaYaw, lastDeltaYaw);
         if (deltaYaw > 0 && deltaYaw < 5 && divisorX > MathUtil.MINIMUM_DIVISOR) {
             yawMode.add(divisorX);
@@ -235,7 +243,6 @@ public final class RotateProcessor extends Check implements RotationCheck {
 
         if (modeX != 0) deltaDotsX = deltaYaw / modeX;
         if (modeY != 0) deltaDotsY = deltaPitch / modeY;
-
 
         sensitivityDiff = Math.abs(sensitivityX - sensitivityY);
         if (Math.abs(this.deltaPitch) < 0.31) {

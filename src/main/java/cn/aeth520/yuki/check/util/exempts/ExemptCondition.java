@@ -6,7 +6,6 @@ package cn.aeth520.yuki.check.util.exempts;
  */
 @FunctionalInterface
 public interface ExemptCondition {
-
     /**
      * @param context arbitrary context object (e.g. PlayerData, PacketReceiveEvent)
      * @return true if the check should be exempt

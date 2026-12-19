@@ -6,7 +6,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 public final class ReflectionUtils {
-
     public static boolean hasClass(String className) {
         try {
             Class.forName(className);
@@ -16,7 +15,6 @@ public final class ReflectionUtils {
         }
     }
 
-
     public static Class<?> getClass(String className) {
         try {
             return Class.forName(className);
@@ -25,13 +23,11 @@ public final class ReflectionUtils {
         }
     }
 
-    
     @SneakyThrows
     public static <T> T newClass(Class<?> clazz, Object... args) {
         return (T) clazz.getConstructor().newInstance(args);
     }
 
-    
     @SneakyThrows
     public static Method getMethod(Class<?> clazz, String methodName, boolean accessible, Class<?>... argsTypes) {
         Method method = clazz.getDeclaredMethod(methodName, argsTypes);
@@ -39,7 +35,6 @@ public final class ReflectionUtils {
         return method;
     }
 
-    
     @SneakyThrows
     public static Field getField(Class<?> clazz, String fieldName, boolean accessible) {
         Field field = clazz.getDeclaredField(fieldName);
@@ -47,7 +42,6 @@ public final class ReflectionUtils {
         return field;
     }
 
-    
     @SneakyThrows
     public static <T> T invokeMethod(Method method, Object object, Object... args) {
         Object invokeObject = method.invoke(object, args);
@@ -57,13 +51,11 @@ public final class ReflectionUtils {
         return (T) invokeObject;
     }
 
-    
     @SneakyThrows
     public static <T> T getFieldValue(Field field, Object object) {
         return (T) field.get(object);
     }
 
-    
     @SneakyThrows
     public static void setFieldValue(Field field, Object object, Object value) {
         field.set(object, value);

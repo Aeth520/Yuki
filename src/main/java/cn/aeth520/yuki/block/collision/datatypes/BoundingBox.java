@@ -110,20 +110,19 @@ public final class BoundingBox {
         return (vector.getX() > this.minX && vector.getX() < this.maxX) && ((vector.getY() >= this.minY && vector.getY() <= this.maxY) && (vector.getZ() > this.minZ && vector.getZ() < this.maxZ));
     }
 
-    
     public double calculateXOffset(BoundingBox other, double offsetX) {
         if (other.maxY > this.minY && other.minY < this.maxY && other.maxZ > this.minZ && other.minZ < this.maxZ) {
             if (offsetX > 0.0D && other.maxX <= this.minX) {
-                double d1 = this.minX - other.maxX;
+                double minDistance = this.minX - other.maxX;
 
-                if (d1 < offsetX) {
-                    offsetX = d1;
+                if (minDistance < offsetX) {
+                    offsetX = minDistance;
                 }
             } else if (offsetX < 0.0D && other.minX >= this.maxX) {
-                double d0 = this.maxX - other.minX;
+                double maxDistance = this.maxX - other.minX;
 
-                if (d0 > offsetX) {
-                    offsetX = d0;
+                if (maxDistance > offsetX) {
+                    offsetX = maxDistance;
                 }
             }
 
@@ -133,20 +132,19 @@ public final class BoundingBox {
         }
     }
 
-    
     public double calculateYOffset(BoundingBox other, double offsetY) {
         if (other.maxX > this.minX && other.minX < this.maxX && other.maxZ > this.minZ && other.minZ < this.maxZ) {
             if (offsetY > 0.0D && other.maxY <= this.minY) {
-                double d1 = this.minY - other.maxY;
+                double minDistance = this.minY - other.maxY;
 
-                if (d1 < offsetY) {
-                    offsetY = d1;
+                if (minDistance < offsetY) {
+                    offsetY = minDistance;
                 }
             } else if (offsetY < 0.0D && other.minY >= this.maxY) {
-                double d0 = this.maxY - other.minY;
+                double maxDistance = this.maxY - other.minY;
 
-                if (d0 > offsetY) {
-                    offsetY = d0;
+                if (maxDistance > offsetY) {
+                    offsetY = maxDistance;
                 }
             }
 
@@ -154,20 +152,19 @@ public final class BoundingBox {
         return offsetY;
     }
 
-    
     public double calculateZOffset(BoundingBox other, double offsetZ) {
         if (other.maxX > this.minX && other.minX < this.maxX && other.maxY > this.minY && other.minY < this.maxY) {
             if (offsetZ > 0.0D && other.maxZ <= this.minZ) {
-                double d1 = this.minZ - other.maxZ;
+                double minDistance = this.minZ - other.maxZ;
 
-                if (d1 < offsetZ) {
-                    offsetZ = d1;
+                if (minDistance < offsetZ) {
+                    offsetZ = minDistance;
                 }
             } else if (offsetZ < 0.0D && other.minZ >= this.maxZ) {
-                double d0 = this.maxZ - other.minZ;
+                double maxDistance = this.maxZ - other.minZ;
 
-                if (d0 > offsetZ) {
-                    offsetZ = d0;
+                if (maxDistance > offsetZ) {
+                    offsetZ = maxDistance;
                 }
             }
 
@@ -176,32 +173,32 @@ public final class BoundingBox {
     }
 
     public BoundingBox addCoord(float x, float y, float z) {
-        float d0 = this.minX;
-        float d1 = this.minY;
-        float d2 = this.minZ;
-        float d3 = this.maxX;
-        float d4 = this.maxY;
-        float d5 = this.maxZ;
+        float lowX = this.minX;
+        float lowY = this.minY;
+        float lowZ = this.minZ;
+        float highX = this.maxX;
+        float highY = this.maxY;
+        float highZ = this.maxZ;
 
         if (x < 0.0D) {
-            d0 += x;
+            lowX += x;
         } else if (x > 0.0D) {
-            d3 += x;
+            highX += x;
         }
 
         if (y < 0.0D) {
-            d1 += y;
+            lowY += y;
         } else if (y > 0.0D) {
-            d4 += y;
+            highY += y;
         }
 
         if (z < 0.0D) {
-            d2 += z;
+            lowZ += z;
         } else if (z > 0.0D) {
-            d5 += z;
+            highZ += z;
         }
 
-        return new BoundingBox(d0, d1, d2, d3, d4, d5);
+        return new BoundingBox(lowX, lowY, lowZ, highX, highY, highZ);
     }
 
     public SimpleCollisionBox toCollisionBox() {

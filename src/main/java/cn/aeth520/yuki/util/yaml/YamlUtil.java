@@ -1,11 +1,12 @@
 package cn.aeth520.yuki.util.yaml;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.config.MemoryConfiguration;
 import cn.aeth520.yuki.config.file.YamlConfiguration;
 import cn.aeth520.yuki.config.file.YamlConfigurationOptions;
 import cn.aeth520.yuki.protocol.nms.ReflectionUtils;
+
 import lombok.SneakyThrows;
 
 import java.io.File;
@@ -22,7 +23,6 @@ import java.util.logging.Level;
 
 public final class YamlUtil {
 
-    
     @SneakyThrows
     public static void updateConfig(File configFile, String jarConfigFileName) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);

@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.util.lists;
 
 import cn.aeth520.yuki.data.util.Pair;
+
 import it.unimi.dsi.fastutil.doubles.Double2IntMap;
 import it.unimi.dsi.fastutil.doubles.Double2IntOpenHashMap;
 import lombok.Getter;

@@ -3,11 +3,9 @@ package cn.aeth520.yuki.block.collision.datatypes;
 import java.util.Arrays;
 import java.util.List;
 
-
 public final class ComplexCollisionBox implements CollisionBox {
 
-    
-    public static int DEFAULT_MAX_COLLISION_BOX_SIZE = 15; 
+    public static int DEFAULT_MAX_COLLISION_BOX_SIZE = 15;
     private final SimpleCollisionBox[] boxes;
     private int currentLength;
 

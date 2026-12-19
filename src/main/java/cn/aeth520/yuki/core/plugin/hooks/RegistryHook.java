@@ -1,21 +1,21 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
-import org.bukkit.Bukkit;
-
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.check.impl.misc.visual.manager.MetaDataManager;
-import cn.aeth520.yuki.functionality.AbstractHook;
-import cn.aeth520.yuki.block.place.BlockPlaceResult;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.HitboxData;
 import cn.aeth520.yuki.block.collision.RaycastData;
 import cn.aeth520.yuki.block.collision.datatypes.OffsetCollisionBox;
-import cn.aeth520.yuki.util.inventory.menu.MenuType;
+import cn.aeth520.yuki.block.place.BlockPlaceResult;
+import cn.aeth520.yuki.check.misc.visual.MetaDataManager;
+import cn.aeth520.yuki.functionality.AbstractHook;
 import cn.aeth520.yuki.math.LegacyFastMath;
 import cn.aeth520.yuki.math.OptifineFastMath;
 import cn.aeth520.yuki.math.VanillaMath;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.util.inventory.menu.MenuType;
+
+import org.bukkit.Bukkit;
 
 public final class RegistryHook extends AbstractHook {
     @Override

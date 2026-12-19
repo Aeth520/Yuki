@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public final class GetBoundingBox {
@@ -20,10 +21,6 @@ public final class GetBoundingBox {
         return getBoundingBoxFromPosAndSize(entity, centerX, minY, centerZ, width, height);
     }
 
-    
-    
-    
-    
     public static SimpleCollisionBox getPlayerBoundingBox(PlayerData player, double centerX, double minY, double centerZ) {
         float width = player.pose.width;
         float height = player.pose.height;
@@ -63,7 +60,7 @@ public final class GetBoundingBox {
         double halfDepth = dimensions[2] / 2.0;
 
         box.minX -= halfWidth;
-        box.minY -= 0; 
+        box.minY -= 0;
         box.minZ -= halfDepth;
         box.maxX += halfWidth;
         box.maxY += height;

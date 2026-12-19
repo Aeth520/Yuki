@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.core.plugin.init;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
+
+import org.bukkit.Bukkit;
 
 public class SyncInit implements Init {
     @Override
@@ -19,4 +19,3 @@ public class SyncInit implements Init {
                 () -> PluginLoader.INSTANCE.getTickManager().tickAsync(), 0, 1);
     }
 }
-

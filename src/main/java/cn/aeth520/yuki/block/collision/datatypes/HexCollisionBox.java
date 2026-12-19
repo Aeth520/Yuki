@@ -1,7 +1,6 @@
 package cn.aeth520.yuki.block.collision.datatypes;
 
 public final class HexCollisionBox extends SimpleCollisionBox {
-    
     public HexCollisionBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         this.minX = minX / 16d;
         this.minY = minY / 16d;

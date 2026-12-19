@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
+import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
-
     private static final float WATER_BUOYANCY = 0.05F;
     private static final float WATER_DRAG = 0.5F;
 

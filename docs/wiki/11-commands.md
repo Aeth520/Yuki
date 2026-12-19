@@ -95,7 +95,7 @@ CommandInit.init()
 | `shuffle` | 随机切换快捷栏并刷新背包 |
 | `food` | 清空饥饿值，1 秒后恢复 |
 | `resync` | `data.resyncPose()` |
-| `killaura` | 把目标临时传送到攻击者身后，若目标仍攻击则 `KillAuraG.flagAndAlert` |
+| `killaura` | 把目标临时传送到攻击者身后，若目标仍攻击则 `HitAccuracy.flagAndAlert` |
 
 默认类型由 `commands.mitigate.default-type`（缺省 `damage`）决定；`knock-back.*` 与 `commands.mitigate.types.killaura.tick` 可配置。
 

@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
@@ -13,7 +14,6 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import java.util.UUID;
 
 public class PacketEntityHorse extends PacketEntityTrackYaw {
-
     private static final boolean HAS_SADDLE_SENT_BY_SERVER = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_21_4);
     public boolean isRearing = false;
     public boolean hasSaddle = false;
@@ -25,14 +25,13 @@ public class PacketEntityHorse extends PacketEntityTrackYaw {
         setAttribute(Attributes.STEP_HEIGHT, 1.0f);
 
         final boolean preAttribute = player.getClientVersion().isOlderThan(ClientVersion.V_1_20_5);
-        
+
         trackAttribute(ValuedAttribute.ranged(Attributes.JUMP_STRENGTH, 0.7, 0, preAttribute ? 2 : 32)
                 .withSetRewriter((oldValue, newValue) -> {
-                    
                     if (preAttribute && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
                         return oldValue;
                     }
-                    
+
                     return newValue;
                 }));
         trackAttribute(ValuedAttribute.ranged(Attributes.MOVEMENT_SPEED, 0.225f, 0, 1024));

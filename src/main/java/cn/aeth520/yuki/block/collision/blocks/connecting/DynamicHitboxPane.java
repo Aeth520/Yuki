@@ -1,11 +1,12 @@
 package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.HitBoxFactory;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -19,14 +20,12 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
 public final class DynamicHitboxPane extends DynamicConnecting implements HitBoxFactory {
-
     private final CollisionBox[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
 
     @Override
     public CollisionBox fetch(PlayerData player, StateType item, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
         boolean east, north, south, west;
 
-        
         if (isModernVersion(version)) {
             east = block.getEast() != East.FALSE;
             north = block.getNorth() != North.FALSE;
@@ -39,7 +38,6 @@ public final class DynamicHitboxPane extends DynamicConnecting implements HitBox
             west = connectsTo(player, version, x, y, z, BlockFace.WEST);
         }
 
-        
         if (shouldUseOldPaneShape(version, north, south, east, west)) {
             north = south = east = west = true;
         }

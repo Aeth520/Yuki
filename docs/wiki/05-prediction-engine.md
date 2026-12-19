@@ -72,7 +72,7 @@ flowchart TD
 - 客户端速度 `clientVelocity`；
 - 输入变换后的理论速度；
 - 击退（`VelocityData`）；
-- 爆炸（`VelocityB` 产生）；
+- 爆炸（`VelocityExplosion` 产生）；
 - 0.03 容差速度；
 - 活塞/流体推挤（`baseTickAddition`）；
 - 未知输入（`KnownInput` 置信度低的组合）。
@@ -89,7 +89,7 @@ flowchart TD
 | `MovementTickerLivingVehicle` | 生物载具（马、猪、炽足兽等） |
 | `MovementTickerHorse` / `MovementTickerPig` / `MovementTickerStrider` | 具体生物载具 |
 | `MovementTickerCamel` / `MovementTickerHappyGhast` / `MovementTickerNautilus` | 新版本/新实体 |
-| `MovementTickerBoat`（预测包内） | 船 |
+| `PredictionEngineBoat`（`predictions/rideable`） | 船 |
 
 载具预测由 `VehiclePredictionHandler` / `VehicleCheck` 管线驱动。
 
@@ -148,9 +148,8 @@ flowchart TD
 
 ## 7. 流体与方块效果
 
-> 早期版本这里曾有 `predictionengine.fluid.*`（`EntityFluidInteraction` 系列）与
-> `predictionengine.blockeffects.*`（`BlockEffectsResolver` 系列）两套抽象，但它们从未被接入
-> 预测主流程，属于死代码，已在 26.12.2 中删除。**当前的真实实现是内联的**：
+> 早期版本这里曾有 `predictionengine.fluid.*` 与 `predictionengine.blockeffects.*` 两套抽象，
+> 但它们从未被接入预测主流程，属于死代码，已在 26.12.2 中删除。**当前的真实实现是内联的**：
 
 | 位置 | 作用 |
 |------|------|
@@ -181,7 +180,7 @@ flowchart TD
 | `insideUnloadedChunk()` | 是否处于未加载区块 |
 | `isSendingSetback` | 正在回退标记（EXEMPT 使用） |
 
-回退发包通过 `WrapperPlayServerPlayerPositionAndRotation` 等 PacketEvents 包装器完成，并处理相对坐标标志（`RelativeFlag`）。
+回退发包通过 `WrapperPlayServerPlayerPositionAndRotation` 等 PacketEvents 包装器完成，并处理相对坐标标志（PacketEvents 的 `RelativeFlag`）。
 
 ## 9. 版本与载具注意事项
 

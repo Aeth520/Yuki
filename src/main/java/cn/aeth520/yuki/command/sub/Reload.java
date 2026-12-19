@@ -2,11 +2,11 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
+
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
 public final class Reload extends AbstractCommand {
-
     public Reload() {
         super("Reload the plugin", "yuki.commands.reload", false);
     }

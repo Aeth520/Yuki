@@ -35,32 +35,25 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
-
-
 public class UnsafeLinkedList<E>
         extends AbstractSequentialList<E>
         implements List<E>, Deque<E>, Cloneable, java.io.Serializable {
     @java.io.Serial
     private static final long serialVersionUID = 876323262645176354L;
     transient int size = 0;
-    
+
     transient Node<E> first;
 
-    
-    
     transient Node<E> last;
 
-    
     public UnsafeLinkedList() {
     }
 
-    
     public UnsafeLinkedList(Collection<? extends E> c) {
         this();
         addAll(c);
     }
 
-    
     public Node<E> head() {
         return this.first;
     }
@@ -69,7 +62,6 @@ public class UnsafeLinkedList<E>
         return this.last;
     }
 
-    
     private void linkFirst(E e) {
         final Node<E> f = first;
         final Node<E> newNode = new Node<>(null, e, f);
@@ -82,7 +74,6 @@ public class UnsafeLinkedList<E>
         modCount++;
     }
 
-    
     void linkLast(E e) {
         final Node<E> l = last;
         final Node<E> newNode = new Node<>(l, e, null);
@@ -95,9 +86,7 @@ public class UnsafeLinkedList<E>
         modCount++;
     }
 
-    
     void linkBefore(E e, Node<E> succ) {
-        
         final Node<E> pred = succ.prev;
         final Node<E> newNode = new Node<>(pred, e, succ);
         succ.prev = newNode;
@@ -109,13 +98,11 @@ public class UnsafeLinkedList<E>
         modCount++;
     }
 
-    
     private E unlinkFirst(Node<E> f) {
-        
         final E element = f.item;
         final Node<E> next = f.next;
         f.item = null;
-        f.next = null; 
+        f.next = null;
         first = next;
         if (next == null)
             last = null;
@@ -126,13 +113,11 @@ public class UnsafeLinkedList<E>
         return element;
     }
 
-    
     private E unlinkLast(Node<E> l) {
-        
         final E element = l.item;
         final Node<E> prev = l.prev;
         l.item = null;
-        l.prev = null; 
+        l.prev = null;
         last = prev;
         if (prev == null)
             first = null;
@@ -143,9 +128,7 @@ public class UnsafeLinkedList<E>
         return element;
     }
 
-    
     E unlink(Node<E> x) {
-        
         final E element = x.item;
         final Node<E> next = x.next;
         final Node<E> prev = x.prev;
@@ -170,7 +153,6 @@ public class UnsafeLinkedList<E>
         return element;
     }
 
-    
     public E getFirst() {
         final Node<E> f = first;
         if (f == null)
@@ -178,7 +160,6 @@ public class UnsafeLinkedList<E>
         return f.item;
     }
 
-    
     public E getLast() {
         final Node<E> l = last;
         if (l == null)
@@ -186,7 +167,6 @@ public class UnsafeLinkedList<E>
         return l.item;
     }
 
-    
     public E removeFirst() {
         final Node<E> f = first;
         if (f == null)
@@ -194,7 +174,6 @@ public class UnsafeLinkedList<E>
         return unlinkFirst(f);
     }
 
-    
     public E removeLast() {
         final Node<E> l = last;
         if (l == null)
@@ -202,33 +181,27 @@ public class UnsafeLinkedList<E>
         return unlinkLast(l);
     }
 
-    
     public void addFirst(E e) {
         linkFirst(e);
     }
 
-    
     public void addLast(E e) {
         linkLast(e);
     }
 
-    
     public boolean contains(Object o) {
         return indexOf(o) >= 0;
     }
 
-    
     public int size() {
         return size;
     }
 
-    
     public boolean add(E e) {
         linkLast(e);
         return true;
     }
 
-    
     public boolean remove(Object o) {
         if (o == null) {
             for (Node<E> x = first; x != null; x = x.next) {
@@ -248,12 +221,10 @@ public class UnsafeLinkedList<E>
         return false;
     }
 
-    
     public boolean addAll(Collection<? extends E> c) {
         return addAll(size, c);
     }
 
-    
     public boolean addAll(int index, Collection<? extends E> c) {
         checkPositionIndex(index);
 
@@ -293,15 +264,8 @@ public class UnsafeLinkedList<E>
         return true;
     }
 
-
-    
-
-    
     public void clear() {
-        
-        
-        
-        
+
         for (Node<E> x = first; x != null; ) {
             Node<E> next = x.next;
             x.item = null;
@@ -314,13 +278,11 @@ public class UnsafeLinkedList<E>
         modCount++;
     }
 
-    
     public E get(int index) {
         checkElementIndex(index);
         return node(index).item;
     }
 
-    
     public E set(int index, E element) {
         checkElementIndex(index);
         Node<E> x = node(index);
@@ -329,7 +291,6 @@ public class UnsafeLinkedList<E>
         return oldVal;
     }
 
-    
     public void add(int index, E element) {
         checkPositionIndex(index);
 
@@ -339,23 +300,19 @@ public class UnsafeLinkedList<E>
             linkBefore(element, node(index));
     }
 
-    
     public E remove(int index) {
         checkElementIndex(index);
         return unlink(node(index));
     }
 
-    
     private boolean isElementIndex(int index) {
         return index >= 0 && index < size;
     }
 
-    
     private boolean isPositionIndex(int index) {
         return index >= 0 && index <= size;
     }
 
-    
     private String outOfBoundsMsg(int index) {
         return "Index: " + index + ", Size: " + size;
     }
@@ -370,11 +327,7 @@ public class UnsafeLinkedList<E>
             throw new IndexOutOfBoundsException(outOfBoundsMsg(index));
     }
 
-    
-
-    
     Node<E> node(int index) {
-        
 
         if (index < (size >> 1)) {
             Node<E> x = first;
@@ -389,7 +342,6 @@ public class UnsafeLinkedList<E>
         }
     }
 
-    
     public int indexOf(Object o) {
         int index = 0;
         if (o == null) {
@@ -408,9 +360,6 @@ public class UnsafeLinkedList<E>
         return -1;
     }
 
-    
-
-    
     public int lastIndexOf(Object o) {
         int index = size;
         if (o == null) {
@@ -429,87 +378,70 @@ public class UnsafeLinkedList<E>
         return -1;
     }
 
-    
     public E peek() {
         final Node<E> f = first;
         return (f == null) ? null : f.item;
     }
 
-    
     public E element() {
         return getFirst();
     }
 
-    
     public E poll() {
         final Node<E> f = first;
         return (f == null) ? null : unlinkFirst(f);
     }
 
-    
     public E remove() {
         return removeFirst();
     }
 
-    
-
-    
     public boolean offer(E e) {
         return add(e);
     }
 
-    
     public boolean offerFirst(E e) {
         addFirst(e);
         return true;
     }
 
-    
     public boolean offerLast(E e) {
         addLast(e);
         return true;
     }
 
-    
     public E peekFirst() {
         final Node<E> f = first;
         return (f == null) ? null : f.item;
     }
 
-    
     public E peekLast() {
         final Node<E> l = last;
         return (l == null) ? null : l.item;
     }
 
-    
     public E pollFirst() {
         final Node<E> f = first;
         return (f == null) ? null : unlinkFirst(f);
     }
 
-    
     public E pollLast() {
         final Node<E> l = last;
         return (l == null) ? null : unlinkLast(l);
     }
 
-    
     public void push(E e) {
         addFirst(e);
     }
 
-    
     public E pop() {
         return removeFirst();
     }
 
-    
     public boolean removeFirstOccurrence(Object o) {
         return remove(o);
     }
 
-    
     public boolean removeLastOccurrence(Object o) {
         if (o == null) {
             for (Node<E> x = last; x != null; x = x.prev) {
@@ -529,13 +461,11 @@ public class UnsafeLinkedList<E>
         return false;
     }
 
-    
     public ListIterator<E> listIterator(int index) {
         checkPositionIndex(index);
         return new ListItr(index);
     }
 
-    
     public Iterator<E> descendingIterator() {
         return new DescendingIterator();
     }
@@ -549,23 +479,19 @@ public class UnsafeLinkedList<E>
         }
     }
 
-    
     public Object clone() {
         UnsafeLinkedList<E> clone = superClone();
 
-        
         clone.first = clone.last = null;
         clone.size = 0;
         clone.modCount = 0;
 
-        
         for (Node<E> x = first; x != null; x = x.next)
             clone.add(x.item);
 
         return clone;
     }
 
-    
     public Object[] toArray() {
         Object[] result = new Object[size];
         int i = 0;
@@ -574,7 +500,6 @@ public class UnsafeLinkedList<E>
         return result;
     }
 
-    
     @SuppressWarnings("unchecked")
     public <T> T[] toArray(T[] a) {
         if (a.length < size)
@@ -591,44 +516,34 @@ public class UnsafeLinkedList<E>
         return a;
     }
 
-    
     @java.io.Serial
     private void writeObject(java.io.ObjectOutputStream s)
             throws java.io.IOException {
-        
         s.defaultWriteObject();
 
-        
         s.writeInt(size);
 
-        
         for (Node<E> x = first; x != null; x = x.next)
             s.writeObject(x.item);
     }
 
-    
     @SuppressWarnings("unchecked")
     @java.io.Serial
     private void readObject(java.io.ObjectInputStream s)
             throws java.io.IOException, ClassNotFoundException {
-        
         s.defaultReadObject();
 
-        
         int size = s.readInt();
 
-        
         for (int i = 0; i < size; i++)
             linkLast((E) s.readObject());
     }
 
-    
     @Override
     public Spliterator<E> spliterator() {
         return new LLSpliterator<>(this, -1, 0);
     }
 
-    
     public UnsafeLinkedList<E> reversed() {
         UnsafeLinkedList<E> reversedList = new UnsafeLinkedList<>();
 
@@ -641,9 +556,6 @@ public class UnsafeLinkedList<E>
         return reversedList;
     }
 
-
-    
-    
     @SuppressWarnings("serial")
     public static class ReverseOrderLinkedListView<E> extends UnsafeLinkedList<E> implements java.io.Externalizable {
         final UnsafeLinkedList<E> list;
@@ -893,14 +805,13 @@ public class UnsafeLinkedList<E>
         }
     }
 
-    private class ListItr implements ListIterator<E> {
+    protected class ListItr implements ListIterator<E> {
         private Node<E> lastReturned;
         private Node<E> next;
         private int nextIndex;
         private int expectedModCount = modCount;
 
         ListItr(int index) {
-            
             next = (index == size) ? null : node(index);
             nextIndex = index;
         }
@@ -1008,8 +919,7 @@ public class UnsafeLinkedList<E>
         }
     }
 
-    
-    private class DescendingIterator implements Iterator<E> {
+    protected class DescendingIterator implements Iterator<E> {
         private final ListItr itr = new ListItr(size());
 
         public boolean hasNext() {
@@ -1025,15 +935,14 @@ public class UnsafeLinkedList<E>
         }
     }
 
-    
     public final class LLSpliterator<E> implements Spliterator<E> {
-        static final int BATCH_UNIT = 1 << 10;  
-        static final int MAX_BATCH = 1 << 25;  
-        final UnsafeLinkedList<E> list; 
-        Node<E> current;      
-        int est;              
-        int expectedModCount; 
-        int batch;            
+        static final int BATCH_UNIT = 1 << 10;
+        static final int MAX_BATCH = 1 << 25;
+        final UnsafeLinkedList<E> list;
+        Node<E> current;
+        int est;
+        int expectedModCount;
+        int batch;
 
         LLSpliterator(UnsafeLinkedList<E> list, int est, int expectedModCount) {
             this.list = list;
@@ -1042,7 +951,7 @@ public class UnsafeLinkedList<E>
         }
 
         int getEst() {
-            int s; 
+            int s;
             final UnsafeLinkedList<E> lst;
             if ((s = est) < 0) {
                 if ((lst = list) == null)

@@ -167,7 +167,7 @@ function:
     print-stacktrace: false
     # message: 在玩家作弊同时服务器卡顿的时候发送消息在控制台
     # 默认值: false
-    message: "&c检测到玩家 &f%player% &c的异常操作,但是服务器已经停止运行了 &f%time%&7/&f%time2% &c毫秒! &7(%check_name%)"
+    message: "&c检测到玩家 &f%player% &c的异常操作,但是服务器已经停止运行了 &f%time%&7/&f%tick-gap% &c毫秒! &7(%check_name%)"
 
   # 命令阻挡
   command-blocker:

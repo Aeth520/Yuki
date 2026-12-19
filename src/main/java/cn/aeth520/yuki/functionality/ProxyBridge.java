@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.functionality;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.Messenger;
@@ -14,19 +15,19 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 把告警转发到 BungeeCord / Velocity 代理端，由代理端的桥接插件统一广播。
+ * Forwards alerts to a BungeeCord / Velocity proxy, where a bridge plugin broadcasts them centrally.
  *
- * <p>协议：通过 Bukkit 的标准 {@code BungeeCord} 插件消息通道发送
- * {@code Forward → ALL → yuki:alert|yuki:verbose → short 长度 → UTF-8 正文}。
- * 代理端桥接插件只需监听对应子通道并广播即可，无需与本插件共享类。</p>
+ * <p>Protocol: a Bukkit standard {@code BungeeCord} plugin message carrying
+ * {@code Forward → ALL → yuki:alert|yuki:verbose → short length → UTF-8 body}.
+ * The proxy-side bridge plugin only needs to listen on the matching sub-channel and broadcast;
+ * it shares no classes with this plugin.</p>
  *
- * <p>未启用或当前没有在线玩家时静默跳过，不影响本地告警。</p>
+ * <p>Skips silently when disabled or when no player is online, so local alerts are unaffected.</p>
  */
 public final class ProxyBridge {
-
-    /** 标准 BungeeCord 插件消息通道名。 */
+    /** Name of the standard BungeeCord plugin message channel. */
     private static final String BUNGEE_CHANNEL = "BungeeCord";
-    /** 代理端桥接插件应监听的子通道。 */
+    /** Sub-channel the proxy-side bridge plugin listens on. */
     private static final String ALERT_SUBCHANNEL = "yuki:alert";
     private static final String VERBOSE_SUBCHANNEL = "yuki:verbose";
 
@@ -37,7 +38,7 @@ public final class ProxyBridge {
     private ProxyBridge() {
     }
 
-    /** 在 onEnable 阶段调用一次，注册出站通道。 */
+    /** Called once during onEnable to register the outgoing channel. */
     public static void init() {
         reload();
         if (!alertsEnabled && !verboseEnabled) {
@@ -55,7 +56,7 @@ public final class ProxyBridge {
         }
     }
 
-    /** 重新读取配置。 */
+    /** Re-reads the configuration. */
     public static void reload() {
         alertsEnabled = PluginLoader.INSTANCE.getConfigManager().getConfig()
                 .getBooleanElse("output.proxy-bridge.alerts", false);
@@ -75,17 +76,17 @@ public final class ProxyBridge {
     }
 
     /**
-     * 转发一条告警。
+     * Forwards one alert.
      *
-     * @param player 触发告警的玩家
-     * @param legacy 已经过颜色/占位符替换的旧式颜色文本
+     * @param player the player that triggered the alert
+     * @param legacy legacy colour text with colour codes and placeholders already applied
      */
     public static void forwardAlert(PlayerData player, String legacy) {
         forward(ALERT_SUBCHANNEL, player, legacy);
     }
 
     /**
-     * 转发一条详细信息。
+     * Forwards one verbose message.
      */
     public static void forwardVerbose(PlayerData player, String legacy) {
         forward(VERBOSE_SUBCHANNEL, player, legacy);
@@ -115,7 +116,7 @@ public final class ProxyBridge {
             Bukkit.getScheduler().runTask(Yuki.getInstance(),
                     () -> carrier.sendPluginMessage(Yuki.getInstance(), BUNGEE_CHANNEL, buffer.toByteArray()));
         } catch (IOException | RuntimeException ignored) {
-            // 代理桥是尽力而为的附加功能，失败不影响本地告警
+            // The proxy bridge is a best-effort extra; a failure never affects local alerts
         }
     }
 }

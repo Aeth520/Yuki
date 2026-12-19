@@ -2,7 +2,6 @@ package cn.aeth520.yuki.config;
 
 import org.jetbrains.annotations.NotNull;
 
-
 public class MemoryConfigurationOptions extends ConfigurationOptions {
     protected MemoryConfigurationOptions(@NotNull MemoryConfiguration configuration) {
         super(configuration);

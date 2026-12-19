@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.core.database.ViolationDatabaseManager;
 import cn.aeth520.yuki.functionality.moderation.ModerationManager;
 import cn.aeth520.yuki.util.AntiCheatUtil;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +24,6 @@ import java.util.Map;
  */
 @Getter
 public final class ServiceRegistry {
-
     // --- Configuration & i18n ---
     @Setter(AccessLevel.PACKAGE)
     private ConfigManager configManager;

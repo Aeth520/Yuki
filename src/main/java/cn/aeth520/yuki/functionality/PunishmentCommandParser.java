@@ -11,9 +11,8 @@ import java.util.function.Consumer;
  * which is exactly what the test suite locks down.</p>
  */
 public final class PunishmentCommandParser {
-
     /**
-     * A successfully parsed {@code "阈值:间隔 命令"} entry.
+     * A successfully parsed {@code "threshold:interval command"} entry.
      *
      * @param threshold first VL at which the command fires
      * @param interval  re-fire interval in VL, {@code 0} means "only once"
@@ -49,7 +48,7 @@ public final class PunishmentCommandParser {
     }
 
     /**
-     * Parses a {@code "阈值:间隔 命令"} entry. Returns {@code null} (and reports once) when the entry
+     * Parses a {@code "threshold:interval command"} entry. Returns {@code null} (and reports once) when the entry
      * is malformed instead of throwing, so one bad line cannot wipe out the whole punishment config.
      *
      * @param command entry as written in the yml

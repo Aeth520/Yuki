@@ -4,11 +4,12 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.player.HeadRotation;
-import cn.aeth520.yuki.util.graphing.GraphUtil;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.util.graphing.GraphUtil;
 import cn.aeth520.yuki.util.update.RotationUpdate;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 
@@ -18,7 +19,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class Cinematic extends Check implements RotationCheck, PacketCheck {
-
     private static final double CINEMATIC_CONSTANT = 0.0078125F;
     private final List<Double> yawSamples = new ArrayList<>(),
             pitchSamples = new ArrayList<>();
@@ -56,7 +56,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
         final double joltYaw = Math.abs(differenceYaw - deltaYaw);
         final double joltPitch = Math.abs(differencePitch - deltaPitch);
 
-        final boolean cinematic2 = (now - this.lastHighRate > 250L || now - this.lastSmooth < 9000L);
+        final boolean cinematicDetected = (now - this.lastHighRate > 250L || now - this.lastSmooth < 9000L);
         if (joltYaw > 1.0D && joltPitch > 1.0D) {
             lastHighRate = now;
         }
@@ -79,7 +79,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
                         stackPitch.clear();
                     }
                 }
-                
+
                 if (shannonYaw.size() != 1 || shannonPitch.size() != 1 ||
                         !shannonYaw.iterator().next().equals(shannonPitch.iterator().next())) {
                     this.isTotallyNotCinematic = 20;
@@ -92,25 +92,22 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
                 this.yawSamples.clear();
                 this.pitchSamples.clear();
             }
-            updateCinematic2(rotationUpdate, cinematic2);
+            applyCinematicLock(rotationUpdate, cinematicDetected);
         }
         updateCinematic(rotationUpdate);
     }
 
-    
-    private void updateCinematic2(RotationUpdate rotationUpdate, boolean cinematic2Flag) {
+    private void applyCinematicLock(RotationUpdate rotationUpdate, boolean lockedFlag) {
         boolean allowed = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.allowed-cinematic", false);
         if (this.isTotallyNotCinematic > 0 || !allowed) {
             this.isTotallyNotCinematic--;
-            rotationUpdate.setCinematic2(false);
+            rotationUpdate.setCinematicLocked(false);
         } else {
-            rotationUpdate.setCinematic2(cinematic2Flag);
+            rotationUpdate.setCinematicLocked(lockedFlag);
         }
     }
 
-    
     private void updateCinematic(RotationUpdate rotationUpdate) {
-
         float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
         float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
 
@@ -143,7 +140,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
         } else {
             cinematicTicks = Math.max(cinematicTicks - 1, 0);
         }
-        
+
         if (cinematicTicks > 5) {
             cinematicTicks--;
         }

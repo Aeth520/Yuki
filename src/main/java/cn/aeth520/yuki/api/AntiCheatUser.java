@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.UUID;
 
 public interface AntiCheatUser {
-
     String getName();
 
     UUID getUniqueId();

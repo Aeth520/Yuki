@@ -2,18 +2,17 @@ package cn.aeth520.yuki.util.encrypt;
 
 import cn.aeth520.yuki.Yuki;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.security.SecureRandom;
+import java.util.Base64;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import java.io.File;
-import java.nio.file.Files;
-import java.security.SecureRandom;
-import java.util.Base64;
 
 public final class AESUtil {
-
     private static final String ALGORITHM = "AES";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
     private static final int KEY_SIZE = 256;

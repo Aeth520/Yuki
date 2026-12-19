@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Cluster {
-
     private final List<Vector3i> blocks;
 
     public Cluster() {
@@ -16,7 +15,6 @@ public class Cluster {
     public void addBlock(Vector3i block) {
         blocks.add(block);
     }
-
 
     public double[] getCenter() {
         double x = 0, y = 0, z = 0;
@@ -28,4 +26,3 @@ public class Cluster {
         return new double[]{x / blocks.size(), y / blocks.size(), z / blocks.size()};
     }
 }
-

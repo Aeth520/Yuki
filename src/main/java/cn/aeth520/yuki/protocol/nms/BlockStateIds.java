@@ -7,33 +7,33 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 与版本无关的“方块 → 全局方块状态 id”换算。
+ * Version-independent "block to global block state id" conversion.
  *
- * <p>1.13+ 需要 {@code Block#getBlockData()} / {@code BlockData#getAsString(boolean)}
- * 这些 Bukkit 类型；直接 import 会让插件在 1.8-1.12 上加载失败
- * （{@code NoClassDefFoundError: org/bukkit/block/data/BlockData}），
- * 因此这里全部走反射，并把缓存键换成 {@code String}，避免出现 BlockData 类型签名。</p>
+ * <p>1.13+ requires the Bukkit types {@code Block#getBlockData()} / {@code BlockData#getAsString(boolean)};
+ * importing them makes the plugin fail to load on 1.8-1.12
+ * ({@code NoClassDefFoundError: org/bukkit/block/data/BlockData}),
+ * so everything here goes through reflection and the cache keys are {@code String}, keeping any
+ * BlockData type signature out of this class.</p>
  *
- * <p>1.12 及以下使用 {@code (type.getId() << 4) | (data & 0xF)}，与 1.8 协议一致。</p>
+ * <p>1.12 and below use {@code (type.getId() << 4) | (data & 0xF)}, matching the 1.8 protocol.</p>
  */
 public final class BlockStateIds {
-
     private static final Map<String, Integer> ID_CACHE = new ConcurrentHashMap<>();
 
     private static final Map<Class<?>, Method> BLOCK_DATA_METHOD = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> AS_STRING_METHOD = new ConcurrentHashMap<>();
 
-    /** {@code Block#getBlockData()} 是否存在；一旦确认为 false 就不再重复探测。 */
+    /** Whether {@code Block#getBlockData()} exists; a confirmed false stops further probing. */
     private static volatile Boolean blockDataAvailable;
 
     private BlockStateIds() {
     }
 
     /**
-     * 计算方块在指定客户端协议下的全局状态 id。
+     * Computes the global state id of a block under the given client protocol.
      *
-     * @param block        目标方块
-     * @param clientVersion 客户端版本（{@code ServerVersion#toClientVersion()}）
+     * @param block         the target block
+     * @param clientVersion client version ({@code ServerVersion#toClientVersion()})
      */
     public static int idFor(Block block, com.github.retrooper.packetevents.protocol.player.ClientVersion clientVersion) {
         String blockDataString = blockDataString(block);
@@ -49,20 +49,20 @@ public final class BlockStateIds {
                 ID_CACHE.put(blockDataString, id);
                 return id;
             } catch (Throwable ignored) {
-                // 未知的方块状态字符串（例如服务端与 PE 的映射表不同步），回退到旧算法
+                // Unknown block state string (server and PE mapping tables out of sync, for example): fall back to the legacy formula
             }
         }
         return legacyId(block);
     }
 
-    /** 1.8-1.12 的经典编码：方块 id 左移 4 位，低 4 位是 metadata。 */
+    /** Classic 1.8-1.12 encoding: block id shifted left by 4, low 4 bits hold the metadata. */
     @SuppressWarnings("deprecation")
     public static int legacyId(Block block) {
         return (block.getType().getId() << 4) | (block.getData() & 0xF);
     }
 
     /**
-     * 返回 {@code BlockData#getAsString(false)} 的结果；1.12 及以下返回 {@code null}。
+     * Returns the result of {@code BlockData#getAsString(false)}; returns {@code null} on 1.12 and below.
      */
     private static String blockDataString(Block block) {
         if (Boolean.FALSE.equals(blockDataAvailable)) {

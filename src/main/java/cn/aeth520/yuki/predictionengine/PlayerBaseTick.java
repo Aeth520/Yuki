@@ -1,16 +1,17 @@
 package cn.aeth520.yuki.predictionengine;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
-import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
+import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.*;
 import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.util.enums.Pose;
 import cn.aeth520.yuki.util.latency.CompensatedEntities;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.protocol.nms.*;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -24,7 +25,6 @@ import java.util.Optional;
 
 @UtilityClass
 public final class PlayerBaseTick {
-
     public static boolean canEnterPose(PlayerData player, Pose pose, double x, double y, double z) {
         return Collisions.isEmpty(player, getBoundingBoxForPose(player, pose, x, y, z).expand(-1.0E-7D));
     }
@@ -38,7 +38,6 @@ public final class PlayerBaseTick {
     }
 
     public static void doBaseTick(PlayerData player) {
-        
         player.baseTickAddition = new Vector3dm();
         player.baseTickWaterPushing = new Vector3dm();
 
@@ -52,12 +51,9 @@ public final class PlayerBaseTick {
         updateFluidOnEyes(player);
         updateSwimming(player);
 
-        
         if (player.wasTouchingLava)
             player.fallDistance *= 0.5;
 
-        
-        
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) && player.wasTouchingWater && player.isSneaking && !player.isFlying && !player.inVehicle()) {
             Vector3dm waterPushVector = new Vector3dm(0, -0.04f, 0);
             player.baseTickAddVector(waterPushVector);
@@ -67,18 +63,14 @@ public final class PlayerBaseTick {
         player.lastPose = player.pose;
 
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_13_2)) {
-            
             player.isSlowMovement = player.isSneaking;
         } else {
             player.isSlowMovement =
                     !player.wasFlying && !player.isSwimming && canEnterPose(player, Pose.CROUCHING, player.lastX, player.lastY, player.lastZ)
                             && (player.wasSneaking || !player.isInBed && !canEnterPose(player, Pose.STANDING, player.lastX, player.lastY, player.lastZ)) ||
-                            
-                            
-                            
+
                             ((player.pose == Pose.SWIMMING || (!player.isGliding && player.pose == Pose.FALL_FLYING)) && !player.wasTouchingWater);
 
-            
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_14_4)) {
                 player.isSlowMovement |= player.isSneaking;
             }
@@ -86,7 +78,6 @@ public final class PlayerBaseTick {
 
         if (player.inVehicle()) player.isSlowMovement = false;
 
-        
         if (!player.inVehicle()) {
             moveTowardsClosestSpace(player, player.lastX - (player.boundingBox.maxX - player.boundingBox.minX) * 0.35, player.lastZ + (player.boundingBox.maxZ - player.boundingBox.minZ) * 0.35);
             moveTowardsClosestSpace(player, player.lastX - (player.boundingBox.maxX - player.boundingBox.minX) * 0.35, player.lastZ - (player.boundingBox.maxZ - player.boundingBox.minZ) * 0.35);
@@ -99,21 +90,19 @@ public final class PlayerBaseTick {
         }
     }
 
-    
-    
     private static void updateFluidOnEyes(PlayerData player) {
         player.wasEyeInWater = player.isEyeInFluid(FluidTag.WATER);
         player.fluidOnEyes = null;
 
-        double d0 = player.lastY + player.getEyeHeight() - 0.1111111119389534D;
+        double eyeY = player.lastY + player.getEyeHeight() - 0.1111111119389534D;
 
         final PacketEntity riding = player.compensatedEntities.self.getRiding();
-        if (riding != null && riding.isBoat && !player.vehicleData.boatUnderwater && player.boundingBox.maxY >= d0 && player.boundingBox.minY <= d0) {
+        if (riding != null && riding.isBoat && !player.vehicleData.boatUnderwater && player.boundingBox.maxY >= eyeY && player.boundingBox.minY <= eyeY) {
             return;
         }
 
-        double d1 = (float) Math.floor(d0) + player.compensatedWorld.getWaterFluidLevelAt(player.lastX, d0, player.lastZ);
-        if (d1 > d0) {
+        double fluidSurface = (float) Math.floor(eyeY) + player.compensatedWorld.getWaterFluidLevelAt(player.lastX, eyeY, player.lastZ);
+        if (fluidSurface > eyeY) {
             player.fluidOnEyes = FluidTag.WATER;
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_15_2))
                 player.wasEyeInWater = true;
@@ -123,8 +112,8 @@ public final class PlayerBaseTick {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_15_2))
             player.wasEyeInWater = false;
 
-        d1 = (float) Math.floor(d0) + player.compensatedWorld.getWaterFluidLevelAt(player.lastX, d0, player.lastZ);
-        if (d1 > d0) {
+        fluidSurface = (float) Math.floor(eyeY) + player.compensatedWorld.getWaterFluidLevelAt(player.lastX, eyeY, player.lastZ);
+        if (fluidSurface > eyeY) {
             player.fluidOnEyes = FluidTag.LAVA;
         }
     }
@@ -132,10 +121,10 @@ public final class PlayerBaseTick {
     private static void updateInWaterStateAndDoFluidPushing(PlayerData player) {
         updateInWaterStateAndDoWaterCurrentPushing(player);
         final double multiplier = player.dimensionType.isUltraWarm() ? 0.007 : 0.0023333333333333335;
-        
+
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16))
             player.wasTouchingLava = updateFluidHeightAndDoFluidPushing(player, FluidTag.LAVA, multiplier);
-            
+
         else if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) {
             SimpleCollisionBox playerBox = player.boundingBox.copy().expand(-0.1F, -0.4F, -0.1F);
             player.wasTouchingLava = player.compensatedWorld.containsLava(playerBox);
@@ -143,27 +132,23 @@ public final class PlayerBaseTick {
     }
 
     public static void updatePowderSnow(PlayerData player) {
-        
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_4)) return;
 
         final ValuedAttribute playerSpeed = player.compensatedEntities.self.getAttribute(Attributes.MOVEMENT_SPEED).orElseThrow();
 
-        
         final Optional<WrapperPlayServerUpdateAttributes.Property> property = playerSpeed.property();
         if (property.isEmpty()) return;
 
-        
         property.get().getModifiers().removeIf(modifier -> modifier.getUUID().equals(CompensatedEntities.SNOW_MODIFIER_UUID) || modifier.getName().getKey().equals("powder_snow"));
         playerSpeed.recalculate();
 
-        
         StateType type = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
 
         if (!type.isAir()) {
             int i = player.powderSnowFrozenTicks;
             if (i > 0) {
                 int ticksToFreeze = 140;
-                
+
                 float percentFrozen = (float) Math.min(i, ticksToFreeze) / (float) ticksToFreeze;
                 float percentFrozenReducedToSpeed = -0.05F * percentFrozen;
 
@@ -173,7 +158,6 @@ public final class PlayerBaseTick {
         }
     }
 
-    
     public static void updatePlayerPose(PlayerData player) {
         if (canEnterPose(player, Pose.SWIMMING, player.x, player.y, player.z)) {
             Pose pose;
@@ -193,8 +177,6 @@ public final class PlayerBaseTick {
                 pose = Pose.STANDING;
             }
 
-            
-            
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) &&
                     !player.inVehicle() && !canEnterPose(player, pose, player.x, player.y, player.z)) {
                 if (canEnterPose(player, Pose.CROUCHING, player.x, player.y, player.z)) {
@@ -209,7 +191,6 @@ public final class PlayerBaseTick {
         }
     }
 
-    
     private static void updatePlayerSize(PlayerData player) {
         Pose pose;
         if (player.isGliding) {
@@ -226,7 +207,6 @@ public final class PlayerBaseTick {
             pose = Pose.SWIMMING;
         }
 
-        
         if (pose != player.pose) {
             Pose oldPose = player.pose;
             player.pose = pose;
@@ -235,7 +215,6 @@ public final class PlayerBaseTick {
             boolean collides = !Collisions.isEmpty(player, box);
 
             if (collides) {
-                
                 player.pose = oldPose;
                 return;
             }
@@ -245,7 +224,6 @@ public final class PlayerBaseTick {
     }
 
     private static void updateSwimming(PlayerData player) {
-        
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             player.isSwimming = false;
         } else if (player.isFlying) {
@@ -256,8 +234,7 @@ public final class PlayerBaseTick {
             } else if (player.isSwimming) {
                 player.isSwimming = player.lastSprinting && player.wasTouchingWater;
             } else {
-                
-                
+
                 boolean feetInWater = player.getClientVersion().isOlderThan(ClientVersion.V_1_17)
                         || player.compensatedWorld.getWaterFluidLevelAt(player.lastX, player.lastY, player.lastZ) > 0;
                 player.isSwimming = player.lastSprinting && player.wasEyeInWater && player.wasTouchingWater && feetInWater;
@@ -267,7 +244,7 @@ public final class PlayerBaseTick {
 
     private static void moveTowardsClosestSpace(PlayerData player, double xPosition, double zPosition) {
         double movementThreshold = player.getMovementThreshold();
-        player.boundingBox = player.boundingBox.expand(movementThreshold, 0, movementThreshold); 
+        player.boundingBox = player.boundingBox.expand(movementThreshold, 0, movementThreshold);
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)) {
             moveTowardsClosestSpaceModern(player, xPosition, zPosition);
         } else {
@@ -276,14 +253,13 @@ public final class PlayerBaseTick {
         player.boundingBox = player.boundingBox.expand(-movementThreshold, 0, -movementThreshold);
     }
 
-    
     private static void moveTowardsClosestSpaceLegacy(PlayerData player, double x, double z) {
         int floorX = MathUtil.floor(x);
         int floorZ = MathUtil.floor(z);
         int floorY = MathUtil.floor(player.lastY + 0.5);
 
-        double d0 = x - floorX;
-        double d1 = z - floorZ;
+        double offsetX = x - floorX;
+        double offsetZ = z - floorZ;
 
         boolean suffocates;
 
@@ -296,47 +272,47 @@ public final class PlayerBaseTick {
 
         if (suffocates) {
             int i = -1;
-            double d2 = 9999.0D;
-            if (clearAbove(player, floorX - 1, floorY, floorZ) && d0 < d2) {
-                d2 = d0;
+            double closestOffset = 9999.0D;
+            if (clearAbove(player, floorX - 1, floorY, floorZ) && offsetX < closestOffset) {
+                closestOffset = offsetX;
                 i = 0;
             }
 
-            if (clearAbove(player, floorX + 1, floorY, floorZ) && 1.0D - d0 < d2) {
-                d2 = 1.0D - d0;
+            if (clearAbove(player, floorX + 1, floorY, floorZ) && 1.0D - offsetX < closestOffset) {
+                closestOffset = 1.0D - offsetX;
                 i = 1;
             }
 
-            if (clearAbove(player, floorX, floorY, floorZ - 1) && d1 < d2) {
-                d2 = d1;
+            if (clearAbove(player, floorX, floorY, floorZ - 1) && offsetZ < closestOffset) {
+                closestOffset = offsetZ;
                 i = 4;
             }
 
-            if (clearAbove(player, floorX, floorY, floorZ + 1) && 1.0D - d1 < d2) {
+            if (clearAbove(player, floorX, floorY, floorZ + 1) && 1.0D - offsetZ < closestOffset) {
                 i = 5;
             }
 
             double pushUncertainty = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) ? 0.17 : 0.1;
 
-            if (i == 0) { 
+            if (i == 0) {
                 player.uncertaintyHandler.xNegativeUncertainty -= pushUncertainty;
                 player.uncertaintyHandler.xPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
 
-            if (i == 1) { 
+            if (i == 1) {
                 player.uncertaintyHandler.xNegativeUncertainty -= pushUncertainty;
                 player.uncertaintyHandler.xPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
 
-            if (i == 4) { 
+            if (i == 4) {
                 player.uncertaintyHandler.zNegativeUncertainty -= pushUncertainty;
                 player.uncertaintyHandler.zPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
 
-            if (i == 5) { 
+            if (i == 5) {
                 player.uncertaintyHandler.zNegativeUncertainty -= pushUncertainty;
                 player.uncertaintyHandler.zPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
@@ -344,7 +320,6 @@ public final class PlayerBaseTick {
         }
     }
 
-    
     private static void moveTowardsClosestSpaceModern(PlayerData player, double xPosition, double zPosition) {
         int blockX = (int) Math.floor(xPosition);
         int blockZ = (int) Math.floor(zPosition);
@@ -357,21 +332,21 @@ public final class PlayerBaseTick {
         double relativeZMovement = zPosition - blockZ;
         BlockFace direction = null;
         double lowestValue = Double.MAX_VALUE;
-        for (BlockFace direction2 : new BlockFace[]{BlockFace.WEST, BlockFace.EAST, BlockFace.NORTH, BlockFace.SOUTH}) {
-            double d6;
-            double d7 = direction2 == BlockFace.WEST || direction2 == BlockFace.EAST ? relativeXMovement : relativeZMovement;
-            d6 = direction2 == BlockFace.EAST || direction2 == BlockFace.SOUTH ? 1.0 - d7 : d7;
-            
-            boolean doesSuffocate = switch (direction2) {
+        for (BlockFace probeDirection : new BlockFace[]{BlockFace.WEST, BlockFace.EAST, BlockFace.NORTH, BlockFace.SOUTH}) {
+            double candidateOffset;
+            double axisOffset = probeDirection == BlockFace.WEST || probeDirection == BlockFace.EAST ? relativeXMovement : relativeZMovement;
+            candidateOffset = probeDirection == BlockFace.EAST || probeDirection == BlockFace.SOUTH ? 1.0 - axisOffset : axisOffset;
+
+            boolean doesSuffocate = switch (probeDirection) {
                 case EAST -> suffocatesAt(player, blockX + 1, blockZ);
                 case WEST -> suffocatesAt(player, blockX - 1, blockZ);
                 case NORTH -> suffocatesAt(player, blockX, blockZ - 1);
                 default -> suffocatesAt(player, blockX, blockZ + 1);
             };
 
-            if (d6 >= lowestValue || doesSuffocate) continue;
-            lowestValue = d6;
-            direction = direction2;
+            if (candidateOffset >= lowestValue || doesSuffocate) continue;
+            lowestValue = candidateOffset;
+            direction = probeDirection;
         }
         if (direction != null) {
             if (direction == BlockFace.WEST || direction == BlockFace.EAST) {
@@ -415,7 +390,7 @@ public final class PlayerBaseTick {
         }
 
         boolean hasPushed = false;
-        Vector3dm vec3 = new Vector3dm();
+        Vector3dm flowVector = new Vector3dm();
 
         for (int x = floorX; x < ceilX; ++x) {
             for (int y = floorY; y < ceilY; ++y) {
@@ -430,22 +405,21 @@ public final class PlayerBaseTick {
                     if (fluidHeight == 0)
                         continue;
 
-                    double d0 = (float) (y + 1) - fluidHeight;
+                    double fluidTop = (float) (y + 1) - fluidHeight;
 
-                    if (!player.isFlying && ceilY >= d0) {
+                    if (!player.isFlying && ceilY >= fluidTop) {
                         hasPushed = true;
-                        vec3.add(FluidTypeFlowing.getFlow(player, x, y, z));
+                        flowVector.add(FluidTypeFlowing.getFlow(player, x, y, z));
                     }
                 }
             }
         }
 
-        
-        if (tag == FluidTag.WATER && vec3.lengthSquared() > 0.0) {
-            vec3.normalize();
-            vec3.multiply(multiplier);
-            player.baseTickAddWaterPushing(vec3);
-            player.baseTickAddVector(vec3);
+        if (tag == FluidTag.WATER && flowVector.lengthSquared() > 0.0) {
+            flowVector.normalize();
+            flowVector.multiply(multiplier);
+            player.baseTickAddWaterPushing(flowVector);
+            player.baseTickAddVector(flowVector);
         }
 
         return hasPushed;
@@ -463,74 +437,71 @@ public final class PlayerBaseTick {
         if (CheckIfChunksLoaded.isChunksUnloadedAt(player, floorX, floorY, floorZ, ceilX, ceilY, ceilZ)) {
             return false;
         }
-        double d2 = 0.0;
+        double fluidHeight = 0.0;
         boolean hasTouched = false;
-        Vector3dm vec3 = new Vector3dm();
-        int n7 = 0;
+        Vector3dm flowVector = new Vector3dm();
+        int fluidSamples = 0;
 
         for (int x = floorX; x < ceilX; ++x) {
             for (int y = floorY; y < ceilY; ++y) {
                 for (int z = floorZ; z < ceilZ; ++z) {
                     double fluidHeightToWorld;
 
-                    double fluidHeight;
+                    double sampleLevel;
                     if (tag == FluidTag.WATER) {
-                        fluidHeight = player.compensatedWorld.getWaterFluidLevelAt(x, y, z);
+                        sampleLevel = player.compensatedWorld.getWaterFluidLevelAt(x, y, z);
                     } else {
-                        fluidHeight = player.compensatedWorld.getLavaFluidLevelAt(x, y, z);
+                        sampleLevel = player.compensatedWorld.getLavaFluidLevelAt(x, y, z);
                     }
 
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14))
-                        fluidHeight = Math.min(fluidHeight, 8 / 9D);
+                        sampleLevel = Math.min(sampleLevel, 8 / 9D);
 
-                    if (fluidHeight == 0 || (fluidHeightToWorld = y + fluidHeight) < aABB.minY)
+                    if (sampleLevel == 0 || (fluidHeightToWorld = y + sampleLevel) < aABB.minY)
                         continue;
 
                     hasTouched = true;
-                    d2 = Math.max(fluidHeightToWorld - aABB.minY, d2);
+                    fluidHeight = Math.max(fluidHeightToWorld - aABB.minY, fluidHeight);
 
                     if (!player.isFlying) {
-                        Vector3dm vec32 = FluidTypeFlowing.getFlow(player, x, y, z);
-                        if (d2 < 0.4) {
-                            vec32 = vec32.multiply(d2);
+                        Vector3dm sampledFlow = FluidTypeFlowing.getFlow(player, x, y, z);
+                        if (fluidHeight < 0.4) {
+                            sampledFlow = sampledFlow.multiply(fluidHeight);
                         }
-                        vec3 = vec3.add(vec32);
-                        ++n7;
+                        flowVector = flowVector.add(sampledFlow);
+                        ++fluidSamples;
                     }
                 }
             }
         }
 
-        if (vec3.lengthSquared() > 0.0) {
-            if (n7 > 0) {
-                vec3 = vec3.multiply(1.0 / n7);
+        if (flowVector.lengthSquared() > 0.0) {
+            if (fluidSamples > 0) {
+                flowVector = flowVector.multiply(1.0 / fluidSamples);
             }
 
             if (player.inVehicle()) {
-                
-                vec3 = vec3.normalize();
+                flowVector = flowVector.normalize();
             }
 
-            
             if (tag != FluidTag.LAVA || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)) {
-                vec3 = vec3.multiply(multiplier);
-                
-                
-                player.baseTickAddWaterPushing(vec3);
-                if (Math.abs(player.clientVelocity.getX()) < 0.003 && Math.abs(player.clientVelocity.getZ()) < 0.003 && vec3.length() < 0.0045000000000000005D) {
-                    vec3 = vec3.normalize().multiply(0.0045000000000000005);
+                flowVector = flowVector.multiply(multiplier);
+
+                player.baseTickAddWaterPushing(flowVector);
+                if (Math.abs(player.clientVelocity.getX()) < 0.003 && Math.abs(player.clientVelocity.getZ()) < 0.003 && flowVector.length() < 0.0045000000000000005D) {
+                    flowVector = flowVector.normalize().multiply(0.0045000000000000005);
                 }
 
-                player.baseTickAddVector(vec3);
+                player.baseTickAddVector(flowVector);
             }
         }
 
         if (tag == FluidTag.LAVA) {
-            player.slightlyTouchingLava = hasTouched && d2 <= 0.4D;
+            player.slightlyTouchingLava = hasTouched && fluidHeight <= 0.4D;
         }
 
         if (tag == FluidTag.WATER) {
-            player.slightlyTouchingWater = hasTouched && d2 <= 0.4D;
+            player.slightlyTouchingWater = hasTouched && fluidHeight <= 0.4D;
         }
 
         return hasTouched;

@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.player.exploit.ExploitE;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.player.exploit.ExploitDupeReset;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -26,10 +26,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class PlayerUseTridentListener extends AbstractListener {
-
     private final Set<String> useTridentSet = new HashSet<>();
 
-    
     public static ItemStack getClickItem(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
 
@@ -40,8 +38,6 @@ public class PlayerUseTridentListener extends AbstractListener {
         return event.getCurrentItem();
     }
 
-
-    
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         final Player player = event.getPlayer();
@@ -58,7 +54,6 @@ public class PlayerUseTridentListener extends AbstractListener {
         useTridentSet.add(player.getName());
     }
 
-    
     @EventHandler(ignoreCancelled = true)
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
         Projectile projectile = event.getEntity();
@@ -76,7 +71,6 @@ public class PlayerUseTridentListener extends AbstractListener {
         useTridentSet.remove(player.getName());
     }
 
-    
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
@@ -84,7 +78,6 @@ public class PlayerUseTridentListener extends AbstractListener {
         useTridentSet.remove(player.getName());
     }
 
-    
     @EventHandler()
     public void onInventoryClick(InventoryClickEvent event) {
         final Player player = (Player) event.getWhoClicked();
@@ -119,7 +112,7 @@ public class PlayerUseTridentListener extends AbstractListener {
             return;
         }
 
-        final ExploitE check = data.getCheckManager().getCheck(ExploitE.class);
+        final ExploitDupeReset check = data.getCheckManager().getCheck(ExploitDupeReset.class);
 
         event.setCancelled(true);
         useTridentSet.remove(player.getName());

@@ -8,10 +8,8 @@ import cn.aeth520.yuki.util.message.LogUtils;
 import static cn.aeth520.yuki.util.command.CommandBuilder.registerCommand;
 
 public final class CommandInit implements Init {
-
     @Override
     public void init() {
-        
         registerCommand(Yuki.getInstance(), new MainCommand(), "主命令", "yuki", "gr");
 
         LogUtils.consolePrefixed("&aCommands Initialized!");

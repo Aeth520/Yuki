@@ -5,6 +5,7 @@ import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -24,14 +25,14 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 反作弊面板的构建与点击路由。
+ * Builds the anti-cheat GUI and routes its clicks.
  *
- * <p>面板只读取检查的运行时状态（启用与否、违规值、缓冲），点击操作通过
- * {@link AbstractCheck} 暴露的方法改变状态，因此不依赖任何 Bukkit 事件之外的内部结构。</p>
+ * <p>The GUI only reads check runtime state (enabled flag, violation level, buffer), and clicks
+ * change that state through methods exposed by {@link AbstractCheck}, so it depends on no internal
+ * structure beyond Bukkit events.</p>
  */
 public final class GuiManager {
-
-    /** 分类顺序与展示名，与 {@link CheckType} 的分组常量保持一致。 */
+    /** Category order and display names, kept in sync with the {@link CheckType} group constants. */
     private static final Map<String, String> CATEGORY_NAMES = new LinkedHashMap<>();
     private static final Map<String, List<CheckType>> CATEGORY_TYPES = new LinkedHashMap<>();
 
@@ -59,7 +60,7 @@ public final class GuiManager {
     private static final int PAGE_SIZE_FALLBACK = 45;
 
     private final MenuConfig menuConfig = new MenuConfig();
-    /** 每个玩家当前所在面板的上下文，用于点击与翻页时还原。 */
+    /** Context of the GUI each player currently has open, used to restore it on click and paging. */
     private final Map<UUID, View> views = new ConcurrentHashMap<>();
 
     public MenuConfig getMenuConfig() {
@@ -72,7 +73,7 @@ public final class GuiManager {
     }
 
     // ------------------------------------------------------------------
-    // 打开
+    // Open
     // ------------------------------------------------------------------
 
     public void openMain(Player player) {
@@ -239,11 +240,11 @@ public final class GuiManager {
     }
 
     // ------------------------------------------------------------------
-    // 点击处理
+    // Click handling
     // ------------------------------------------------------------------
 
     /**
-     * @return true 表示该点击已被面板消费。
+     * @return true when the GUI consumed this click.
      */
     public boolean handleClick(Player player, InventoryHolder holder, int slot, boolean rightClick) {
         if (holder instanceof MainHolder main) {
@@ -294,7 +295,7 @@ public final class GuiManager {
     }
 
     // ------------------------------------------------------------------
-    // 辅助
+    // Helpers
     // ------------------------------------------------------------------
 
     private List<AbstractCheck> checksOf(Player player) {
@@ -356,7 +357,7 @@ public final class GuiManager {
     private record View(String category, int page) {
     }
 
-    /** 主菜单 holder，只保存槽位到分类的映射。 */
+    /** Main menu holder; stores only the slot-to-category mapping. */
     public static final class MainHolder implements InventoryHolder {
         private Inventory inventory;
         private final Map<Integer, String> categorySlots = new ConcurrentHashMap<>();
@@ -367,7 +368,7 @@ public final class GuiManager {
         }
     }
 
-    /** 分类页 holder，保存当前分类、页码与槽位到检查的映射。 */
+    /** Category page holder; stores the current category, page number, and slot-to-check mapping. */
     public static final class CheckHolder implements InventoryHolder {
         private final String category;
         private final int page;

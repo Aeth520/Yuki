@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.tag.SyncedTag;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
 import cn.aeth520.yuki.util.materials.Materials;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
@@ -33,7 +34,6 @@ import java.util.Set;
 
 public final class BlockBreakSpeed {
 
-    
     private static final Set<StateType> HARVESTABLE_TYPES_1_21_4 = Sets.newHashSet(
             StateTypes.BELL,
             StateTypes.LANTERN,
@@ -59,8 +59,7 @@ public final class BlockBreakSpeed {
     private static float speed = 1.0f;
 
     public static double getBlockDamage(PlayerData player, WrappedBlockState block) {
-        
-        
+
         ItemStack tool = player.getInventory().getHeldItem();
         ItemType toolType = tool.getType();
 
@@ -81,26 +80,20 @@ public final class BlockBreakSpeed {
 
         float blockHardness = block.getType().getHardness();
 
-        
         if ((block.getType() == StateTypes.PISTON || block.getType() == StateTypes.PISTON_HEAD || block.getType() == StateTypes.STICKY_PISTON) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_15_2)) {
             blockHardness = 0.5f;
         }
 
-        if (blockHardness == -1) return 0; 
+        if (blockHardness == -1) return 0;
 
         boolean isCorrectToolForDrop = false;
         float speedMultiplier = 1.0F;
 
-        
-        
-        
         if (serverUsesComponentsAndRules && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5)) {
             Optional<ItemTool> toolComponentOpt = tool.getComponent(ComponentTypes.TOOL);
             if (toolComponentOpt.isPresent()) {
                 ItemTool itemTool = toolComponentOpt.get();
 
-                
-                
                 speedMultiplier = itemTool.getDefaultMiningSpeed();
 
                 boolean speedFound = false;
@@ -111,7 +104,6 @@ public final class BlockBreakSpeed {
                     ResourceLocation tagKey = predicate.getTagKey();
                     boolean isMatch;
 
-                    
                     if (tagKey != null) {
                         SyncedTag<StateType> playerTag = player.tagManager.block(tagKey);
                         isMatch = (playerTag != null && playerTag.contains(block.getType()))
@@ -120,15 +112,12 @@ public final class BlockBreakSpeed {
                         isMatch = predicate.getEntities().contains(block.getType().getMapped());
                     }
 
-                    
                     if (isMatch) {
-                        
                         if (!speedFound && rule.getSpeed() != null) {
                             speedMultiplier = rule.getSpeed();
                             speedFound = true;
                         }
 
-                        
                         if (!dropsFound && rule.getCorrectForDrops() != null) {
                             isCorrectToolForDrop = rule.getCorrectForDrops();
                             dropsFound = true;
@@ -141,7 +130,6 @@ public final class BlockBreakSpeed {
                 }
             }
         } else {
-            
             if (toolType.hasAttribute(ItemTypes.ItemAttribute.AXE)) {
                 isCorrectToolForDrop = player.tagManager.block(SyncedTags.MINEABLE_AXE).contains(block.getType());
             } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.PICKAXE)) {
@@ -154,20 +142,20 @@ public final class BlockBreakSpeed {
 
             if (isCorrectToolForDrop) {
                 int tier = 0;
-                if (toolType.hasAttribute(ItemTypes.ItemAttribute.WOOD_TIER)) { 
+                if (toolType.hasAttribute(ItemTypes.ItemAttribute.WOOD_TIER)) {
                     speedMultiplier = 2.0f;
-                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.STONE_TIER)) { 
+                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.STONE_TIER)) {
                     speedMultiplier = 4.0f;
                     tier = 1;
-                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.IRON_TIER)) { 
+                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.IRON_TIER)) {
                     speedMultiplier = 6.0f;
                     tier = 2;
-                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.DIAMOND_TIER)) { 
+                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.DIAMOND_TIER)) {
                     speedMultiplier = 8.0f;
                     tier = 3;
-                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.GOLD_TIER)) { 
+                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.GOLD_TIER)) {
                     speedMultiplier = 12.0f;
-                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.NETHERITE_TIER)) { 
+                } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.NETHERITE_TIER)) {
                     speedMultiplier = 9.0f;
                     tier = 4;
                 }
@@ -181,7 +169,6 @@ public final class BlockBreakSpeed {
                 }
             }
 
-            
             if (toolType == ItemTypes.SHEARS) {
                 isCorrectToolForDrop = true;
 
@@ -199,7 +186,6 @@ public final class BlockBreakSpeed {
                 }
             }
 
-            
             if (toolType.hasAttribute(ItemTypes.ItemAttribute.SWORD)) {
                 if (block.getType() == StateTypes.COBWEB) {
                     speedMultiplier = 15.0f;
@@ -267,7 +253,7 @@ public final class BlockBreakSpeed {
         float damage = speedMultiplier / blockHardness;
 
         boolean canHarvest = !block.getType().isRequiresCorrectTool() || isCorrectToolForDrop
-                
+
                 || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_4) && HARVESTABLE_TYPES_1_21_4.contains(block.getType());
         if (canHarvest) {
             damage /= 30F;

@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.combat.analysis.AnalysisA;
+import cn.aeth520.yuki.check.combat.rotation.RotationDerivativeFlow;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -14,7 +15,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 public final class Debug extends AbstractCommand {
-
     public Debug() {
         super(
                 "Toggle various debug types",
@@ -67,7 +67,6 @@ public final class Debug extends AbstractCommand {
         }
     }
 
-
     private void toggleDebug(Player sender) {
         PluginLoader.INSTANCE.getAlertManager().toggleDebug(sender.getUniqueId());
     }
@@ -75,7 +74,6 @@ public final class Debug extends AbstractCommand {
     private void toggleMitigateDebug(Player sender) {
         PluginLoader.INSTANCE.getAlertManager().toggleMitigateDebug(sender.getUniqueId());
     }
-
 
     private void toggleSetbackDebug(Player sender) {
         PluginLoader.INSTANCE.getAlertManager().toggleSetbackDebug(sender.getUniqueId());
@@ -89,7 +87,6 @@ public final class Debug extends AbstractCommand {
         PluginLoader.INSTANCE.getAlertManager().toggleSyncDebug(sender.getUniqueId());
     }
 
-    
     private void togglePredictionDebug(Player sender, String[] args) {
         if (args.length < 2) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
@@ -104,7 +101,6 @@ public final class Debug extends AbstractCommand {
         }
     }
 
-    
     private void toggleRotationDebug(Player sender, String[] args) {
         if (args.length < 2) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
@@ -119,7 +115,6 @@ public final class Debug extends AbstractCommand {
         }
     }
 
-    
     private void toggleAnalysisDebug(Player sender, String[] args) {
         if (args.length < 2) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
@@ -140,11 +135,11 @@ public final class Debug extends AbstractCommand {
     }
 
     private void toggleAnalysisForPlayer(Player sender, Player targetPlayer) {
-        if (!AnalysisA.DEBUG_PLAYERS.contains(targetPlayer.getName())) {
-            AnalysisA.DEBUG_PLAYERS.add(targetPlayer.getName());
+        if (!RotationDerivativeFlow.DEBUG_PLAYERS.contains(targetPlayer.getName())) {
+            RotationDerivativeFlow.DEBUG_PLAYERS.add(targetPlayer.getName());
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "analysis"));
         } else {
-            AnalysisA.DEBUG_PLAYERS.remove(targetPlayer.getName());
+            RotationDerivativeFlow.DEBUG_PLAYERS.remove(targetPlayer.getName());
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "analysis"));
         }
     }

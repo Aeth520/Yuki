@@ -1,15 +1,16 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.movement.noslow.NoSlowA;
-import cn.aeth520.yuki.check.impl.movement.noslow.NoSlowD;
-import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.movement.noslow.NoSlowBlocking;
+import cn.aeth520.yuki.check.movement.noslow.NoSlowUseItem;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
+import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.item.ItemBehaviour;
 import cn.aeth520.yuki.util.item.ItemBehaviourRegistry;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -31,7 +32,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.*;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 
 public final class PacketPlayerDigging extends AbstractPacketListener {
-
     private static final boolean RELIABLE_COMPONENT_SYSTEM = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4);
 
     public PacketPlayerDigging() {
@@ -45,13 +45,12 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
         }
 
         if (player.checkManager.getCompensatedCooldown().hasItem(item)) {
-            player.packetStateData.setSlowedByUsingItem(false); 
-            return; 
+            player.packetStateData.setSlowedByUsingItem(false);
+            return;
         }
 
         final ItemType material = item.getType();
 
-        
         if (RELIABLE_COMPONENT_SYSTEM && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_4)) {
             ItemBehaviour itemBehaviour = ItemBehaviourRegistry.getItemBehaviour(material);
 
@@ -65,17 +64,14 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
             return;
         }
 
-        
         final ItemConsumable consumable = item.getComponentOr(ComponentTypes.CONSUMABLE, null);
         final FoodProperties foodComponent = item.getComponentOr(ComponentTypes.FOOD, null);
 
-        
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2) && consumable != null && foodComponent == null) {
             player.packetStateData.setSlowedByUsingItem(true);
             player.packetStateData.eatingHand = hand;
         }
 
-        
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5) && foodComponent != null) {
             if (foodComponent.isCanAlwaysEat() || player.food < 20 || player.gamemode == GameMode.CREATIVE) {
                 player.packetStateData.setSlowedByUsingItem(true);
@@ -86,20 +82,17 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
             }
         }
 
-        
         if (material.hasAttribute(ItemTypes.ItemAttribute.EDIBLE) &&
                 (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_15) || player.gamemode != GameMode.CREATIVE)
                 || material == ItemTypes.POTION || material == ItemTypes.MILK_BUCKET) {
 
-            
             if (item.getType() == ItemTypes.SPLASH_POTION)
                 return;
-            
+
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9) && item.getLegacyData() > 16384) {
                 return;
             }
 
-            
             if (material == ItemTypes.POTION || material == ItemTypes.MILK_BUCKET
                     || material == ItemTypes.GOLDEN_APPLE || material == ItemTypes.ENCHANTED_GOLDEN_APPLE
                     || material == ItemTypes.HONEY_BOTTLE || material == ItemTypes.SUSPICIOUS_STEW ||
@@ -109,7 +102,6 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
                 return;
             }
 
-            
             if (item.getType().hasAttribute(ItemTypes.ItemAttribute.EDIBLE) && ((player.bukkitPlayer != null && player.food < 20) || player.gamemode == GameMode.CREATIVE)) {
                 player.packetStateData.setSlowedByUsingItem(true);
                 player.packetStateData.eatingHand = hand;
@@ -128,7 +120,6 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
                 return;
             }
 
-            
             player.packetStateData.setSlowedByUsingItem(false);
         }
 
@@ -138,34 +129,25 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
             return;
         }
 
-        
-        final NBTCompound nbt = item.getNBT(); 
+        final NBTCompound nbt = item.getNBT();
         if (material == ItemTypes.CROSSBOW && nbt != null && nbt.getBoolean("Charged")) {
-            player.packetStateData.setSlowedByUsingItem(false); 
+            player.packetStateData.setSlowedByUsingItem(false);
             return;
         }
 
-        
         if (material == ItemTypes.TRIDENT
-                && item.getDamageValue() < item.getMaxDamage() - 1 
+                && item.getDamageValue() < item.getMaxDamage() - 1
                 && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13_2)
                 || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8))) {
             player.packetStateData.setSlowedByUsingItem(item.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) <= 0);
             player.packetStateData.eatingHand = hand;
         }
 
-        
-        
         if (material == ItemTypes.BOW || material == ItemTypes.CROSSBOW) {
             boolean isSlowedByUsingItem = player.gamemode == GameMode.CREATIVE ||
                     player.getInventory().hasAnyOfItemType(ItemTypes.ARROW, ItemTypes.TIPPED_ARROW, ItemTypes.SPECTRAL_ARROW);
             player.packetStateData.eatingHand = hand;
-                
-            
-            
-            
-            
-            
+
             player.packetStateData.setSlowedByUsingItem(isSlowedByUsingItem);
         }
 
@@ -179,11 +161,10 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
             player.packetStateData.eatingHand = hand;
         }
 
-        
         if (material.hasAttribute(ItemTypes.ItemAttribute.SWORD)) {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8))
                 player.packetStateData.setSlowedByUsingItem(true);
-            else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) 
+            else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
                 player.packetStateData.setSlowedByUsingItem(false);
         }
     }
@@ -264,8 +245,8 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
                         && player.packetStateData.getSlowedByUsingItemSlot() != player.packetStateData.lastSlotSelected
                         || player.getInventory().getItemInHand(player.packetStateData.eatingHand).isEmpty()) {
                     player.packetStateData.setSlowedByUsingItem(false);
-                    player.checkManager.getCheck(NoSlowA.class).didSlotChangeLastTick = true;
-                    player.checkManager.getCheck(NoSlowD.class).didSlotChangeLastTick = true;
+                    player.checkManager.getCheck(NoSlowBlocking.class).didSlotChangeLastTick = true;
+                    player.checkManager.getCheck(NoSlowUseItem.class).didSlotChangeLastTick = true;
                 }
             }
         }
@@ -273,14 +254,11 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
         if (event.getPacketType() == PacketType.Play.Client.HELD_ITEM_CHANGE) {
             final int slot = new WrapperPlayClientHeldItemChange(event).getSlot();
 
-            
             if (slot > 8 || slot < 0) return;
 
             final PlayerData player = getData(event.getUser());
             if (player == null) return;
 
-            
-            
             CheckManagerListener.handleQueuedPlaces(player, false, 0, 0, System.currentTimeMillis());
 
             if (player.packetStateData.lastSlotSelected != slot) {
@@ -288,7 +266,6 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
                     NMSUtils.resetItemUsage(player.bukkitPlayer);
                 }
 
-                
                 if (player.canSkipTicks() && !player.isTickingReliablyFor(3) && player.packetStateData.eatingHand != InteractionHand.OFF_HAND) {
                     player.packetStateData.setSlowedByUsingItem(false);
                 }

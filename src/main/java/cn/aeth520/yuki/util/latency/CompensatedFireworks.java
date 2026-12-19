@@ -9,11 +9,15 @@ import cn.aeth520.yuki.util.update.PredictionComplete;
 import java.util.HashSet;
 import java.util.Set;
 
-
-@CheckData(utilityClass = true)
+/**
+ * Compensates firework boost timing for the player latency.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Compensates firework boost timing for the player latency"
+)
 public final class CompensatedFireworks extends Check implements PostPredictionCheck {
 
-    
     private final Set<Integer> activeFireworks = new HashSet<>();
     private final Set<Integer> fireworksToRemoveNextTick = new HashSet<>();
 
@@ -22,9 +26,8 @@ public final class CompensatedFireworks extends Check implements PostPredictionC
     }
 
     @Override
-    public void onPredictionComplete(final PredictionComplete predictionComplete) {
-        
-        
+    public void onPredictionComplete(PredictionComplete predictionComplete) {
+
         activeFireworks.removeAll(fireworksToRemoveNextTick);
         fireworksToRemoveNextTick.clear();
     }

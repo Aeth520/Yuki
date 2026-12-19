@@ -1,17 +1,16 @@
 package cn.aeth520.yuki.protocol.nms;
 
-
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
 public class ReachUtils {
-    
     public static Pair<Vector3dm, BlockFace> calculateIntercept(SimpleCollisionBox self, Vector3dm origin, Vector3dm end) {
         Vector3dm minX = getIntermediateWithXValue(origin, end, self.minX);
         Vector3dm maxX = getIntermediateWithXValue(origin, end, self.maxX);
@@ -64,7 +63,6 @@ public class ReachUtils {
         return new Pair<>(best, bestFace);
     }
 
-    
     public static Vector3dm getIntermediateWithXValue(Vector3dm self, Vector3dm other, double x) {
         double deltaX = other.getX() - self.getX();
         double deltaY = other.getY() - self.getY();
@@ -73,12 +71,11 @@ public class ReachUtils {
         if (deltaX * deltaX < 1.0000000116860974E-7D) {
             return null;
         } else {
-            double d3 = (x - self.getX()) / deltaX;
-            return d3 >= 0.0D && d3 <= 1.0D ? new Vector3dm(self.getX() + deltaX * d3, self.getY() + deltaY * d3, self.getZ() + deltaZ * d3) : null;
+            double t = (x - self.getX()) / deltaX;
+            return t >= 0.0D && t <= 1.0D ? new Vector3dm(self.getX() + deltaX * t, self.getY() + deltaY * t, self.getZ() + deltaZ * t) : null;
         }
     }
 
-    
     public static Vector3dm getIntermediateWithYValue(Vector3dm self, Vector3dm other, double y) {
         double deltaX = other.getX() - self.getX();
         double deltaY = other.getY() - self.getY();
@@ -87,12 +84,11 @@ public class ReachUtils {
         if (deltaY * deltaY < 1.0000000116860974E-7D) {
             return null;
         } else {
-            double d3 = (y - self.getY()) / deltaY;
-            return d3 >= 0.0D && d3 <= 1.0D ? new Vector3dm(self.getX() + deltaX * d3, self.getY() + deltaY * d3, self.getZ() + deltaZ * d3) : null;
+            double t = (y - self.getY()) / deltaY;
+            return t >= 0.0D && t <= 1.0D ? new Vector3dm(self.getX() + deltaX * t, self.getY() + deltaY * t, self.getZ() + deltaZ * t) : null;
         }
     }
 
-    
     public static Vector3dm getIntermediateWithZValue(Vector3dm self, Vector3dm other, double z) {
         double deltaX = other.getX() - self.getX();
         double deltaY = other.getY() - self.getY();
@@ -101,42 +97,38 @@ public class ReachUtils {
         if (deltaZ * deltaZ < 1.0000000116860974E-7D) {
             return null;
         } else {
-            double d3 = (z - self.getZ()) / deltaZ;
-            return d3 >= 0.0D && d3 <= 1.0D ? new Vector3dm(self.getX() + deltaX * d3, self.getY() + deltaY * d3, self.getZ() + deltaZ * d3) : null;
+            double t = (z - self.getZ()) / deltaZ;
+            return t >= 0.0D && t <= 1.0D ? new Vector3dm(self.getX() + deltaX * t, self.getY() + deltaY * t, self.getZ() + deltaZ * t) : null;
         }
     }
 
-    
     private static boolean isVecInYZ(SimpleCollisionBox self, Vector3dm vec) {
         return vec != null && vec.getY() >= self.minY && vec.getY() <= self.maxY && vec.getZ() >= self.minZ && vec.getZ() <= self.maxZ;
     }
 
-    
     private static boolean isVecInXZ(SimpleCollisionBox self, Vector3dm vec) {
         return vec != null && vec.getX() >= self.minX && vec.getX() <= self.maxX && vec.getZ() >= self.minZ && vec.getZ() <= self.maxZ;
     }
 
-    
     private static boolean isVecInXY(SimpleCollisionBox self, Vector3dm vec) {
         return vec != null && vec.getX() >= self.minX && vec.getX() <= self.maxX && vec.getY() >= self.minY && vec.getY() <= self.maxY;
     }
 
-    
     public static Vector3dm getLook(PlayerData player, float yaw, float pitch) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
-            float f = player.trigHandler.cos(MathUtil.radians(-yaw) - (float) Math.PI);
-            float f1 = player.trigHandler.sin(MathUtil.radians(-yaw) - (float) Math.PI);
-            float f2 = -player.trigHandler.cos(MathUtil.radians(-pitch));
-            float f3 = player.trigHandler.sin(MathUtil.radians(-pitch));
-            return new Vector3dm(f1 * f2, f3, f * f2);
+            float cosYaw = player.trigHandler.cos(MathUtil.radians(-yaw) - (float) Math.PI);
+            float sinYaw = player.trigHandler.sin(MathUtil.radians(-yaw) - (float) Math.PI);
+            float negCosPitch = -player.trigHandler.cos(MathUtil.radians(-pitch));
+            float sinPitch = player.trigHandler.sin(MathUtil.radians(-pitch));
+            return new Vector3dm(sinYaw * negCosPitch, sinPitch, cosYaw * negCosPitch);
         } else {
-            float f = MathUtil.radians(pitch);
-            float f1 = MathUtil.radians(-yaw);
-            float f2 = player.trigHandler.cos(f1);
-            float f3 = player.trigHandler.sin(f1);
-            float f4 = player.trigHandler.cos(f);
-            float f5 = player.trigHandler.sin(f);
-            return new Vector3dm(f3 * f4, -f5, (double) (f2 * f4));
+            float pitchRadians = MathUtil.radians(pitch);
+            float yawRadians = MathUtil.radians(-yaw);
+            float cosYaw = player.trigHandler.cos(yawRadians);
+            float sinYaw = player.trigHandler.sin(yawRadians);
+            float cosPitch = player.trigHandler.cos(pitchRadians);
+            float sinPitch = player.trigHandler.sin(pitchRadians);
+            return new Vector3dm(sinYaw * cosPitch, -sinPitch, (double) (cosYaw * cosPitch));
         }
     }
 

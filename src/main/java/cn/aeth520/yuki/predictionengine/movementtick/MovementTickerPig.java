@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntityRideable;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public final class MovementTickerPig extends MovementTickerRideable {
@@ -12,7 +13,7 @@ public final class MovementTickerPig extends MovementTickerRideable {
     }
 
     @Override
-    public float getSteeringSpeed() { 
+    public float getSteeringSpeed() {
         PacketEntityRideable pig = (PacketEntityRideable) player.compensatedEntities.getSelf().getRiding();
         return (float) pig.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.225f;
     }

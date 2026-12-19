@@ -12,19 +12,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class YamlRepresenter extends Representer {
-
     public YamlRepresenter(@NotNull DumperOptions options) {
         super(options);
         this.multiRepresenters.put(ConfigurationSection.class, new RepresentConfigurationSection());
         this.multiRepresenters.put(ConfigurationSerializable.class, new RepresentConfigurationSerializable());
-        
-        
+
         this.multiRepresenters.remove(Enum.class);
     }
 
-    
     private class RepresentConfigurationSection extends RepresentMap {
-
         @NotNull
         @Override
         public Node representData(@NotNull Object data) {
@@ -33,7 +29,6 @@ public class YamlRepresenter extends Representer {
     }
 
     private class RepresentConfigurationSerializable extends RepresentMap {
-
         @NotNull
         @Override
         public Node representData(@NotNull Object data) {

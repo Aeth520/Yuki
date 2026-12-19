@@ -1,10 +1,8 @@
 package cn.aeth520.yuki.api;
 
-
 import java.util.UUID;
 
 public interface AlertManager {
-
     boolean hasAlertsEnabled(UUID uuid);
 
     void toggleAlerts(UUID uuid);

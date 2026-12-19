@@ -4,7 +4,6 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 
 public class GenerateBigRate {
-
     public static Vector3d generateVector3d() {
         return new Vector3d(generateInvalidDouble(), generateInvalidDouble(), generateInvalidDouble());
     }

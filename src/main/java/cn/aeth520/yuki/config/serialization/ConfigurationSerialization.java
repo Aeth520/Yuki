@@ -26,13 +26,11 @@ public class ConfigurationSerialization {
         this.clazz = clazz;
     }
 
-    
     @Nullable
     public static ConfigurationSerializable deserializeObject(@NotNull Map<String, ?> args, @NotNull Class<? extends ConfigurationSerializable> clazz) {
         return new ConfigurationSerialization(clazz).deserialize(args);
     }
 
-    
     @Nullable
     public static ConfigurationSerializable deserializeObject(@NotNull Map<String, ?> args) {
         Class<? extends ConfigurationSerializable> clazz = null;
@@ -59,7 +57,6 @@ public class ConfigurationSerialization {
         return new ConfigurationSerialization(clazz).deserialize(args);
     }
 
-    
     public static void registerClass(@NotNull Class<? extends ConfigurationSerializable> clazz) {
         DelegateDeserialization delegate = clazz.getAnnotation(DelegateDeserialization.class);
 
@@ -69,29 +66,24 @@ public class ConfigurationSerialization {
         }
     }
 
-    
     public static void registerClass(@NotNull Class<? extends ConfigurationSerializable> clazz, @NotNull String alias) {
         aliases.put(alias, clazz);
     }
 
-    
     public static void unregisterClass(@NotNull String alias) {
         aliases.remove(alias);
     }
 
-    
     public static void unregisterClass(@NotNull Class<? extends ConfigurationSerializable> clazz) {
         while (aliases.values().remove(clazz)) {
         }
     }
 
-    
     @Nullable
     public static Class<? extends ConfigurationSerializable> getClassByAlias(@NotNull String alias) {
         return aliases.get(alias);
     }
 
-    
     @NotNull
     public static String getAlias(@NotNull Class<? extends ConfigurationSerializable> clazz) {
         DelegateDeserialization delegate = clazz.getAnnotation(DelegateDeserialization.class);

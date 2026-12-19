@@ -113,40 +113,61 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 
 ## 检查类别
 
-### 移动检查（Movement）
-- **Elytra**（鞘翅）：A-K，检测飞行作弊
-- **GroundSpoof**（地面欺骗）：A-C
-- **NoSlow**（无减速）：A-G
-- **Sprint**（疾跑）：A-C（水中 / 撞墙 / 滑翔）
-- **Vehicle**（载具）：Fly A-B、NoSaddle A-B
-- **MovementValidation**（移动验证）
+共 **249** 个检查，按检测域与子域分组。括号里是类名，也就是 `@CheckData(name=...)`、配置文件键名与 `punishments` 里 `checks:` 的匹配名。
 
-### 战斗检查（Combat）
-- **Aim**（瞄准）：A-W（23 项），含统计分析 Analysis A-H
-- **KillAura**（杀戮光环）：A-M
-- **Reach**（攻击距离）：A-E
-- **Velocity**（击退）：A-F
-- **AutoBlock**（自动格挡）：A-G
+### 移动 30 项
 
-### 玩家检查（Player）
-- **AutoClicker**（自动点击）：A-T
-- **BadPackets**（异常数据包）：A-AA
-- **Scaffold**（自动搭桥）：A-K
-- **Timer**（计时器）：A-AA
-- **Crash**（崩溃）：A-M
-- **Inventory**（背包）：A-N
-- **PingSpoof**（延迟欺骗）：A-F
-- **Baritone**（路径寻找）：A-D
-- **FastBreak** / **FastPlace** / **FarBreak** 等破坏/放置检查
-- **MultiActions**（多动作）：A-G
-- **Exploit**（漏洞利用）：A-G
+| 分组 | 数量 | 检查 |
+|------|------|------|
+| 鞘翅 | 11 | `ElytraFlying`、`ElytraFrequency`、`ElytraGlideState`、`ElytraGround`、`ElytraLevitation`、`ElytraMotionChange`、`ElytraNoItem`、`ElytraNoJump`、`ElytraPitchDown`、`ElytraVehicle`、`ElytraWater` |
+| 无减速 | 7 | `NoSlowBlindness`、`NoSlowBlocking`、`NoSlowExploit`、`NoSlowSneak`、`NoSlowSneakWalk`、`NoSlowUseItem`、`NoSlowWeb` |
+| 疾跑 | 4 | `SprintBlindness`、`SprintGliding`、`SprintWall`、`SprintWater` |
+| 载具 | 4 | `VehicleFlyDrift`、`VehicleFlyMotion`、`VehicleNoSaddle`、`VehicleSaddleState` |
+| 地面 | 3 | `GroundMath`、`GroundNoFall`、`GroundStats` |
+| 移动验证 | 1 | `MovementValidation` |
 
-### 杂项检查（Misc）
-- **Chat**（聊天）：A-D
-- **Spam**（刷屏）：A-B
-- **Client**（客户端）：A
-- **GhostBlock**（幽灵方块）缓解
-- **Visual**（视觉）：装备/元数据隐藏
+### 战斗 84 项
+
+| 分组 | 数量 | 检查 |
+|------|------|------|
+| 旋转/瞄准 | 31 | `RotationAngleStall`、`RotationAxisDeviation`、`RotationConsistencyScore`、`RotationDerivativeFlow`、`RotationDivisorRows`、`RotationDualDeviation`、`RotationEntropyDrift`、`RotationEntropySpike`、`RotationFarSnap`、`RotationGcdCollapse`、`RotationGcdRatio`、`RotationGcdShift`、`RotationIntegerRepeat`、`RotationJerkProfile`、`RotationModelInference`、`RotationModuleFusion`、`RotationModuloResidue`、`RotationMouseDelta`、`RotationOutlierDensity`、`RotationOutlierRank`、`RotationPathDeviation`、`RotationPitchAccel`、`RotationPitchFlat`、`RotationSensitivityGrid`、`RotationSnapLock`、`RotationStrategyChain`、`RotationThresholdRatio`、`RotationVariancePolarity`、`RotationYawAccel`、`RotationYawOnly`、`RotationYawPitchRatio` |
+| 自动点击 | 19 | `ClickerAverageInterval`、`ClickerAverageSpread`、`ClickerBadRandom`、`ClickerConsistency`、`ClickerCpsLimit`、`ClickerDeviation`、`ClickerDuplicateInterval`、`ClickerFlyingSample`、`ClickerKurtosis`、`ClickerLowDeviation`、`ClickerNegativeInterval`、`ClickerNoRandom`、`ClickerOscillation`、`ClickerPoorRandom`、`ClickerRatioConsistency`、`ClickerRepeatPattern`、`ClickerSqrtFlow`、`ClickerStdConsistency`、`ClickerTickMismatch` |
+| 杀戮光环 | 13 | `AttackAcceleration`、`AttackClickDelay`、`AttackEntityAction`、`AttackFrequency`、`AttackLatencyPattern`、`AttackNoSwing`、`AttackPacketLoss`、`AttackPingSkew`、`AttackProtocolOrder`、`HitAccuracy`、`MultiTargetAttack`、`SprintAttackState`、`TargetLockAngle` |
+| 自动格挡 | 10 | `AttackOrderConflict`、`AutoblockTickChange`、`BlockActionOrder`、`BlockInteractWhileUse`、`BlockPlacementOrder`、`DiggingAttack`、`DiggingWhileEntity`、`InteractOrder`、`UseItemAttack`、`UseItemMultiAction` |
+| 攻击距离 | 5 | `ReachDistance`、`ReachEntity`、`ReachEntityRange`、`ReachMiss`、`ReachRaytrace` |
+| 击退 | 6 | `VelocityExplosion`、`VelocityHorizontal`、`VelocityIgnore`、`VelocityJumpReset`、`VelocityMotionDrift`、`VelocitySpoof` |
+
+### 玩家 128 项
+
+| 分组 | 数量 | 检查 |
+|------|------|------|
+| 异常数据包 | 26 | `PacketActionConflict`、`PacketActionFlood`、`PacketEmptyUseItem`、`PacketEntityExistence`、`PacketEntityTarget`、`PacketInteractSkip`、`PacketInteractSpoof`、`PacketInventoryOrder`、`PacketJumpBoost`、`PacketKeepAliveEcho`、`PacketOffhandSkip`、`PacketOrder`、`PacketRotationRatio`、`PacketSelfInteract`、`PacketSneakState`、`PacketSprintAction`、`PacketTabComplete`、`PacketTransactionBlink`、`PacketTransactionOrder`、`PacketUseItemRotation`、`PacketVerticalDrift`、`PacketWindowOrder`、`SlotChangePacket`、`SlotDuplicate`、`SlotFastSwitch`、`SlotRangeSwitch` |
+| 交互/多动作 | 13 | `AirPlacement`、`InteractDigAction`、`InteractRate`、`MultiActionAttackDrop`、`MultiActionAttackInteract`、`MultiActionAttackSwitch`、`MultiActionAttackUse`、`MultiActionMultiAttack`、`MultiActionUsePlace`、`PlaceSpeed`、`TotemSwapLimit`、`TotemSwapOrder`、`TotemSwapPattern` |
+| 破坏/放置 | 12 | `BreakAbort`、`BreakActionOrder`、`BreakDelay`、`BreakFaceOrder`、`BreakFluid`、`BreakInstant`、`BreakMulti`、`BreakNoSwing`、`BreakNuker`、`BreakReach`、`BreakSpeed`、`BreakTarget` |
+| 背包 | 14 | `InventoryAttack`、`InventoryChestSteal`、`InventoryClickAction`、`InventoryClickButton`、`InventoryClickRate`、`InventoryDig`、`InventoryHeadMove`、`InventoryHeldSlot`、`InventoryJump`、`InventoryMove`、`InventoryMoveClick`、`InventoryPlace`、`InventorySlotAction`、`InventoryUnopened` |
+| 崩溃 | 13 | `CrashBook`、`CrashBundle`、`CrashClientSettings`、`CrashCreative`、`CrashLocation`、`CrashNaN`、`CrashPacketSize`、`CrashPayload`、`CrashSequence`、`CrashSign`、`CrashSlot`、`CrashTabComplete`、`CrashWindowClick` |
+| 自动搭桥 | 12 | `AnchorCharge`、`ScaffoldAnalysis`、`ScaffoldCursor`、`ScaffoldDirection`、`ScaffoldExpand`、`ScaffoldHitVector`、`ScaffoldMultiPlace`、`ScaffoldPitch`、`ScaffoldPlacement`、`ScaffoldRaytrace`、`ScaffoldReach`、`ScaffoldRotation` |
+| 不可能行为 | 12 | `ImpossibleAbilities`、`ImpossibleDigFace`、`ImpossibleGcd`、`ImpossibleInteract`、`ImpossibleMotion`、`ImpossibleMoveId`、`ImpossiblePitch`、`ImpossibleSlot`、`ImpossibleSpectate`、`ImpossibleText`、`ImpossibleUseItem`、`ImpossibleVehicle` |
+| 漏洞利用 | 7 | `ExploitAnvilName`、`ExploitBookEdit`、`ExploitChatBypass`、`ExploitDupeReset`、`ExploitLog4j`、`ExploitPaperDupe`、`ExploitTabComplete` |
+| 计时器 | 7 | `TimerAverage`、`TimerBalance`、`TimerExploit`、`TimerMitigation`、`TimerNegative`、`TimerSlowdown`、`TimerVehicle` |
+| 延迟欺骗 | 6 | `PingDelta`、`PingDiff`、`PingKeepAliveDuplicate`、`PingKeepAliveId`、`PingKeepAliveMagic`、`PingMagicValue` |
+| 路径寻找 | 4 | `BaritonePitchPredict`、`BaritoneRotationDelta`、`BaritoneRotationDivisor`、`BaritoneSmallRotation` |
+| 瞬移同步 | 1 | `BlinkSync` |
+| 透视 | 1 | `XRayHeuristic` |
+
+### 杂项 6 项
+
+| 分组 | 数量 | 检查 |
+|------|------|------|
+| 聊天 | 3 | `ChatFrequency`、`ChatLength`、`CommandFrequency` |
+| 刷屏 | 2 | `ClientMessageSpam`、`MessageRepetition` |
+| 客户端 | 1 | `ClientPayload` |
+
+### 基岩版 1 项
+
+| 分组 | 数量 | 检查 |
+|------|------|------|
+| 基岩版飞行 | 1 | `BedrockFly` |
 
 ## 配置
 
@@ -159,7 +180,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 | `punishments.yml` | 惩罚配置 |
 | `messages.yml` | 消息文本 |
 | `database.yml` | 数据库配置 |
-| `models/analysis-h.json` | AnalysisH ML 模型权重（外部加载） |
+| `models/rotation-model.json` | 旋转检测逻辑回归模型权重（外部加载，可编辑后用 `/yuki reload` 生效） |
 
 ### 数据库配置
 

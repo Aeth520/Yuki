@@ -1,13 +1,8 @@
 
 // Copyright (C) 2021 DefineOutside
 
-
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
-
-
-
-
 
 // GNU General Public License for more details.
 
@@ -16,12 +11,13 @@
 package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.NoCollisionBox;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -50,8 +46,6 @@ public final class ReachInterpolationData {
         this.player = player;
         this.entity = entity;
 
-        
-        
         if (!isPointNine && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
             targetLocation.expand(0.03125);
         }
@@ -71,7 +65,6 @@ public final class ReachInterpolationData {
         if (isPointNine) interpolationStepsHighBound = getInterpolationSteps();
     }
 
-    
     public ReachInterpolationData(PlayerData player, SimpleCollisionBox finishedLoc, PacketEntity entity) {
         this.startingLocation = finishedLoc;
         this.targetLocation = finishedLoc;
@@ -90,30 +83,27 @@ public final class ReachInterpolationData {
         return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public static CollisionBox getOverlapHitbox(CollisionBox b1, CollisionBox b2) {
-        if (b1 == NoCollisionBox.INSTANCE || b2 == NoCollisionBox.INSTANCE) {
+    public static CollisionBox getOverlapHitbox(CollisionBox first, CollisionBox second) {
+        if (first == NoCollisionBox.INSTANCE || second == NoCollisionBox.INSTANCE) {
             return NoCollisionBox.INSTANCE;
-        } else if (!(b1 instanceof SimpleCollisionBox) || !(b2 instanceof SimpleCollisionBox)) {
-            throw new IllegalArgumentException("Both b1 and b2 must be SimpleCollisionBox instances");
+        } else if (!(first instanceof SimpleCollisionBox) || !(second instanceof SimpleCollisionBox)) {
+            throw new IllegalArgumentException("Both hitboxes must be SimpleCollisionBox instances");
         }
 
-        SimpleCollisionBox box1 = (SimpleCollisionBox) b1;
-        SimpleCollisionBox box2 = (SimpleCollisionBox) b2;
+        SimpleCollisionBox firstBox = (SimpleCollisionBox) first;
+        SimpleCollisionBox secondBox = (SimpleCollisionBox) second;
 
-        
-        double overlapMinX = Math.max(box1.minX, box2.minX);
-        double overlapMaxX = Math.min(box1.maxX, box2.maxX);
-        double overlapMinY = Math.max(box1.minY, box2.minY);
-        double overlapMaxY = Math.min(box1.maxY, box2.maxY);
-        double overlapMinZ = Math.max(box1.minZ, box2.minZ);
-        double overlapMaxZ = Math.min(box1.maxZ, box2.maxZ);
+        double overlapMinX = Math.max(firstBox.minX, secondBox.minX);
+        double overlapMaxX = Math.min(firstBox.maxX, secondBox.maxX);
+        double overlapMinY = Math.max(firstBox.minY, secondBox.minY);
+        double overlapMaxY = Math.min(firstBox.maxY, secondBox.maxY);
+        double overlapMinZ = Math.max(firstBox.minZ, secondBox.minZ);
+        double overlapMaxZ = Math.min(firstBox.maxZ, secondBox.maxZ);
 
-        
         if (overlapMinX > overlapMaxX || overlapMinY > overlapMaxY || overlapMinZ > overlapMaxZ) {
-            return NoCollisionBox.INSTANCE; 
+            return NoCollisionBox.INSTANCE;
         }
 
-        
         return new SimpleCollisionBox(overlapMinX, overlapMinY, overlapMinZ, overlapMaxX, overlapMaxY, overlapMaxZ);
     }
 
@@ -121,7 +111,6 @@ public final class ReachInterpolationData {
         return interpolationSteps;
     }
 
-    
     public SimpleCollisionBox getPossibleLocationCombined() {
         int interpSteps = getInterpolationSteps();
 
@@ -155,7 +144,6 @@ public final class ReachInterpolationData {
         return minimumInterpLocation;
     }
 
-    
     public SimpleCollisionBox getPossibleHitboxCombined() {
         SimpleCollisionBox minimumInterpLocation = getPossibleLocationCombined();
 

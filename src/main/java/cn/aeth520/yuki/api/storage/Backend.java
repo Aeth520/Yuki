@@ -1,7 +1,6 @@
 package cn.aeth520.yuki.api.storage;
 
 public interface Backend {
-
     String getType();
 
     void start();

@@ -5,12 +5,12 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.events.FlagEvent;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 public class PlayerMovementListener extends AbstractListener {
-
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         final Player player = event.getPlayer();

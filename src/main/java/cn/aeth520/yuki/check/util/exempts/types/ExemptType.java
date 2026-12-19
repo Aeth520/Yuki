@@ -4,6 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.time.TimeUtils;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import lombok.Getter;
@@ -84,7 +85,7 @@ public enum ExemptType {
 
     private final Function<PlayerData, Boolean> exception;
 
-    ExemptType(final Function<PlayerData, Boolean> exception) {
+    ExemptType(Function<PlayerData, Boolean> exception) {
         this.exception = exception;
     }
 }

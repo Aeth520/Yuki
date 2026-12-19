@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.player.badpackets.BadPacketsK;
+import cn.aeth520.yuki.check.player.packet.PacketKeepAliveEcho;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
+import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -22,14 +23,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PacketPingListener extends AbstractPacketListener {
-
     private static final Map<String, Long> playerPingExceededTime = new ConcurrentHashMap<>();
 
-    
     public PacketPingListener() {
         super(PacketListenerPriority.LOWEST);
     }
-
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
@@ -41,15 +39,13 @@ public final class PacketPingListener extends AbstractPacketListener {
             if (data == null) return;
             data.packetStateData.lastTransactionPacketWasValid = false;
 
-            
-            
             if (id <= 0 && data.addTransactionResponse(id)) {
                 data.packetStateData.lastTransactionPacketWasValid = true;
                 event.setCancelled(true);
             }
-            
+
             if (!transaction.isAccepted()) {
-                if (data.checkManager.getCheck(BadPacketsK.class).flagAndAlert("id= " + id)) {
+                if (data.checkManager.getCheck(PacketKeepAliveEcho.class).reportViolation("id= " + id)) {
                     event.setCancelled(true);
                     return;
                 }
@@ -65,13 +61,12 @@ public final class PacketPingListener extends AbstractPacketListener {
             data.vehicleTicks = data.compensatedEntities.getSelf().getRiding() != null ? data.vehicleTicks + 1 : 0;
 
             int id = pong.getId();
-            
-            
+
             if (id == (short) id) {
                 short shortID = ((short) id);
                 if (data.addTransactionResponse(shortID)) {
                     data.packetStateData.lastTransactionPacketWasValid = true;
-                    
+
                     event.setCancelled(true);
                 }
             }
@@ -87,7 +82,7 @@ public final class PacketPingListener extends AbstractPacketListener {
             PlayerData data = getData(event.getUser());
             if (data == null) return;
             data.packetStateData.lastServerTransWasValid = false;
-            
+
             if (id <= 0) {
                 if (data.didWeSendThatTrans.remove(id)) {
                     data.packetStateData.lastServerTransWasValid = true;
@@ -103,9 +98,8 @@ public final class PacketPingListener extends AbstractPacketListener {
             PlayerData player = getData(event.getUser());
             if (player == null) return;
             player.packetStateData.lastServerTransWasValid = false;
-            
+
             if (id == (short) id) {
-                
                 Short shortID = ((short) id);
                 if (player.didWeSendThatTrans.remove(shortID)) {
                     player.packetStateData.lastServerTransWasValid = true;
@@ -120,7 +114,6 @@ public final class PacketPingListener extends AbstractPacketListener {
         if (!data.isBypass()
                 && !(data.getBukkitPlayer() != null && data.getBukkitPlayer().hasPermission("yuki.exempt.highpingkick"))
                 && PluginLoader.INSTANCE.getConfigManager().isHighPingKick()) {
-
             if (data.getExemptProcessor().isExempt(ExemptType.JOIN)) {
                 return;
             }

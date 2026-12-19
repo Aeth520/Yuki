@@ -6,19 +6,18 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.player.User;
 import io.github.retrooper.packetevents.util.GeyserUtil;
 
 public final class GeyserManager extends Check implements PacketCheck {
-
     private boolean sent;
 
     public GeyserManager(PlayerData player) {
         super(player);
         this.sent = false;
     }
-
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
@@ -34,8 +33,6 @@ public final class GeyserManager extends Check implements PacketCheck {
             sent = false;
         }
     }
-
-    
 
     private boolean shouldExemptUser(User user) {
         final var config = PluginLoader.INSTANCE.getConfigManager();

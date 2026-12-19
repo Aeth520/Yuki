@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.listener.packets.multiblockchange;
 
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import io.netty.buffer.ByteBuf;
 
 public interface VersionedMultiBlockChangeHandler {
-
     int RANGE = 16;
-    long TRANSACTION_COOLDOWN_MS = 2; 
+    long TRANSACTION_COOLDOWN_MS = 2;
 
     void handleMultiBlockChange(PlayerData player, PacketSendEvent event);
 

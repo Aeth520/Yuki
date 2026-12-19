@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.functionality.AbstractHook;
+
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 
 public final class PlaceholderAPIHook extends AbstractHook {
-
     @Override
     public void hook() {
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {

@@ -1,7 +1,8 @@
 package cn.aeth520.yuki.functionality;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
+
 import lombok.Getter;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -18,7 +19,7 @@ public class LagManager extends BukkitRunnable {
         this.cancel();
     }
 
-    public boolean isLagging(final long now) {
+    public boolean isLagging(long now) {
         final long waitTick = PluginLoader.INSTANCE.getConfigManager().getConfig().getLong("function.lag-track.tick");
         return now - tick > waitTick || tick - lastTick > waitTick;
     }
@@ -27,11 +28,11 @@ public class LagManager extends BukkitRunnable {
         return isLagging(System.currentTimeMillis());
     }
 
-    public long getLaggingTime(final long now) {
+    public long getLaggingTime(long now) {
         return now - lastTick;
     }
 
-    public long getLaggingTime2() {
+    public long getTickGap() {
         return tick - lastTick;
     }
 

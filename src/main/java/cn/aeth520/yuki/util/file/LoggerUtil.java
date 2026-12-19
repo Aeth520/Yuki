@@ -7,22 +7,19 @@ import java.util.logging.Level;
 
 public class LoggerUtil {
 
-    
-    public static void log(final String playerName, final String log) {
+    public static void log(String playerName, String log) {
         String dataFolder = Yuki.getInstance().getDataFolder().getAbsolutePath();
         String path = "data";
         String fileName = dataFolder + File.separator + path + File.separator + playerName + ".txt";
         writeLog(playerName, log, fileName, path);
     }
 
-    
-    public static void log(final String playerName, final String log, final String path) {
+    public static void log(String playerName, String log, String path) {
         String dataFolder = Yuki.getInstance().getDataFolder().getAbsolutePath();
         String fileName = dataFolder + File.separator + path + File.separator + playerName + ".txt";
         writeLog(playerName, log, fileName, path);
     }
 
-    
     private static void writeLog(String playerName, String log, String fileName, String folder) {
         File fileDir = new File(fileName).getParentFile();
         if (!fileDir.exists() && !fileDir.mkdirs()) {

@@ -3,6 +3,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.functionality.AbstractHook;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.viaversion.viaversion.api.Via;
 
 public final class ViaPluginHook extends AbstractHook {

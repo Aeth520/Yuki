@@ -1,6 +1,5 @@
 package cn.aeth520.yuki.predictionengine;
 
-
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
@@ -9,7 +8,13 @@ import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
-@CheckData(utilityClass = true)
+/**
+ * Detects client-side ghost blocks from block change traffic.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Detects client-side ghost blocks from block change traffic"
+)
 public final class GhostBlockDetector extends Check implements PostPredictionCheck {
     boolean ghostSync;
 
@@ -17,27 +22,20 @@ public final class GhostBlockDetector extends Check implements PostPredictionChe
         super(player);
     }
 
-    
-    public void onPredictionComplete(final PredictionComplete predictionComplete) {
-        
-        
+    public void onPredictionComplete(PredictionComplete predictionComplete) {
+
         if (predictionComplete.getOffset() < 0.001 && (player.clientClaimsLastOnGround == player.onGround || player.inVehicle()))
             return;
-
 
         if (!ghostSync) {
             return;
         }
 
-        
-        
         boolean shouldResync = GhostBlockUtil.isGhostBlock(player);
 
         if (shouldResync) {
-            
             if (player.clientClaimsLastOnGround != player.onGround) {
-                
-                
+
                 player.onGround = player.clientClaimsLastOnGround;
             }
 

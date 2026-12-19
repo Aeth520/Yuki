@@ -9,9 +9,8 @@ public enum Pose {
     CROUCHING(0.6f, 1.5f, 1.27f),
     DYING(0.2f, 0.2f, 0.2f),
 
-    
-    NINE_CROUCHING(0.6f, 1.65f, 1.54f), 
-    LONG_JUMPING(0.6f, 1.8f, 1.54f); 
+    NINE_CROUCHING(0.6f, 1.65f, 1.54f),
+    LONG_JUMPING(0.6f, 1.8f, 1.54f);
 
     public final float width;
     public final float height;

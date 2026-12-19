@@ -3,6 +3,7 @@ package cn.aeth520.yuki.gui;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.config.file.YamlConfiguration;
+
 import github.scarsz.configuralize.Language;
 import org.bukkit.Material;
 
@@ -15,14 +16,14 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 菜单外观配置。
+ * Menu appearance configuration.
  *
- * <p>与 settings/messages 等配置不同，菜单配置只影响展示层，缺失或损坏时不应阻止
- * 反作弊工作，因此这里采用"读取失败即回退内置默认值"的宽松策略，并且不参与
- * config-version 合并流程。</p>
+ * <p>Unlike settings/messages, the menu configuration affects only presentation, so a missing or
+ * corrupt file must not stop the anti-cheat from working. It therefore follows a lenient
+ * "fall back to built-in defaults on read failure" policy and takes no part in the
+ * config-version merge.</p>
  */
 public final class MenuConfig {
-
     private static final String DEFAULT_MAIN_TITLE = "&3Yuki &8» &f反作弊面板";
     private static final String DEFAULT_CHECK_TITLE = "&3Yuki &8» &f%category% &7(%page%/%pages%)";
 
@@ -220,7 +221,8 @@ public final class MenuConfig {
     }
 
     /**
-     * 1.8 与高版本材质名不一致时按候选顺序回退，避免因为一个材质名让整个菜单打不开。
+     * Falls back through the candidate aliases when the 1.8 and newer material names differ,
+     * so one unknown material name cannot keep the whole menu from opening.
      */
     public static Material material(String name, Material fallback) {
         if (name == null || name.isEmpty()) return fallback;
@@ -228,7 +230,7 @@ public final class MenuConfig {
         Material material = Material.getMaterial(upper);
         if (material != null) return material;
 
-        // 1.8 与 1.9+ 的常见材质名差异。
+        // Common material name differences between 1.8 and 1.9+.
         for (String alias : ALIASES.getOrDefault(upper, List.of())) {
             material = Material.getMaterial(alias);
             if (material != null) return material;

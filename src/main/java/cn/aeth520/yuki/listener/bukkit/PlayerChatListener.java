@@ -1,19 +1,18 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.misc.spam.SpamB;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.misc.spam.MessageRepetition;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 public final class PlayerChatListener extends AbstractListener {
-
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
@@ -23,7 +22,7 @@ public final class PlayerChatListener extends AbstractListener {
         PlayerData data = getData(player);
         if (data == null) return;
 
-        SpamB check = data.getCheckManager().getCheck(SpamB.class);
+        MessageRepetition check = data.getCheckManager().getCheck(MessageRepetition.class);
         if (check == null || !check.shouldModifyPackets()) return;
 
         data.runSafely(() -> {
@@ -43,7 +42,7 @@ public final class PlayerChatListener extends AbstractListener {
         });
     }
 
-    private void handleFrequencyCheck(AsyncPlayerChatEvent event, long now, SpamB check) {
+    private void handleFrequencyCheck(AsyncPlayerChatEvent event, long now, MessageRepetition check) {
         check.messageTimestamps.add(now);
         while (check.messageTimestamps.size() > check.fastThreshold) {
             check.messageTimestamps.poll();
@@ -60,12 +59,12 @@ public final class PlayerChatListener extends AbstractListener {
         }
     }
 
-    private boolean checkRepeatedMessage(String message, SpamB check) {
+    private boolean checkRepeatedMessage(String message, MessageRepetition check) {
         return !check.messageHistory.isEmpty() &&
                 message.equalsIgnoreCase(check.messageHistory.peek());
     }
 
-    private boolean checkSimilarMessages(String message, SpamB check) {
+    private boolean checkSimilarMessages(String message, MessageRepetition check) {
         if (check.messageHistory.size() < check.messageHistorySize - 1) return false;
 
         int totalDiff = 0;
@@ -80,7 +79,7 @@ public final class PlayerChatListener extends AbstractListener {
         return similarity > check.similarityThreshold;
     }
 
-    private void updateMessageHistory(String message, SpamB check) {
+    private void updateMessageHistory(String message, MessageRepetition check) {
         check.messageHistory.add(message);
         while (check.messageHistory.size() > check.messageHistorySize) {
             check.messageHistory.poll();
@@ -117,9 +116,9 @@ public final class PlayerChatListener extends AbstractListener {
         return prev[m];
     }
 
-    private void flagAndCancel(AsyncPlayerChatEvent event, SpamB check, String type) {
+    private void flagAndCancel(AsyncPlayerChatEvent event, MessageRepetition check, String type) {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            if (check.flagAndAlert("type= " + type)) {
+            if (check.reportViolation("type= " + type)) {
                 if (check.getViolations() >= check.cancelVL && check.cancelEnabled) {
                     event.setCancelled(true);
                     event.getPlayer().sendMessage(

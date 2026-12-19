@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -17,9 +18,7 @@ import com.github.retrooper.packetevents.util.Vector3d;
  * (And even if they did they would likely be breaking my license...)
  */
 public final class BoundingBoxSize {
-
     public static float getWidth(PlayerData player, PacketEntity packetEntity) {
-        
         if (packetEntity.type == EntityTypes.TURTLE && packetEntity.isBaby) return 0.36f;
         return getWidthMinusBaby(player, packetEntity) * (packetEntity.isBaby ? 0.5f : 1f);
     }
@@ -62,19 +61,19 @@ public final class BoundingBoxSize {
                 || EntityTypes.TRADER_LLAMA.equals(type)
                 || EntityTypes.WARDEN.equals(type)
                 || EntityTypes.GOAT.equals(type)) {
-            return 0.95f; 
+            return 0.95f;
         } else if (EntityTypes.PHANTOM.equals(type)) {
             if (packetEntity instanceof PacketEntitySizeable sizeable) {
                 return 0.9f + sizeable.size * 0.2f;
             }
 
             return 1.5f;
-        } else if (packetEntity instanceof PacketEntityGuardian packetEntityGuardian) { 
+        } else if (packetEntity instanceof PacketEntityGuardian packetEntityGuardian) {
             return packetEntityGuardian.isElder ? 1.9975f : 0.85f;
         } else if (EntityTypes.END_CRYSTAL.equals(type)) {
             return 2f;
         } else if (EntityTypes.ENDER_DRAGON.equals(type)) {
-            return 18.35f; 
+            return 18.35f;
         } else if (EntityTypes.FIREBALL.equals(type)) {
             return 1f;
         } else if (EntityTypes.GHAST.equals(type)) {
@@ -147,37 +146,32 @@ public final class BoundingBoxSize {
         double z = (box.maxZ + box.minZ) / 2d;
 
         if (entity instanceof PacketEntityTrackYaw entityYaw) {
-            
-            
-            
-            
-            
+
             if (EntityTypes.isTypeInstanceOf(entity.getType(), EntityTypes.BOAT)) {
-                float f = 0f;
-                float f1 = (float) (getPassengerRidingOffset(player, entity) - 0.35f); 
+                float seatOffset = 0f;
+                float ridingOffset = (float) (getPassengerRidingOffset(player, entity) - 0.35f);
 
                 if (!entity.passengers.isEmpty()) {
-                    int i = entity.passengers.indexOf(player.compensatedEntities.getSelf());
-
-                    if (i == 0) {
-                        f = 0.2f;
-                    } else if (i == 1) {
-                        f = -0.6f;
+                    int seatIndex = entity.passengers.indexOf(player.compensatedEntities.getSelf());
+                    if (seatIndex == 0) {
+                        seatOffset = 0.2f;
+                    } else if (seatIndex == 1) {
+                        seatOffset = -0.6f;
                     }
                 }
 
-                Vector3d vec3 = new Vector3d(f, 0d, 0d);
-                vec3 = yRot(MathUtil.radians(-entityYaw.interpYaw) - ((float) Math.PI / 2f), vec3);
-                return new Vector3d(x + vec3.x, y + (double) f1, z + vec3.z);
+                Vector3d offset = new Vector3d(seatOffset, 0d, 0d);
+                offset = yRot(MathUtil.radians(-entityYaw.interpYaw) - ((float) Math.PI / 2f), offset);
+                return new Vector3d(x + offset.x, y + (double) ridingOffset, z + offset.z);
             } else if (entity.getType() == EntityTypes.LLAMA) {
-                float f = player.trigHandler.cos(MathUtil.radians(entityYaw.interpYaw));
-                float f1 = player.trigHandler.sin(MathUtil.radians(entityYaw.interpYaw));
-                return new Vector3d(x + (double) (0.3f * f1), y + getPassengerRidingOffset(player, entity) - 0.35f, z + (double) (0.3f * f));
+                float cosYaw = player.trigHandler.cos(MathUtil.radians(entityYaw.interpYaw));
+                float sinYaw = player.trigHandler.sin(MathUtil.radians(entityYaw.interpYaw));
+                return new Vector3d(x + (double) (0.3f * sinYaw), y + getPassengerRidingOffset(player, entity) - 0.35f, z + (double) (0.3f * cosYaw));
             } else if (entity.getType() == EntityTypes.CHICKEN) {
-                float f = player.trigHandler.sin(MathUtil.radians(entityYaw.interpYaw));
-                float f1 = player.trigHandler.cos(MathUtil.radians(entityYaw.interpYaw));
+                float sinYaw = player.trigHandler.sin(MathUtil.radians(entityYaw.interpYaw));
+                float cosYaw = player.trigHandler.cos(MathUtil.radians(entityYaw.interpYaw));
                 y = y + (getHeight(player, entity) * 0.5f);
-                return new Vector3d(x + (double) (0.1f * f), y - 0.35f, z - (double) (0.1f * f1));
+                return new Vector3d(x + (double) (0.1f * sinYaw), y - 0.35f, z - (double) (0.1f * cosYaw));
             }
         }
 
@@ -195,7 +189,6 @@ public final class BoundingBoxSize {
     }
 
     public static float getHeight(PlayerData player, PacketEntity packetEntity) {
-        
         if (packetEntity.type == EntityTypes.TURTLE && packetEntity.isBaby) return 0.12f;
         return getHeightMinusBaby(player, packetEntity) * (packetEntity.isBaby ? 0.5f : 1f);
     }
@@ -269,8 +262,7 @@ public final class BoundingBoxSize {
         } else if (EntityTypes.BLAZE.equals(type)) {
             return 1.8f;
         } else if (EntityTypes.isTypeInstanceOf(type, EntityTypes.BOAT)) {
-            
-            
+
             return 0.5625f;
         } else if (EntityTypes.HAPPY_GHAST.equals(type)) {
             return 4.0f;
@@ -292,14 +284,14 @@ public final class BoundingBoxSize {
             return 1.7f;
         } else if (EntityTypes.DONKEY.equals(type)) {
             return 1.5f;
-        } else if (packetEntity instanceof PacketEntityGuardian packetEntityGuardian) { 
+        } else if (packetEntity instanceof PacketEntityGuardian packetEntityGuardian) {
             return packetEntityGuardian.isElder ? 1.9975f : 0.85f;
         } else if (EntityTypes.ENDERMAN.equals(type) || EntityTypes.WARDEN.equals(type)) {
-            return 3.5f; 
+            return 3.5f;
         } else if (EntityTypes.ENDERMITE.equals(type) || EntityTypes.COD.equals(type)) {
-            return 0.5f; 
+            return 0.5f;
         } else if (EntityTypes.END_CRYSTAL.equals(type)) {
-            return 3.5f;  
+            return 3.5f;
         } else if (EntityTypes.ENDER_DRAGON.equals(type)) {
             return 8f;
         } else if (EntityTypes.FIREBALL.equals(type)) {
@@ -362,7 +354,7 @@ public final class BoundingBoxSize {
             return 0.4f;
         } else if (EntityTypes.SHEEP.equals(type) || EntityTypes.GOAT.equals(type)) {
             return 1.3f;
-        } else if (EntityTypes.SHULKER.equals(type)) { 
+        } else if (EntityTypes.SHULKER.equals(type)) {
             return 2f;
         } else if (EntityTypes.SILVERFISH.equals(type)) {
             return 0.3f;

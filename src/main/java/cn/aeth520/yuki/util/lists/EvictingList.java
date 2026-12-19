@@ -8,22 +8,18 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.function.Predicate;
 
-
 @Getter
 @Setter
 public final class EvictingList<T> extends UnsafeLinkedList<T> {
-
     double lastAvg = Double.NaN;
     private int maxSize;
     private double lastVariance = 0.01;
 
-
-    public EvictingList(final int maxSize) {
+    public EvictingList(int maxSize) {
         this.maxSize = maxSize;
     }
 
-
-    public EvictingList(final Collection<? extends T> c, final int maxSize) {
+    public EvictingList(Collection<? extends T> c, int maxSize) {
         super(c);
         this.maxSize = maxSize;
     }
@@ -42,7 +38,6 @@ public final class EvictingList<T> extends UnsafeLinkedList<T> {
         return this.size() >= this.getMaxSize();
     }
 
-    
     private boolean isFilled(EvictingList<?> list,
                              int targetSize,
                              double ratioNeeded) {
@@ -51,11 +46,9 @@ public final class EvictingList<T> extends UnsafeLinkedList<T> {
         return current >= (int) Math.ceil(targetSize * ratioNeeded);
     }
 
-    
     private boolean isFilled(EvictingList<?> list, int targetSize) {
         return isFilled(list, targetSize, 0.8);
     }
-
 
     public double average() {
         if (isEmpty()) {

@@ -3,6 +3,7 @@ package cn.aeth520.yuki.listener.bukkit.hooks;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.events.FlagEvent;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
+
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;

@@ -1,15 +1,16 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.entity.PacketEntityCamel;
 import cn.aeth520.yuki.entity.PacketEntityHorse;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.JumpPower;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
@@ -20,10 +21,8 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
 
-
 @UtilityClass
 public final class PredictionEngineRideableUtils {
-
     public static Set<VectorData> handleJumps(PlayerData player, Set<VectorData> possibleVectors) {
         if (!(player.compensatedEntities.self.getRiding() instanceof PacketEntityHorse horse))
             return possibleVectors;
@@ -34,7 +33,6 @@ public final class PredictionEngineRideableUtils {
             handleHorseJumping(player, possibleVectors, horse);
         }
 
-        
         if (player.lastOnGround) {
             player.vehicleData.horseJump = 0.0F;
             player.vehicleData.horseJumping = false;
@@ -70,8 +68,7 @@ public final class PredictionEngineRideableUtils {
     }
 
     private static void handleHorseJumping(PlayerData player, Set<VectorData> possibleVectors, PacketEntityHorse horse) {
-        
-        
+
         final boolean wantsToJump = player.vehicleData.horseJump > 0.0F && !player.vehicleData.horseJumping && player.lastOnGround;
         if (!wantsToJump) return;
 
@@ -84,10 +81,6 @@ public final class PredictionEngineRideableUtils {
         double jumpFactor = (float) horse.getAttributeValue(Attributes.JUMP_STRENGTH) * player.vehicleData.horseJump * JumpPower.getPlayerJumpFactor(player);
         double jumpVelocity;
 
-        
-        
-        
-        
         final OptionalInt jumpBoost = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
         if (jumpBoost.isPresent()) {
             jumpVelocity = jumpFactor + ((jumpBoost.getAsInt() + 1) * 0.1F);
@@ -97,13 +90,13 @@ public final class PredictionEngineRideableUtils {
 
         player.vehicleData.horseJumping = true;
 
-        float f2 = player.trigHandler.sin(player.yaw * ((float) Math.PI / 180F));
-        float f3 = player.trigHandler.cos(player.yaw * ((float) Math.PI / 180F));
+        float sinYaw = player.trigHandler.sin(player.yaw * ((float) Math.PI / 180F));
+        float cosYaw = player.trigHandler.cos(player.yaw * ((float) Math.PI / 180F));
 
         for (VectorData vectorData : possibleVectors) {
             vectorData.vector.setY(jumpVelocity);
             if (forwardInput > 0.0F) {
-                vectorData.vector.add(new Vector3dm(-0.4F * f2 * player.vehicleData.horseJump, 0.0D, 0.4F * f3 * player.vehicleData.horseJump));
+                vectorData.vector.add(new Vector3dm(-0.4F * sinYaw * player.vehicleData.horseJump, 0.0D, 0.4F * cosYaw * player.vehicleData.horseJump));
             }
         }
 
@@ -129,8 +122,6 @@ public final class PredictionEngineRideableUtils {
                 result = result.returnNewModified(new PredictionEngineNormal().handleOnClimbable(result.vector.clone(), player), VectorData.VectorType.Climbable);
                 returnVectors.add(result);
 
-                
-                
                 result = new VectorData(possibleLastTickOutput.vector.clone(), possibleLastTickOutput, VectorData.VectorType.InputResult);
                 result.input = new Vector3dm(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
                 vector = result.vector.clone();

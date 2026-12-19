@@ -4,9 +4,10 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PositionCheck;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.data.player.CooldownData;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PositionUpdate;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemUseCooldown;
@@ -18,12 +19,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-
-
-
-
-
-@CheckData(utilityClass = true)
+/**
+ * Compensates the attack cooldown for the player latency.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Compensates the attack cooldown for the player latency"
+)
 public final class CompensatedCooldown extends Check implements PositionCheck {
     private final ConcurrentHashMap<ResourceLocation, CooldownData> itemCooldownMap = new ConcurrentHashMap<>();
 
@@ -32,27 +34,24 @@ public final class CompensatedCooldown extends Check implements PositionCheck {
     }
 
     @Override
-    public void onPositionUpdate(final PositionUpdate positionUpdate) {
+    public void onPositionUpdate(PositionUpdate positionUpdate) {
         for (Iterator<Map.Entry<ResourceLocation, CooldownData>> it = itemCooldownMap.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<ResourceLocation, CooldownData> entry = it.next();
-            
+
             if (entry.getValue().getTransaction() < player.lastTransactionReceived.get()) {
                 entry.getValue().tick();
             }
 
-            
             if (entry.getValue().getTicksRemaining() <= 0) it.remove();
         }
     }
 
     public boolean hasItem(ItemStack item) {
-        
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             ItemUseCooldown cooldown = item.getComponentOr(ComponentTypes.USE_COOLDOWN, null);
             if (cooldown != null) {
                 final Optional<ResourceLocation> cooldownGroup = cooldown.getCooldownGroup();
-                
-                
+
                 if (cooldownGroup.isPresent()) {
                     return itemCooldownMap.containsKey(cooldownGroup.get());
                 }
@@ -62,7 +61,6 @@ public final class CompensatedCooldown extends Check implements PositionCheck {
         return itemCooldownMap.containsKey(item.getType().getName());
     }
 
-    
     public void addCooldown(ResourceLocation location, int cooldown, int transaction) {
         if (cooldown == 0) {
             removeCooldown(location);

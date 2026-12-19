@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.config;
 
 import cn.aeth520.yuki.config.serialization.ConfigurationSerializable;
+
 import com.google.common.base.Preconditions;
 import com.google.common.base.Strings;
 import org.jetbrains.annotations.Contract;
@@ -11,7 +12,6 @@ import java.util.*;
 
 import static org.bukkit.util.NumberConversions.*;
 
-
 public class MemorySection implements ConfigurationSection {
     protected final Map<String, SectionPathData> map = new LinkedHashMap<String, SectionPathData>();
     private final Configuration root;
@@ -19,7 +19,6 @@ public class MemorySection implements ConfigurationSection {
     private final String path;
     private final String fullPath;
 
-    
     protected MemorySection() {
         if (!(this instanceof Configuration)) {
             throw new IllegalStateException("Cannot construct a root MemorySection when not a Configuration");
@@ -31,7 +30,6 @@ public class MemorySection implements ConfigurationSection {
         this.root = (Configuration) this;
     }
 
-    
     protected MemorySection(@NotNull ConfigurationSection parent, @NotNull String path) {
         Preconditions.checkArgument(parent != null, "Parent cannot be null");
         Preconditions.checkArgument(path != null, "Path cannot be null");
@@ -45,13 +43,11 @@ public class MemorySection implements ConfigurationSection {
         this.fullPath = createPath(parent, path);
     }
 
-    
     @NotNull
     public static String createPath(@NotNull ConfigurationSection section, @Nullable String key) {
         return createPath(section, key, (section == null) ? null : section.getRoot());
     }
 
-    
     @NotNull
     public static String createPath(@NotNull ConfigurationSection section, @Nullable String key, @Nullable ConfigurationSection relativeTo) {
         Preconditions.checkArgument(section != null, "Cannot create path without a section");
@@ -203,16 +199,14 @@ public class MemorySection implements ConfigurationSection {
         }
 
         final char separator = root.options().pathSeparator();
-        
-        
-        int i1 = -1, i2;
+
+        int separatorIndex = -1, segmentStart;
         ConfigurationSection section = this;
-        while ((i1 = path.indexOf(separator, i2 = i1 + 1)) != -1) {
-            String node = path.substring(i2, i1);
+        while ((separatorIndex = path.indexOf(separator, segmentStart = separatorIndex + 1)) != -1) {
+            String node = path.substring(segmentStart, separatorIndex);
             ConfigurationSection subSection = section.getConfigurationSection(node);
             if (subSection == null) {
                 if (value == null) {
-                    
                     return;
                 }
                 section = section.createSection(node);
@@ -221,7 +215,7 @@ public class MemorySection implements ConfigurationSection {
             }
         }
 
-        String key = path.substring(i2);
+        String key = path.substring(segmentStart);
         if (section == this) {
             if (value == null) {
                 map.remove(key);
@@ -260,12 +254,11 @@ public class MemorySection implements ConfigurationSection {
         }
 
         final char separator = root.options().pathSeparator();
-        
-        
-        int i1 = -1, i2;
+
+        int separatorIndex = -1, segmentStart;
         ConfigurationSection section = this;
-        while ((i1 = path.indexOf(separator, i2 = i1 + 1)) != -1) {
-            final String currentPath = path.substring(i2, i1);
+        while ((separatorIndex = path.indexOf(separator, segmentStart = separatorIndex + 1)) != -1) {
+            final String currentPath = path.substring(segmentStart, separatorIndex);
             if (!section.contains(currentPath, true)) {
                 return def;
             }
@@ -275,7 +268,7 @@ public class MemorySection implements ConfigurationSection {
             }
         }
 
-        String key = path.substring(i2);
+        String key = path.substring(segmentStart);
         if (section == this) {
             SectionPathData result = map.get(key);
             return (result == null) ? def : result.getData();
@@ -293,12 +286,11 @@ public class MemorySection implements ConfigurationSection {
         }
 
         final char separator = root.options().pathSeparator();
-        
-        
-        int i1 = -1, i2;
+
+        int separatorIndex = -1, segmentStart;
         ConfigurationSection section = this;
-        while ((i1 = path.indexOf(separator, i2 = i1 + 1)) != -1) {
-            String node = path.substring(i2, i1);
+        while ((separatorIndex = path.indexOf(separator, segmentStart = separatorIndex + 1)) != -1) {
+            String node = path.substring(segmentStart, separatorIndex);
             ConfigurationSection subSection = section.getConfigurationSection(node);
             if (subSection == null) {
                 section = section.createSection(node);
@@ -307,7 +299,7 @@ public class MemorySection implements ConfigurationSection {
             }
         }
 
-        String key = path.substring(i2);
+        String key = path.substring(segmentStart);
         if (section == this) {
             ConfigurationSection result = new MemorySection(this, key);
             map.put(key, new SectionPathData(result));
@@ -332,7 +324,6 @@ public class MemorySection implements ConfigurationSection {
         return section;
     }
 
-    
     @Override
     @Nullable
     public String getString(@NotNull String path) {
@@ -426,7 +417,6 @@ public class MemorySection implements ConfigurationSection {
         return val instanceof Long;
     }
 
-    
     @Override
     @Nullable
     public List<?> getList(@NotNull String path) {
@@ -654,7 +644,6 @@ public class MemorySection implements ConfigurationSection {
             if (object instanceof Character) {
                 result.add((Character) object);
             } else if (object instanceof String str) {
-
                 if (str.length() == 1) {
                     result.add(str.charAt(0));
                 }
@@ -714,7 +703,6 @@ public class MemorySection implements ConfigurationSection {
         return result;
     }
 
-    
     @Nullable
     @Override
     public <T extends Object> T getObject(@NotNull String path, @NotNull Class<T> clazz) {
@@ -781,7 +769,6 @@ public class MemorySection implements ConfigurationSection {
 
     protected void mapChildrenKeys(@NotNull Set<String> output, @NotNull ConfigurationSection section, boolean deep) {
         if (section instanceof MemorySection sec) {
-
             for (Map.Entry<String, SectionPathData> entry : sec.map.entrySet()) {
                 output.add(createPath(section, entry.getKey(), this));
 
@@ -800,11 +787,8 @@ public class MemorySection implements ConfigurationSection {
 
     protected void mapChildrenValues(@NotNull Map<String, Object> output, @NotNull ConfigurationSection section, boolean deep) {
         if (section instanceof MemorySection sec) {
-
             for (Map.Entry<String, SectionPathData> entry : sec.map.entrySet()) {
-                
-                
-                
+
                 String childPath = createPath(section, entry.getKey(), this);
                 output.remove(childPath);
                 output.put(childPath, entry.getValue().getData());
@@ -826,20 +810,20 @@ public class MemorySection implements ConfigurationSection {
 
     @Override
     @NotNull
-    public List<String> getComments(@NotNull final String path) {
+    public List<String> getComments(@NotNull String path) {
         final SectionPathData pathData = getSectionPathData(path);
         return pathData == null ? Collections.emptyList() : pathData.getComments();
     }
 
     @Override
     @NotNull
-    public List<String> getInlineComments(@NotNull final String path) {
+    public List<String> getInlineComments(@NotNull String path) {
         final SectionPathData pathData = getSectionPathData(path);
         return pathData == null ? Collections.emptyList() : pathData.getInlineComments();
     }
 
     @Override
-    public void setComments(@NotNull final String path, @Nullable final List<String> comments) {
+    public void setComments(@NotNull String path, @Nullable List<String> comments) {
         final SectionPathData pathData = getSectionPathData(path);
         if (pathData != null) {
             pathData.setComments(comments);
@@ -847,7 +831,7 @@ public class MemorySection implements ConfigurationSection {
     }
 
     @Override
-    public void setInlineComments(@NotNull final String path, @Nullable final List<String> comments) {
+    public void setInlineComments(@NotNull String path, @Nullable List<String> comments) {
         final SectionPathData pathData = getSectionPathData(path);
         if (pathData != null) {
             pathData.setInlineComments(comments);
@@ -864,18 +848,17 @@ public class MemorySection implements ConfigurationSection {
         }
 
         final char separator = root.options().pathSeparator();
-        
-        
-        int i1 = -1, i2;
+
+        int separatorIndex = -1, segmentStart;
         ConfigurationSection section = this;
-        while ((i1 = path.indexOf(separator, i2 = i1 + 1)) != -1) {
-            section = section.getConfigurationSection(path.substring(i2, i1));
+        while ((separatorIndex = path.indexOf(separator, segmentStart = separatorIndex + 1)) != -1) {
+            section = section.getConfigurationSection(path.substring(segmentStart, separatorIndex));
             if (section == null) {
                 return null;
             }
         }
 
-        String key = path.substring(i2);
+        String key = path.substring(segmentStart);
         if (section == this) {
             SectionPathData entry = map.get(key);
             return entry;

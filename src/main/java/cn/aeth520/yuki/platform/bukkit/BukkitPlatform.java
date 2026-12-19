@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.platform.bukkit;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.platform.Platform;
 import cn.aeth520.yuki.util.message.ColorUtils;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
 
@@ -12,7 +13,6 @@ import org.bukkit.event.Listener;
  * Bukkit implementation of {@link Platform}.
  */
 public final class BukkitPlatform implements Platform {
-
     private final Yuki plugin;
     private final Thread mainThread;
 
@@ -55,9 +55,9 @@ public final class BukkitPlatform implements Platform {
             majorVersion = Integer.parseInt(javaVersion.split("\\.")[0]);
         }
 
-        // 与 build.gradle.kts 的编译目标（Java 17）保持一致：
-        // 1.8 - 1.16 时代的服务端常跑 Java 8/11/16，1.17+ 服务端常跑 Java 17/21。
-        // 只要运行环境 >= 17 即可加载本插件（class 文件版本 61）。
+        // Kept in step with the Java 17 compile target in build.gradle.kts: 1.8 - 1.16 era
+        // servers usually run Java 8/11/16 while 1.17+ servers run Java 17/21, so a runtime of
+        // 17 or newer is exactly what is needed to load this plugin (class file version 61).
         if (majorVersion < 17) {
             LogUtils.consolePrefixed("&cYou are using Java &e" + javaVersion + "&c. Yuki requires Java 17 or higher.");
             LogUtils.consolePrefixed("&cThe plugin will disable in 3 seconds!");

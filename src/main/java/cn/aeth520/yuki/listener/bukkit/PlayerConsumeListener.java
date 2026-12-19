@@ -1,17 +1,16 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-import org.bukkit.Bukkit;
-
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.check.impl.combat.killaura.KillAuraD;
+import cn.aeth520.yuki.check.combat.killaura.AttackProtocolOrder;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
+
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 
 public class PlayerConsumeListener extends AbstractListener {
-
     @EventHandler
     public void playerConsume(PlayerItemConsumeEvent event) {
         final Player player = event.getPlayer();
@@ -20,7 +19,7 @@ public class PlayerConsumeListener extends AbstractListener {
         if (data == null) return;
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            final KillAuraD check = data.getCheckManager().getCheck(KillAuraD.class);
+            AttackProtocolOrder check = data.getCheckManager().getCheck(AttackProtocolOrder.class);
             if (check == null) {
                 return;
             }

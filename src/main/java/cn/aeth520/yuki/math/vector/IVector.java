@@ -37,7 +37,6 @@ public interface IVector {
 
     @NotNull IVector crossProduct(@NotNull IVector o);
 
-
     @NotNull IVector getCrossProduct(@NotNull IVector o);
 
     @NotNull IVector normalize();

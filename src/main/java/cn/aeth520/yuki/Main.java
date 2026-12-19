@@ -2,9 +2,7 @@ package cn.aeth520.yuki;
 
 import org.bukkit.Bukkit;
 
-
 public final class Main {
-
     public static void start() {
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
             PluginLoader.INSTANCE.start();

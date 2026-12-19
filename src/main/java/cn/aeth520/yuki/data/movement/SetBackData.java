@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -9,12 +10,12 @@ import lombok.ToString;
 @Setter
 @ToString
 public class SetBackData {
-    TeleportData teleportData;
+    private TeleportData teleportData;
     float yaw, pitch;
-    Vector3dm velocity;
+    private Vector3dm velocity;
     boolean vehicle;
     boolean isComplete = false;
-    
+
     boolean isPlugin = false;
     int ticksComplete = 0;
 

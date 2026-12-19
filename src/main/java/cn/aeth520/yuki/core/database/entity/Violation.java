@@ -21,7 +21,6 @@ public class Violation {
     private String ip;
 
     public Violation() {
-
     }
 
     public Violation(int vl, UUID playerUuid, String checkName, String ip) {

@@ -1,38 +1,37 @@
 package cn.aeth520.yuki.functionality;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.check.CheckData;
-import cn.aeth520.yuki.check.impl.player.badpackets.packetorder.BadPacketsH;
-import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
-import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineElytra;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineWater;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.check.Check;
+import cn.aeth520.yuki.check.CheckData;
+import cn.aeth520.yuki.check.player.packet.PacketInteractSpoof;
+import cn.aeth520.yuki.check.type.PostPredictionCheck;
+import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
+import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.data.movement.SetBackData;
 import cn.aeth520.yuki.data.movement.TeleportAcceptData;
 import cn.aeth520.yuki.data.movement.TeleportData;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.movement.VelocityData;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.util.location.PacketLocation;
+import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineElytra;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
+import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineWater;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.util.location.PacketLocation;
+import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
@@ -43,6 +42,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 
@@ -51,14 +51,20 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-@CheckData(utilityClass = true)
+/**
+ * Rewinds and re-applies movement when a setback fires.
+ */
+@CheckData(
+        utilityClass = true,
+        description = "Rewinds and re-applies movement when a setback fires"
+)
 public final class SetbackTeleportUtil extends Check implements PostPredictionCheck {
-    
     public final ConcurrentLinkedQueue<TeleportData> pendingTeleports = new ConcurrentLinkedQueue<>();
     private final Random random = new Random();
-    
-    // 干净位置追踪: 只在预测偏移量低于阈值时更新, 确保 setback 回退到真正干净的位置
-    // 不再每 tick 无条件更新为当前坐标
+
+    // Clean-position tracking: updated only while the prediction offset stays under the threshold,
+    // so a setback always rewinds to a position the prediction actually accepted. Updating it to the
+    // current coordinates on every tick would make the rewind target meaningless.
     private double lastPredictionOffset = Double.MAX_VALUE;
     private double cleanPositionThreshold = 0.001;
     private double advantageDecayMultiplier = 0.999;
@@ -66,16 +72,15 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     private double advantageGained = 0;
     private double maxAdvantageGained = 1.0;
     private double immediateSetbackOffset = 0.1;
-    
+
     public boolean hasAcceptedSpawnTeleport = false;
-    
+
     public boolean blockOffsets = false;
     public SetbackPosWithVector lastKnownGoodPosition;
-    
+
     public boolean isSendingSetback = false;
     public int cheatVehicleInterpolationDelay = 0;
-    
-    
+
     @Getter
     private SetBackData requiredSetBack = null;
     private long lastWorldResync = 0;
@@ -85,33 +90,32 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     }
 
     @Override
-    public void onPredictionComplete(final PredictionComplete predictionComplete) {
-        
+    public void onPredictionComplete(PredictionComplete predictionComplete) {
         Vector3dm afterTickFriction = player.clientVelocity.clone();
 
-        // 基于预测偏移量判断本 tick 是否干净
+        // The tick counts as clean when the last prediction offset stayed under the threshold.
         boolean thisTickClean = lastPredictionOffset < cleanPositionThreshold;
-        
+
         if (predictionComplete.getData().getSetback() != null) {
-            // 刚发生 setback, 重置追踪
+            // A setback just fired; restart the tracking from the current position.
             if (cheatVehicleInterpolationDelay > 0) cheatVehicleInterpolationDelay = 10;
             lastKnownGoodPosition = new SetbackPosWithVector(new Vector3d(player.x, player.y, player.z), afterTickFriction);
             ticksSinceCleanPosition = 0;
             advantageGained = 0;
         } else if (requiredSetBack == null || requiredSetBack.isComplete()) {
             cheatVehicleInterpolationDelay--;
-            
+
             if (thisTickClean) {
-                // 预测干净, 更新干净位置
+                // Clean prediction: adopt the current position as the new clean position.
                 lastKnownGoodPosition = new SetbackPosWithVector(new Vector3d(player.x, player.y, player.z), afterTickFriction);
                 ticksSinceCleanPosition = 0;
                 advantageGained *= advantageDecayMultiplier;
             } else {
-                // 预测偏移, 保留上一个干净位置, 累积优势
+                // Offset prediction: keep the previous clean position and accumulate the advantage.
                 ticksSinceCleanPosition++;
                 advantageGained += lastPredictionOffset;
                 if (advantageGained > maxAdvantageGained * 4) {
-                    advantageGained = maxAdvantageGained * 4; // 上限防止无限累积
+                    advantageGained = maxAdvantageGained * 4; // Cap the accumulator so it cannot grow without bound.
                 }
             }
         }
@@ -120,16 +124,17 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     }
 
     /**
-     * 由 MovementValidation 在计算完预测偏移量后调用,
-     * 用于通知 SetbackTeleportUtil 本 tick 的预测质量.
+     * Called by MovementValidation once the prediction offset is known, reporting the prediction
+     * quality of the current tick.
      */
     public void notifyPredictionOffset(double offset) {
         this.lastPredictionOffset = offset;
     }
 
     /**
-     * 判断是否应该基于累积优势触发 setback.
-     * 当优势累积超过阈值, 或单次偏移超过立即 setback 阈值时返回 true.
+     * Decides whether accumulated advantage should trigger a setback.
+     * Returns true once the accumulated advantage reaches its threshold, or when a single offset
+     * exceeds the immediate-setback threshold.
      */
     public boolean shouldAdvantageSetback() {
         return advantageGained >= maxAdvantageGained || lastPredictionOffset >= immediateSetbackOffset;
@@ -137,24 +142,22 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
     public void executeForceResync() {
         if (isExempt()) {
-            return; 
+            return;
         }
         if (lastKnownGoodPosition == null) {
-            return; 
+            return;
         }
         blockMovementsUntilResync(true, true);
         LogUtils.setback("&b " + player.getName() + "&7 has been setback for player should resync &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
     }
-
 
     public void executeNonSimulatingSetback() {
         if (isExempt()) {
             return;
         }
 
-        
         if (lastKnownGoodPosition == null) {
-            return; 
+            return;
         }
         blockMovementsUntilResync(false, false);
         LogUtils.setback("&b" + player.getName() + "&7 has been setback for normal setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
@@ -214,23 +217,20 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         if (isExempt(ExemptType.GSIT_ACTION, ExemptType.BREWERRY_PUSH)) {
             return true;
         }
-        
-        
+
         if (lastKnownGoodPosition == null) {
             return true;
         }
-        
+
         if (player.bypass) {
             return true;
         }
-        
+
         return player.bukkitPlayer != null && player.noSetbackPermission;
     }
 
-
     private void simulateFriction(Vector3dm vector) {
-        
-        
+
         if (player.wasTouchingWater) {
             PredictionEngineWater.staticVectorEndOfTick(player, vector, 0.8F, player.gravity, true);
         } else if (player.wasTouchingLava) {
@@ -239,23 +239,21 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                 vector.add(new Vector3dm(0.0D, -player.gravity / 4.0D, 0.0D));
         } else if (player.isGliding) {
             PredictionEngineElytra.getElytraMovement(player, vector, ReachUtils.getLook(player, player.yaw, player.pitch)).multiply(player.stuckSpeedMultiplier).multiply(new Vector3dm(0.99F, 0.98F, 0.99F));
-            vector.setY(vector.getY() - 0.05); 
-        } else { 
-            PredictionEngineNormal.staticVectorEndOfTick(player, vector); 
-            vector.multiply(player.stuckSpeedMultiplier); 
+            vector.setY(vector.getY() - 0.05);
+        } else {
+            PredictionEngineNormal.staticVectorEndOfTick(player, vector);
+            vector.multiply(player.stuckSpeedMultiplier);
         }
 
-        
         new PredictionEngine().applyMovementThreshold(player, new HashSet<>(Collections.singletonList(new VectorData(vector, VectorData.VectorType.BestVelPicked))));
     }
 
     private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
-        if (requiredSetBack == null) return; 
-        if (player.bukkitPlayer != null && player.noSetbackPermission) return; 
-        requiredSetBack.setPlugin(false); 
-        if (isPendingSetback()) return; 
+        if (requiredSetBack == null) return;
+        if (player.bukkitPlayer != null && player.noSetbackPermission) return;
+        requiredSetBack.setPlugin(false);
+        if (isPendingSetback()) return;
 
-        
         if (System.currentTimeMillis() - lastWorldResync > 5 * 1000) {
             ResyncWorldUtil.resyncPositions(player, player.boundingBox.copy().expand(1));
             lastWorldResync = System.currentTimeMillis();
@@ -266,12 +264,10 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
         VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
 
-        
         if (futureKb.first() != null) {
             clientVel = futureKb.second();
         }
 
-        
         if (futureExplosion != null && (futureKb.first() == null || futureKb.first().transaction < futureExplosion.transaction)) {
             clientVel.add(futureExplosion.vector);
         }
@@ -281,16 +277,14 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         SimpleCollisionBox oldBB = player.boundingBox;
         player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
 
-        
         if (simulateNextTickPosition) {
             Vector3dm collide = Collisions.collide(player, clientVel.getX(), clientVel.getY(), clientVel.getZ());
 
             position = position.withX(position.getX() + collide.getX());
             position = position.withY(position.getY() + collide.getY());
-            
+
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
-                
-                
+
                 position = position.withY(position.getY() + SimpleCollisionBox.COLLISION_EPSILON);
             }
             position = position.withZ(position.getZ() + collide.getZ());
@@ -302,12 +296,11 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             simulateFriction(clientVel);
         }
 
-        player.boundingBox = oldBB; 
+        player.boundingBox = oldBB;
 
         if (!hasAcceptedSpawnTeleport || player.isFlying)
-            clientVel = null; 
+            clientVel = null;
 
-        
         if (isResync) {
             blockOffsets = true;
         }
@@ -321,22 +314,18 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         Vector3d position = data.getTeleportData().getLocation();
 
         try {
-            
             if (player.inVehicle()) {
                 int vehicleId = player.getRidingVehicleId();
                 if (player.compensatedEntities.serverPlayerVehicle != null) {
-                    
                     if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                         HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerSetPassengers(vehicleId, new int[2]));
                     } else {
                         HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAttachEntity(vehicleId, -1, false));
                     }
 
-                    
-                    
                     HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerEntityTeleport(vehicleId, new Vector3d(position.getX(), position.getY(), position.getZ()), player.yaw % 360, 0, false));
-                    player.getSetbackTeleportUtil().cheatVehicleInterpolationDelay = Integer.MAX_VALUE; 
-                    
+                    player.getSetbackTeleportUtil().cheatVehicleInterpolationDelay = Integer.MAX_VALUE;
+
                     if (player.bukkitPlayer != null) {
                         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
                             Entity vehicle = player.bukkitPlayer.getVehicle();
@@ -350,23 +339,20 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
             double y = position.getY();
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                y += 1.62; 
+                y += 1.62;
             }
 
-            
             player.sendTransaction();
 
-            
             int teleportId = random.nextInt() | Integer.MIN_VALUE;
             data.setPlugin(false);
             data.getTeleportData().setTeleportId(teleportId);
             data.getTeleportData().setTransaction(player.lastTransactionSent.get());
 
-            
             addSentTeleport(new Location(null, position.getX(), y, position.getZ(), player.yaw % 360, player.pitch % 360), new Vector3d(), data.getTeleportData().getTransaction(), new RelativeFlag(0b11000), false, teleportId);
-            
+
             requiredSetBack = data;
-            
+
             PacketEvents.getAPI().getProtocolManager().sendPacketSilently(player.user.getChannel(), new WrapperPlayServerPlayerPositionAndLook(position.getX(), position.getY(), position.getZ(), 0, 0, data.getTeleportData().getFlags().getMask(), teleportId, false));
             player.sendTransaction();
 
@@ -378,10 +364,8 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         }
     }
 
-    
     public TeleportAcceptData checkTeleportQueue(double x, double y, double z) {
-        
-        
+
         TeleportAcceptData teleportData = new TeleportAcceptData();
 
         TeleportData teleportPos;
@@ -390,18 +374,15 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             double trueTeleportY = (teleportPos.isRelativeY() ? player.y : 0) + teleportPos.getLocation().getY();
             double trueTeleportZ = (teleportPos.isRelativeZ() ? player.z : 0) + teleportPos.getLocation().getZ();
 
-            
             Vector3d clamped = VectorUtils.clampVector(new Vector3d(trueTeleportX, trueTeleportY, trueTeleportZ));
             double threshold = teleportPos.isRelativePos() ? player.getMovementThreshold() : 0;
-            boolean closeEnoughY = Math.abs(clamped.getY() - y) <= 1e-7 + threshold; 
+            boolean closeEnoughY = Math.abs(clamped.getY() - y) <= 1e-7 + threshold;
 
             if (player.lastTransactionReceived.get() == teleportPos.getTransaction() && Math.abs(clamped.getX() - x) <= threshold && closeEnoughY && Math.abs(clamped.getZ() - z) <= threshold) {
                 pendingTeleports.poll();
                 hasAcceptedSpawnTeleport = true;
                 blockOffsets = false;
 
-                
-                
                 if (requiredSetBack != null && requiredSetBack.getTeleportData().getTransaction() == teleportPos.getTransaction()) {
                     teleportData.setSetback(requiredSetBack);
                     requiredSetBack.setComplete(true);
@@ -411,9 +392,8 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                 teleportData.setTeleport(true);
                 break;
             } else if (player.lastTransactionReceived.get() > teleportPos.getTransaction()) {
-                
                 if (!player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(3)) {
-                    player.checkManager.getCheck(BadPacketsH.class).flagAndAlert("threshold= " + threshold);
+                    player.checkManager.getCheck(PacketInteractSpoof.class).reportViolation("threshold= " + threshold);
                 }
                 pendingTeleports.poll();
                 requiredSetBack.setPlugin(false);
@@ -422,14 +402,13 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                 }
                 continue;
             }
-            
+
             break;
         }
 
         return teleportData;
     }
 
-    
     public boolean checkVehicleTeleportQueue(double x, double y, double z) {
         int lastTransaction = player.lastTransactionReceived.get();
 
@@ -448,8 +427,6 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             } else if (lastTransaction > teleportPos.first() + 1) {
                 player.vehicleData.vehicleTeleports.poll();
 
-                
-                
                 continue;
             }
 
@@ -459,31 +436,27 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         return false;
     }
 
-    
     public boolean shouldBlockMovement() {
-        
-        
+
         return insideUnloadedChunk() || blockOffsets || (requiredSetBack != null && !requiredSetBack.isComplete());
     }
 
     private boolean isPendingSetback() {
-        
         if (requiredSetBack.getTeleportData().isRelativeX() || requiredSetBack.getTeleportData().isRelativeY() || requiredSetBack.getTeleportData().isRelativeZ()) {
             return false;
         }
-        
+
         return requiredSetBack != null && !requiredSetBack.isComplete();
     }
 
-    
     public boolean insideUnloadedChunk() {
         Column column = player.compensatedWorld.getChunk(MathUtil.floor(player.x) >> 4, MathUtil.floor(player.z) >> 4);
         if (player.bypass) {
             return false;
         }
-        
+
         return (column == null || column.transaction() >= player.lastTransactionReceived.get() ||
-                
+
                 !player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport);
     }
 
@@ -493,7 +466,6 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
         Vector3d safePosition = new Vector3d(position.getX(), position.getY(), position.getZ());
 
-        
         if (flags.has(RelativeFlag.X)) {
             safePosition = safePosition.withX(safePosition.getX() + lastKnownGoodPosition.pos.getX());
         }

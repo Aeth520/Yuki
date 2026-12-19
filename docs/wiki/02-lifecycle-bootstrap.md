@@ -72,7 +72,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 | `SyncInit` | 启动两个 **异步每 tick** 任务：`TickManager.tickSync()` 与 `tickAsync()` |
 | `LagTrackInit` | 启动延迟/卡顿追踪 |
 | `FastInventoryInit` | 快速背包同步 |
-| `AntiCheatAPInit` | 把 `AntiCheatUtil` 注册到 Bukkit `ServicesManager`（`AbstractAPI`） |
+| `AntiCheatAPInit` | 把 `AntiCheatUtil` 注册到 Bukkit `ServicesManager`（实现 `AbstractAPI` 接口） |
 | `TickInit` | Hook 服务端 tick 末尾：反射替换连接列表或 Paper tick-end 事件 |
 | `ExperimentalWarnInit` | 实验性检查启动警告 |
 
@@ -116,7 +116,7 @@ asyncTick: BlockDataTick, DataTick, InventoryTick
 1. `PlayerDataManager.remove(user)`；
 2. `AlertManagerImpl.handlePlayerQuit(uuid)` 清理告警/verbose/debug 标记；
 3. `SpectateManager.onQuit(uuid)`；
-4. 移除 `AnalysisA.DEBUG_PLAYERS` 条目。
+4. 移除 `RotationDerivativeFlow.DEBUG_PLAYERS` 条目。
 
 ## 6. 启动失败与降级
 

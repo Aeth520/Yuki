@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 
 public class FreezeData {
-
     private static final Set<UUID> frozenPlayers = new HashSet<>();
 
     public static void setFrozen(Player player, boolean frozen) {

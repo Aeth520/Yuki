@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.predictionengine.predictions.input;
 
+import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
-import cn.aeth520.yuki.math.vector.Vector3dm;
 
 /**
  * Input transformer reserved for future Minecraft versions that switch to
@@ -11,7 +11,6 @@ import cn.aeth520.yuki.math.vector.Vector3dm;
  * double-precision movement math when it becomes necessary.
  */
 public class DoubleInputTransformer implements InputTransformer {
-
     @Override
     public Vector3dm transform(PlayerData player, Vector3dm theoreticalInput) {
         Vec2 moveVector = new Vec2((float) theoreticalInput.getX(), (float) theoreticalInput.getZ()).normalized();

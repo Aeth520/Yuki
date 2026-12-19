@@ -2,6 +2,7 @@ package cn.aeth520.yuki.listener.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.gui.GuiManager;
+
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -12,13 +13,12 @@ import org.bukkit.inventory.InventoryHolder;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 反作弊面板的点击路由。
+ * Click routing for the anti-cheat panel.
  *
- * <p>只在 {@link GuiManager} 自己创建的容器上拦截事件，其它容器不受影响；拦截后立即取消，
- * 防止把面板物品取出。</p>
+ * <p>Events are intercepted only on containers {@link GuiManager} created itself; other containers
+ * are untouched. An intercepted event is cancelled at once so panel items cannot be taken out.</p>
  */
 public final class GuiListener implements Listener {
-
     private GuiManager guiManager;
 
     private GuiManager gui() {
@@ -41,7 +41,7 @@ public final class GuiListener implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
-        // 只处理顶部容器里的点击，避免玩家背包区域误触。
+        // Handle only clicks in the top container so stray clicks in the player inventory are ignored.
         if (event.getClickedInventory() == null
                 || !event.getClickedInventory().equals(event.getInventory())) {
             return;

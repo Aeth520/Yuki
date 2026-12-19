@@ -1,25 +1,24 @@
 package cn.aeth520.yuki.util.latency;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.change.BlockModification;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.block.BlockPrediction;
-import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.data.block.PistonData;
 import cn.aeth520.yuki.data.block.ShulkerData;
+import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityShulker;
-import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.util.change.BlockModification;
+import cn.aeth520.yuki.util.materials.Materials;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -52,30 +51,26 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 
 import java.util.*;
-
 
 public class CompensatedWorld {
     public static final ClientVersion blockVersion = Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
     private static final WrappedBlockState airData = WrappedBlockState.getByGlobalId(blockVersion, 0);
     public final PlayerData player;
     public final Long2ObjectMap<Column> chunks;
-    
+
     public final Set<PistonData> activePistons = new HashSet<>();
     public final Set<ShulkerData> openShulkerBoxes = new HashSet<>();
-    
+
     @Getter
     private int minHeight = 0;
     @Getter
     private int maxHeight = 256;
 
-    
-    
-    
-    
     private final Long2ObjectOpenHashMap<BlockPrediction> originalServerBlocks = new Long2ObjectOpenHashMap<>();
-    
+
     private List<Vector3i> currentlyChangedBlocks = new LinkedList<>();
     private final Int2ObjectMap<List<Vector3i>> serverIsCurrentlyProcessingThesePredictions = new Int2ObjectOpenHashMap<>();
     private final Object2ObjectLinkedOpenHashMap<Pair<Vector3i, DiggingAction>, Vector3d> unackedActions = new Object2ObjectLinkedOpenHashMap<>();
@@ -90,7 +85,7 @@ public class CompensatedWorld {
     }
 
     public void startPredicting() {
-        if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_18_2)) return; 
+        if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_18_2)) return;
         this.isCurrentlyPredicting = true;
     }
 
@@ -107,7 +102,7 @@ public class CompensatedWorld {
 
     public void handleBlockBreakAck(Vector3i blockPos, int blockState, DiggingAction action, boolean accepted) {
         if (!accepted || action != DiggingAction.START_DIGGING || !unackedActions.containsKey(new Pair<>(blockPos, action))) {
-            player.sendTransaction(); 
+            player.sendTransaction();
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 Vector3d playerPos = unackedActions.remove(new Pair<>(blockPos, action));
                 handleAck(blockPos, blockState, playerPos);
@@ -128,8 +123,6 @@ public class CompensatedWorld {
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> toApplyBlocks.forEach(vector3i -> {
             BlockPrediction predictionData = originalServerBlocks.get(vector3i.getSerializedPosition());
 
-            
-            
             if (predictionData != null && predictionData.getForBlockUpdate() == toApplyBlocks) {
                 originalServerBlocks.remove(vector3i.getSerializedPosition());
                 handleAck(vector3i, predictionData.getOriginalBlockId(), predictionData.getPlayerPosition());
@@ -138,7 +131,6 @@ public class CompensatedWorld {
     }
 
     private void handleAck(Vector3i vector3i, int originalBlockId, Vector3d playerPosition) {
-        
         if (getBlock(vector3i).getGlobalId() != originalBlockId) {
             player.blockHistory.add(
                     new BlockModification(
@@ -152,7 +144,6 @@ public class CompensatedWorld {
             updateBlock(vector3i.getX(), vector3i.getY(), vector3i.getZ(), originalBlockId);
             WrappedBlockState state = WrappedBlockState.getByGlobalId(blockVersion, originalBlockId);
 
-            
             if (playerPosition != null && CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, vector3i.getX(), vector3i.getY(), vector3i.getZ()).isIntersected(player.boundingBox)) {
                 player.lastX = player.x;
                 player.lastY = player.y;
@@ -166,7 +157,6 @@ public class CompensatedWorld {
     }
 
     public void handleBlockBreakPrediction(WrapperPlayClientPlayerDigging digging) {
-        
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14_4) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_18_2)) {
             unackedActions.put(new Pair<>(digging.getBlockPosition(), digging.getAction()), new Vector3d(player.x, player.y, player.z));
         }
@@ -186,17 +176,15 @@ public class CompensatedWorld {
     }
 
     public void stopPredicting(PacketWrapper<?> wrapper) {
-        if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_18_2)) return; 
-        this.isCurrentlyPredicting = false; 
+        if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_18_2)) return;
+        this.isCurrentlyPredicting = false;
 
-        if (this.currentlyChangedBlocks.isEmpty()) return; 
+        if (this.currentlyChangedBlocks.isEmpty()) return;
 
-        List<Vector3i> toApplyBlocks = this.currentlyChangedBlocks; 
-        this.currentlyChangedBlocks = new LinkedList<>(); 
+        List<Vector3i> toApplyBlocks = this.currentlyChangedBlocks;
+        this.currentlyChangedBlocks = new LinkedList<>();
 
-        
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            
             int confirmationId = 0;
             if (wrapper instanceof WrapperPlayClientPlayerBlockPlacement) {
                 confirmationId = ((WrapperPlayClientPlayerBlockPlacement) wrapper).getSequence();
@@ -208,12 +196,8 @@ public class CompensatedWorld {
 
             serverIsCurrentlyProcessingThesePredictions.put(confirmationId, toApplyBlocks);
         } else {
-            
-            
-            
-            
+
             Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-                
                 ChannelHelper.runInEventLoop(player.user.getChannel(), () -> applyBlockChanges(toApplyBlocks));
             });
         }
@@ -229,7 +213,6 @@ public class CompensatedWorld {
             }
         }
 
-        
         for (ShulkerData data : openShulkerBoxes) {
             SimpleCollisionBox shulkerCollision = data.getCollision();
             if (playerBox.isCollided(shulkerCollision)) {
@@ -237,7 +220,6 @@ public class CompensatedWorld {
             }
         }
 
-        
         for (PistonData data : activePistons) {
             for (SimpleCollisionBox box : data.boxes) {
                 if (playerBox.isCollided(box)) {
@@ -259,22 +241,20 @@ public class CompensatedWorld {
 
         if (isCurrentlyPredicting) {
             if (prediction == null) {
-                originalServerBlocks.put(asVector.getSerializedPosition(), new BlockPrediction(currentlyChangedBlocks, asVector, getBlock(asVector).getGlobalId(), new Vector3d(player.x, player.y, player.z))); 
+                originalServerBlocks.put(asVector.getSerializedPosition(), new BlockPrediction(currentlyChangedBlocks, asVector, getBlock(asVector).getGlobalId(), new Vector3d(player.x, player.y, player.z)));
             } else {
-                prediction.setForBlockUpdate(currentlyChangedBlocks); 
+                prediction.setForBlockUpdate(currentlyChangedBlocks);
             }
             currentlyChangedBlocks.add(asVector);
         }
 
         if (!isCurrentlyPredicting && prediction != null) {
-            
             prediction.setOriginalBlockId(combinedID);
             return;
         }
 
         Column column = getChunk(x >> 4, z >> 4);
 
-        
         int offsetY = y - minHeight;
 
         if (column != null) {
@@ -286,18 +266,13 @@ public class CompensatedWorld {
                 chunk = create();
                 column.chunks()[offsetY >> 4] = chunk;
 
-                
-                
-                
                 chunk.set(blockVersion, 0, 0, 0, 0);
             }
 
-            
             player.pointThreeEstimator.handleChangeBlock(x, y, z, chunk.get(blockVersion, x & 0xF, offsetY & 0xF, z & 0xF));
 
             chunk.set(blockVersion, x & 0xF, offsetY & 0xF, z & 0xF, combinedID);
 
-            
             player.pointThreeEstimator.handleChangeBlock(x, y, z, WrappedBlockState.getByGlobalId(blockVersion, combinedID));
         }
     }
@@ -317,18 +292,15 @@ public class CompensatedWorld {
                 data.setOpen(!data.isOpen());
                 updateBlock(blockX, blockY, blockZ, data.getGlobalId());
             } else {
-                
                 if (data.getHalf() == Half.LOWER) {
                     data.setOpen(!data.isOpen());
                     updateBlock(blockX, blockY, blockZ, data.getGlobalId());
                 } else if (BlockTags.DOORS.contains(otherDoor.getType()) && otherDoor.getHalf() == Half.LOWER) {
-                    
                     otherDoor.setOpen(!otherDoor.isOpen());
                     updateBlock(blockX, blockY - 1, blockZ, otherDoor.getGlobalId());
                 }
             }
         } else if (Materials.isClientSideOpenableTrapdoor(type, player.getClientVersion()) || BlockTags.FENCE_GATES.contains(type)) {
-            
             data.setOpen(!data.isOpen());
             updateBlock(blockX, blockY, blockZ, data.getGlobalId());
         } else if (BlockTags.BUTTONS.contains(type)) {
@@ -338,7 +310,7 @@ public class CompensatedWorld {
 
     public void tickPlayerInPistonPushingArea() {
         player.uncertaintyHandler.tick();
-        
+
         if (player.boundingBox == null) return;
 
         SimpleCollisionBox expandedBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.001f, 0.001f);
@@ -379,11 +351,8 @@ public class CompensatedWorld {
                 direction = ((PacketEntityShulker) data.entity).facing.getOppositeFace();
             }
 
-            if (direction == null) direction = BlockFace.UP; 
+            if (direction == null) direction = BlockFace.UP;
 
-            
-            
-            
             if (direction.getModX() == -1 || direction.getModY() == -1 || direction.getModZ() == -1) {
                 shulkerCollision.expandMin(direction.getModX(), direction.getModY(), direction.getModZ());
             } else {
@@ -410,7 +379,6 @@ public class CompensatedWorld {
     }
 
     public void removeInvalidPistonLikeStuff(int transactionId) {
-        
         if (transactionId != 0) {
             activePistons.removeIf(data -> data.lastTransactionSent < transactionId);
             openShulkerBoxes.removeIf(data -> data.isClosing && data.lastTransactionSent < transactionId);
@@ -418,11 +386,11 @@ public class CompensatedWorld {
             activePistons.removeIf(PistonData::tickIfGuaranteedFinished);
             openShulkerBoxes.removeIf(ShulkerData::tickIfGuaranteedFinished);
         }
-        
+
         openShulkerBoxes.removeIf(box -> {
-            if (box.blockPos != null) { 
+            if (box.blockPos != null) {
                 return !Materials.isShulker(getBlock(box.blockPos).getType());
-            } else { 
+            } else {
                 return !player.compensatedEntities.entityMap.containsValue(box.entity);
             }
         });
@@ -451,15 +419,12 @@ public class CompensatedWorld {
         return airData;
     }
 
-    
-    
-    
     public int getRawPowerAtState(BlockFace face, int x, int y, int z) {
         WrappedBlockState block = getBlock(x, y, z);
 
         if (block.getType() == StateTypes.REDSTONE_BLOCK) {
             return 15;
-        } else if (block.getType() == StateTypes.DETECTOR_RAIL) { 
+        } else if (block.getType() == StateTypes.DETECTOR_RAIL) {
             return block.isPowered() ? 15 : 0;
         } else if (block.getType() == StateTypes.REDSTONE_TORCH) {
             return face != BlockFace.UP && block.isLit() ? 15 : 0;
@@ -501,7 +466,7 @@ public class CompensatedWorld {
                         break;
                 }
             } else {
-                isPowered = true; 
+                isPowered = true;
             }
 
             return isPowered ? block.getPower() : 0;
@@ -522,11 +487,10 @@ public class CompensatedWorld {
         return 0;
     }
 
-    
     public int getDirectSignalAtState(BlockFace face, int x, int y, int z) {
         WrappedBlockState block = getBlock(x, y, z);
 
-        if (block.getType() == StateTypes.DETECTOR_RAIL) { 
+        if (block.getType() == StateTypes.DETECTOR_RAIL) {
             boolean isPowered = (boolean) block.getInternalData().getOrDefault(StateValue.POWERED, false);
             return face == BlockFace.UP && isPowered ? 15 : 0;
         } else if (block.getType() == StateTypes.REDSTONE_TORCH) {
@@ -616,30 +580,28 @@ public class CompensatedWorld {
         return Materials.isWaterSource(player.getClientVersion(), bukkitBlock);
     }
 
-    public boolean containsLiquid(SimpleCollisionBox var0) {
-        return Collisions.hasMaterial(player, var0, data -> Materials.isWater(player.getClientVersion(), data.first()) || data.first().getType() == StateTypes.LAVA);
+    public boolean containsLiquid(SimpleCollisionBox box) {
+        return Collisions.hasMaterial(player, box, data -> Materials.isWater(player.getClientVersion(), data.first()) || data.first().getType() == StateTypes.LAVA);
     }
 
     public double getLavaFluidLevelAt(int x, int y, int z) {
-        WrappedBlockState magicBlockState = getBlock(x, y, z);
-        WrappedBlockState magicBlockStateAbove = getBlock(x, y + 1, z);
+        WrappedBlockState state = getBlock(x, y, z);
+        WrappedBlockState above = getBlock(x, y + 1, z);
 
-        if (magicBlockState.getType() != StateTypes.LAVA) return 0;
-        if (magicBlockStateAbove.getType() == StateTypes.LAVA) return 1;
+        if (state.getType() != StateTypes.LAVA) return 0;
+        if (above.getType() == StateTypes.LAVA) return 1;
 
-        int level = magicBlockState.getLevel();
+        int level = state.getLevel();
 
-        
         if (level >= 8) {
-            
             return 8 / 9f;
         }
 
         return (8 - level) / 9f;
     }
 
-    public boolean containsLava(SimpleCollisionBox var0) {
-        return Collisions.hasMaterial(player, var0, data -> data.first().getType() == StateTypes.LAVA);
+    public boolean containsLava(SimpleCollisionBox box) {
+        return Collisions.hasMaterial(player, box, data -> data.first().getType() == StateTypes.LAVA);
     }
 
     public double getWaterFluidLevelAt(double x, double y, double z) {
@@ -652,23 +614,18 @@ public class CompensatedWorld {
 
         if (!isWater) return 0;
 
-        
         if (Materials.isWater(player.getClientVersion(), getBlock(x, y + 1, z))) {
             return 1;
         }
 
-        
         if (wrappedBlock.getType() == StateTypes.WATER) {
             int level = wrappedBlock.getLevel();
 
-            
             if ((level & 0x8) == 8) return 8 / 9f;
 
             return (8 - level) / 9f;
         }
 
-        
-        
         return 8 / 9F;
     }
 
@@ -678,7 +635,6 @@ public class CompensatedWorld {
     }
 
     public void setDimension(DimensionType dimension) {
-        
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_17))
             return;
 

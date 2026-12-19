@@ -1,14 +1,14 @@
 package cn.aeth520.yuki.command.sub;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.functionality.DebugManager;
+
 import com.google.common.base.Charsets;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
@@ -21,11 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Log extends AbstractCommand {
-
     public Log() {
         super("Upload a log by flag ID", "yuki.commands.log", false);
     }
-
 
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {

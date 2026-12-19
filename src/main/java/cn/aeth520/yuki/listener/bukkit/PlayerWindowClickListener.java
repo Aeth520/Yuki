@@ -3,6 +3,7 @@ package cn.aeth520.yuki.listener.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.InventoryAction;
@@ -11,7 +12,6 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 
 public final class PlayerWindowClickListener extends AbstractListener {
-
     private long lastPickup;
 
     @EventHandler()
@@ -27,7 +27,6 @@ public final class PlayerWindowClickListener extends AbstractListener {
             return;
         }
 
-        
         if (event.getAction() == InventoryAction.HOTBAR_SWAP) {
             if (event.getRawSlot() != 45 && safeGetType(event.getCurrentItem()).contains("TOTEM")) {
                 this.lastPickup = System.currentTimeMillis();
@@ -63,4 +62,3 @@ public final class PlayerWindowClickListener extends AbstractListener {
         }
     }
 }
-

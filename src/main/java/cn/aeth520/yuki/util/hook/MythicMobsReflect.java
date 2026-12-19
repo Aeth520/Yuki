@@ -6,21 +6,23 @@ import org.bukkit.inventory.ItemStack;
 import java.lang.reflect.Method;
 
 /**
- * MythicMobs 反射桥接。
+ * Reflection bridge to MythicMobs.
  * <p>
- * 原本直接 import {@code io.lumine.mythic.bukkit.MythicBukkit}，这带来两个问题：
+ * A direct {@code io.lumine.mythic.bukkit.MythicBukkit} import causes two problems:
  * <ol>
- *     <li>编译期强依赖 lumine 仓库（该仓库经常传大文件中断，导致构建失败）；</li>
- *     <li>MythicMobs 4.x / 5.x 的 API 包路径与签名不一致，硬链接会 NoClassDefFoundError。</li>
+ *     <li>it adds a hard compile-time dependency on the lumine repository, whose large-file
+ *     transfers routinely abort and break the build;</li>
+ *     <li>the API package paths and signatures differ between MythicMobs 4.x and 5.x, so a
+ *     hard link throws {@code NoClassDefFoundError}.</li>
  * </ol>
- * 这里只保留实际用到的两个方法（{@code isMythicItem} / {@code isMythicMob}），
- * 全部通过反射调用，解析失败时静默降级为 {@code false}，不影响反作弊主流程。
+ * Only the two methods actually used ({@code isMythicItem} / {@code isMythicMob}) are kept,
+ * and all of them are invoked reflectively; a failed lookup silently degrades to {@code false}
+ * and never affects the main anti-cheat flow.
  */
 public final class MythicMobsReflect {
-
     private static final String MYTHIC_BUKKIT = "io.lumine.mythic.bukkit.MythicBukkit";
 
-    /** MythicBukkit.inst() 的返回值（MythicBukkit 实例），解析失败为 null。 */
+    /** Return value of MythicBukkit.inst() (the MythicBukkit instance); null when resolution fails. */
     private static volatile Object mythicInstance;
     private static volatile boolean resolved;
     private static volatile Method isMythicItem;
@@ -30,9 +32,9 @@ public final class MythicMobsReflect {
     }
 
     /**
-     * 解析 MythicMobs 反射句柄。幂等，可重复调用。
+     * Resolves the MythicMobs reflection handles. Idempotent; safe to call repeatedly.
      *
-     * @return 是否解析成功（成功即可用）
+     * @return whether resolution succeeded (success means the handles are usable)
      */
     public static synchronized boolean resolve() {
         if (resolved) {
@@ -56,18 +58,18 @@ public final class MythicMobsReflect {
                 isMythicMob = findMethod(mobManager.getClass(), "isMythicMob", Entity.class);
             }
         } catch (Throwable ignored) {
-            // MythicMobs 未安装或版本不匹配：保持全部句柄为 null
+            // MythicMobs is not installed or its version is incompatible: keep every handle null
         }
         return isMythicItem != null || isMythicMob != null;
     }
 
     /**
-     * 判断物品是否为 MythicMobs 自定义物品。
+     * Checks whether an item is a MythicMobs custom item.
      *
-     * @param item 待判断物品，可为 null
-     * @return 未安装 MythicMobs 或判断失败时返回 false
+     * @param item the item to test; may be null
+     * @return false when MythicMobs is not installed or the test fails
      */
-    public static boolean isMythicItem(final ItemStack item) {
+    public static boolean isMythicItem(ItemStack item) {
         if (item == null) {
             return false;
         }
@@ -87,12 +89,12 @@ public final class MythicMobsReflect {
     }
 
     /**
-     * 判断实体是否为 MythicMobs 怪物。
+     * Checks whether an entity is a MythicMobs mob.
      *
-     * @param entity 待判断实体，可为 null
-     * @return 未安装 MythicMobs 或判断失败时返回 false
+     * @param entity the entity to test; may be null
+     * @return false when MythicMobs is not installed or the test fails
      */
-    public static boolean isMythicMob(final Entity entity) {
+    public static boolean isMythicMob(Entity entity) {
         if (entity == null) {
             return false;
         }
@@ -111,7 +113,7 @@ public final class MythicMobsReflect {
         }
     }
 
-    private static Object invokeNoArgs(final Object target, final String name) {
+    private static Object invokeNoArgs(Object target, String name) {
         try {
             return target.getClass().getMethod(name).invoke(target);
         } catch (Throwable ignored) {
@@ -120,24 +122,25 @@ public final class MythicMobsReflect {
     }
 
     /**
-     * 在类及其父类/接口中查找形如 {@code name(Class)} 的方法，兼容实现类签名与接口签名不一致的情况。
+     * Finds a method of the form {@code name(Class)} on the class, its superclasses, or its interfaces,
+     * tolerating a mismatch between the implementation signature and the interface signature.
      */
-    private static Method findMethod(final Class<?> type, final String name, final Class<?> paramType) {
+    private static Method findMethod(Class<?> type, String name, Class<?> paramType) {
         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
             try {
                 final Method method = current.getMethod(name, paramType);
                 method.setAccessible(true);
                 return method;
             } catch (Throwable ignored) {
-                // 继续向父类查找
+                // Keep walking up to the superclass
             }
-            for (final Class<?> anInterface : current.getInterfaces()) {
+            for (Class<?> anInterface : current.getInterfaces()) {
                 try {
                     final Method method = anInterface.getMethod(name, paramType);
                     method.setAccessible(true);
                     return method;
                 } catch (Throwable ignored) {
-                    // 继续
+                    // Try the next candidate
                 }
             }
         }

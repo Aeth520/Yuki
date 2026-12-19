@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.rideable.PredictionEngineHappyGhast;
 import cn.aeth520.yuki.entity.PacketEntityHappyGhast;
 import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.predictionengine.predictions.rideable.PredictionEngineHappyGhast;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
-
     public MovementTickerHappyGhast(PlayerData player) {
         super(player);
 
@@ -16,7 +16,6 @@ public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
 
         player.speed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
 
-        
         float sideways = player.vehicleData.vehicleHorizontal;
         float forward = 0.0F;
         float upAndDown = 0.0F;

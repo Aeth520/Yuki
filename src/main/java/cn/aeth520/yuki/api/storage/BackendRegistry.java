@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class BackendRegistry {
-
     private static final BackendRegistry INSTANCE = new BackendRegistry();
 
     private final Map<String, Backend> backends = new ConcurrentHashMap<>();

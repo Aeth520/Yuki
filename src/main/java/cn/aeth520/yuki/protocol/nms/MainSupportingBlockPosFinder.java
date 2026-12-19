@@ -1,8 +1,9 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.block.MainSupportingBlockData;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.google.common.util.concurrent.AtomicDouble;
@@ -11,7 +12,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class MainSupportingBlockPosFinder {
-
     public static MainSupportingBlockData findMainSupportingBlockPos(PlayerData player, MainSupportingBlockData lastSupportingBlock, Vector3d lastMovement, SimpleCollisionBox maxPose, boolean isOnGround) {
         if (!isOnGround) {
             return new MainSupportingBlockData(null, false);
@@ -22,8 +22,8 @@ public final class MainSupportingBlockPosFinder {
         Optional<Vector3i> supportingBlock = findSupportingBlock(player, slightlyBelowPlayer);
         if (supportingBlock.isEmpty() && (!lastSupportingBlock.lastOnGroundAndNoBlock())) {
             if (lastMovement != null) {
-                SimpleCollisionBox aabb2 = slightlyBelowPlayer.offset(-lastMovement.x, 0.0D, -lastMovement.z);
-                supportingBlock = findSupportingBlock(player, aabb2);
+                SimpleCollisionBox expandedBox = slightlyBelowPlayer.offset(-lastMovement.x, 0.0D, -lastMovement.z);
+                supportingBlock = findSupportingBlock(player, expandedBox);
                 return new MainSupportingBlockData(supportingBlock.orElse(null), true);
             }
         } else {
@@ -51,23 +51,11 @@ public final class MainSupportingBlockPosFinder {
             }
         });
 
-
         return Optional.ofNullable(bestBlockPos.get());
     }
 
     private static boolean firstHasPriorityOverSecond(Vector3i first, Vector3i second) {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
         if (first.getY() < second.getY()) return true;
 
         double sumX = second.getX() - first.getX();
@@ -75,11 +63,9 @@ public final class MainSupportingBlockPosFinder {
 
         double horizontalSumTotal = sumX + sumY;
         if (horizontalSumTotal == 0) {
-            
             return sumX < 0;
         }
 
-        
         return horizontalSumTotal < 0;
     }
 }

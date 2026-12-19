@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.util.location;
 
 import cn.aeth520.yuki.math.vector.Vector3dm;
+
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,18 +27,15 @@ public final class PacketLocation {
     private long timeStamp;
     private boolean onGround;
 
-    
     public PacketLocation(double x, double y, double z) {
         this(x, y, z, 0.0f, 0.0f, System.currentTimeMillis());
     }
 
-    
     public PacketLocation(double x, double y, double z, float yaw, float pitch, boolean onGround) {
         this(x, y, z, yaw, pitch, System.currentTimeMillis());
         this.onGround = onGround;
     }
 
-    
     public PacketLocation(double x, double y, double z, float yaw, float pitch, long timeStamp) {
         this.x = x;
         this.y = y;
@@ -47,13 +45,11 @@ public final class PacketLocation {
         this.timeStamp = timeStamp;
     }
 
-    
     public PacketLocation(double x, double y, double z, World world) {
         this(x, y, z);
         this.world = world;
     }
 
-    
     public PacketLocation(double x, double y, double z, float yaw, float pitch, long timeStamp, String world, boolean onGround) {
         this.x = x;
         this.y = y;
@@ -65,7 +61,6 @@ public final class PacketLocation {
         this.world = Bukkit.getWorld(world);
     }
 
-    
     public Location toLocation(Player player) {
         if (player != null) {
             return new Location(player.getWorld(), x, y, z, yaw, pitch);
@@ -89,22 +84,18 @@ public final class PacketLocation {
         return locToBlock(z);
     }
 
-    
     public double distanceXZ(PacketLocation other) {
         return Math.hypot(other.x - x, other.z - z);
     }
 
-    
     public double distanceY(PacketLocation other) {
         return Math.abs(other.y - y);
     }
 
-    
     public double distanceSquare(PacketLocation other) {
         return Math.pow(other.x - x, 2) + Math.pow(other.y - y, 2) + Math.pow(other.z - z, 2);
     }
 
-    
     public double distance(PacketLocation other) {
         return Math.sqrt(distanceSquare(other));
     }

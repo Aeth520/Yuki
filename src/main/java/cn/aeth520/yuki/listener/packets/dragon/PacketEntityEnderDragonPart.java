@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.listener.packets.dragon;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import lombok.Getter;
 
 @Getter
 public final class PacketEntityEnderDragonPart extends PacketEntity {
-
     private final DragonPart part;
     private final float width, height;
 

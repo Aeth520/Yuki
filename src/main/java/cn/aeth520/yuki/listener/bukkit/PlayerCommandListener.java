@@ -2,6 +2,7 @@ package cn.aeth520.yuki.listener.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,7 +16,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class PlayerCommandListener extends AbstractListener {
-
     @EventHandler()
     public void onCommand(PlayerCommandPreprocessEvent event) {
         final String command = event.getMessage().toLowerCase().replace("/", "");
@@ -44,7 +44,6 @@ public final class PlayerCommandListener extends AbstractListener {
                 || command.equalsIgnoreCase("pl")
                 || command.equalsIgnoreCase("bukkit:plugins")
                 || command.equalsIgnoreCase("bukkit:pl"))) {
-
             PluginManager pluginManager = Bukkit.getServer().getPluginManager();
             Set<String> pluginNames = new HashSet<>();
             for (Plugin plugin : pluginManager.getPlugins()) {
@@ -102,7 +101,7 @@ public final class PlayerCommandListener extends AbstractListener {
         }
     }
 
-    private boolean shouldBlock(String command, List<String> list1, List<String> list2) {
-        return list1.stream().anyMatch(command::contains) || list2.stream().anyMatch(command::equalsIgnoreCase);
+    private boolean shouldBlock(String command, List<String> substringPatterns, List<String> exactCommands) {
+        return substringPatterns.stream().anyMatch(command::contains) || exactCommands.stream().anyMatch(command::equalsIgnoreCase);
     }
 }

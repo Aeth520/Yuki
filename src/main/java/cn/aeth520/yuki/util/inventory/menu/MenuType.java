@@ -3,6 +3,7 @@ package cn.aeth520.yuki.util.inventory.menu;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.inventory.Inventory;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,7 @@ public enum MenuType {
     GENERIC_9x5(4),
     GENERIC_9x6(5),
     GENERIC_3x3(6),
-    CRAFTER_3x3(7), 
+    CRAFTER_3x3(7),
     ANVIL(8),
     BEACON(9),
     BLAST_FURNACE(10),
@@ -47,11 +48,9 @@ public enum MenuType {
         int menuIdLimit;
 
         if (version.isOlderThan(ServerVersion.V_1_20_3)) {
-            
             menuIdLimit = 23;
         } else {
-            
-            menuIdLimit = menuTypes.length - 1; 
+            menuIdLimit = menuTypes.length - 1;
         }
 
         MENU_BY_ID_ARRAY = new MenuType[menuIdLimit];
@@ -65,8 +64,8 @@ public enum MenuType {
         }
 
         ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
-        
-        if (version.isOlderThan(ServerVersion.V_1_20_3)) { 
+
+        if (version.isOlderThan(ServerVersion.V_1_20_3)) {
             if (id >= 7) {
                 id++;
             }
@@ -95,7 +94,7 @@ public enum MenuType {
             case "minecraft:dispenser", "minecraft:dropper" -> new DispenserMenu(player, inventory);
             case "minecraft:hopper" -> new HopperMenu(player, inventory);
             case "minecraft:shulker_box" -> new BasicInventoryMenu(player, inventory, 3);
-            default -> 
+            default ->
                     new NotImplementedMenu(player, inventory);
         };
     }

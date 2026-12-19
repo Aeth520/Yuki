@@ -1,12 +1,13 @@
 package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.check.impl.movement.noslow.NoSlowE;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.check.movement.noslow.NoSlowBlindness;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
 import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
+
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -22,7 +23,6 @@ import lombok.Setter;
 import java.util.ArrayList;
 
 public final class PacketEntitySelf extends PacketEntity {
-
     private final PlayerData player;
     @Getter
     @Setter
@@ -51,17 +51,14 @@ public final class PacketEntitySelf extends PacketEntity {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_20_5) || (newValue).equals(oldValue)) {
                 return oldValue;
             } else {
-                
                 player.possibleEyeHeights[2][0] = 0.4 * newValue;
                 player.possibleEyeHeights[2][1] = 1.62 * newValue;
                 player.possibleEyeHeights[2][2] = 1.27 * newValue;
 
-                
                 player.possibleEyeHeights[1][0] = 1.27 * newValue;
                 player.possibleEyeHeights[1][1] = 1.62 * newValue;
                 player.possibleEyeHeights[1][2] = 0.4 * newValue;
 
-                
                 player.possibleEyeHeights[0][0] = 1.62 * newValue;
                 player.possibleEyeHeights[0][1] = 1.27 * newValue;
                 player.possibleEyeHeights[0][2] = 0.4 * newValue;
@@ -72,7 +69,7 @@ public final class PacketEntitySelf extends PacketEntity {
         final ValuedAttribute movementSpeed = ValuedAttribute.ranged(Attributes.MOVEMENT_SPEED, 0.1f, 0, 1024);
         movementSpeed.with(new WrapperPlayServerUpdateAttributes.Property(Attributes.MOVEMENT_SPEED, 0.1f, new ArrayList<>()));
         trackAttribute(movementSpeed);
-        trackAttribute(ValuedAttribute.ranged(Attributes.ATTACK_DAMAGE, 2, 0, 2048)); 
+        trackAttribute(ValuedAttribute.ranged(Attributes.ATTACK_DAMAGE, 2, 0, 2048));
         trackAttribute(ValuedAttribute.ranged(Attributes.ATTACK_SPEED, 4, 0, 1024)
                 .requiredVersion(player, ClientVersion.V_1_9));
         trackAttribute(ValuedAttribute.ranged(Attributes.JUMP_STRENGTH, 0.42f, 0, 32)
@@ -87,35 +84,29 @@ public final class PacketEntitySelf extends PacketEntity {
                 .requiredVersion(player, ClientVersion.V_1_20_5));
         trackAttribute(ValuedAttribute.ranged(Attributes.BLOCK_INTERACTION_RANGE, 4.5, 0, 64)
                 .withGetRewriter(value -> {
-                    
                     if (player.gamemode == GameMode.CREATIVE
                             && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_20_5)) {
                         return 5.0;
                     }
-                    
+
                     return value;
                 })
                 .requiredVersion(player, ClientVersion.V_1_20_5));
         trackAttribute(ValuedAttribute.ranged(Attributes.WATER_MOVEMENT_EFFICIENCY, 0, 0, 1)
                 .withGetRewriter(value -> {
-                    
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_8)) {
                         return 0d;
                     }
 
-                    
-                    final double depthStrider = EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.DEPTH_STRIDER, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+                    double depthStrider = EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.DEPTH_STRIDER, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) {
                         return depthStrider;
                     }
 
-                    
-                    
                     if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
                         return depthStrider / 3;
                     }
 
-                    
                     return value;
                 })
                 .requiredVersion(player, ClientVersion.V_1_21));
@@ -127,18 +118,16 @@ public final class PacketEntitySelf extends PacketEntity {
                         return (double) 0.3f;
                     }
 
-                    final int swiftSneak = player.getInventory().getLeggings().getEnchantmentLevel(EnchantmentTypes.SWIFT_SNEAK);
-                    final double clamped = MathUtil.clamp(0.3f + swiftSneak * 0.15f, 0f, 1f);
+                    int swiftSneak = player.getInventory().getLeggings().getEnchantmentLevel(EnchantmentTypes.SWIFT_SNEAK);
+                    double clamped = MathUtil.clamp(0.3f + swiftSneak * 0.15f, 0f, 1f);
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) {
                         return clamped;
                     }
 
-                    
                     if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
                         return clamped;
                     }
 
-                    
                     return value;
                 })
                 .requiredVersion(player, ClientVersion.V_1_21));
@@ -151,7 +140,7 @@ public final class PacketEntitySelf extends PacketEntity {
     @Override
     public void addPotionEffect(PotionType effect, int amplifier) {
         if (effect == PotionTypes.BLINDNESS && !hasPotionEffect(PotionTypes.BLINDNESS)) {
-            player.checkManager.getCheck(NoSlowE.class).startedSprintingBeforeBlind = player.isSprinting;
+            player.checkManager.getCheck(NoSlowBlindness.class).startedSprintingBeforeBlind = player.isSprinting;
         }
 
         player.pointThreeEstimator.updatePlayerPotions(effect, amplifier);
@@ -166,16 +155,14 @@ public final class PacketEntitySelf extends PacketEntity {
 
     @Override
     public void onFirstTransaction(boolean relative, boolean hasPos, double relX, double relY, double relZ, PlayerData player) {
-        
     }
 
     @Override
     public void onSecondTransaction() {
-        
     }
 
     @Override
     public SimpleCollisionBox getPossibleCollisionBoxes() {
-        return player.boundingBox.copy(); 
+        return player.boundingBox.copy();
     }
 }

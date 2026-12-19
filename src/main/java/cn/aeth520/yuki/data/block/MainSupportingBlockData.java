@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 @AllArgsConstructor
 public class MainSupportingBlockData {
     @Nullable
-    Vector3i blockPos;
+    private Vector3i blockPos;
     boolean onGround;
 
     public boolean lastOnGroundAndNoBlock() {

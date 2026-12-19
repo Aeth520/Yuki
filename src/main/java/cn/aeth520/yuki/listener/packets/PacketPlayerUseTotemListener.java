@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.player.inventory.InventoryH;
+import cn.aeth520.yuki.check.player.inventory.InventoryAttack;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -20,7 +21,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
-
     private final Map<UUID, Long> lastPickupMap = new ConcurrentHashMap<>();
 
     public PacketPlayerUseTotemListener() {
@@ -62,8 +62,6 @@ public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
         }
     }
 
-
-    
     private void handleHotbarSwap(WrapperPlayClientClickWindow packet, Player player, UUID playerId, PacketReceiveEvent event) {
         int hotbarSlot = 36 + packet.getButton();
         ItemStack hotbarItem = getInventoryItem(player, hotbarSlot);
@@ -73,7 +71,6 @@ public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
         }
     }
 
-    
     private void handlePickupAll(Player player, UUID playerId, WrapperPlayClientClickWindow packet) {
         ItemStack currentItem = getInventoryItem(player, packet.getSlot());
         if (isTotem(currentItem)) {
@@ -81,14 +78,12 @@ public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
         }
     }
 
-    
     private void handlePlaceAll(PacketReceiveEvent event, UUID playerId, WrapperPlayClientClickWindow packet) {
         if (isTotem(packet.getCarriedItemStack())) {
             checkAndCancel(event, playerId, event.getUser().getName());
         }
     }
 
-    
     private void checkAndCancel(PacketReceiveEvent event, UUID playerId, String name) {
         long lastPickup = lastPickupMap.getOrDefault(playerId, 0L);
         long delay = System.currentTimeMillis() - lastPickup;
@@ -100,17 +95,16 @@ public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
             if (data == null) {
                 return;
             }
-            final InventoryH check = data.getCheckManager().getCheck(InventoryH.class);
+            final InventoryAttack check = data.getCheckManager().getCheck(InventoryAttack.class);
             if (check != null) {
                 check.setBuffer(check.getBuffer() + 1);
                 if (check.getBuffer() > 3.5) {
-                    check.flagAndAlert("(Totem)\nlastTime= " + delay);
+                    check.reportViolation("(Totem)\nlastTime= " + delay);
                 }
             }
         }
     }
 
-    
     private ItemStack getInventoryItem(Player player, int slot) {
         org.bukkit.inventory.ItemStack bukkitItem = player.getInventory().getItem(slot);
         if (bukkitItem == null) {
@@ -122,8 +116,6 @@ public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
                 .build();
     }
 
-
-    
     private boolean isTotem(ItemStack item) {
         return item != null && !item.isEmpty() && item.getType().getName().getKey().contains("TOTEM");
     }

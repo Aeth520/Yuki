@@ -3,17 +3,18 @@ package cn.aeth520.yuki.functionality;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.enums.CheckType;
+import cn.aeth520.yuki.check.combat.velocity.*;
+import cn.aeth520.yuki.check.movement.noslow.NoSlowBlocking;
+import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.type.*;
-import cn.aeth520.yuki.check.impl.combat.velocity.*;
-import cn.aeth520.yuki.check.impl.movement.noslow.NoSlowA;
-import cn.aeth520.yuki.check.impl.movement.movementvalidation.MovementValidation;
 import cn.aeth520.yuki.check.util.handler.*;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.maps.ClassLoadingMap;
-import cn.aeth520.yuki.util.update.*;
 import cn.aeth520.yuki.listener.packets.PacketEntityReplication;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.latency.CompensatedCooldown;
 import cn.aeth520.yuki.util.latency.CompensatedInventory;
+import cn.aeth520.yuki.util.maps.ClassLoadingMap;
+import cn.aeth520.yuki.util.update.*;
+
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import org.bukkit.Bukkit;
@@ -25,7 +26,6 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public final class CheckManager {
-
     private final ClassLoadingMap<PostPredictionCheck> preViaPostPredictionChecks;
     private final ClassLoadingMap<PacketCheck> preViaPacketChecks;
     private final ClassLoadingMap<PacketCheck> packetChecks;
@@ -150,20 +150,20 @@ public final class CheckManager {
         return inventory;
     }
 
-    public VelocityB getExplosionHandler() {
-        return getCheck(VelocityB.class);
+    public VelocityExplosion getExplosionHandler() {
+        return getCheck(VelocityExplosion.class);
     }
 
-    public VelocityA getKnockbackHandler() {
-        return getCheck(VelocityA.class);
+    public VelocityIgnore getKnockbackHandler() {
+        return getCheck(VelocityIgnore.class);
     }
 
     public CompensatedCooldown getCompensatedCooldown() {
         return getPositionCheck(CompensatedCooldown.class);
     }
 
-    public NoSlowA getNoSlow() {
-        return getCheck(NoSlowA.class);
+    public NoSlowBlocking getNoSlow() {
+        return getCheck(NoSlowBlocking.class);
     }
 
     public SetbackTeleportUtil getSetbackUtil() {
@@ -184,81 +184,82 @@ public final class CheckManager {
 
     // --- Dispatch ---
 
-    public void onPrePredictionReceivePacket(final PacketReceiveEvent packet) {
+    public void onPrePredictionReceivePacket(PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
         prePredictionChecks.forEachValue(consumer);
         blockBreakChecks.forEachValue(consumer);
     }
 
-    public void onPacketReceive(final PacketReceiveEvent packet) {
+    public void onPacketReceive(PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
         packetChecks.forEachValue(consumer);
         postPredictionCheck.forEachValue(consumer);
         blockPlaceCheck.forEachValue(consumer);
-        // pre-via 桶由 onPreViaPacketReceive 单独派发；此处不再重复，
-        // 否则 SpamA / BadPacketsJ,K,N,Q,I 每包会被调用两次，buffer 翻倍。
+        // The pre-via bucket is dispatched separately by onPreViaPacketReceive and must not be
+        // dispatched again here; otherwise ClientMessageSpam and PacketJumpBoost, K, N, Q and I
+        // would run twice per packet and their buffers would grow at double rate.
     }
 
-    public void onPreViaPacketReceive(final PacketReceiveEvent packet) {
+    public void onPreViaPacketReceive(PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
         preViaPacketChecks.forEachValue(consumer);
         preViaPostPredictionChecks.forEachValue(consumer);
         blockBreakChecks.forEachValue(consumer);
     }
 
-    public void onPacketSend(final PacketSendEvent packet) {
+    public void onPacketSend(PacketSendEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketSend(packet);
         prePredictionChecks.forEachValue(consumer);
         packetChecks.forEachValue(consumer);
         postPredictionCheck.forEachValue(consumer);
     }
 
-    public void onPreViaPacketSend(final PacketSendEvent packet) {
+    public void onPreViaPacketSend(PacketSendEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketSend(packet);
         preViaPacketChecks.forEachValue(consumer);
         preViaPostPredictionChecks.forEachValue(consumer);
         blockBreakChecks.forEachValue(consumer);
     }
 
-    public void onPositionUpdate(final PositionUpdate position) {
+    public void onPositionUpdate(PositionUpdate position) {
         Consumer<PositionCheck> consumer = check -> check.onPositionUpdate(position);
         positionCheck.forEachValue(consumer);
     }
 
-    public void onRotationUpdate(final RotationUpdate rotation) {
+    public void onRotationUpdate(RotationUpdate rotation) {
         Consumer<RotationCheck> consumer = check -> check.process(rotation);
         rotationCheck.forEachValue(consumer);
         blockPlaceCheck.forEachValue(consumer);
     }
 
-    public void onVehiclePositionUpdate(final VehiclePositionUpdate update) {
+    public void onVehiclePositionUpdate(VehiclePositionUpdate update) {
         Consumer<VehicleCheck> consumer = check -> check.process(update);
         vehicleCheck.forEachValue(consumer);
     }
 
-    public void onPredictionFinish(final PredictionComplete complete) {
+    public void onPredictionFinish(PredictionComplete complete) {
         Consumer<PostPredictionCheck> consumer = check -> check.onPredictionComplete(complete);
         postPredictionCheck.forEachValue(consumer);
         blockPlaceCheck.forEachValue(consumer);
         preViaPostPredictionChecks.forEachValue(consumer);
     }
 
-    public void onBlockPlace(final BlockPlace place) {
+    public void onBlockPlace(BlockPlace place) {
         Consumer<BlockPlaceCheck> consumer = check -> check.onBlockPlace(place);
         blockPlaceCheck.forEachValue(consumer);
     }
 
-    public void onPostFlyingBlockPlace(final BlockPlace place) {
+    public void onPostFlyingBlockPlace(BlockPlace place) {
         Consumer<BlockPlaceCheck> consumer = check -> check.onPostFlyingBlockPlace(place);
         blockPlaceCheck.forEachValue(consumer);
     }
 
-    public void onBlockBreak(final BlockBreak blockBreak) {
+    public void onBlockBreak(BlockBreak blockBreak) {
         Consumer<BlockBreakCheck> consumer = i -> i.onBlockBreak(blockBreak);
         blockBreakChecks.forEachValue(consumer);
     }
 
-    public void onPostFlyingBlockBreak(final BlockBreak blockBreak) {
+    public void onPostFlyingBlockBreak(BlockBreak blockBreak) {
         Consumer<BlockBreakCheck> consumer = i -> i.onPostFlyingBlockBreak(blockBreak);
         blockBreakChecks.forEachValue(consumer);
     }

@@ -1,10 +1,11 @@
 package cn.aeth520.yuki.entity;
 
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.data.movement.ReachInterpolationData;
 import cn.aeth520.yuki.data.movement.TrackedPosition;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
+import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
@@ -21,12 +22,11 @@ import java.util.*;
 
 // You may not copy this check unless your anticheat is licensed under GPL
 public class PacketEntity extends TypedPacketEntity {
-
     public final TrackedPosition trackedServerPosition;
     protected final Map<Attribute, ValuedAttribute> attributeMap = new IdentityHashMap<>();
-    
+
     @Getter
-    private final UUID uuid; 
+    private final UUID uuid;
     @Getter
     public PacketEntity riding;
     public List<PacketEntity> passengers = new ArrayList<>(0);
@@ -34,10 +34,10 @@ public class PacketEntity extends TypedPacketEntity {
     public boolean isBaby = false;
     public boolean hasGravity = true;
     public boolean trackEntityEquipment = false;
-    private ReachInterpolationData oldPacketLocation;
-    private ReachInterpolationData newPacketLocation;
-    private Object2IntMap<PotionType> potionsMap = null;
-    private EnumMap<EquipmentSlot, ItemStack> equipment = null;
+    protected ReachInterpolationData oldPacketLocation;
+    protected ReachInterpolationData newPacketLocation;
+    protected Object2IntMap<PotionType> potionsMap = null;
+    protected EnumMap<EquipmentSlot, ItemStack> equipment = null;
 
     public PacketEntity(PlayerData player, EntityType type) {
         super(type);
@@ -52,7 +52,7 @@ public class PacketEntity extends TypedPacketEntity {
         initAttributes(player);
         this.trackedServerPosition = new TrackedPosition();
         this.trackedServerPosition.setPos(new Vector3d(x, y, z));
-        if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) { 
+        if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
             trackedServerPosition.setPos(new Vector3d(((int) (x * 32)) / 32d, ((int) (y * 32)) / 32d, ((int) (z * 32)) / 32d));
         }
         final Vector3d pos = trackedServerPosition.getPos();
@@ -100,12 +100,9 @@ public class PacketEntity extends TypedPacketEntity {
         attributeMap.values().forEach(ValuedAttribute::reset);
     }
 
-    
-    
     public void onFirstTransaction(boolean relative, boolean hasPos, double relX, double relY, double relZ, PlayerData player) {
         if (hasPos) {
             if (relative) {
-                
                 final double scale = trackedServerPosition.getScale();
                 Vector3d vec3d;
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)) {
@@ -116,9 +113,7 @@ public class PacketEntity extends TypedPacketEntity {
                 trackedServerPosition.setPos(vec3d);
             } else {
                 trackedServerPosition.setPos(new Vector3d(relX, relY, relZ));
-                
-                
-                
+
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
                     trackedServerPosition.setPos(new Vector3d(((int) (relX * 32)) / 32d, ((int) (relY * 32)) / 32d, ((int) (relZ * 32)) / 32d));
                 }
@@ -127,8 +122,6 @@ public class PacketEntity extends TypedPacketEntity {
         this.oldPacketLocation = newPacketLocation;
         this.newPacketLocation = new ReachInterpolationData(player, oldPacketLocation.getPossibleLocationCombined(), trackedServerPosition, this);
 
-        
-        
         if (!hasPos &&
                 (player.getClientVersion().isNewerThan(ClientVersion.V_1_21_4) ||
                         (player.getClientVersion().isOlderThan(ClientVersion.V_1_20_2)) && player.getClientVersion().isNewerThan(ClientVersion.V_1_14_4))
@@ -136,8 +129,6 @@ public class PacketEntity extends TypedPacketEntity {
             newPacketLocation.cancelLerp();
         }
 
-        
-        
         if (hasPos && !relative && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_1)) {
             SimpleCollisionBox clientArea = newPacketLocation.getPossibleLocationCombined();
             if (clientArea.distanceX(relX) < 0.03125D
@@ -148,16 +139,13 @@ public class PacketEntity extends TypedPacketEntity {
         }
     }
 
-    
     public void onSecondTransaction() {
         this.oldPacketLocation = null;
     }
 
-    
     public void onMovement(boolean tickingReliably) {
         newPacketLocation.tickMovement(oldPacketLocation == null, tickingReliably);
 
-        
         if (oldPacketLocation != null) {
             oldPacketLocation.tickMovement(true, tickingReliably);
             newPacketLocation.updatePossibleStartingLocation(oldPacketLocation.getPossibleLocationCombined());
@@ -181,12 +169,10 @@ public class PacketEntity extends TypedPacketEntity {
         this.riding = null;
     }
 
-    
     public void setPositionRaw(PlayerData player, SimpleCollisionBox box) {
-        
-        
+
         this.trackedServerPosition.setPos(new Vector3d((box.maxX - box.minX) / 2 + box.minX, box.minY, (box.maxZ - box.minZ) / 2 + box.minZ));
-        
+
         this.newPacketLocation = new ReachInterpolationData(player, box, this);
     }
 
@@ -228,11 +214,6 @@ public class PacketEntity extends TypedPacketEntity {
         potionsMap.removeInt(effect);
     }
 
-    
-    
-    
-    
-    
     public boolean canHit() {
         return !this.isDead;
     }

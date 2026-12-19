@@ -11,6 +11,7 @@ import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
 import cn.aeth520.yuki.core.database.type.MongoDBDatabaseManager;
 import cn.aeth520.yuki.core.database.type.OrmLiteDatabaseManager;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import lombok.Getter;
 
 public final class ViolationDatabaseManager {

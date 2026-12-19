@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.check;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.enums.MitigationStrategy;
@@ -13,9 +13,10 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.functionality.CheckNameMatcher;
 import cn.aeth520.yuki.functionality.ConfigManager;
 import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.gc.GCUtil;
 import cn.aeth520.yuki.util.message.LogUtils;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
+
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -58,7 +59,7 @@ public class Check implements AbstractCheck {
     @Getter
     private CheckType checkType;
     private double decay;
-    private double setbackVL;
+    private double setbackThreshold;
 
     private String checkName;
     private String configName;
@@ -80,17 +81,17 @@ public class Check implements AbstractCheck {
     @Getter
     private boolean exempted;
 
-    public Check(final @NotNull PlayerData player) {
+    public Check(@NotNull PlayerData player) {
         this.player = Objects.requireNonNull(player);
 
         final CheckData checkData = this.getClass().getAnnotation(CheckData.class);
         if (checkData != null) {
             this.checkName = checkData.name();
             this.configName = checkData.configName();
-            
+
             if (this.configName.equals("DEFAULT")) this.configName = this.checkName;
             this.decay = checkData.decay();
-            this.setbackVL = checkData.setback();
+            this.setbackThreshold = checkData.setback();
             this.maxVL = getMaxVLFromConfig(this.configName);
             this.experimental = checkData.experimental();
             this.description = checkData.description();
@@ -118,7 +119,8 @@ public class Check implements AbstractCheck {
 
         for (String s : punishments.getKeys(false)) {
             List<String> checks = config.getStringList("Punishments." + s + ".checks");
-            // 与 PunishmentManager 共用同一套匹配语义，避免 %max_vl% 与"是否启用"口径不一致。
+            // Reuse the same matching semantics as PunishmentManager so that %max_vl% and the
+            // enabled flag cannot disagree.
             if (!CheckNameMatcher.isIncludedName(checks, name, checkName)) continue;
 
             List<String> cmds = config.getStringList("Punishments." + s + ".commands");
@@ -166,7 +168,7 @@ public class Check implements AbstractCheck {
                 });
     }
 
-    public final boolean flagAndAlert(String verbose) {
+    public final boolean reportViolation(String verbose) {
         if (flag()) {
             alert(verbose);
             return true;
@@ -174,8 +176,8 @@ public class Check implements AbstractCheck {
         return false;
     }
 
-    public final boolean flagAndAlert() {
-        return flagAndAlert("");
+    public final boolean reportViolation() {
+        return reportViolation("");
     }
 
     public final boolean flag() {
@@ -206,35 +208,35 @@ public class Check implements AbstractCheck {
         return true;
     }
 
-    public final boolean flagWithSetback() {
+    public final boolean reportWithSetback() {
         if (flag()) {
-            setbackIfAboveSetbackVL();
+            applySetbackIfOverThreshold();
             return true;
         }
         return false;
     }
 
-    public final boolean flagAndAlertWithSetback() {
-        return flagAndAlertWithSetback("");
+    public final boolean reportAndSetback() {
+        return reportAndSetback("");
     }
 
-    public final boolean flagAndAlertWithSetback(String verbose) {
-        if (flagAndAlert(verbose)) {
-            setbackIfAboveSetbackVL();
+    public final boolean reportAndSetback(String verbose) {
+        if (reportViolation(verbose)) {
+            applySetbackIfOverThreshold();
             return true;
         }
         return false;
     }
 
-    public final void rewardVL() {
+    public final void decayViolations() {
         final cn.aeth520.yuki.check.CheckStatistics stats = cn.aeth520.yuki.check.CheckStatistics.forCheck(configName);
         if (stats != null) stats.increasePasses();
         violations = Math.max(0, violations - decay);
     }
 
-    public void rewardBufferAndVL() {
+    public void decayBufferOrViolations() {
         if (buffer == 0.0) {
-            rewardVL();
+            decayViolations();
         } else {
             buffer = Math.max(0, buffer - decay);
         }
@@ -245,9 +247,9 @@ public class Check implements AbstractCheck {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
             if (configName == null) return;
             decay = getConfig().getDoubleElse(configName + ".decay", decay);
-            setbackVL = getConfig().getDoubleElse(configName + ".setback-vl", setbackVL);
+            setbackThreshold = getConfig().getDoubleElse(configName + ".setback-vl", setbackThreshold);
             description = getConfig().getStringElse(configName + ".description", description);
-            if (setbackVL == -1) setbackVL = Double.MAX_VALUE;
+            if (setbackThreshold == -1) setbackThreshold = Double.MAX_VALUE;
             maxVL = getMaxVLFromConfig(configName);
             maxTps = getConfig().getDoubleElse(configName + ".max-tps",
                     getConfig().getDouble("function.limit.max-tps"));
@@ -281,7 +283,7 @@ public class Check implements AbstractCheck {
             String message = PluginLoader.INSTANCE.getLangManager().i18n("function.lag-track.message")
                     .replace("%player%", player.getName())
                     .replace("%time%", PluginLoader.INSTANCE.getLagManager().getLaggingTime(time()) + "")
-                    .replace("%time2%", PluginLoader.INSTANCE.getLagManager().getLaggingTime2() + "")
+                    .replace("%tick-gap%", PluginLoader.INSTANCE.getLagManager().getTickGap() + "")
                     .replace("%time3%", PluginLoader.INSTANCE.getLagManager().getGCPauseTime() + "")
                     .replace("%sum%", GCUtil.getTotalGcPauseMillis() + "")
                     .replace("%check_name%", getCheckName());
@@ -337,7 +339,7 @@ public class Check implements AbstractCheck {
 
         if (player.getBukkitPlayer() != null) {
             player.getInventory().inventory.setHeldItem(SpigotConversionUtil.fromBukkitItemStack(player.getBukkitPlayer().getInventory().getItem(randomSlot)));
-            player.getBukkitPlayer().getInventory().setHeldItemSlot(randomSlot); 
+            player.getBukkitPlayer().getInventory().setHeldItemSlot(randomSlot);
             player.getBukkitPlayer().updateInventory();
         }
 
@@ -348,9 +350,9 @@ public class Check implements AbstractCheck {
         LogUtils.debug("&b" + player.getName() + "&7 shuffled slot to " + randomSlot);
     }
 
-    public boolean setbackIfAboveSetbackVL() {
+    public boolean applySetbackIfOverThreshold() {
         if (!mitigationStrategy.allowsSetback()) return false;
-        if (isAboveSetbackVl()) {
+        if (isOverSetbackThreshold()) {
             SetbackEvent setbackEvent = new SetbackEvent(player, this);
             Bukkit.getPluginManager().callEvent(setbackEvent);
             if (setbackEvent.isCancelled()) {
@@ -368,7 +370,7 @@ public class Check implements AbstractCheck {
      */
     public boolean setbackIfAboveSetbackVLGuarded(double deviation) {
         if (!mitigationStrategy.allowsSetback()) return false;
-        if (!isAboveSetbackVl()) return false;
+        if (!isOverSetbackThreshold()) return false;
 
         long now = System.currentTimeMillis();
         violationBuffer.checkReset(now);
@@ -387,13 +389,13 @@ public class Check implements AbstractCheck {
     }
 
     public void shuffleAboveSetbackVL() {
-        if (isAboveSetbackVl()) {
+        if (isOverSetbackThreshold()) {
             shuffleHotbar();
         }
     }
 
-    public boolean isAboveSetbackVl() {
-        return violations > setbackVL;
+    public boolean isOverSetbackThreshold() {
+        return violations > setbackThreshold;
     }
 
     public void kickPlayer() {
@@ -433,10 +435,8 @@ public class Check implements AbstractCheck {
         return this.isEnabled;
     }
 
-
     public boolean isTickPacketIncludingNonMovement(PacketTypeCommon packetType) {
-        
-        
+
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)
                 && !player.packetStateData.didSendMovementBeforeTickEnd) {
             if (packetType == PacketType.Play.Client.CLIENT_TICK_END) {
@@ -446,7 +446,6 @@ public class Check implements AbstractCheck {
 
         return isFlying(packetType);
     }
-
 
     @Override
     public void setViolations(double violations) {
@@ -462,11 +461,11 @@ public class Check implements AbstractCheck {
         return System.currentTimeMillis();
     }
 
-    protected boolean isExempt(final ExemptType exemptType) {
+    protected boolean isExempt(ExemptType exemptType) {
         return player.exemptProcessor.isExempt(exemptType);
     }
 
-    protected boolean isExempt(final ExemptType... exemptTypes) {
+    protected boolean isExempt(ExemptType... exemptTypes) {
         return player.exemptProcessor.isExempt(exemptTypes);
     }
 
@@ -504,6 +503,5 @@ public class Check implements AbstractCheck {
     public void setMitigationStrategy(MitigationStrategy strategy) {
         this.mitigationStrategy = strategy;
     }
-
 
 }

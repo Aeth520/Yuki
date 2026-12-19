@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.listener.bukkit;
 
-
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.helper.BlockFaceHelper;
+import cn.aeth520.yuki.data.block.PistonData;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.block.helper.BlockFaceHelper;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
-import cn.aeth520.yuki.data.block.PistonData;
+
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -32,7 +32,6 @@ public final class ServerPistonListener extends AbstractListener {
         HONEY_BLOCK = Material.getMaterial("HONEY_BLOCK");
     }
 
-    
     private static boolean isCloseEnough(Vector3i vectorA, Vector3d vectorB) {
         return Math.abs(vectorA.getX() - vectorB.getX()) <= MAX_HORIZONTAL_DISTANCE
                 && Math.abs(vectorA.getY() - vectorB.getY()) <= MAX_VERTICAL_DISTANCE
@@ -55,7 +54,6 @@ public final class ServerPistonListener extends AbstractListener {
                             block.getY() + event.getDirection().getModY(),
                             block.getZ() + event.getDirection().getModZ()));
 
-            
             if (block.getType() == SLIME_BLOCK) {
                 hasSlimeBlock = true;
             }
@@ -67,7 +65,6 @@ public final class ServerPistonListener extends AbstractListener {
 
         Block piston = event.getBlock();
 
-        
         boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
                 .offset(piston.getX() + event.getDirection().getModX(),
                         piston.getY() + event.getDirection().getModY(),
@@ -87,16 +84,6 @@ public final class ServerPistonListener extends AbstractListener {
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPistonRetractEvent(BlockPistonRetractEvent event) {
         boolean hasSlimeBlock = false;
@@ -105,11 +92,9 @@ public final class ServerPistonListener extends AbstractListener {
         List<SimpleCollisionBox> boxes = new ArrayList<>();
         BlockFace face = BlockFaceHelper.fromBukkitFace(event.getDirection());
 
-        
         if (event.getBlocks().isEmpty()) {
             Block piston = event.getBlock();
 
-            
             boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
                     .offset(piston.getX() + face.getModX(),
                             piston.getY() + face.getModY(),
@@ -122,7 +107,6 @@ public final class ServerPistonListener extends AbstractListener {
             boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
                     .offset(block.getX() + face.getModX(), block.getY() + face.getModY(), block.getZ() + face.getModZ()));
 
-            
             if (block.getType() == SLIME_BLOCK) {
                 hasSlimeBlock = true;
             }

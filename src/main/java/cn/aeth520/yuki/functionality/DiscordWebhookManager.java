@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.functionality;
 
-import org.bukkit.Bukkit;
-
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
+
 import com.google.gson.JsonObject;
+import org.bukkit.Bukkit;
 
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 
 public final class DiscordWebhookManager {
-
     private boolean enabled;
     private String webhookUrl;
     private String username;

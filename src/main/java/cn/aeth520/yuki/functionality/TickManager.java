@@ -22,13 +22,11 @@ public final class TickManager {
         asyncTick.put(InventoryTick.class, new InventoryTick());
     }
 
-    
     public void tickSync() {
         currentTick++;
         syncTick.forEachValue(Tickable::tick);
     }
 
-    
     public void tickAsync() {
         asyncTick.forEachValue(Tickable::tick);
     }

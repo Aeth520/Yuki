@@ -1,16 +1,15 @@
 package cn.aeth520.yuki.block.collision;
 
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
-
 @UtilityClass
 public final class AxisUtil {
-    
-    
+
     public static @NotNull SimpleCollisionBox combine(@NotNull SimpleCollisionBox base, @NotNull SimpleCollisionBox toMerge) {
         boolean insideX = toMerge.minX <= base.minX && toMerge.maxX >= base.maxX;
         boolean insideY = toMerge.minY <= base.minY && toMerge.maxY >= base.maxY;

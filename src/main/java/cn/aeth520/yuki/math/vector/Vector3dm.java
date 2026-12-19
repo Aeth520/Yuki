@@ -17,7 +17,7 @@ public class Vector3dm implements Cloneable, Serializable {
     private static final long serialVersionUID = -2657651106777219169L;
     private static final Random RANDOM = new Random();
     private static final double EPSILON = 1e-6;
-    IVector delegate;
+    private IVector delegate;
 
     public Vector3dm() {
         this(0.0, 0.0, 0.0);
@@ -207,7 +207,6 @@ public class Vector3dm implements Cloneable, Serializable {
 
     @Override
     public @NotNull Vector3dm clone() {
-
         return new Vector3dm(this.delegate.clone());
     }
 

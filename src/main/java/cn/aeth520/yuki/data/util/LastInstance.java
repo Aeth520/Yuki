@@ -18,8 +18,7 @@ public final class LastInstance {
     }
 
     public void tick() {
-        
-        
+
         if (lastInstance == Integer.MAX_VALUE) lastInstance = 100;
         lastInstance++;
     }

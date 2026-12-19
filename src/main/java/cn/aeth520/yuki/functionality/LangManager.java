@@ -3,12 +3,12 @@ package cn.aeth520.yuki.functionality;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.ColorUtils;
+
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.util.Vector3i;
 import org.bukkit.OfflinePlayer;
 
 public final class LangManager {
-
     public String format(String string) {
         return ColorUtils.color(string.replace("%prefix%",
                 PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
@@ -33,7 +33,6 @@ public final class LangManager {
         PluginLoader.INSTANCE.getExternalAPI().replaceVariables(data, string, true);
         return i18n(string).replace("%data%", data.getName());
     }
-
 
     public String toUnlabeledString(Vector3i vec) {
         return vec == null ? "null" : vec.x + ", " + vec.y + ", " + vec.z;

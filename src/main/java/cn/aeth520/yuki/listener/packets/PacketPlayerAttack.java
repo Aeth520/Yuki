@@ -1,14 +1,16 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.check.impl.player.badpackets.BadPacketsN;
-import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.check.player.packet.PacketEntityExistence;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityHorse;
+import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.util.hook.MythicMobsReflect;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -21,10 +23,8 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
-import cn.aeth520.yuki.util.hook.MythicMobsReflect;
 
 public class PacketPlayerAttack extends AbstractPacketListener {
-
     public PacketPlayerAttack() {
         super(PacketListenerPriority.LOWEST);
     }
@@ -37,19 +37,18 @@ public class PacketPlayerAttack extends AbstractPacketListener {
 
             if (player == null) return;
 
-            
             if (!player.compensatedEntities.entityMap.containsKey(interact.getEntityId()) && !player.compensatedEntities.serverPositionsMap.containsKey(interact.getEntityId())
-                    
+
                     && (!player.compensatedEntities.entitiesRemovedThisTick.contains(interact.getEntityId()) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14))) {
-                final BadPacketsN badPacketsN = player.checkManager.getCheck(BadPacketsN.class);
+                final PacketEntityExistence badPacketsN = player.checkManager.getCheck(PacketEntityExistence.class);
                 if (badPacketsN.buffer++ > 2) {
-                    if (badPacketsN.flagAndAlert("(DSync?)\ne= " + interact.getEntityId() + "\nserver= false")) {
+                    if (badPacketsN.reportViolation("(DSync?)\ne= " + interact.getEntityId() + "\nserver= false")) {
                         player.mitigateDamage();
                         event.setCancelled(true);
                         player.onPacketCancel();
                     }
                 } else {
-                    badPacketsN.rewardBufferAndVL();
+                    badPacketsN.decayBufferOrViolations();
                 }
                 return;
             }
@@ -87,8 +86,6 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                     }
                 }
 
-                
-                
                 if (player.compensatedEntities.self.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 0) return;
 
                 ItemStack heldItem = player.getInventory().getHeldItem();
@@ -104,39 +101,31 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                     final boolean hasNegativeKB = knockBackLevel < 0;
 
                     final boolean isLegacyPlayer = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8);
-                    
+
                     final boolean noCooldown = isLegacyPlayer || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9);
                     if (!isLegacyPlayer) {
                         knockBackLevel = Math.max(knockBackLevel, 0);
                     }
 
-                    
-                    
-                    
-
                     if ((player.lastSprinting && !hasNegativeKB && noCooldown) || knockBackLevel > 0) {
                         player.minAttackSlow++;
                         player.maxAttackSlow++;
 
-                        
                         if (knockBackLevel == 0) {
                             player.maxAttackSlow = player.minAttackSlow = 1;
                         }
                     } else if (!isLegacyPlayer && player.lastSprinting) {
-                        
                         if (player.maxAttackSlow > 0
                                 && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
-                                && player.compensatedEntities.self.getAttributeValue(Attributes.ATTACK_SPEED) < 16) { 
+                                && player.compensatedEntities.self.getAttributeValue(Attributes.ATTACK_SPEED) < 16) {
                             return;
                         }
 
-                        
                         player.maxAttackSlow++;
                     }
                 }
             } else if (interact.getAction() == WrapperPlayClientInteractEntity.InteractAction.INTERACT) {
-                
-                
+
                 if (player.compensatedEntities.getEntity(interact.getEntityId()) instanceof PacketEntityHorse
                         && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_13)) {
                     player.packetStateData.horseInteractCausedForcedRotation = true;

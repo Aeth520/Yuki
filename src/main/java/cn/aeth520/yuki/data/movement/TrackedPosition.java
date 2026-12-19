@@ -6,7 +6,6 @@ import lombok.Setter;
 
 @Getter
 public final class TrackedPosition {
-
     private final double scale;
     @Setter
     private Vector3d pos = new Vector3d();
@@ -31,7 +30,6 @@ public final class TrackedPosition {
         return value / scale;
     }
 
-    
     public Vector3d withDelta(long x, long y, long z) {
         if (x == 0L && y == 0L && z == 0L) {
             return this.pos;
@@ -43,7 +41,6 @@ public final class TrackedPosition {
         return new Vector3d(d, e, f);
     }
 
-    
     public Vector3d withDeltaLegacy(double x, double y, double z) {
         double d = unpackLegacy(packLegacy(this.pos.x, scale) + x);
         double e = unpackLegacy(packLegacy(this.pos.y, scale) + y);

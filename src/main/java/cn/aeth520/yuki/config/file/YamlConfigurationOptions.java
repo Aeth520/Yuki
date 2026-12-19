@@ -1,17 +1,17 @@
 package cn.aeth520.yuki.config.file;
 
 import cn.aeth520.yuki.config.MemoryConfiguration;
+
 import com.google.common.base.Preconditions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-
 public class YamlConfigurationOptions extends FileConfigurationOptions {
     private int indent = 2;
     private int width = 80;
-    private int codePointLimit = Integer.MAX_VALUE; 
+    private int codePointLimit = Integer.MAX_VALUE;
 
     protected YamlConfigurationOptions(@NotNull YamlConfiguration configuration) {
         super(configuration);
@@ -57,12 +57,10 @@ public class YamlConfigurationOptions extends FileConfigurationOptions {
         return this;
     }
 
-
     public int indent() {
         return indent;
     }
 
-    
     @NotNull
     public YamlConfigurationOptions indent(int value) {
         Preconditions.checkArgument(value >= 2, "Indent must be at least 2 characters");
@@ -72,30 +70,24 @@ public class YamlConfigurationOptions extends FileConfigurationOptions {
         return this;
     }
 
-    
     public int width() {
         return width;
     }
 
-    
     @NotNull
     public YamlConfigurationOptions width(int value) {
         this.width = value;
         return this;
     }
 
-    
-
-    
     public int codePointLimit() {
         return codePointLimit;
     }
 
-    
     @NotNull
     public YamlConfigurationOptions codePointLimit(int codePointLimit) {
         this.codePointLimit = codePointLimit;
         return this;
     }
-    
+
 }

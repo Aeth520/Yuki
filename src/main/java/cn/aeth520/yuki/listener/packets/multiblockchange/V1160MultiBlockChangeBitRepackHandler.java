@@ -2,39 +2,34 @@ package cn.aeth520.yuki.listener.packets.multiblockchange;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import io.netty.buffer.ByteBuf;
 
-
 public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMultiBlockChangeHandler {
-    static final int MASK_LOCAL = 0xFFF;  
-    
-    private static final int SHIFT_STATE = 17;        
-    private static final int MASK_STATE = 0x7FFF;    
-    
+    static final int MASK_LOCAL = 0xFFF;
+
+    private static final int SHIFT_STATE = 17;
+    private static final int MASK_STATE = 0x7FFF;
+
     private static final boolean HAS_TRUST_EDGES =
             Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_19_4);
 
     @Override
     public void handleMultiBlockChange(PlayerData player, PacketSendEvent event) {
-        
         ByteBuf buf = (ByteBuf) event.getByteBuf();
 
-        
         long sectionEncodedPosition = ByteBufHelper.readLong(buf);
 
-        if (HAS_TRUST_EDGES) {       
+        if (HAS_TRUST_EDGES) {
             buf.skipBytes(1);
         }
 
-        
         int recordCount = ByteBufHelper.readVarInt(buf);
         int[] packed = new int[recordCount];
 
-        
-        
         int secX = (int) (sectionEncodedPosition >> 42);
         int secZ = (int) (sectionEncodedPosition << 22 >> 42);
         int secY = (int) (sectionEncodedPosition << 44 >> 44);
@@ -45,17 +40,14 @@ public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMul
 
         boolean sendTx = false;
 
-        
         long now = System.currentTimeMillis();
         for (int i = 0; i < recordCount; i++) {
+            long data = readVarLong(buf);
 
-            long data = readVarLong(buf);               
-
-            int local = (int) (data & 0xFFFL);         
+            int local = (int) (data & 0xFFFL);
 
             packed[i] = repackFromLong(data);
 
-            
             if (!sendTx) {
                 int lx = (local >>> 8) & 0xF;
                 int lz = (local >>> 4) & 0xF;
@@ -75,10 +67,8 @@ public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMul
         if (sendTx)
             player.sendTransaction();
 
-        
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
 
-            
             int sX = (int) (sectionEncodedPosition >> 42);
             int sY = (int) (sectionEncodedPosition << 44 >> 44);
             int sZ = (int) (sectionEncodedPosition << 22 >> 42);
@@ -101,13 +91,10 @@ public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMul
     }
 
     public int repackFromLong(long data) {
-        
         int blockState = (int) ((data >>> 12) & MASK_STATE);
 
-        
         int local = (int) (data & MASK_LOCAL);
 
-        
         return (blockState << SHIFT_STATE) | local;
     }
 }

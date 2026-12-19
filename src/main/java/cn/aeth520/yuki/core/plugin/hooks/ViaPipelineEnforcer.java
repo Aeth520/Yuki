@@ -3,6 +3,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -13,7 +14,6 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 public final class ViaPipelineEnforcer {
-
     private static final String VIA_DECODER = "via-decoder";
     private static final String VIA_ENCODER = "via-encoder";
     private static final int MAX_RETRIES = 5;
@@ -29,7 +29,7 @@ public final class ViaPipelineEnforcer {
         Object channelObj = PacketEvents.getAPI().getPlayerManager().getChannel(player);
         if (!(channelObj instanceof Channel channel)) return;
 
-        channel.eventLoop().execute(() -> enforce0(channel, player.getName(), 0, silent));
+        channel.eventLoop().execute(() -> enforceWithRetry(channel, player.getName(), 0, silent));
     }
 
     public static void enforceAll() {
@@ -48,7 +48,7 @@ public final class ViaPipelineEnforcer {
         Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> enforce(player), delayTicks);
     }
 
-    private static void enforce0(Channel channel, String playerName, int attempt, boolean silent) {
+    private static void enforceWithRetry(Channel channel, String playerName, int attempt, boolean silent) {
         try {
             if (!channel.isActive() || !channel.isRegistered()) return;
 
@@ -73,7 +73,7 @@ public final class ViaPipelineEnforcer {
         if (attempt < MAX_RETRIES && !isOrderCorrect(channel)) {
             Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> {
                 if (channel.isActive()) {
-                    enforce0(channel, playerName, attempt + 1, silent);
+                    enforceWithRetry(channel, playerName, attempt + 1, silent);
                 }
             }, 5L + attempt * 5L);
         }

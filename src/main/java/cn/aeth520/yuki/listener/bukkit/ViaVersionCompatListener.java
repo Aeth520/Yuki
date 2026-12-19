@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.listener.bukkit;
 
 import cn.aeth520.yuki.core.plugin.hooks.ViaPipelineEnforcer;
+
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -9,7 +10,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.server.PluginEnableEvent;
 
 public final class ViaVersionCompatListener implements Listener {
-
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         ViaPipelineEnforcer.scheduleEnforce(event.getPlayer(), 10L);

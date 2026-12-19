@@ -3,6 +3,7 @@ package cn.aeth520.yuki.data.block;
 import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityShulker;
+
 import com.github.retrooper.packetevents.util.Vector3i;
 
 import java.util.Objects;
@@ -11,11 +12,9 @@ public final class ShulkerData {
     public final int lastTransactionSent;
     public final boolean isClosing;
 
-    
     public PacketEntity entity = null;
     public Vector3i blockPos = null;
 
-    
     private int ticksOfOpeningClosing = 0;
 
     public ShulkerData(Vector3i position, int lastTransactionSent, boolean isClosing) {
@@ -30,9 +29,6 @@ public final class ShulkerData {
         this.entity = entity;
     }
 
-    
-    
-    
     public boolean tickIfGuaranteedFinished() {
         return isClosing && ++ticksOfOpeningClosing >= 25;
     }

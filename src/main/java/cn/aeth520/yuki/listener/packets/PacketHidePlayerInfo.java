@@ -1,9 +1,10 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
+
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -18,7 +19,6 @@ import java.util.EnumSet;
 import java.util.List;
 
 public final class PacketHidePlayerInfo extends AbstractPacketListener {
-
     public PacketHidePlayerInfo() {
         super(PacketListenerPriority.HIGHEST);
     }
@@ -26,13 +26,12 @@ public final class PacketHidePlayerInfo extends AbstractPacketListener {
     @Override
     public void onPacketSend(PacketSendEvent event) {
         if (event.getPacketType() == PacketType.Play.Server.PLAYER_INFO) {
-            
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2))
                 return;
 
             PlayerData receiver = getData(event.getUser());
 
-            if (receiver == null) { 
+            if (receiver == null) {
                 return;
             }
 
@@ -50,7 +49,6 @@ public final class PacketHidePlayerInfo extends AbstractPacketListener {
                     }
                 }
 
-                
                 if (hideCount == nmsPlayerInfoDataList.size() && info.getAction() == WrapperPlayServerPlayerInfo.Action.UPDATE_GAME_MODE) {
                     event.setCancelled(true);
                 } else if (hideCount > 0) {
@@ -60,22 +58,21 @@ public final class PacketHidePlayerInfo extends AbstractPacketListener {
         } else if (event.getPacketType() == PacketType.Play.Server.PLAYER_INFO_UPDATE) {
             PlayerData receiver = getData(event.getUser());
             if (receiver == null) return;
-            
+
             WrapperPlayServerPlayerInfoUpdate wrapper = new WrapperPlayServerPlayerInfoUpdate(event);
             EnumSet<WrapperPlayServerPlayerInfoUpdate.Action> actions = wrapper.getActions();
-            
+
             if (actions.contains(WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_GAME_MODE)) {
-                boolean onlyGameMode = actions.size() == 1; 
+                boolean onlyGameMode = actions.size() == 1;
                 int hideCount = 0;
                 List<WrapperPlayServerPlayerInfoUpdate.PlayerInfo> modified = new ArrayList<>(wrapper.getEntries().size());
-                
+
                 for (WrapperPlayServerPlayerInfoUpdate.PlayerInfo entry : wrapper.getEntries()) {
-                    
                     WrapperPlayServerPlayerInfoUpdate.PlayerInfo modifiedPacket = null;
                     final UserProfile gameProfile = entry.getGameProfile();
                     if (PluginLoader.INSTANCE.getSpectateManager().shouldHidePlayer(receiver, gameProfile.getUUID())) {
                         hideCount++;
-                        
+
                         if (entry.getGameMode() == GameMode.SPECTATOR) {
                             modifiedPacket = new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(
                                     gameProfile,
@@ -89,14 +86,13 @@ public final class PacketHidePlayerInfo extends AbstractPacketListener {
                         }
                     }
 
-                    if (modifiedPacket == null) {  
+                    if (modifiedPacket == null) {
                         modified.add(entry);
-                    } else if (!onlyGameMode) { 
+                    } else if (!onlyGameMode) {
                         modified.add(modifiedPacket);
                     }
 
                 }
-
 
                 if (hideCount == modified.size()) {
                     if (onlyGameMode) {

@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
+
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
@@ -18,17 +19,20 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Method;
 
 /**
- * 物品使用状态（吃/喝/拉弓/举盾）的 NMS 桥接。
+ * NMS bridge for item usage state (eating / drinking / drawing a bow / raising a shield).
  * <p>
- * 设计要点（跨版本 1.8 - 最新）：
+ * Design notes (cross-version, 1.8 through latest):
  * <ul>
- *     <li>优先走"现代包名"路径：1.20.5 起 CraftBukkit 移除了 {@code v1_XX_RX} 版本化包名，
- *     直接用 {@code org.bukkit.craftbukkit.entity.CraftLivingEntity} + Mojang 映射名。</li>
- *     <li>1.13 - 1.20.4 仍使用版本化包名 + 混淆名，通过 {@link #nmsPackage()} 取包名后查表。</li>
- *     <li>1.8.x 单独处理（{@code v1_8_R*}）。</li>
- *     <li><b>任何解析失败都优雅降级为 no-op / null，绝不抛异常</b>：
- *     旧实现在 default 分支 {@code throw IllegalStateException}，导致 1.20.5+ 非 Paper 服务端
- *     {@code split("\\.")[3]} 越界、注册任务静默失败、后续 NPE 踢人。</li>
+ *     <li>Prefer the "modern package" path: CraftBukkit dropped the versioned {@code v1_XX_RX}
+ *     package in 1.20.5, so {@code org.bukkit.craftbukkit.entity.CraftLivingEntity} plus Mojang
+ *     mapped names resolve directly.</li>
+ *     <li>1.13 - 1.20.4 still uses versioned packages and obfuscated names; resolve the package
+ *     through {@link #nmsPackage()} and look the name up in the table.</li>
+ *     <li>1.8.x is handled separately ({@code v1_8_R*}); its obfuscated names differ per revision.</li>
+ *     <li><b>Every resolution failure degrades to a no-op / null instead of throwing</b>:
+ *     an exception in this path aborts the registration task silently and leaves later call sites
+ *     with a null bridge, which surfaces as NPEs far from the real cause. On 1.20.5+ non-Paper
+ *     servers a hard failure here also means indexing {@code split("\\.")[3]} out of bounds.</li>
  * </ul>
  */
 public final class NMSUtils {
@@ -70,7 +74,7 @@ public final class NMSUtils {
             try {
                 resetItemUsage.accept(player);
             } catch (Throwable ignored) {
-                // 反射调用失败不应影响反作弊主流程
+                // A failed reflective call must never disturb the main anti-cheat path
             }
         }
     }
@@ -88,13 +92,14 @@ public final class NMSUtils {
     }
 
     /**
-     * 取 1.13 - 1.20.4 时代的版本化 NMS 包名（如 {@code v1_20_R4}）。
+     * Resolve the versioned NMS package name used by 1.13 - 1.20.4 (e.g. {@code v1_20_R4}).
      *
-     * @return 版本化包名；1.20.5+ 已无该包名，返回 null
+     * @return the versioned package name, or null on 1.20.5+ where the package no longer exists
      */
     private static @Nullable String nmsPackage() {
         final String[] parts = Bukkit.getServer().getClass().getPackageName().split("\\.");
-        // 1.20.5+ 包名是 org.bukkit.craftbukkit（只有 3 段），此处必须防越界
+        // On 1.20.5+ the package is org.bukkit.craftbukkit (three segments only), so the length
+        // check is required to keep the index below in bounds
         if (parts.length < 4) {
             return null;
         }
@@ -103,9 +108,9 @@ public final class NMSUtils {
     }
 
     /**
-     * 解析 CraftLivingEntity：优先现代包名，其次版本化包名。
+     * Resolve CraftLivingEntity, preferring the modern package name over the versioned one.
      *
-     * @return CraftLivingEntity 类；都不存在时返回 null
+     * @return the CraftLivingEntity class, or null when neither package resolves
      */
     private static @Nullable Class<?> craftLivingEntity() {
         final Class<?> modern = ReflectionUtils.getClass("org.bukkit.craftbukkit.entity.CraftLivingEntity");
@@ -120,26 +125,26 @@ public final class NMSUtils {
     }
 
     /**
-     * 是否为"现代包名 + Mojang 映射"的服务端（1.20.5+）。
+     * Whether the server uses the modern package layout with Mojang mappings (1.20.5+).
      */
     private static boolean isMojangMapped() {
         return ReflectionUtils.hasClass("org.bukkit.craftbukkit.entity.CraftLivingEntity");
     }
 
     /**
-     * 按候选名依次查找无参方法。
+     * Look up a no-argument method, trying each candidate name in order.
      */
-    private static @Nullable Method findNoArgMethod(final @Nullable Class<?> type, final String @NotNull ... candidates) {
+    private static @Nullable Method findNoArgMethod(@Nullable Class<?> type, String @NotNull ... candidates) {
         if (type == null) {
             return null;
         }
-        for (final String candidate : candidates) {
+        for (String candidate : candidates) {
             try {
                 final Method method = type.getDeclaredMethod(candidate);
                 method.setAccessible(true);
                 return method;
             } catch (Throwable ignored) {
-                // 尝试下一个候选名
+                // Fall through to the next candidate name
             }
         }
         return null;
@@ -158,7 +163,7 @@ public final class NMSUtils {
             }
             final Method getHandle = craftHumanEntity.getMethod("getHandle");
             final Class<?> handleType = getHandle.getReturnType();
-            // v1_8_R3 混淆名：clearActiveItem = bV, isUsingItem = bS
+            // v1_8_R3 obfuscated names: clearActiveItem = bV, isUsingItem = bS
             final Method clearActiveItem = findNoArgMethod(handleType, "bV", "clearActiveItem");
             final Method isUsingItem = findNoArgMethod(handleType, "bS", "isUsingItem");
             if (clearActiveItem == null) {
@@ -176,7 +181,7 @@ public final class NMSUtils {
             };
         }
 
-        // ---------- 1.9 - 最新 ----------
+        // ---------- 1.9 - latest ----------
         final Class<?> craftLivingEntity = craftLivingEntity();
         if (craftLivingEntity == null) {
             LogUtils.consolePrefixed("&e未能定位 CraftLivingEntity，物品使用重置已禁用。");
@@ -186,7 +191,7 @@ public final class NMSUtils {
         final Method getHandle = craftLivingEntity.getMethod("getHandle");
         final Class<?> handleType = getHandle.getReturnType();
 
-        // 1.19+ 需要同时清 "using item" 标志位
+        // 1.19+ also needs the "using item" living-entity flag cleared
         Method setLivingEntityFlag = null;
         if (version.isNewerThanOrEquals(ServerVersion.V_1_19)) {
             try {
@@ -198,9 +203,10 @@ public final class NMSUtils {
         }
 
         if (isMojangMapped()) {
-            // 1.20.5+：Mojang 映射，方法名稳定。
-            // 注意 1.21.7 起 LivingEntity 移除了 clearActiveItem，改为 stopUsingItem()/releaseUsingItem()；
-            // 而 CraftLivingEntity 上的 clearActiveItem() 一直存在，且是最省事的入口。
+            // 1.20.5+ uses Mojang mappings, so the names are stable.
+            // Since 1.21.7 LivingEntity no longer declares clearActiveItem and exposes
+            // stopUsingItem()/releaseUsingItem() instead, while CraftLivingEntity keeps
+            // clearActiveItem(); that inherited entry point is the simplest one to call.
             final Method craftClear = findNoArgMethod(craftLivingEntity, "clearActiveItem");
             final Method handleStop = findNoArgMethod(handleType, "clearActiveItem", "stopUsingItem", "releaseUsingItem");
 
@@ -209,21 +215,21 @@ public final class NMSUtils {
                 return null;
             }
 
-            final Method flag = version.isNewerThanOrEquals(ServerVersion.V_1_19) ? setLivingEntityFlag : null;
+            final Method flagSetter = version.isNewerThanOrEquals(ServerVersion.V_1_19) ? setLivingEntityFlag : null;
             return player -> {
                 if (craftClear != null) {
                     craftClear.invoke(player);
                     return;
                 }
                 final Object handle = getHandle.invoke(player);
-                if (flag != null) {
-                    flag.invoke(handle, 1, false);
+                if (flagSetter != null) {
+                    flagSetter.invoke(handle, 1, false);
                 }
                 handleStop.invoke(handle);
             };
         }
 
-        // 1.13 - 1.20.4：版本化包名 + 混淆名
+        // 1.13 - 1.20.4: versioned package plus obfuscated names
         final String nmsPackage = nmsPackage();
         if (nmsPackage == null) {
             LogUtils.consolePrefixed("&e无法识别服务端包名，物品使用重置已禁用。");
@@ -267,17 +273,17 @@ public final class NMSUtils {
             return player -> clearActiveItem.invoke(getHandle.invoke(player));
         }
 
-        // 1.19 - 1.20.4 混淆名 "c"
-        Method flag = setLivingEntityFlag;
-        if (flag == null) {
+        // 1.19 - 1.20.4 obfuscates setLivingEntityFlag as "c"
+        Method flagSetter = setLivingEntityFlag;
+        if (flagSetter == null) {
             try {
-                flag = handleType.getDeclaredMethod("c", int.class, boolean.class);
-                flag.setAccessible(true);
+                flagSetter = handleType.getDeclaredMethod("c", int.class, boolean.class);
+                flagSetter.setAccessible(true);
             } catch (Throwable ignored) {
-                flag = null;
+                flagSetter = null;
             }
         }
-        final Method finalFlag = flag;
+        final Method finalFlag = flagSetter;
         return player -> {
             final Object handle = getHandle.invoke(player);
             if (finalFlag != null) {
@@ -291,7 +297,7 @@ public final class NMSUtils {
     private static @Nullable ItemUsageHandGetter createItemUsageHandGetterFunction() {
         final ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
 
-        // ---------- Paper 1.16.5+：直接走 Bukkit API ----------
+        // ---------- Paper 1.16.5+: go through the Bukkit API directly ----------
         if (version.isNewerThanOrEquals(ServerVersion.V_1_16_5) && PaperUtils.PAPER) {
             return player -> player.isHandRaised()
                     ? player.getHandRaised() == EquipmentSlot.OFF_HAND
@@ -314,7 +320,7 @@ public final class NMSUtils {
             return player -> (boolean) isUsingItem.invoke(getHandle.invoke(player)) ? InteractionHand.MAIN_HAND : null;
         }
 
-        // ---------- 1.9 - 最新 ----------
+        // ---------- 1.9 - latest ----------
         final Class<?> craftLivingEntity = craftLivingEntity();
         if (craftLivingEntity == null) {
             return null;
@@ -326,7 +332,7 @@ public final class NMSUtils {
         final Method getUsingItemHand;
 
         if (isMojangMapped()) {
-            // 1.20.5+：Mojang 映射
+            // 1.20.5+: Mojang mappings
             isUsingItem = findNoArgMethod(handleType, "isUsingItem");
             getUsingItemHand = findNoArgMethod(handleType, "getUsedItemHand");
         } else {

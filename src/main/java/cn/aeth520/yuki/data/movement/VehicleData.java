@@ -2,6 +2,7 @@ package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.util.enums.BoatEntityStatus;
+
 import com.github.retrooper.packetevents.util.Vector3d;
 
 import java.util.concurrent.ConcurrentLinkedQueue;

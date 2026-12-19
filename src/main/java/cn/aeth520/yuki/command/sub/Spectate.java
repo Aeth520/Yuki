@@ -4,6 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
+
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -19,7 +20,6 @@ import static net.kyori.adventure.text.event.ClickEvent.clickEvent;
 import static net.kyori.adventure.text.event.HoverEvent.showText;
 
 public final class Spectate extends AbstractCommand {
-
     public Spectate() {
         super("Spectate a player", "yuki.commands.spectate", true);
     }
@@ -43,7 +43,6 @@ public final class Spectate extends AbstractCommand {
         }
 
         if (PluginLoader.INSTANCE.getSpectateManager().enable(player)) {
-
             PlayerData playerData = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(player);
             if (playerData == null) {
                 player.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
@@ -60,7 +59,6 @@ public final class Spectate extends AbstractCommand {
         player.setGameMode(GameMode.SPECTATOR);
         PaperUtils.teleport(player, target.getLocation());
     }
-
 
     @Override
     public List<String> tabCompleter(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
