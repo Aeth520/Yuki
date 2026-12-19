@@ -104,7 +104,7 @@ onPacketReceive(event)
 
 ### 分发目标
 
-[CheckManager](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) 提供以下转发方法，每一种对应一条 `CheckPipeline`：
+[CheckManager](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) 提供以下转发方法，每一种对应一个 `CheckPhase`：
 
 | 方法 | 管线 |
 |------|------|

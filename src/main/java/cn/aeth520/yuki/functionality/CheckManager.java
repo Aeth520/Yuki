@@ -53,16 +53,16 @@ public final class CheckManager {
         this.blockPlaceCheck = new ClassLoadingMap<>(null);
         this.blockBreakChecks = new ClassLoadingMap<>(null);
 
-        CheckRegistry.fillPacketChecks(packetChecks, player);
-        CheckRegistry.fillPreViaPacketChecks(preViaPacketChecks, player);
-        CheckRegistry.fillPrePredictionChecks(prePredictionChecks, player);
-        CheckRegistry.fillPositionChecks(positionCheck, player);
-        CheckRegistry.fillRotationChecks(rotationCheck, player);
-        CheckRegistry.fillVehicleChecks(vehicleCheck, player);
-        CheckRegistry.fillPreViaPostPredictionChecks(preViaPostPredictionChecks, player);
-        CheckRegistry.fillPostPredictionChecks(postPredictionCheck, player);
-        CheckRegistry.fillBlockPlaceChecks(blockPlaceCheck, player);
-        CheckRegistry.fillBlockBreakChecks(blockBreakChecks, player);
+        CheckRegistry.fill(CheckPhase.PACKET, packetChecks, player);
+        CheckRegistry.fill(CheckPhase.PRE_VIA_PACKET, preViaPacketChecks, player);
+        CheckRegistry.fill(CheckPhase.PRE_PREDICTION, prePredictionChecks, player);
+        CheckRegistry.fill(CheckPhase.POSITION, positionCheck, player);
+        CheckRegistry.fill(CheckPhase.ROTATION, rotationCheck, player);
+        CheckRegistry.fill(CheckPhase.VEHICLE, vehicleCheck, player);
+        CheckRegistry.fill(CheckPhase.PRE_VIA_POST_PREDICTION, preViaPostPredictionChecks, player);
+        CheckRegistry.fill(CheckPhase.POST_PREDICTION, postPredictionCheck, player);
+        CheckRegistry.fill(CheckPhase.BLOCK_PLACE, blockPlaceCheck, player);
+        CheckRegistry.fill(CheckPhase.BLOCK_BREAK, blockBreakChecks, player);
 
         this.allChecks = buildAllChecks();
         this.init();
@@ -196,7 +196,8 @@ public final class CheckManager {
         postPredictionCheck.forEachValue(consumer);
         blockPlaceCheck.forEachValue(consumer);
         // The pre-via bucket is dispatched separately by onPreViaPacketReceive and must not be
-        // dispatched again here; otherwise ClientMessageSpam and PacketJumpBoost, K, N, Q and I
+        // dispatched again here; otherwise ClientMessageSpam, MessageRepetition, PacketJumpBoost,
+        // PacketKeepAliveEcho, PacketEntityExistence, PacketSprintAction and SlotRangeSwitch
         // would run twice per packet and their buffers would grow at double rate.
     }
 

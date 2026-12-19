@@ -25,8 +25,6 @@ public @interface CheckData {
 
     boolean experimental() default false;
 
-    CheckPipeline pipeline() default CheckPipeline.DEFAULT;
-
     /**
      * Marks this check as a utility / infrastructure class rather than a real detection.
      * Utility classes are excluded from permission registration, GUI listings, and violation tracking.

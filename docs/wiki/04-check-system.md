@@ -7,9 +7,9 @@
 | `AbstractCheck` | [AbstractCheck.java](../../src/main/java/cn/aeth520/yuki/api/AbstractCheck.java) | 检查的统一接口，供 API/GUI/惩罚系统读取元信息 |
 | `Check` | [Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) | 所有检查的基类，实现 VL、豁免、告警、Setback、缓解 |
 | `@CheckData` | [CheckData.java](../../src/main/java/cn/aeth520/yuki/check/CheckData.java) | 类级注解，声明名称、类型、衰减、回退阈值等 |
-| `CheckPipeline` | [CheckPipeline.java](../../src/main/java/cn/aeth520/yuki/check/CheckPipeline.java) | 管线枚举（DEFAULT/PACKET/PRE_VIA_PACKET/…） |
 | 类型接口 | `check/type/*.java` | 定义检查能接收的事件签名 |
-| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类 → 管线的静态注册表 |
+| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类 → 处理阶段的单一声明表 |
+| `CheckPhase` | [CheckPhase.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckPhase.java) | 处理阶段枚举，每个阶段绑定一个必须实现的接口 |
 | `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与分发器 |
 | `CheckStatistics` | [CheckStatistics.java](../../src/main/java/cn/aeth520/yuki/check/CheckStatistics.java) | 按检查聚合的全局统计（traffic/pass/fail/violation） |
 
@@ -24,7 +24,6 @@
     decay = 0.35,                  // VL 衰减
     setback = 40,                  // 回退阈值（VL）
     experimental = false,          // 实验性（需 function.experimental=true）
-    pipeline = CheckPipeline.DEFAULT, // 管线覆盖
     utilityClass = false,          // 工具类（不注册权限、不计入列表）
     mitigation = MitigationStrategy.CAREFUL // 缓解策略
 )
@@ -106,29 +105,39 @@ flowchart TD
 | `BlockBreakCheck` | `onBlockBreak(BlockBreak)`、`onPostFlyingBlockBreak(BlockBreak)` |
 | `InventoryCheck` | 背包相关检查的标记接口 |
 
-### 5.2 管线（`CheckRegistry` 中的静态数组）
+### 5.2 阶段（`CheckRegistry` 的单一声明表）
 
-| 数组 | 填入方法 | 触发时机 |
-|------|----------|----------|
-| `PACKET_CHECK_CLASSES` | `fillPacketChecks` | 普通数据包收发 |
-| `PRE_VIA_PACKET_CLASSES` | `fillPreViaPacketChecks` | Via 翻译前的数据包 |
-| `PRE_PREDICTION_CLASSES` | `fillPrePredictionChecks` | 预测前的移动包 |
-| `POSITION_CLASSES` | `fillPositionChecks` | 位置更新 |
-| `ROTATION_CLASSES` | `fillRotationChecks` | 朝向更新 |
-| `VEHICLE_CLASSES` | `fillVehicleChecks` | 载具位置更新 |
-| `PRE_VIA_POST_PREDICTION_CLASSES` | `fillPreViaPostPredictionChecks` | Via 前 + 预测完成 |
-| `POST_PREDICTION_CLASSES` | `fillPostPredictionChecks` | 预测完成后 |
-| `BLOCK_PLACE_CLASSES` | `fillBlockPlaceChecks` | 方块放置 |
-| `BLOCK_BREAK_CLASSES` | `fillBlockBreakChecks` | 方块破坏 |
+注册只有一处：`CheckRegistry.DECLARATIONS` 里每个检查一行 `declare(类, 构造工厂, 阶段…)`。
+阶段由 `CheckPhase` 枚举定义，每个阶段绑定一个必须实现的接口——声明到不能服务的阶段会在
+启动时抛 `IllegalStateException`，而不是静默收不到回调。
 
-「特殊检查」不经反射构造，而是取玩家已有实例：
+| `CheckPhase` | 必需接口 | 触发时机 |
+|--------------|----------|----------|
+| `PACKET` | `PacketCheck` | 普通数据包收发 |
+| `PRE_VIA_PACKET` | `PacketCheck` | Via 翻译前的数据包 |
+| `PRE_PREDICTION` | `PacketCheck` | 预测前的移动包 |
+| `POSITION` | `PositionCheck` | 位置更新 |
+| `ROTATION` | `RotationCheck` | 朝向更新 |
+| `VEHICLE` | `VehicleCheck` | 载具位置更新 |
+| `PRE_VIA_POST_PREDICTION` | `PostPredictionCheck` | Via 前 + 预测完成 |
+| `POST_PREDICTION` | `PostPredictionCheck` | 预测完成后 |
+| `BLOCK_PLACE` | `BlockPlaceCheck` | 方块放置 |
+| `BLOCK_BREAK` | `BlockBreakCheck` | 方块破坏 |
 
-- `ClickProcessor`、`PacketActionProcessor`、`GeyserManager` 加入 Packet 管线；
-- `CompensatedFireworks`、`LastInstanceManager` 加入 PostPrediction 管线。
+`CheckManager` 构造时按阶段调用 `CheckRegistry.fill(phase, map, player)` 把实例装进对应桶。
+一个类可以声明在多个阶段（写成 `declare(X.class, X::new, POSITION, ROTATION)`），此时每个
+阶段各持一份独立实例，不共享 buffer。
+
+「特殊检查」不 new，而是取玩家已有实例，用工厂方法表达：
+
+- `ClickProcessor`、`PacketActionProcessor`、`GeyserManager` 的工厂取 `player.getClickProcessor()`
+  等已有对象，声明在 `PACKET`；
+- `CompensatedFireworks`、`LastInstanceManager` 的工厂取 `player.compensatedFireworks` 等字段，
+  声明在 `POST_PREDICTION`。
 
 ### 5.3 `CheckManager` 分发 API
 
-| 方法 | 调用管线 |
+| 方法 | 调用的阶段桶 |
 |------|----------|
 | `onPacketReceive` | packetChecks + postPrediction + blockPlace |
 | `onPreViaPacketReceive` | preViaPacket + preViaPostPrediction + blockBreak |
@@ -141,7 +150,7 @@ flowchart TD
 | `onBlockPlace` / `onPostFlyingBlockPlace` | blockPlaceCheck |
 | `onBlockBreak` / `onPostFlyingBlockBreak` | blockBreakCheck |
 
-> **注意**：pre-via 检查（`ClientMessageSpam`、`PacketJumpBoost/K/N/Q/I` 等）只由 `onPreViaPacketReceive` /
+> **注意**：pre-via 检查（`ClientMessageSpam`、`MessageRepetition`、`PacketJumpBoost`、`PacketKeepAliveEcho`、`PacketEntityExistence`、`PacketSprintAction`、`SlotRangeSwitch`）只由 `onPreViaPacketReceive` /
 > `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
 > 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
@@ -199,7 +208,7 @@ flowchart TD
 
 1. 选择类型接口（`PacketCheck`/`RotationCheck`/`PositionCheck`/`PostPredictionCheck`/`BlockPlaceCheck`/`BlockBreakCheck`/`VehicleCheck`），继承 `Check`；
 2. 加 `@CheckData(name, type, decay, setback, ...)`；
-3. 在 `CheckRegistry` 对应数组注册（决定管线）；
+3. 在 `CheckRegistry.DECLARATIONS` 加一行 `declare(类, 类::new, 阶段)`（决定处理阶段）；
 4. `checks/zh.yml` 与 `checks/en.yml` 同步加配置段；
 5. 如需惩罚，`punishments/zh.yml` 与 `punishments/en.yml` 同步加 `checks` 引用（默认前缀匹配，`$` 精确，`!` 排除）。
 

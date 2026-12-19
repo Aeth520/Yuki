@@ -40,7 +40,8 @@ src/main/java/cn/aeth520/yuki/
 │   ├── ServiceRegistry.java            # 长期服务的类型化容器（setter 仅包内可见）
 │   ├── RootService.java                # 组装根：按阶段表启动、逆序回滚
 │   ├── InitManager.java                # 启动/钩子/关闭三步的有序列表
-│   ├── CheckRegistry.java              # 所有检查的注册表（增删检查必须同步改这里）
+│   ├── CheckRegistry.java              # 检查声明表（增删检查只改这里）
+│   ├── CheckPhase.java                 # 处理阶段枚举，每阶段绑定必需接口
 │   ├── PunishmentManager.java          # 惩罚执行（假反作弊名/假时长等心理战）
 │   └── SetbackTeleportUtil.java        # 回退传送
 └── listener/packets|bukkit/            # 事件入口
@@ -55,7 +56,7 @@ src/main/resources/
 
 **新增检查：**
 1. 写类：继承合适的 type（`PacketCheck` / `RotationCheck` / `PositionCheck` / `PostPredictionCheck` / `BlockPlaceCheck` 等），加 `@CheckData(name, configName, type, decay, ...)`。
-2. 注册：加入 `CheckRegistry.java` 对应分组。
+2. 注册：在 `CheckRegistry.DECLARATIONS` 加一行 `declare(类, 类::new, 阶段)`，阶段见 `CheckPhase`。
 3. 配置：`checks/zh.yml` 和 `en.yml` 都要加配置段（双语同步）。
 4. 惩罚（可选）：`punishments/zh.yml` 和 `en.yml` 加对应段。
 

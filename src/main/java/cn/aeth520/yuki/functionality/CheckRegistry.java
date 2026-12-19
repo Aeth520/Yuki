@@ -1,8 +1,6 @@
 package cn.aeth520.yuki.functionality;
 
 import cn.aeth520.yuki.api.AbstractCheck;
-import cn.aeth520.yuki.check.CheckData;
-import cn.aeth520.yuki.check.CheckPipeline;
 import cn.aeth520.yuki.check.combat.autoblock.*;
 import cn.aeth520.yuki.check.combat.autoblock.BlockActionOrder;
 import cn.aeth520.yuki.check.combat.autoblock.BlockPlacementOrder;
@@ -59,244 +57,382 @@ import cn.aeth520.yuki.util.latency.*;
 import cn.aeth520.yuki.util.maps.ClassLoadingMap;
 import cn.aeth520.yuki.util.team.TeamHandler;
 
-import java.lang.reflect.Constructor;
 import java.util.*;
+import java.util.function.Function;
+
+import static cn.aeth520.yuki.functionality.CheckPhase.*;
 
 /**
- * Central registry of all anti-cheat checks.
- * Determines the pipeline each check belongs to based on its superclass
- * and {@link CheckData#pipeline()} annotation.
+ * Single declaration table for every check instance a player owns.
+ * <p>
+ * One entry per check class states which processing phase(s) it belongs to. Adding a check
+ * means adding exactly one line here; the phase decides which listener bucket the instance
+ * is dispatched from, and {@link CheckManager} reads the buckets through {@link #fill}.
+ * <p>
+ * Instances are created per phase, so a class declared in two phases owns two independent
+ * instances (and therefore two independent violation buffers) — never one shared object
+ * dispatched from both buckets.
  */
-@SuppressWarnings("unchecked")
 public final class CheckRegistry {
-    private static final Class<?>[] PACKET_CHECK_CLASSES = {
-        // Reach
-        ReachDistance.class, ReachEntity.class, ReachMiss.class, ReachEntityRange.class, ReachRaytrace.class,
-        // Packet handlers
-        PacketEntityReplication.class, PayloadHandler.class, PacketChangeGameState.class,
-        CompensatedInventory.class, AbilitiesHandler.class, PacketWorldBorder.class,
-        TeamHandler.class,
-        // GroundSpoof
-        GroundNoFall.class,
-        // FastBreak
-        BreakInstant.class, BreakNuker.class,
-        // Client
-        ClientPayload.class,
-        // Chat
-        ChatLength.class, ChatFrequency.class, CommandFrequency.class,
-        // Impossible
-        ImpossibleSlot.class, ImpossibleAbilities.class, ImpossibleVehicle.class, ImpossibleDigFace.class,
-        ImpossibleSpectate.class, ImpossibleUseItem.class, ImpossibleMoveId.class, ImpossibleMotion.class,
-        ImpossibleGcd.class, ImpossibleText.class, ImpossibleInteract.class,
-        // Exploit
-        ExploitLog4j.class, ExploitTabComplete.class, ExploitPaperDupe.class, ExploitChatBypass.class,
-        ExploitDupeReset.class, ExploitBookEdit.class, ExploitAnvilName.class,
-        // Crash
-        CrashLocation.class, CrashCreative.class, CrashNaN.class, CrashWindowClick.class, CrashClientSettings.class,
-        CrashSlot.class, CrashSequence.class, CrashTabComplete.class, CrashSign.class, CrashPayload.class,
-        CrashPacketSize.class, CrashBundle.class, CrashBook.class,
-        // PingSpoof
-        PingKeepAliveDuplicate.class, PingKeepAliveId.class, PingDelta.class,
-        PingKeepAliveMagic.class, PingMagicValue.class, PingDiff.class,
-        // Inventory
-        InventoryAttack.class, InventoryUnopened.class, InventoryClickAction.class, InventoryMoveClick.class,
-        InventoryHeadMove.class, InventorySlotAction.class, InventoryHeldSlot.class, InventoryClickButton.class,
-        InventoryChestSteal.class, InventoryClickRate.class, PacketInteractSkip.class,
-        // AutoTotem
-        TotemSwapLimit.class, TotemSwapOrder.class, TotemSwapPattern.class,
-        // AutoClicker
-        ClickerTickMismatch.class, ClickerFlyingSample.class,
-        ClickerCpsLimit.class, ClickerDeviation.class, ClickerDuplicateInterval.class, ClickerLowDeviation.class,
-        ClickerKurtosis.class, ClickerAverageInterval.class, ClickerNoRandom.class, ClickerRatioConsistency.class,
-        ClickerPoorRandom.class, ClickerAverageSpread.class, ClickerNegativeInterval.class, ClickerSqrtFlow.class,
-        ClickerConsistency.class, ClickerBadRandom.class, ClickerStdConsistency.class, ClickerOscillation.class,
-        ClickerRepeatPattern.class,
-        // KillAura
-        AttackEntityAction.class, MultiTargetAttack.class, AttackPacketLoss.class, AttackProtocolOrder.class,
-        AttackNoSwing.class, SprintAttackState.class, HitAccuracy.class, TargetLockAngle.class,
-        AttackAcceleration.class, AttackPingSkew.class, AttackClickDelay.class, AttackFrequency.class,
-        AttackLatencyPattern.class, RotationStrategyChain.class,
-        // Vehicle
-        VehicleNoSaddle.class, VehicleFlyMotion.class, VehicleFlyDrift.class,
-        // Misc
-        XRayHeuristic.class, BlinkSync.class, TimerSlowdown.class,
-        // BadPackets
-        SlotDuplicate.class, SlotFastSwitch.class, PacketSelfInteract.class,
-        PacketTabComplete.class, PacketWindowOrder.class, PacketInteractSpoof.class,
-        // Mitigation
-        PacketMitigation.class, MetaDataHider.class, EquipmentHider.class,
-        CancelHandler.class,
-        // MultiActions
-        MultiActionAttackUse.class, MultiActionAttackSwitch.class, MultiActionUsePlace.class,
-        MultiActionAttackDrop.class, MultiActionMultiAttack.class, MultiActionAttackInteract.class,
-    };
+    /**
+     * One row of the declaration table.
+     *
+     * @param type    the check class, also the key it is stored under in the phase map
+     * @param factory creates the instance for one player
+     * @param phases  the phases this class is dispatched from
+     */
+    private record Declaration<T extends AbstractCheck>(
+            Class<T> type, Function<PlayerData, T> factory, Set<CheckPhase> phases) {
+    }
 
-    private static final Class<?>[] PRE_VIA_PACKET_CLASSES = {
-        ClientMessageSpam.class, MessageRepetition.class,
-        PacketJumpBoost.class, PacketKeepAliveEcho.class,
-        PacketEntityExistence.class, PacketSprintAction.class,
-        SlotRangeSwitch.class,
-    };
+    private static final List<Declaration<?>> DECLARATIONS = List.of(
+            // --- PACKET ---
+            declare(ReachDistance.class, ReachDistance::new, PACKET),
+            declare(ReachEntity.class, ReachEntity::new, PACKET),
+            declare(ReachMiss.class, ReachMiss::new, PACKET),
+            declare(ReachEntityRange.class, ReachEntityRange::new, PACKET),
+            declare(ReachRaytrace.class, ReachRaytrace::new, PACKET),
+            declare(PacketEntityReplication.class, PacketEntityReplication::new, PACKET),
+            declare(PayloadHandler.class, PayloadHandler::new, PACKET),
+            declare(PacketChangeGameState.class, PacketChangeGameState::new, PACKET),
+            declare(CompensatedInventory.class, CompensatedInventory::new, PACKET),
+            declare(AbilitiesHandler.class, AbilitiesHandler::new, PACKET),
+            declare(PacketWorldBorder.class, PacketWorldBorder::new, PACKET),
+            declare(TeamHandler.class, TeamHandler::new, PACKET),
+            declare(GroundNoFall.class, GroundNoFall::new, PACKET),
+            declare(BreakInstant.class, BreakInstant::new, PACKET),
+            declare(BreakNuker.class, BreakNuker::new, PACKET),
+            declare(ClientPayload.class, ClientPayload::new, PACKET),
+            declare(ChatLength.class, ChatLength::new, PACKET),
+            declare(ChatFrequency.class, ChatFrequency::new, PACKET),
+            declare(CommandFrequency.class, CommandFrequency::new, PACKET),
+            declare(ImpossibleSlot.class, ImpossibleSlot::new, PACKET),
+            declare(ImpossibleAbilities.class, ImpossibleAbilities::new, PACKET),
+            declare(ImpossibleVehicle.class, ImpossibleVehicle::new, PACKET),
+            declare(ImpossibleDigFace.class, ImpossibleDigFace::new, PACKET),
+            declare(ImpossibleSpectate.class, ImpossibleSpectate::new, PACKET),
+            declare(ImpossibleUseItem.class, ImpossibleUseItem::new, PACKET),
+            declare(ImpossibleMoveId.class, ImpossibleMoveId::new, PACKET),
+            declare(ImpossibleMotion.class, ImpossibleMotion::new, PACKET),
+            declare(ImpossibleGcd.class, ImpossibleGcd::new, PACKET),
+            declare(ImpossibleText.class, ImpossibleText::new, PACKET),
+            declare(ImpossibleInteract.class, ImpossibleInteract::new, PACKET),
+            declare(ExploitLog4j.class, ExploitLog4j::new, PACKET),
+            declare(ExploitTabComplete.class, ExploitTabComplete::new, PACKET),
+            declare(ExploitPaperDupe.class, ExploitPaperDupe::new, PACKET),
+            declare(ExploitChatBypass.class, ExploitChatBypass::new, PACKET),
+            declare(ExploitDupeReset.class, ExploitDupeReset::new, PACKET),
+            declare(ExploitBookEdit.class, ExploitBookEdit::new, PACKET),
+            declare(ExploitAnvilName.class, ExploitAnvilName::new, PACKET),
+            declare(CrashLocation.class, CrashLocation::new, PACKET),
+            declare(CrashCreative.class, CrashCreative::new, PACKET),
+            declare(CrashNaN.class, CrashNaN::new, PACKET),
+            declare(CrashWindowClick.class, CrashWindowClick::new, PACKET),
+            declare(CrashClientSettings.class, CrashClientSettings::new, PACKET),
+            declare(CrashSlot.class, CrashSlot::new, PACKET),
+            declare(CrashSequence.class, CrashSequence::new, PACKET),
+            declare(CrashTabComplete.class, CrashTabComplete::new, PACKET),
+            declare(CrashSign.class, CrashSign::new, PACKET),
+            declare(CrashPayload.class, CrashPayload::new, PACKET),
+            declare(CrashPacketSize.class, CrashPacketSize::new, PACKET),
+            declare(CrashBundle.class, CrashBundle::new, PACKET),
+            declare(CrashBook.class, CrashBook::new, PACKET),
+            declare(PingKeepAliveDuplicate.class, PingKeepAliveDuplicate::new, PACKET),
+            declare(PingKeepAliveId.class, PingKeepAliveId::new, PACKET),
+            declare(PingDelta.class, PingDelta::new, PACKET),
+            declare(PingKeepAliveMagic.class, PingKeepAliveMagic::new, PACKET),
+            declare(PingMagicValue.class, PingMagicValue::new, PACKET),
+            declare(PingDiff.class, PingDiff::new, PACKET),
+            declare(InventoryAttack.class, InventoryAttack::new, PACKET),
+            declare(InventoryUnopened.class, InventoryUnopened::new, PACKET),
+            declare(InventoryClickAction.class, InventoryClickAction::new, PACKET),
+            declare(InventoryMoveClick.class, InventoryMoveClick::new, PACKET),
+            declare(InventoryHeadMove.class, InventoryHeadMove::new, PACKET),
+            declare(InventorySlotAction.class, InventorySlotAction::new, PACKET),
+            declare(InventoryHeldSlot.class, InventoryHeldSlot::new, PACKET),
+            declare(InventoryClickButton.class, InventoryClickButton::new, PACKET),
+            declare(InventoryChestSteal.class, InventoryChestSteal::new, PACKET),
+            declare(InventoryClickRate.class, InventoryClickRate::new, PACKET),
+            declare(PacketInteractSkip.class, PacketInteractSkip::new, PACKET),
+            declare(TotemSwapLimit.class, TotemSwapLimit::new, PACKET),
+            declare(TotemSwapOrder.class, TotemSwapOrder::new, PACKET),
+            declare(TotemSwapPattern.class, TotemSwapPattern::new, PACKET),
+            declare(ClickerTickMismatch.class, ClickerTickMismatch::new, PACKET),
+            declare(ClickerFlyingSample.class, ClickerFlyingSample::new, PACKET),
+            declare(ClickerCpsLimit.class, ClickerCpsLimit::new, PACKET),
+            declare(ClickerDeviation.class, ClickerDeviation::new, PACKET),
+            declare(ClickerDuplicateInterval.class, ClickerDuplicateInterval::new, PACKET),
+            declare(ClickerLowDeviation.class, ClickerLowDeviation::new, PACKET),
+            declare(ClickerKurtosis.class, ClickerKurtosis::new, PACKET),
+            declare(ClickerAverageInterval.class, ClickerAverageInterval::new, PACKET),
+            declare(ClickerNoRandom.class, ClickerNoRandom::new, PACKET),
+            declare(ClickerRatioConsistency.class, ClickerRatioConsistency::new, PACKET),
+            declare(ClickerPoorRandom.class, ClickerPoorRandom::new, PACKET),
+            declare(ClickerAverageSpread.class, ClickerAverageSpread::new, PACKET),
+            declare(ClickerNegativeInterval.class, ClickerNegativeInterval::new, PACKET),
+            declare(ClickerSqrtFlow.class, ClickerSqrtFlow::new, PACKET),
+            declare(ClickerConsistency.class, ClickerConsistency::new, PACKET),
+            declare(ClickerBadRandom.class, ClickerBadRandom::new, PACKET),
+            declare(ClickerStdConsistency.class, ClickerStdConsistency::new, PACKET),
+            declare(ClickerOscillation.class, ClickerOscillation::new, PACKET),
+            declare(ClickerRepeatPattern.class, ClickerRepeatPattern::new, PACKET),
+            declare(AttackEntityAction.class, AttackEntityAction::new, PACKET),
+            declare(MultiTargetAttack.class, MultiTargetAttack::new, PACKET),
+            declare(AttackPacketLoss.class, AttackPacketLoss::new, PACKET),
+            declare(AttackProtocolOrder.class, AttackProtocolOrder::new, PACKET),
+            declare(AttackNoSwing.class, AttackNoSwing::new, PACKET),
+            declare(SprintAttackState.class, SprintAttackState::new, PACKET),
+            declare(HitAccuracy.class, HitAccuracy::new, PACKET),
+            declare(TargetLockAngle.class, TargetLockAngle::new, PACKET),
+            declare(AttackAcceleration.class, AttackAcceleration::new, PACKET),
+            declare(AttackPingSkew.class, AttackPingSkew::new, PACKET),
+            declare(AttackClickDelay.class, AttackClickDelay::new, PACKET),
+            declare(AttackFrequency.class, AttackFrequency::new, PACKET),
+            declare(AttackLatencyPattern.class, AttackLatencyPattern::new, PACKET),
+            declare(RotationStrategyChain.class, RotationStrategyChain::new, PACKET),
+            declare(VehicleNoSaddle.class, VehicleNoSaddle::new, PACKET),
+            declare(VehicleFlyMotion.class, VehicleFlyMotion::new, PACKET),
+            declare(VehicleFlyDrift.class, VehicleFlyDrift::new, PACKET),
+            declare(XRayHeuristic.class, XRayHeuristic::new, PACKET),
+            declare(BlinkSync.class, BlinkSync::new, PACKET),
+            declare(TimerSlowdown.class, TimerSlowdown::new, PACKET),
+            declare(SlotDuplicate.class, SlotDuplicate::new, PACKET),
+            declare(SlotFastSwitch.class, SlotFastSwitch::new, PACKET),
+            declare(PacketSelfInteract.class, PacketSelfInteract::new, PACKET),
+            declare(PacketTabComplete.class, PacketTabComplete::new, PACKET),
+            declare(PacketWindowOrder.class, PacketWindowOrder::new, PACKET),
+            declare(PacketInteractSpoof.class, PacketInteractSpoof::new, PACKET),
+            declare(PacketMitigation.class, PacketMitigation::new, PACKET),
+            declare(MetaDataHider.class, MetaDataHider::new, PACKET),
+            declare(EquipmentHider.class, EquipmentHider::new, PACKET),
+            declare(CancelHandler.class, CancelHandler::new, PACKET),
+            declare(MultiActionAttackUse.class, MultiActionAttackUse::new, PACKET),
+            declare(MultiActionAttackSwitch.class, MultiActionAttackSwitch::new, PACKET),
+            declare(MultiActionUsePlace.class, MultiActionUsePlace::new, PACKET),
+            declare(MultiActionAttackDrop.class, MultiActionAttackDrop::new, PACKET),
+            declare(MultiActionMultiAttack.class, MultiActionMultiAttack::new, PACKET),
+            declare(MultiActionAttackInteract.class, MultiActionAttackInteract::new, PACKET),
+            declare(ClickProcessor.class, player -> player.getClickProcessor(), PACKET),
+            declare(PacketActionProcessor.class, player -> player.getPacketActionProcessor(), PACKET),
+            declare(GeyserManager.class, player -> new GeyserManager(player), PACKET),
+            // --- PRE_VIA_PACKET ---
+            declare(ClientMessageSpam.class, ClientMessageSpam::new, PRE_VIA_PACKET),
+            declare(MessageRepetition.class, MessageRepetition::new, PRE_VIA_PACKET),
+            declare(PacketJumpBoost.class, PacketJumpBoost::new, PRE_VIA_PACKET),
+            declare(PacketKeepAliveEcho.class, PacketKeepAliveEcho::new, PRE_VIA_PACKET),
+            declare(PacketEntityExistence.class, PacketEntityExistence::new, PRE_VIA_PACKET),
+            declare(PacketSprintAction.class, PacketSprintAction::new, PRE_VIA_PACKET),
+            declare(SlotRangeSwitch.class, SlotRangeSwitch::new, PRE_VIA_PACKET),
+            // --- PRE_PREDICTION ---
+            declare(ImpossiblePitch.class, ImpossiblePitch::new, PRE_PREDICTION),
+            declare(TimerBalance.class, TimerBalance::new, PRE_PREDICTION),
+            declare(TimerExploit.class, TimerExploit::new, PRE_PREDICTION),
+            declare(TimerVehicle.class, TimerVehicle::new, PRE_PREDICTION),
+            declare(TimerAverage.class, TimerAverage::new, PRE_PREDICTION),
+            declare(BlockInteractWhileUse.class, BlockInteractWhileUse::new, PRE_PREDICTION),
+            declare(UseItemMultiAction.class, UseItemMultiAction::new, PRE_PREDICTION),
+            declare(AttackOrderConflict.class, AttackOrderConflict::new, PRE_PREDICTION),
+            declare(UseItemAttack.class, UseItemAttack::new, PRE_PREDICTION),
+            declare(DiggingAttack.class, DiggingAttack::new, PRE_PREDICTION),
+            declare(AutoblockTickChange.class, AutoblockTickChange::new, PRE_PREDICTION),
+            declare(NoSlowSneak.class, NoSlowSneak::new, PRE_PREDICTION),
+            declare(BaritoneRotationDelta.class, BaritoneRotationDelta::new, PRE_PREDICTION),
+            declare(BaritonePitchPredict.class, BaritonePitchPredict::new, PRE_PREDICTION),
+            declare(BaritoneSmallRotation.class, BaritoneSmallRotation::new, PRE_PREDICTION),
+            declare(PacketTransactionOrder.class, PacketTransactionOrder::new, PRE_PREDICTION),
+            declare(PacketActionConflict.class, PacketActionConflict::new, PRE_PREDICTION),
+            declare(PacketEntityTarget.class, PacketEntityTarget::new, PRE_PREDICTION),
+            declare(PacketEmptyUseItem.class, PacketEmptyUseItem::new, PRE_PREDICTION),
+            declare(PacketActionFlood.class, PacketActionFlood::new, PRE_PREDICTION),
+            // --- POSITION ---
+            declare(PredictionHandler.class, PredictionHandler::new, POSITION),
+            declare(CompensatedCooldown.class, CompensatedCooldown::new, POSITION),
+            declare(NoSlowWeb.class, NoSlowWeb::new, POSITION),
+            // --- ROTATION ---
+            declare(RotateProcessor.class, RotateProcessor::new, ROTATION),
+            declare(Cinematic.class, Cinematic::new, ROTATION),
+            declare(RotationDebugHandler.class, RotationDebugHandler::new, ROTATION),
+            declare(RotationAngleStall.class, RotationAngleStall::new, ROTATION),
+            declare(RotationJerkProfile.class, RotationJerkProfile::new, ROTATION),
+            declare(RotationYawOnly.class, RotationYawOnly::new, ROTATION),
+            declare(RotationSnapLock.class, RotationSnapLock::new, ROTATION),
+            declare(RotationFarSnap.class, RotationFarSnap::new, ROTATION),
+            declare(RotationGcdRatio.class, RotationGcdRatio::new, ROTATION),
+            declare(RotationPitchAccel.class, RotationPitchAccel::new, ROTATION),
+            declare(RotationThresholdRatio.class, RotationThresholdRatio::new, ROTATION),
+            declare(RotationGcdShift.class, RotationGcdShift::new, ROTATION),
+            declare(RotationYawAccel.class, RotationYawAccel::new, ROTATION),
+            declare(RotationIntegerRepeat.class, RotationIntegerRepeat::new, ROTATION),
+            declare(RotationDualDeviation.class, RotationDualDeviation::new, ROTATION),
+            declare(RotationDivisorRows.class, RotationDivisorRows::new, ROTATION),
+            declare(RotationGcdCollapse.class, RotationGcdCollapse::new, ROTATION),
+            declare(RotationPitchFlat.class, RotationPitchFlat::new, ROTATION),
+            declare(RotationModuloResidue.class, RotationModuloResidue::new, ROTATION),
+            declare(RotationMouseDelta.class, RotationMouseDelta::new, ROTATION),
+            declare(RotationYawPitchRatio.class, RotationYawPitchRatio::new, ROTATION),
+            declare(RotationVariancePolarity.class, RotationVariancePolarity::new, ROTATION),
+            declare(RotationOutlierDensity.class, RotationOutlierDensity::new, ROTATION),
+            declare(RotationPathDeviation.class, RotationPathDeviation::new, ROTATION),
+            declare(RotationAxisDeviation.class, RotationAxisDeviation::new, ROTATION),
+            declare(RotationSensitivityGrid.class, RotationSensitivityGrid::new, ROTATION),
+            declare(RotationDerivativeFlow.class, RotationDerivativeFlow::new, ROTATION),
+            declare(RotationConsistencyScore.class, RotationConsistencyScore::new, ROTATION),
+            declare(RotationOutlierRank.class, RotationOutlierRank::new, ROTATION),
+            declare(RotationEntropySpike.class, RotationEntropySpike::new, ROTATION),
+            declare(RotationModuleFusion.class, RotationModuleFusion::new, ROTATION),
+            declare(RotationEntropyDrift.class, RotationEntropyDrift::new, ROTATION),
+            declare(RotationModelInference.class, RotationModelInference::new, ROTATION),
+            declare(BaritoneRotationDivisor.class, BaritoneRotationDivisor::new, ROTATION),
+            // --- VEHICLE ---
+            declare(VehiclePredictionHandler.class, VehiclePredictionHandler::new, VEHICLE),
+            // --- PRE_VIA_POST_PREDICTION ---
+            declare(PacketInventoryOrder.class, PacketInventoryOrder::new, PRE_VIA_POST_PREDICTION),
+            declare(PacketUseItemRotation.class, PacketUseItemRotation::new, PRE_VIA_POST_PREDICTION),
+            declare(PacketVerticalDrift.class, PacketVerticalDrift::new, PRE_VIA_POST_PREDICTION),
+            declare(PacketTransactionBlink.class, PacketTransactionBlink::new, PRE_VIA_POST_PREDICTION),
+            declare(VehicleSaddleState.class, VehicleSaddleState::new, PRE_VIA_POST_PREDICTION),
+            // --- POST_PREDICTION ---
+            declare(InventoryJump.class, InventoryJump::new, POST_PREDICTION),
+            declare(InventoryMove.class, InventoryMove::new, POST_PREDICTION),
+            declare(PacketSneakState.class, PacketSneakState::new, POST_PREDICTION),
+            declare(SlotChangePacket.class, SlotChangePacket::new, POST_PREDICTION),
+            declare(ElytraGlideState.class, ElytraGlideState::new, POST_PREDICTION),
+            declare(ElytraNoJump.class, ElytraNoJump::new, POST_PREDICTION),
+            declare(ElytraFrequency.class, ElytraFrequency::new, POST_PREDICTION),
+            declare(ElytraNoItem.class, ElytraNoItem::new, POST_PREDICTION),
+            declare(ElytraFlying.class, ElytraFlying::new, POST_PREDICTION),
+            declare(ElytraGround.class, ElytraGround::new, POST_PREDICTION),
+            declare(ElytraLevitation.class, ElytraLevitation::new, POST_PREDICTION),
+            declare(ElytraVehicle.class, ElytraVehicle::new, POST_PREDICTION),
+            declare(ElytraWater.class, ElytraWater::new, POST_PREDICTION),
+            declare(ElytraPitchDown.class, ElytraPitchDown::new, POST_PREDICTION),
+            declare(ElytraMotionChange.class, ElytraMotionChange::new, POST_PREDICTION),
+            declare(NoSlowSneakWalk.class, NoSlowSneakWalk::new, POST_PREDICTION),
+            declare(NoSlowUseItem.class, NoSlowUseItem::new, POST_PREDICTION),
+            declare(NoSlowBlindness.class, NoSlowBlindness::new, POST_PREDICTION),
+            declare(NoSlowExploit.class, NoSlowExploit::new, POST_PREDICTION),
+            declare(VelocityExplosion.class, VelocityExplosion::new, POST_PREDICTION),
+            declare(VelocityIgnore.class, VelocityIgnore::new, POST_PREDICTION),
+            declare(VelocityJumpReset.class, VelocityJumpReset::new, POST_PREDICTION),
+            declare(VelocityHorizontal.class, VelocityHorizontal::new, POST_PREDICTION),
+            declare(VelocitySpoof.class, VelocitySpoof::new, POST_PREDICTION),
+            declare(VelocityMotionDrift.class, VelocityMotionDrift::new, POST_PREDICTION),
+            declare(BlockPlacementOrder.class, BlockPlacementOrder::new, POST_PREDICTION),
+            declare(InteractOrder.class, InteractOrder::new, POST_PREDICTION),
+            declare(DiggingWhileEntity.class, DiggingWhileEntity::new, POST_PREDICTION),
+            declare(BlockActionOrder.class, BlockActionOrder::new, POST_PREDICTION),
+            declare(PacketOffhandSkip.class, PacketOffhandSkip::new, POST_PREDICTION),
+            declare(PacketPostOrder.class, PacketPostOrder::new, POST_PREDICTION),
+            declare(GroundStats.class, GroundStats::new, POST_PREDICTION),
+            declare(GroundMath.class, GroundMath::new, POST_PREDICTION),
+            declare(MovementValidation.class, MovementValidation::new, POST_PREDICTION),
+            declare(SprintWater.class, SprintWater::new, POST_PREDICTION),
+            declare(SprintWall.class, SprintWall::new, POST_PREDICTION),
+            declare(SprintGliding.class, SprintGliding::new, POST_PREDICTION),
+            declare(SprintBlindness.class, SprintBlindness::new, POST_PREDICTION),
+            declare(TimerNegative.class, TimerNegative::new, POST_PREDICTION),
+            declare(NoSlowBlocking.class, NoSlowBlocking::new, POST_PREDICTION),
+            declare(GhostBlockDetector.class, GhostBlockDetector::new, POST_PREDICTION),
+            declare(PredictionDebugHandler.class, PredictionDebugHandler::new, POST_PREDICTION),
+            declare(DebugManager.class, DebugManager::new, POST_PREDICTION),
+            declare(SetbackTeleportUtil.class, SetbackTeleportUtil::new, POST_PREDICTION),
+            declare(SneakingEstimator.class, SneakingEstimator::new, POST_PREDICTION),
+            declare(CompensatedFireworks.class, player -> player.compensatedFireworks, POST_PREDICTION),
+            declare(LastInstanceManager.class, player -> player.lastInstanceManager, POST_PREDICTION),
+            // --- BLOCK_PLACE ---
+            declare(GhostBlockMitigation.class, GhostBlockMitigation::new, BLOCK_PLACE),
+            declare(InventoryPlace.class, InventoryPlace::new, BLOCK_PLACE),
+            declare(ScaffoldCursor.class, ScaffoldCursor::new, BLOCK_PLACE),
+            declare(ScaffoldDirection.class, ScaffoldDirection::new, BLOCK_PLACE),
+            declare(ScaffoldExpand.class, ScaffoldExpand::new, BLOCK_PLACE),
+            declare(ScaffoldHitVector.class, ScaffoldHitVector::new, BLOCK_PLACE),
+            declare(AirPlacement.class, AirPlacement::new, BLOCK_PLACE),
+            declare(ScaffoldRaytrace.class, ScaffoldRaytrace::new, BLOCK_PLACE),
+            declare(ScaffoldAnalysis.class, ScaffoldAnalysis::new, BLOCK_PLACE),
+            declare(ScaffoldPlacement.class, ScaffoldPlacement::new, BLOCK_PLACE),
+            declare(ScaffoldMultiPlace.class, ScaffoldMultiPlace::new, BLOCK_PLACE),
+            declare(ScaffoldReach.class, ScaffoldReach::new, BLOCK_PLACE),
+            declare(ScaffoldRotation.class, ScaffoldRotation::new, BLOCK_PLACE),
+            declare(ScaffoldPitch.class, ScaffoldPitch::new, BLOCK_PLACE),
+            declare(PacketRotationRatio.class, PacketRotationRatio::new, BLOCK_PLACE),
+            declare(PlaceSpeed.class, PlaceSpeed::new, BLOCK_PLACE),
+            declare(AnchorCharge.class, AnchorCharge::new, BLOCK_PLACE),
+            // --- BLOCK_BREAK ---
+            declare(BreakSpeed.class, BreakSpeed::new, BLOCK_BREAK),
+            declare(BreakTarget.class, BreakTarget::new, BLOCK_BREAK),
+            declare(BreakActionOrder.class, BreakActionOrder::new, BLOCK_BREAK),
+            declare(BreakFaceOrder.class, BreakFaceOrder::new, BLOCK_BREAK),
+            declare(BreakReach.class, BreakReach::new, BLOCK_BREAK),
+            declare(BreakAbort.class, BreakAbort::new, BLOCK_BREAK),
+            declare(BreakFluid.class, BreakFluid::new, BLOCK_BREAK),
+            declare(BreakDelay.class, BreakDelay::new, BLOCK_BREAK),
+            declare(BreakNoSwing.class, BreakNoSwing::new, BLOCK_BREAK),
+            declare(BreakMulti.class, BreakMulti::new, BLOCK_BREAK),
+            declare(InteractDigAction.class, InteractDigAction::new, BLOCK_BREAK),
+            declare(InteractRate.class, InteractRate::new, BLOCK_BREAK),
+            declare(InventoryDig.class, InventoryDig::new, BLOCK_BREAK)
+    );
 
-    private static final Class<?>[] PRE_PREDICTION_CLASSES = {
-        ImpossiblePitch.class,
-        TimerBalance.class, TimerExploit.class, TimerVehicle.class, TimerAverage.class,
-        BlockInteractWhileUse.class, UseItemMultiAction.class, AttackOrderConflict.class, UseItemAttack.class,
-        DiggingAttack.class, AutoblockTickChange.class,
-        NoSlowSneak.class, NoSlowWeb.class,
-        BaritoneRotationDelta.class, BaritonePitchPredict.class, BaritoneSmallRotation.class,
-        PacketTransactionOrder.class, PacketActionConflict.class, PacketEntityTarget.class,
-        PacketEmptyUseItem.class, PacketActionFlood.class,
-    };
-
-    private static final Class<?>[] POSITION_CLASSES = {
-        PredictionHandler.class,
-        CompensatedCooldown.class,
-        NoSlowWeb.class,
-    };
-
-    private static final Class<?>[] ROTATION_CLASSES = {
-        RotateProcessor.class,
-        Cinematic.class,
-        RotationDebugHandler.class,
-        RotationAngleStall.class, RotationJerkProfile.class, RotationYawOnly.class, RotationSnapLock.class, RotationFarSnap.class, RotationGcdRatio.class,
-        RotationPitchAccel.class, RotationThresholdRatio.class, RotationGcdShift.class, RotationYawAccel.class, RotationIntegerRepeat.class,
-        RotationDualDeviation.class, RotationDivisorRows.class, RotationGcdCollapse.class, RotationPitchFlat.class, RotationModuloResidue.class,
-        RotationMouseDelta.class, RotationYawPitchRatio.class, RotationVariancePolarity.class, RotationOutlierDensity.class, RotationPathDeviation.class,
-        RotationAxisDeviation.class, RotationSensitivityGrid.class,
-        RotationDerivativeFlow.class, RotationConsistencyScore.class, RotationOutlierRank.class, RotationEntropySpike.class,
-        RotationModuleFusion.class, RotationEntropyDrift.class, RotationModelInference.class,
-        BaritoneRotationDivisor.class,
-    };
-
-    private static final Class<?>[] VEHICLE_CLASSES = {
-        VehiclePredictionHandler.class,
-    };
-
-    private static final Class<?>[] PRE_VIA_POST_PREDICTION_CLASSES = {
-        PacketInventoryOrder.class, PacketUseItemRotation.class, PacketVerticalDrift.class, PacketTransactionBlink.class,
-        VehicleSaddleState.class,
-    };
-
-    private static final Class<?>[] POST_PREDICTION_CLASSES = {
-        InventoryJump.class, InventoryMove.class,
-        PacketSneakState.class, SlotChangePacket.class,
-        ElytraGlideState.class, ElytraNoJump.class, ElytraFrequency.class, ElytraNoItem.class, ElytraFlying.class,
-        ElytraGround.class, ElytraLevitation.class, ElytraVehicle.class, ElytraWater.class, ElytraPitchDown.class,
-        ElytraMotionChange.class,
-        NoSlowSneakWalk.class, NoSlowUseItem.class, NoSlowBlindness.class, NoSlowExploit.class,
-        VelocityExplosion.class, VelocityIgnore.class, VelocityJumpReset.class, VelocityHorizontal.class,
-        VelocitySpoof.class, VelocityMotionDrift.class,
-        BlockPlacementOrder.class, InteractOrder.class, DiggingWhileEntity.class, BlockActionOrder.class,
-        PacketOffhandSkip.class,
-        PacketPostOrder.class,
-        GroundStats.class, GroundMath.class,
-        MovementValidation.class,
-        SprintWater.class, SprintWall.class, SprintGliding.class, SprintBlindness.class,
-        TimerNegative.class,
-        NoSlowBlocking.class,
-        GhostBlockDetector.class,
-        PredictionDebugHandler.class,
-        DebugManager.class,
-        SetbackTeleportUtil.class,
-        CompensatedFireworks.class,
-        SneakingEstimator.class,
-        LastInstanceManager.class,
-    };
-
-    private static final Class<?>[] BLOCK_PLACE_CLASSES = {
-        GhostBlockMitigation.class,
-        InventoryPlace.class,
-        ScaffoldCursor.class, ScaffoldDirection.class, ScaffoldExpand.class, ScaffoldHitVector.class,
-        AirPlacement.class,
-        ScaffoldRaytrace.class, ScaffoldAnalysis.class, ScaffoldPlacement.class, ScaffoldMultiPlace.class,
-        ScaffoldReach.class, ScaffoldRotation.class, ScaffoldPitch.class,
-        PacketRotationRatio.class,
-        PlaceSpeed.class,
-        AnchorCharge.class,
-    };
-
-    private static final Class<?>[] BLOCK_BREAK_CLASSES = {
-        BreakSpeed.class,
-        BreakTarget.class, BreakActionOrder.class, BreakFaceOrder.class,
-        BreakReach.class,
-        BreakAbort.class, BreakFluid.class, BreakDelay.class,
-        BreakNoSwing.class, BreakMulti.class,
-        InteractDigAction.class, InteractRate.class,
-        InventoryDig.class,
-    };
+    private static final Map<CheckPhase, List<Declaration<?>>> BY_PHASE = index();
 
     private CheckRegistry() {}
 
-    // --- Instantiation helpers ---
+    private static <T extends AbstractCheck> Declaration<T> declare(
+            Class<T> type, Function<PlayerData, T> factory, CheckPhase... phases) {
+        return new Declaration<>(type, factory, Set.of(phases));
+    }
 
-    private static <T extends AbstractCheck> void instantiateInto(ClassLoadingMap<T> map, Class<?>[] classes, PlayerData player) {
-        for (Class<?> cls : classes) {
-            try {
-                Constructor<?> ctor = cls.getDeclaredConstructor(PlayerData.class);
-                ctor.setAccessible(true);
-                T instance = (T) ctor.newInstance(player);
-                map.putAndMoveToLast((Class<T>) cls, instance);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to instantiate check: " + cls.getSimpleName(), e);
+    private static Map<CheckPhase, List<Declaration<?>>> index() {
+        Map<CheckPhase, List<Declaration<?>>> index = new EnumMap<>(CheckPhase.class);
+        Set<String> seen = new HashSet<>();
+        for (CheckPhase phase : CheckPhase.values()) {
+            index.put(phase, new ArrayList<>());
+        }
+        for (Declaration<?> declaration : DECLARATIONS) {
+            if (declaration.phases().isEmpty()) {
+                throw new IllegalStateException(
+                        "Check " + declaration.type().getSimpleName() + " declares no phase");
             }
+            for (CheckPhase phase : declaration.phases()) {
+                String key = phase + "/" + declaration.type().getName();
+                if (!seen.add(key)) {
+                    throw new IllegalStateException("Duplicate check declaration: " + key);
+                }
+                if (!phase.requiredType().isAssignableFrom(declaration.type())) {
+                    throw new IllegalStateException("Check "
+                            + declaration.type().getSimpleName()
+                            + " is declared in phase "
+                            + phase
+                            + " but does not implement "
+                            + phase.requiredType().getSimpleName());
+                }
+                index.get(phase).add(declaration);
+            }
+        }
+        return index;
+    }
+
+    /**
+     * Instantiates every check declared for {@code phase} into {@code map}, in declaration order.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T extends AbstractCheck> void fill(
+            CheckPhase phase, ClassLoadingMap<T> map, PlayerData player) {
+        for (Declaration<?> declaration : BY_PHASE.get(phase)) {
+            AbstractCheck check = declaration.factory().apply(player);
+            map.putAndMoveToLast((Class<? extends T>) declaration.type(), (T) check);
         }
     }
 
-    // --- Special entry points for manually-constructed objects ---
-
-    private static void addSpecial(ClassLoadingMap<PacketCheck> map, PlayerData player) {
-        map.putAndMoveToLast(ClickProcessor.class, player.getClickProcessor());
-        map.putAndMoveToLast(PacketActionProcessor.class, player.getPacketActionProcessor());
-        map.putAndMoveToLast(GeyserManager.class, new GeyserManager(player));
-    }
-
-    private static void addSpecialPostPrediction(ClassLoadingMap<PostPredictionCheck> map, PlayerData player) {
-        map.putAndMoveToLast(CompensatedFireworks.class, player.compensatedFireworks);
-        map.putAndMoveToLast(LastInstanceManager.class, player.lastInstanceManager);
-    }
-
-    // --- Public API used by CheckManager ---
-
-    public static void fillPacketChecks(ClassLoadingMap<PacketCheck> map, PlayerData player) {
-        instantiateInto(map, PACKET_CHECK_CLASSES, player);
-        addSpecial(map, player);
-    }
-
-    public static void fillPreViaPacketChecks(ClassLoadingMap<PacketCheck> map, PlayerData player) {
-        instantiateInto(map, PRE_VIA_PACKET_CLASSES, player);
-    }
-
-    public static void fillPrePredictionChecks(ClassLoadingMap<PacketCheck> map, PlayerData player) {
-        instantiateInto(map, PRE_PREDICTION_CLASSES, player);
-    }
-
-    public static void fillPositionChecks(ClassLoadingMap<PositionCheck> map, PlayerData player) {
-        instantiateInto(map, POSITION_CLASSES, player);
-    }
-
-    public static void fillRotationChecks(ClassLoadingMap<RotationCheck> map, PlayerData player) {
-        instantiateInto(map, ROTATION_CLASSES, player);
-    }
-
-    public static void fillVehicleChecks(ClassLoadingMap<VehicleCheck> map, PlayerData player) {
-        instantiateInto(map, VEHICLE_CLASSES, player);
-    }
-
-    public static void fillPreViaPostPredictionChecks(ClassLoadingMap<PostPredictionCheck> map, PlayerData player) {
-        instantiateInto(map, PRE_VIA_POST_PREDICTION_CLASSES, player);
-    }
-
-    public static void fillPostPredictionChecks(ClassLoadingMap<PostPredictionCheck> map, PlayerData player) {
-        instantiateInto(map, POST_PREDICTION_CLASSES, player);
-        addSpecialPostPrediction(map, player);
-    }
-
-    public static void fillBlockPlaceChecks(ClassLoadingMap<BlockPlaceCheck> map, PlayerData player) {
-        instantiateInto(map, BLOCK_PLACE_CLASSES, player);
-    }
-
-    public static void fillBlockBreakChecks(ClassLoadingMap<BlockBreakCheck> map, PlayerData player) {
-        instantiateInto(map, BLOCK_BREAK_CLASSES, player);
+    /**
+     * Every declared check class, in declaration order. Exposed for diagnostics and tests;
+     * does not instantiate anything.
+     */
+    public static List<Class<?>> declaredTypes() {
+        List<Class<?>> types = new ArrayList<>(DECLARATIONS.size());
+        for (Declaration<?> declaration : DECLARATIONS) {
+            types.add(declaration.type());
+        }
+        return Collections.unmodifiableList(types);
     }
 }

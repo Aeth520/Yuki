@@ -148,7 +148,7 @@ graph TD
 
 ## 6. 设计特征
 
-1. **注解驱动注册**：检查类只写 `@CheckData`，由 `CheckRegistry` 的静态数组决定它属于哪条管线，避免运行时扫描。
+1. **注解驱动注册**：检查类只写 `@CheckData`，由 `CheckRegistry` 的单一声明表决定它属于哪个处理阶段，避免运行时扫描。
 2. **每玩家实例化**：检查对象按玩家创建，状态（buffer、VL、采样）天然隔离，无锁化。
 3. **管线化分发**：Packet / PreVia / PrePrediction / PostPrediction / BlockPlace / BlockBreak / Position / Rotation / Vehicle 多条管线，保证 vanilla tick 顺序。
 4. **镜像优先**：所有判断基于 `CompensatedWorld`/`CompensatedEntities`，而非直接读 Bukkit 世界，避免主线程与网络线程的数据竞争。
