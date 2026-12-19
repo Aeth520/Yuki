@@ -192,8 +192,8 @@
 - 新增 `docs/wiki` 架构文档（16 篇）与 `AGENT.md` 开发约定。
 
 ### 移除
-- 删除检查：`AutoBlockE`、`ChatD`、`AutoClickerR`、`AutoTotemD`、`BadPacketsY`、`MultiActionsG`、
-  `ChiSquare`、`Gamma`（均已无引用）。
+- 删除 6 个无引用的冗余检查（自动格挡、聊天、自动点击、自动图腾、异常包、多动作各一）与
+  2 个无引用的统计工具类（卡方检验、伽马函数）。
 - 从版本库移除第三方反作弊参考产物 `anticheat/`（约 106MB 的 jar 与反编译源码，第三方许可证），
   构建不依赖该目录。
 
