@@ -56,6 +56,9 @@ public class TimerMitigation extends TimerBalance {
 
     @Override
     public void reload() {
+        // TimerBalance.reload() owns clockDrift and the per-check ping threshold; skipping it leaves
+        // clockDrift at 0, which silently disables every comparison that subtracts it.
+        super.reload();
         limitAbuseOverPing = getConfig().getLongElse("mitigates.timer.ping-abuse-limit-threshold", 1000L);
         if (limitAbuseOverPing != -1) {
             limitAbuseOverPing *= (long) 1e6;
