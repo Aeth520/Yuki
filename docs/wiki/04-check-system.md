@@ -189,7 +189,7 @@ flowchart TD
 | `RotateProcessor` | 朝向采样、`getDeltaYaw()`（处理 360° 环绕）、灵敏度/GCD 反推 |
 | `Cinematic` | 平滑/电影式镜头检测 |
 | `ClickProcessor` | CPS 采样、点击间隔统计 |
-| `check/util/rotation/*` | 瞄准检测策略（`AimDetectionStrategy`、`StatisticalDetectionStrategy`、`Rotation`、`DetectionContext`） |
+| `check/util/rotation/*` | 瞄准检测策略（`RotationDetectionStrategy`、`StatisticalDetectionStrategy`、`Rotation`、`DetectionContext`） |
 
 ### 7.4 其它 handler
 

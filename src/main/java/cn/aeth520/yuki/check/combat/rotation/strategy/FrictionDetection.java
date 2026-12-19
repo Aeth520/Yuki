@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.combat.rotation.strategy;
 
-import cn.aeth520.yuki.check.util.rotation.AimDetectionStrategy;
+import cn.aeth520.yuki.check.util.rotation.RotationDetectionStrategy;
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
@@ -9,7 +9,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Queue;
 
-public class FrictionDetection implements AimDetectionStrategy {
+public class FrictionDetection implements RotationDetectionStrategy {
     private final Queue<Double> yawVelocities = new ArrayDeque<>(10);
     private final Queue<Double> pitchVelocities = new ArrayDeque<>(10);
     private final Queue<Double> yawDeltas = new ArrayDeque<>(20);

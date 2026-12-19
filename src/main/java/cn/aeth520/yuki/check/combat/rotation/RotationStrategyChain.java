@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.combat.rotation.strategy.*;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.check.util.rotation.AimDetectionStrategy;
+import cn.aeth520.yuki.check.util.rotation.RotationDetectionStrategy;
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.check.util.rotation.entity.Rotation;
 import cn.aeth520.yuki.player.PlayerData;
@@ -29,7 +29,7 @@ import java.util.List;
 )
 public class RotationStrategyChain extends Check implements PacketCheck {
     private final DetectionContext context;
-    private final List<AimDetectionStrategy> detectionStrategies;
+    private final List<RotationDetectionStrategy> detectionStrategies;
     public ArrayList<Rotation> rotations = new ArrayList<>();
 
     public RotationStrategyChain(PlayerData player) {
@@ -38,10 +38,10 @@ public class RotationStrategyChain extends Check implements PacketCheck {
         context = new DetectionContext(player);
     }
 
-    private List<AimDetectionStrategy> initializeDetectionStrategies() {
+    private List<RotationDetectionStrategy> initializeDetectionStrategies() {
         return List.of(
                 new AccelerationDetection(),
-                new AimPathAnalysis(),
+                new RotationPathAnalysis(),
                 new CorrelationAnalysis(),
                 new CoordinationDetection(),
                 new FrictionDetection()
@@ -118,19 +118,19 @@ public class RotationStrategyChain extends Check implements PacketCheck {
     }
 
     private void executeDetectionStrategies(PlayerData profile) {
-        for (AimDetectionStrategy strategy : detectionStrategies) {
+        for (RotationDetectionStrategy strategy : detectionStrategies) {
             strategy.detect(profile, context);
         }
     }
 
     private void resetDetectionStrategies() {
-        for (AimDetectionStrategy strategy : detectionStrategies) {
+        for (RotationDetectionStrategy strategy : detectionStrategies) {
             strategy.reset();
         }
     }
 
     private void resetDetectionStrategiesChangeTarget() {
-        for (AimDetectionStrategy strategy : detectionStrategies) {
+        for (RotationDetectionStrategy strategy : detectionStrategies) {
             strategy.changeTarget();
         }
     }

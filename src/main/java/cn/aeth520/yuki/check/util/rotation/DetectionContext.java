@@ -84,7 +84,7 @@ public class DetectionContext {
         return delta / deltaTime;
     }
 
-    public void flagDetection(AimDetectionStrategy strategy, String reason) {
+    public void flagDetection(RotationDetectionStrategy strategy, String reason) {
         if (playerData.getCheckManager().getCheck(RotationStrategyChain.class).reportViolation(strategy.getCheckName() + " | " + reason)) {
             playerData.mitigateDamage();
         }

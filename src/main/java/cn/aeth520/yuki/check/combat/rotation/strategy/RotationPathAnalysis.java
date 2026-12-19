@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 
-public class AimPathAnalysis implements StatisticalDetectionStrategy {
+public class RotationPathAnalysis implements StatisticalDetectionStrategy {
     private final Queue<Rotation> rotationSamples = new ArrayDeque<>();
     float buffer = 0;
 

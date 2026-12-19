@@ -4,7 +4,7 @@ import cn.aeth520.yuki.math.MathUtil;
 
 import java.util.List;
 
-public interface StatisticalDetectionStrategy extends AimDetectionStrategy {
+public interface StatisticalDetectionStrategy extends RotationDetectionStrategy {
 
     default double calculateMean(List<Double> data) {
         return MathUtil.mean(data);
