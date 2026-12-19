@@ -1,5 +1,6 @@
 package cn.aeth520.yuki.listener.bukkit;
 
+import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 
@@ -23,7 +24,7 @@ public final class PlayerCommandListener extends AbstractListener {
 
         boolean enabled = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.command-blocker.command.enable", true);
         String message = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("command-blocker.message", "Unknown command. Type \"/help\" for help.");
-        String anticheatName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("function.command-blocker.plugin-name", "KarhuAC");
+        String anticheatName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("function.command-blocker.plugin-name", "Yuki");
         List<String> fakePluginNames = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("function.command-blocker.command.fake-plugins-add", new LinkedList<>());
         List<String> containsName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("function.command-blocker.command.blocks.contains", new LinkedList<>());
         List<String> equalsName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("function.command-blocker.command.blocks.equals", new LinkedList<>());
@@ -49,27 +50,14 @@ public final class PlayerCommandListener extends AbstractListener {
             for (Plugin plugin : pluginManager.getPlugins()) {
                 String pluginName = null;
 
-                switch (plugin.getName().toLowerCase()) {
-                    case "yuki":
-                        pluginName = anticheatName;
-                        break;
-                    case "spiterloader":
-                        pluginName = "GrimAC";
-                        break;
-                    case "vulcan":
-                        pluginName = "MX";
-                        break;
-                    case "matrix":
-                        pluginName = "LightAntiCheat";
-                        break;
-                    default:
-                        if (!fakePluginNames.isEmpty()) {
-                            pluginName = fakePluginNames.get(0);
-                        }
-                        if (pluginName == null) {
-                            pluginName = plugin.getName();
-                        }
-                        break;
+                if (plugin.getName().equalsIgnoreCase(Yuki.getInstance().getName())) {
+                    // 自己的插件名按配置伪装
+                    pluginName = anticheatName;
+                } else if (!fakePluginNames.isEmpty()) {
+                    // 其它插件统一替换成配置里的假插件名
+                    pluginName = fakePluginNames.get(0);
+                } else {
+                    pluginName = plugin.getName();
                 }
 
                 pluginNames.add(pluginName);

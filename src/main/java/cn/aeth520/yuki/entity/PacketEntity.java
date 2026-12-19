@@ -20,7 +20,7 @@ import lombok.Getter;
 
 import java.util.*;
 
-// You may not copy this check unless your anticheat is licensed under GPL
+/* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
 public class PacketEntity extends TypedPacketEntity {
     public final TrackedPosition trackedServerPosition;
     protected final Map<Attribute, ValuedAttribute> attributeMap = new IdentityHashMap<>();

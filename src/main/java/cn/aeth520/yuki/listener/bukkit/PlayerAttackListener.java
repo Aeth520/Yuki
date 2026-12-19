@@ -141,12 +141,15 @@ public final class PlayerAttackListener extends AbstractListener {
             case "fixed" -> calculateFixedDamage(gotDamage);
             case "attackspeed" -> calculateSpeedBasedDamage(gotDamage, data);
             case "random" -> calculateRandomDamage(gotDamage);
-            case "strict" -> calculatePolarDamage(gotDamage);
+            case "strict" -> calculateStrictDamage(gotDamage);
             default -> gotDamage;
         };
     }
 
-    private double calculatePolarDamage(double gotDamage) {
+    /**
+     * 严格档：直接按固定比例削减伤害，不做动态补偿。
+     */
+    private double calculateStrictDamage(double gotDamage) {
         return gotDamage * 0.2;
     }
 

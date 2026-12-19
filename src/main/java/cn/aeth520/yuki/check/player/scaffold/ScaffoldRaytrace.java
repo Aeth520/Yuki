@@ -6,6 +6,7 @@ import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
+import cn.aeth520.yuki.core.plugin.hooks.PluginConflictRegistry;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.math.vector.Vector3dm;
 import cn.aeth520.yuki.player.PlayerData;
@@ -21,7 +22,6 @@ import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
-import org.bukkit.Bukkit;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -47,7 +47,8 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
         super(player);
         lastFlag = 0L;
         ignorePost = false;
-        conflictWithOtherAc = Bukkit.getPluginManager().getPlugin("Matrix") != null && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16);
+        conflictWithOtherAc = PluginConflictRegistry.anyLoaded()
+                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16);
     }
 
     @Override

@@ -45,7 +45,7 @@ public final class PacketPlayerTabComplete extends AbstractPacketListener {
         }
 
         final String anticheatName = PluginLoader.INSTANCE.getConfigManager().getConfig()
-                .getStringElse("function.command-blocker.plugin-name", "KarhuAC");
+                .getStringElse("function.command-blocker.plugin-name", "Yuki");
 
         final WrapperPlayServerTabComplete wrapper = new WrapperPlayServerTabComplete(event);
         final List<WrapperPlayServerTabComplete.CommandMatch> matches = wrapper.getCommandMatches();

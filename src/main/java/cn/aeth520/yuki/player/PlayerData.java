@@ -290,7 +290,7 @@ public class PlayerData implements PlayerAPI {
     private boolean forceStuckSpeed = true;
     public boolean lagging;
     public long lastFlyingDelay;
-    public long artemisLastDelayedFlyingPacket;
+    public long lastDelayedFlyingPacket;
     public PacketEntity target;
     public PacketEntity lastTarget;
     public String teamName;
@@ -348,7 +348,7 @@ public class PlayerData implements PlayerAPI {
     private long lastTranDelay;
     private long firstAttackTime = -1;
     private boolean isSkipTimeOut;
-    private int verusTransactionIDCounter = -32768;
+    private int wrappingTransactionCounter = -32768;
     private int transactionSkip;
     private int transactionJoinWaitTime;
     private volatile long lastTransactionPing = 0;
@@ -567,15 +567,16 @@ public class PlayerData implements PlayerAPI {
             return;
         }
 
-        final String tranType;
+        final TransactionStrategy strategy;
 
         if (!TimeUtils.hasExpired(joinTime, 5)) {
-            tranType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("function.transaction.type", "GrimAC");
+            strategy = TransactionStrategy.resolve(PluginLoader.INSTANCE.getConfigManager()
+                    .getConfig().getStringElse("function.transaction.type", TransactionStrategy.DEFAULT.id()));
         } else {
-            tranType = "GrimAC";
+            strategy = TransactionStrategy.DEFAULT;
         }
 
-        short transactionID = getTransactionID(tranType);
+        short transactionID = getTransactionID(strategy);
 
         lastTransSent = System.currentTimeMillis();
         lastTransactionTime = currentTime;
@@ -596,20 +597,67 @@ public class PlayerData implements PlayerAPI {
         }
     }
 
-    private short getTransactionID(String tranType) {
-        switch (tranType) {
-            case "GrimAC":
+    /**
+     * 事务 ID 生成策略。
+     *
+     * <p>不同服务端/客户端组合对 ping 包回传的 ID 处理方式不同，所以这里提供三种生成方式。
+     * 配置值按「机制」命名；历史配置里按第三方实现命名的取值仍然接受，映射见
+     * {@link #LEGACY_ALIASES}，避免升级后配置失效。</p>
+     */
+    public enum TransactionStrategy {
+        /** 负值递减：ID 从 0 向 -32767 递减，回传时可用于计算 RTT。 */
+        SIGNED_DESCENDING("signed-descending"),
+        /** 有符号回绕计数：从 -32768 起递增并回绕，兼容把 ID 当作有符号短整型直接回显的实现。 */
+        WRAPPING_COUNTER("wrapping-counter"),
+        /** 随机化：静止时用随机正整数，移动时固定为 1，避免被客户端预测。 */
+        RANDOMIZED("randomized");
+
+        /** 未配置或取值无法识别时使用的策略。 */
+        public static final TransactionStrategy DEFAULT = SIGNED_DESCENDING;
+
+        /** 历史配置取值到当前策略的映射，仅用于向后兼容。 */
+        private static final Map<String, TransactionStrategy> LEGACY_ALIASES = Map.of(
+                "grimac", SIGNED_DESCENDING,
+                "verus", WRAPPING_COUNTER,
+                "intave", RANDOMIZED);
+
+        private final String id;
+
+        TransactionStrategy(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        /**
+         * 解析配置值：先按机制名匹配，再回落到历史别名，都不匹配时用默认策略。
+         */
+        public static TransactionStrategy resolve(String raw) {
+            if (raw == null) return DEFAULT;
+
+            String normalized = raw.trim().toLowerCase();
+            for (TransactionStrategy strategy : values()) {
+                if (strategy.id.equals(normalized)) return strategy;
+            }
+            return LEGACY_ALIASES.getOrDefault(normalized, DEFAULT);
+        }
+    }
+
+    private short getTransactionID(TransactionStrategy strategy) {
+        switch (strategy) {
+            case WRAPPING_COUNTER:
                 isSkipTimeOut = false;
-                return (short) (-1 * (transactionIDCounter.getAndIncrement() & 0x7FFF));
-            case "Verus":
-                isSkipTimeOut = false;
-                short verusID = (short) verusTransactionIDCounter;
-                verusTransactionIDCounter = (verusTransactionIDCounter + 1) % 32767;
-                return verusID;
-            case "Intave":
+                short counterID = (short) wrappingTransactionCounter;
+                wrappingTransactionCounter = (wrappingTransactionCounter + 1) % 32767;
+                return counterID;
+            case RANDOMIZED:
                 isSkipTimeOut = true;
                 return moving ? (short) 1 : (short) (ThreadLocalRandom.current().nextInt(32767) + 1);
+            case SIGNED_DESCENDING:
             default:
+                isSkipTimeOut = false;
                 return (short) (-1 * (transactionIDCounter.getAndIncrement() & 0x7FFF));
         }
     }
@@ -1071,7 +1119,7 @@ public class PlayerData implements PlayerAPI {
 
     @Override
     public boolean isFlyingLagging() {
-        return exemptProcessor.isExempt(ExemptType.NFPGAY) ? !TimeUtils.elapsed(artemisLastDelayedFlyingPacket, 250L) && !moving : !TimeUtils.elapsed(artemisLastDelayedFlyingPacket, 250L);
+        return exemptProcessor.isExempt(ExemptType.NFPGAY) ? !TimeUtils.elapsed(lastDelayedFlyingPacket, 250L) && !moving : !TimeUtils.elapsed(lastDelayedFlyingPacket, 250L);
     }
 
     @Override

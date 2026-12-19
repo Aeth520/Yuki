@@ -46,7 +46,7 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
                 && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8);
 
         if (data.lastFlyingDelay > 110L) {
-            data.artemisLastDelayedFlyingPacket = now;
+            data.lastDelayedFlyingPacket = now;
         }
 
         data.placing = false;

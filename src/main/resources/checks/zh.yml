@@ -420,7 +420,7 @@ VelocityIgnore:
   # strictness: 检测严格度，可选 "strict" / "balanced" / "lenient" / "chaos"。
   # balanced: 可检出削减 ≥2.5% 击退的作弊 (97.5% velocity 也能抓)
   # lenient: 可检出削减 ≥5% 击退的作弊 (90% velocity 稳定检出)
-  # strict: GrimAC 级严格度, 需要完整不确定性模型支持, 有误判风险
+  # strict: 最高严格度, 需要完整不确定性模型支持, 有误判风险
   # 默认值: "balanced"
   strictness: "balanced"
   # 用于修复1.17+的客户端和实际不在同一位置导致的误判

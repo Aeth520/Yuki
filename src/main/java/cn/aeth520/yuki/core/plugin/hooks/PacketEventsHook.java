@@ -18,30 +18,11 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class PacketEventsHook extends AbstractHook {
-
-    private static final String[][] CONFLICT_PLUGINS = {
-            {"Matrix", "检查到您使用了 Matrix 这可能会造反作弊的异常!"},
-            {"Vulcan", "检查到您使用了 Vulcan 这可能会造反作弊的异常!"},
-            {"LightAntiCheat", "检查到您使用了 LightAntiCheat 这可能会造反作弊的异常!"},
-            {"EasyAntiCheat", "检查到您使用了 EasyAntiCheat 这可能会造反作弊的异常!"},
-            {"Verus", "检查到您使用了 Verus 这可能会造反作弊的异常!"},
-            {"GrimAC", "检查到您使用了 GrimAC 这可能会造反作弊的异常!"},
-            {"PolarLoader", "检查到您使用了 Polar 这可能会造反作弊的异常!"},
-            {"AxiomPaper", "检查到您使用了 AxiomPaper 这可能会造反作弊的异常!"},
-            {"ItemAdder", "检查到您使用了 ItemAdder 这可能会造反作弊的异常!"},
-            {"SpiterLoader", "检查到您使用了 Spiter 这可能会造反作弊的异常!"},
-            {"Medusa", "检查到您使用了 Medusa 这可能会造反作弊的异常!"},
-            {"EasyAntiCheat", "检查到您使用了 EasyAntiCheat 这可能会造反作弊的异常!"},
-            {"ThePitPremium", "检查到您使用了 ThePitPremium 这可能会造反作弊的异常!"},
-            {"ThePitUltimate", "检查到您使用了 ThePitUltimate 这可能会造反作弊的异常!"}
-    };
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -76,12 +57,9 @@ public final class PacketEventsHook extends AbstractHook {
     }
 
     private void checkConflictPlugins() {
-        PluginManager pluginManager = Bukkit.getPluginManager();
-        for (String[] pluginInfo : CONFLICT_PLUGINS) {
-            Plugin plugin = pluginManager.getPlugin(pluginInfo[0]);
-            if (plugin != null && plugin.isEnabled()) {
-                LogUtils.consolePrefixed("&c" + pluginInfo[1]);
-            }
+        for (String conflictName : PluginConflictRegistry.loadedConflicts()) {
+            LogUtils.consolePrefixed("&c检测到同时安装的 &b" + conflictName
+                    + " &c也在处理数据包，两者可能重复判定，建议只保留一个。");
         }
     }
 

@@ -1,13 +1,9 @@
-
-// Copyright (C) 2021 DefineOutside
-
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-
-// GNU General Public License for more details.
-
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+/*
+ * 可达性插值部分源自 DefineOutside 以 GPL-3.0 发布的实现（Copyright (C) 2021 DefineOutside），
+ * 按 GPL-3.0 要求保留该署名；本仓库对该部分的修改同样以 GPL-3.0 授权。
+ *
+ * 完整许可证文本见仓库根目录的 LICENSE 文件。
+ */
 package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.Yuki;
@@ -24,7 +20,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.ToString;
 
-// You may not copy the check unless you are licensed under GPL
+/* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
 @ToString
 public final class ReachInterpolationData {
     private final SimpleCollisionBox targetLocation;

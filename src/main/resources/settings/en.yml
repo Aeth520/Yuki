@@ -137,9 +137,13 @@ sync:
 function:
   transaction:
     # Transaction ID generation strategy: how the transaction packet IDs are numbered.
-    # Options: GrimAC / Verus / Intave
-    # Default: GrimAC
-    type: GrimAC # Due to some issues, this value is only applied within 3 seconds of player join
+    # Options: signed-descending / wrapping-counter / randomized
+    # signed-descending: descending negative IDs, echo can be used for RTT (default)
+    # wrapping-counter: signed wrapping counter, for implementations echoing the ID as a signed short
+    # randomized: random positive IDs while idle, fixed 1 while moving
+    # Legacy values GrimAC / Verus / Intave are still accepted and map to the three modes above
+    # Default: signed-descending
+    type: signed-descending # Due to some issues, this value is only applied within 3 seconds of player join
     # Enable Netty: Whether to enable Netty transport for transaction detection (experimental feature).
     # Default: false
     netty: false
@@ -173,8 +177,8 @@ function:
 
   # Command blocker
   command-blocker:
-    # Default: KarhuAC
-    plugin-name: "KarhuAC"
+    # Default: Yuki
+    plugin-name: "Yuki"
     # Whether to capture and block player tab completion
     # Default: true
     tab-complete: true
@@ -295,7 +299,7 @@ function:
       enable: true
       # Punishment command: Define the command executed when a player is detected cheating; supports variable replacement (e.g., %player%).
       # Default: "kick %player% &bYuki &7> &cRefusedInspection &7[LastID= %player%]"
-      command: "kick %player% &bKarhu&fAC &7> &cRefusedInspection &7[LastID= %player%]"
+      command: "kick %player% &bYuki &7> &cRefusedInspection &7[LastID= %player%]"
 
   # Force mitigate types: Force mitigation for specific movement types even when the corresponding mitigation switch is off.
   # These default to true as a fallback against stuck and slow movement bypasses.

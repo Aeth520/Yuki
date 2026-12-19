@@ -879,7 +879,7 @@ Punishments:
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"
-      - "6:0 kick %player% &3Karhu&fAC &7> &fCPS exceeded: %cps% [ S=%server% ]"
+      - "6:0 kick %player% %anticheat% &7> &fCPS exceeded: %cps% [ S=%server% ]"
 
   RepeatedClicks:
     remove-violations-after: 150
@@ -929,7 +929,7 @@ Punishments:
   noRandomization:
     remove-violations-after: 150
     checks:
-      - "ClickerNoRandom" # Skidded From ClickerPoorRandom for karhu anticheat
+      - "ClickerNoRandom"
     commands:
       - "1:1 [save]"
       - "1:1 [alert] &f%player% &3Fighting Suspiciously"

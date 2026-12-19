@@ -46,7 +46,7 @@ public ExemptProcessor exemptProcessor;
 | 惩罚标记 | `punish, cancelCommand` | 防止同 tick 重复惩罚 |
 | 交互标记 | `isAttacking, digging, placing, dropItem, finishDigging` | 动作类检查 |
 | 环境 | `inWeb, fluidOnEyes, isInBed, bedPosition, dimensionType, gamemode` | 豁免/物理 |
-| 延迟 | `lagging, lastFlying, lastFlyingDelay, artemisLastDelayedFlyingPacket` | 延迟判定 |
+| 延迟 | `lagging, lastFlying, lastFlyingDelay, lastDelayedFlyingPacket` | 延迟判定 |
 
 > 设计约定：状态字段由数据包监听器与预测引擎写入，检查只读；跨线程可见性依赖 Netty 单通道事件循环（同玩家包按序处理）。
 

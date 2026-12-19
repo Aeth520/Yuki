@@ -421,7 +421,7 @@ VelocityIgnore:
   # strictness: Detection strictness, options: "strict" / "balanced" / "lenient" / "chaos".
   # balanced: detects cheats reducing knockback by >=2.5% (catches 97.5% velocity)
   # lenient: detects cheats reducing knockback by >=5% (reliably catches 90% velocity)
-  # strict: GrimAC-level strictness, requires a complete uncertainty model, false positive risk
+  # strict: maximum strictness, requires a complete uncertainty model, false positive risk
   # Default: "balanced"
   strictness: "balanced"
   # Used to fix false positives caused by 1.17+ client not being at the same position as actual
