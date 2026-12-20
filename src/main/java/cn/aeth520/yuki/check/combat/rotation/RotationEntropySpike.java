@@ -11,7 +11,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2d;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2i;
-import cn.aeth520.yuki.util.lists.Tuple;
+import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -231,8 +231,8 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             return;
         }
 
-        final List<Double> yawOutX = MathUtil.getAnalyzeOutliers(gcdYaw).getX();
-        final List<Double> yawOutY = MathUtil.getAnalyzeOutliers(gcdYaw).getY();
+        final Pair<List<Double>, List<Double>> yawOutliers = MathUtil.getOutliers(gcdYaw);
+        final List<Double> yawOutY = yawOutliers.second();
 
         double currentMax = Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
         double currentMin = Math.min(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
@@ -248,9 +248,9 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             }
 
             double stdDevX = MathUtil.stdDev(kireikoX);
-            Tuple<Double, Double> spikeRange = new Tuple<>(MathUtil.getMin(kireikoX), MathUtil.getMax(kireikoX));
+            final double spikeMax = MathUtil.getMax(kireikoX);
 
-            if (stdDevX > 5 && stdDevX < 22 && spikeRange.getY() < 50) {
+            if (stdDevX > 5 && stdDevX < 22 && spikeMax < 50) {
                 bufferSpikesRule = modifyBuffer(bufferSpikesRule, MathUtil.getAverage(kireikoX) < 6.0 ? 0 : (stdDevX < 10 ? 1.5 : 1.0));
                 if (bufferSpikesRule > 7.0) {
                     if (alert("(Spike Rule) \nstdDevX=" + (int) stdDevX)) {
@@ -386,10 +386,17 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             }
 
             if (player.getRotateProcessor().getDeltaYaw() < 25) {
-                if ((Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY))) > 55 && Math.min(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY))) == Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)))) || (Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY))) > 60 && (Math.min(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY))) < Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY))) / 3))) {
+                double outlierMax = Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
+                double outlierMin = Math.min(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
+
+                // A single dominant outlier that dwarfs the opposite side, or a cluster whose spread
+                // collapses to one value: both shapes are produced by snapping to a fixed step
+                boolean collapsed = outlierMax > 55 && outlierMin == outlierMax;
+                boolean lopsided = outlierMax > 60 && outlierMin < outlierMax / 3;
+                if (collapsed || lopsided) {
                     bufferSpikesOutlier = modifyBuffer(bufferSpikesOutlier, 1.45);
                     if (bufferSpikesOutlier > 4.0) {
-                        if (alert("(Spike Rough) \nOutX= " + yawOutX)) {
+                        if (alert("(Spike Rough) \nOutX= " + yawOutliers.first())) {
                             bufferSpikesOutlier = modifyBuffer(bufferSpikesOutlier, -0.45);
                         }
                     }

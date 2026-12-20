@@ -4,7 +4,6 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.combat.rotation.RotationDerivativeFlow;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.maps.ConcurrentReferenceHashMap;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
@@ -24,7 +23,11 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PlayerDataManager {
-    public final Set<User> exemptUsers = Collections.newSetFromMap(new ConcurrentReferenceHashMap<>());
+    /**
+     * Users exempt from checking. Entries are dropped on quit, so a plain concurrent set is enough;
+     * this used to be a soft-reference map, which made lookups depend on GC timing.
+     */
+    public final Set<User> exemptUsers = ConcurrentHashMap.newKeySet();
     @Getter
     private final Map<UUID, PlayerData> playerDataMap = new ConcurrentHashMap<>();
 

@@ -54,7 +54,6 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.GhostBlockDetector;
 import cn.aeth520.yuki.predictionengine.SneakingEstimator;
 import cn.aeth520.yuki.util.latency.*;
-import cn.aeth520.yuki.util.maps.ClassLoadingMap;
 import cn.aeth520.yuki.util.team.TeamHandler;
 
 import java.util.*;
@@ -416,10 +415,10 @@ public final class CheckRegistry {
      */
     @SuppressWarnings("unchecked")
     public static <T extends AbstractCheck> void fill(
-            CheckPhase phase, ClassLoadingMap<T> map, PlayerData player) {
+            CheckPhase phase, Map<Class<? extends T>, T> target, PlayerData player) {
         for (Declaration<?> declaration : BY_PHASE.get(phase)) {
             AbstractCheck check = declaration.factory().apply(player);
-            map.putAndMoveToLast((Class<? extends T>) declaration.type(), (T) check);
+            target.put((Class<? extends T>) declaration.type(), (T) check);
         }
     }
 

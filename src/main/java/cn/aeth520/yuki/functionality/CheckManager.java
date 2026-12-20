@@ -12,7 +12,6 @@ import cn.aeth520.yuki.listener.packets.PacketEntityReplication;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.latency.CompensatedCooldown;
 import cn.aeth520.yuki.util.latency.CompensatedInventory;
-import cn.aeth520.yuki.util.maps.ClassLoadingMap;
 import cn.aeth520.yuki.util.update.*;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -26,32 +25,32 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public final class CheckManager {
-    private final ClassLoadingMap<PostPredictionCheck> preViaPostPredictionChecks;
-    private final ClassLoadingMap<PacketCheck> preViaPacketChecks;
-    private final ClassLoadingMap<PacketCheck> packetChecks;
-    private final ClassLoadingMap<PositionCheck> positionCheck;
-    private final ClassLoadingMap<RotationCheck> rotationCheck;
-    private final ClassLoadingMap<VehicleCheck> vehicleCheck;
-    private final ClassLoadingMap<PacketCheck> prePredictionChecks;
-    private final ClassLoadingMap<BlockBreakCheck> blockBreakChecks;
-    private final ClassLoadingMap<BlockPlaceCheck> blockPlaceCheck;
-    private final ClassLoadingMap<PostPredictionCheck> postPredictionCheck;
-    public final ClassLoadingMap<AbstractCheck> allChecks;
+    private final Map<Class<? extends PostPredictionCheck>, PostPredictionCheck> preViaPostPredictionChecks;
+    private final Map<Class<? extends PacketCheck>, PacketCheck> preViaPacketChecks;
+    private final Map<Class<? extends PacketCheck>, PacketCheck> packetChecks;
+    private final Map<Class<? extends PositionCheck>, PositionCheck> positionCheck;
+    private final Map<Class<? extends RotationCheck>, RotationCheck> rotationCheck;
+    private final Map<Class<? extends VehicleCheck>, VehicleCheck> vehicleCheck;
+    private final Map<Class<? extends PacketCheck>, PacketCheck> prePredictionChecks;
+    private final Map<Class<? extends BlockBreakCheck>, BlockBreakCheck> blockBreakChecks;
+    private final Map<Class<? extends BlockPlaceCheck>, BlockPlaceCheck> blockPlaceCheck;
+    private final Map<Class<? extends PostPredictionCheck>, PostPredictionCheck> postPredictionCheck;
+    public final Map<Class<? extends AbstractCheck>, AbstractCheck> allChecks;
     private boolean inited;
     private PacketEntityReplication packetEntityReplication;
     private CompensatedInventory inventory;
 
     public CheckManager(PlayerData player) {
-        this.packetChecks = new ClassLoadingMap<>(null);
-        this.preViaPacketChecks = new ClassLoadingMap<>(null);
-        this.positionCheck = new ClassLoadingMap<>(null);
-        this.rotationCheck = new ClassLoadingMap<>(null);
-        this.vehicleCheck = new ClassLoadingMap<>(null);
-        this.preViaPostPredictionChecks = new ClassLoadingMap<>(null);
-        this.postPredictionCheck = new ClassLoadingMap<>(null);
-        this.prePredictionChecks = new ClassLoadingMap<>(null);
-        this.blockPlaceCheck = new ClassLoadingMap<>(null);
-        this.blockBreakChecks = new ClassLoadingMap<>(null);
+        this.packetChecks = new LinkedHashMap<>();
+        this.preViaPacketChecks = new LinkedHashMap<>();
+        this.positionCheck = new LinkedHashMap<>();
+        this.rotationCheck = new LinkedHashMap<>();
+        this.vehicleCheck = new LinkedHashMap<>();
+        this.preViaPostPredictionChecks = new LinkedHashMap<>();
+        this.postPredictionCheck = new LinkedHashMap<>();
+        this.prePredictionChecks = new LinkedHashMap<>();
+        this.blockPlaceCheck = new LinkedHashMap<>();
+        this.blockBreakChecks = new LinkedHashMap<>();
 
         CheckRegistry.fill(CheckPhase.PACKET, packetChecks, player);
         CheckRegistry.fill(CheckPhase.PRE_VIA_PACKET, preViaPacketChecks, player);
@@ -68,8 +67,8 @@ public final class CheckManager {
         this.init();
     }
 
-    private ClassLoadingMap<AbstractCheck> buildAllChecks() {
-        ClassLoadingMap<AbstractCheck> all = new ClassLoadingMap<>(null);
+    private Map<Class<? extends AbstractCheck>, AbstractCheck> buildAllChecks() {
+        Map<Class<? extends AbstractCheck>, AbstractCheck> all = new LinkedHashMap<>();
         all.putAll(positionCheck);
         all.putAll(rotationCheck);
         all.putAll(vehicleCheck);
@@ -184,17 +183,28 @@ public final class CheckManager {
 
     // --- Dispatch ---
 
+    /**
+     * Runs {@code action} over every check in {@code bucket}, in registration order. A check may be
+     * registered under several buckets; each bucket holds its own instance, so this never invokes
+     * the same instance twice for one event.
+     */
+    private static <T> void dispatch(Map<Class<? extends T>, T> bucket, Consumer<? super T> action) {
+        for (T check : bucket.values()) {
+            action.accept(check);
+        }
+    }
+
     public void onPrePredictionReceivePacket(PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
-        prePredictionChecks.forEachValue(consumer);
-        blockBreakChecks.forEachValue(consumer);
+        dispatch(prePredictionChecks, consumer);
+        dispatch(blockBreakChecks, consumer);
     }
 
     public void onPacketReceive(PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
-        packetChecks.forEachValue(consumer);
-        postPredictionCheck.forEachValue(consumer);
-        blockPlaceCheck.forEachValue(consumer);
+        dispatch(packetChecks, consumer);
+        dispatch(postPredictionCheck, consumer);
+        dispatch(blockPlaceCheck, consumer);
         // The PRE_VIA_PACKET bucket is dispatched separately by onPreViaPacketReceive and must not
         // be dispatched again here; otherwise its checks would run twice per packet and their
         // buffers would grow at double rate.
@@ -202,66 +212,66 @@ public final class CheckManager {
 
     public void onPreViaPacketReceive(PacketReceiveEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketReceive(packet);
-        preViaPacketChecks.forEachValue(consumer);
-        preViaPostPredictionChecks.forEachValue(consumer);
-        blockBreakChecks.forEachValue(consumer);
+        dispatch(preViaPacketChecks, consumer);
+        dispatch(preViaPostPredictionChecks, consumer);
+        dispatch(blockBreakChecks, consumer);
     }
 
     public void onPacketSend(PacketSendEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketSend(packet);
-        prePredictionChecks.forEachValue(consumer);
-        packetChecks.forEachValue(consumer);
-        postPredictionCheck.forEachValue(consumer);
+        dispatch(prePredictionChecks, consumer);
+        dispatch(packetChecks, consumer);
+        dispatch(postPredictionCheck, consumer);
     }
 
     public void onPreViaPacketSend(PacketSendEvent packet) {
         Consumer<PacketCheck> consumer = i -> i.onPacketSend(packet);
-        preViaPacketChecks.forEachValue(consumer);
-        preViaPostPredictionChecks.forEachValue(consumer);
-        blockBreakChecks.forEachValue(consumer);
+        dispatch(preViaPacketChecks, consumer);
+        dispatch(preViaPostPredictionChecks, consumer);
+        dispatch(blockBreakChecks, consumer);
     }
 
     public void onPositionUpdate(PositionUpdate position) {
         Consumer<PositionCheck> consumer = check -> check.onPositionUpdate(position);
-        positionCheck.forEachValue(consumer);
+        dispatch(positionCheck, consumer);
     }
 
     public void onRotationUpdate(RotationUpdate rotation) {
         Consumer<RotationCheck> consumer = check -> check.process(rotation);
-        rotationCheck.forEachValue(consumer);
-        blockPlaceCheck.forEachValue(consumer);
+        dispatch(rotationCheck, consumer);
+        dispatch(blockPlaceCheck, consumer);
     }
 
     public void onVehiclePositionUpdate(VehiclePositionUpdate update) {
         Consumer<VehicleCheck> consumer = check -> check.process(update);
-        vehicleCheck.forEachValue(consumer);
+        dispatch(vehicleCheck, consumer);
     }
 
     public void onPredictionFinish(PredictionComplete complete) {
         Consumer<PostPredictionCheck> consumer = check -> check.onPredictionComplete(complete);
-        postPredictionCheck.forEachValue(consumer);
-        blockPlaceCheck.forEachValue(consumer);
-        preViaPostPredictionChecks.forEachValue(consumer);
+        dispatch(postPredictionCheck, consumer);
+        dispatch(blockPlaceCheck, consumer);
+        dispatch(preViaPostPredictionChecks, consumer);
     }
 
     public void onBlockPlace(BlockPlace place) {
         Consumer<BlockPlaceCheck> consumer = check -> check.onBlockPlace(place);
-        blockPlaceCheck.forEachValue(consumer);
+        dispatch(blockPlaceCheck, consumer);
     }
 
     public void onPostFlyingBlockPlace(BlockPlace place) {
         Consumer<BlockPlaceCheck> consumer = check -> check.onPostFlyingBlockPlace(place);
-        blockPlaceCheck.forEachValue(consumer);
+        dispatch(blockPlaceCheck, consumer);
     }
 
     public void onBlockBreak(BlockBreak blockBreak) {
         Consumer<BlockBreakCheck> consumer = i -> i.onBlockBreak(blockBreak);
-        blockBreakChecks.forEachValue(consumer);
+        dispatch(blockBreakChecks, consumer);
     }
 
     public void onPostFlyingBlockBreak(BlockBreak blockBreak) {
         Consumer<BlockBreakCheck> consumer = i -> i.onPostFlyingBlockBreak(blockBreak);
-        blockBreakChecks.forEachValue(consumer);
+        dispatch(blockBreakChecks, consumer);
     }
 
     // --- Init ---

@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.lists.Tuple;
+import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import java.util.ArrayList;
@@ -54,16 +54,16 @@ public final class RotationOutlierDensity extends Check implements RotationCheck
 
         if (samplesYaw.size() + samplesPitch.size() >= 60) {
             if (!(joltX == 0.0 || joltY == 0.0)) {
-                final Tuple<List<Double>, List<Double>> outliersYaw = MathUtil.getOutliers(samplesYaw);
-                final Tuple<List<Double>, List<Double>> outliersPitch = MathUtil.getOutliers(samplesPitch);
+                final Pair<List<Double>, List<Double>> outliersYaw = MathUtil.getOutliers(samplesYaw);
+                final Pair<List<Double>, List<Double>> outliersPitch = MathUtil.getOutliers(samplesPitch);
 
                 final int distinctYaw = (int) samplesYaw.stream().distinct().count();
                 final int distinctPitch = (int) samplesPitch.stream().distinct().count();
                 final int duplicatesX = samplesYaw.size() - distinctYaw;
                 final int duplicatesY = samplesPitch.size() - distinctPitch;
                 final int duplicatesSum = duplicatesX + duplicatesY;
-                final int outliersX = outliersYaw.getX().size() + outliersYaw.getY().size();
-                final int outliersY = outliersPitch.getX().size() + outliersPitch.getY().size();
+                final int outliersX = outliersYaw.first().size() + outliersYaw.second().size();
+                final int outliersY = outliersPitch.first().size() + outliersPitch.second().size();
                 if (duplicatesSum <= 3 && outliersX < 10 && outliersY < 7) {
                     if (buffer++ > 4) {
                         if (reportViolation("d= " + duplicatesSum + "\nox= " + outliersX + "\noy= " + outliersY)) {
