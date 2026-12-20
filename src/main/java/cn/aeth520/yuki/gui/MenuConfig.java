@@ -51,7 +51,7 @@ public final class MenuConfig {
             return config;
         }
 
-        String lang = PluginLoader.INSTANCE.getConfigManager().getLanguage() == Language.EN ? "en" : "zh";
+        String lang = PluginLoader.INSTANCE.getPluginSettings().getLanguage() == Language.EN ? "en" : "zh";
         String resourcePath = "menu/" + lang + ".yml";
 
         YamlConfiguration loaded = null;

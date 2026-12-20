@@ -64,7 +64,7 @@ public class MotionRunner extends Check implements PositionCheck {
 
         if (player.getSetbackTeleportUtil().insideUnloadedChunk()) {
             final boolean invalidVehicle = player.inVehicle() &&
-                    (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9) ||
+                    (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9) ||
                             player.getClientVersion().isOlderThan(ClientVersion.V_1_9));
 
             if (!invalidVehicle && !data.isTeleport()) {
@@ -101,8 +101,8 @@ public class MotionRunner extends Check implements PositionCheck {
 
         player.uncertaintyWindow.lastTeleportTicks.reset();
 
-        player.checkManager.getExplosionHandler().forceExempt();
-        player.checkManager.getKnockbackHandler().forceExempt();
+        player.checkIndex.getExplosionHandler().forceExempt();
+        player.checkIndex.getKnockbackHandler().forceExempt();
 
         player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z);
 
@@ -234,7 +234,7 @@ public class MotionRunner extends Check implements PositionCheck {
         }
 
         if (player.inVehicle()) {
-            player.checkManager.getExplosionHandler().forceExempt();
+            player.checkIndex.getExplosionHandler().forceExempt();
 
             this.riding.setPositionRaw(player, new CuboidShape(player.x, player.y, player.z, player.x, player.y, player.z));
 
@@ -250,7 +250,7 @@ public class MotionRunner extends Check implements PositionCheck {
             player.hasGravity = this.riding.hasGravity;
 
             if (this.riding instanceof TrackedEntityRideable) {
-                VehicleSaddleState control = player.checkManager.getCheck(VehicleSaddleState.class);
+                VehicleSaddleState control = player.checkIndex.getCheck(VehicleSaddleState.class);
 
                 ItemType requiredItem = this.riding.type == EntityTypes.PIG ? ItemTypes.CARROT_ON_A_STICK : ItemTypes.WARPED_FUNGUS_ON_A_STICK;
                 ItemStack mainHand = player.getInventory().getHeldItem();
@@ -288,8 +288,8 @@ public class MotionRunner extends Check implements PositionCheck {
         double distanceSquared = moveVector.lengthSquared();
 
         if (distanceSquared > 400.0) {
-            final MovementValidation check = player.getCheckManager().getCheck(MovementValidation.class);
-            final GroundNoFall groundCheck = player.getCheckManager().getCheck(GroundNoFall.class);
+            final MovementValidation check = player.getCheckIndex().getCheck(MovementValidation.class);
+            final GroundNoFall groundCheck = player.getCheckIndex().getCheck(GroundNoFall.class);
             if (check != null) {
                 check.reportViolation("ds= " + Math.sqrt(distanceSquared) + "\ndx= " + deltaX + "\ndy= " + deltaY + "\ndz= " + deltaZ);
                 player.getSetbackTeleportUtil().executeViolationSetback();
@@ -428,7 +428,7 @@ public class MotionRunner extends Check implements PositionCheck {
             player.predictedVelocity = new MovementFrame(new Vec3d(), MovementFrame.FrameKind.Dead);
             player.clientVelocity = new Vec3d();
 
-        } else if (player.bypass || (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR) || player.isFlying) {
+        } else if (player.bypass || (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR) || player.isFlying) {
             player.predictedVelocity = new MovementFrame(player.actualMovement, MovementFrame.FrameKind.Spectator);
             player.clientVelocity = player.actualMovement.clone();
             player.gravity = 0;
@@ -467,7 +467,7 @@ public class MotionRunner extends Check implements PositionCheck {
             new MovementTickerPlayer(player).livingEntityAIStep();
             PlayerBaseTick.updatePowderSnow(player);
             PlayerBaseTick.updatePlayerPose(player);
-        } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
+        } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
             this.wasChecked = true;
 
             if (this.riding.isBoat) {
@@ -503,7 +503,7 @@ public class MotionRunner extends Check implements PositionCheck {
         this.offset = player.predictedVelocity.vector.distance(player.actualMovement);
         this.offset = player.uncertaintyWindow.reduceOffset(this.offset);
 
-        if (player.packetState.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getConfigManager().isMitigateTridentRiptiding()) {
+        if (player.packetState.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getPluginSettings().isMitigateTridentRiptiding()) {
             player.getSetbackTeleportUtil().executeForceResync();
             LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use riptide into invalid ground");
         }
@@ -514,12 +514,12 @@ public class MotionRunner extends Check implements PositionCheck {
             if (player.predictedVelocity.isJump()
                     && !player.wasTouchingLava && !player.wasTouchingWater
                     && ((setbackVel != null && setbackVel.getY() >= 0) || !Collisions.slowCouldPointThreeHitGround(player, player.lastX, player.lastY, player.lastZ))) {
-                if (PluginLoader.INSTANCE.getConfigManager().isMitigateVelocityJump()) {
+                if (PluginLoader.INSTANCE.getPluginSettings().isMitigateVelocityJump()) {
                     player.getSetbackTeleportUtil().executeForceResync();
                     LogUtils.sync("&b" + player.getName() + "&7 ForceResync for invalid jump velocity motion");
                 }
             }
-            if (PluginLoader.INSTANCE.getConfigManager().isMitigateVelocityInvalid()) {
+            if (PluginLoader.INSTANCE.getPluginSettings().isMitigateVelocityInvalid()) {
                 boolean exempt = player.getExemptProcessor().isExempt(ExemptType.WEAPON_SHOOT);
                 boolean lavaBugFix = player.wasTouchingLava && player.predictedVelocity.isJump() &&
                         player.predictedVelocity.vector.getY() < 0.06 && player.predictedVelocity.vector.getY() > -0.02;
@@ -542,12 +542,12 @@ public class MotionRunner extends Check implements PositionCheck {
         if (player.skippedTickInActualMovement || !this.wasChecked || hiddenBeforeKnockback)
             player.uncertaintyWindow.lastPointThree.reset();
 
-        player.checkManager.onPredictionFinish(new PredictionComplete(this.offset, update, this.wasChecked));
+        player.checkIndex.onPredictionFinish(new PredictionComplete(this.offset, update, this.wasChecked));
 
         player.wasLastPredictionCompleteChecked = this.wasChecked;
 
         if (player.bukkitPlayer != null && player.isGliding && player.predictedVelocity.isJump() && player.isSprinting
-                && PluginLoader.INSTANCE.getConfigManager().isMitigateElytraSprint()) {
+                && PluginLoader.INSTANCE.getPluginSettings().isMitigateElytraSprint()) {
             SetbackTeleportUtil.SetbackPosWithVector lastKnownGoodPosition = player.getSetbackTeleportUtil().lastKnownGoodPosition;
             lastKnownGoodPosition.setVector(lastKnownGoodPosition.getVector().multiply(new Vec3d(0.6 * 0.91, 1, 0.6 * 0.91)));
             player.getSetbackTeleportUtil().executeNonSimulatingSetback();
@@ -557,8 +557,8 @@ public class MotionRunner extends Check implements PositionCheck {
 
     private void handlePostPredictionCleanup() {
         if (!this.wasChecked) {
-            player.checkManager.getExplosionHandler().forceExempt();
-            player.checkManager.getKnockbackHandler().forceExempt();
+            player.checkIndex.getExplosionHandler().forceExempt();
+            player.checkIndex.getKnockbackHandler().forceExempt();
         }
 
         player.lastOnGround = player.onGround;

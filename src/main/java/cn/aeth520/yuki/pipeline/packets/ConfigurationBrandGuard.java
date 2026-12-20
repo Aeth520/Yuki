@@ -24,7 +24,7 @@ public final class ConfigurationBrandGuard extends SessionPacketBridge {
             String channelName = wrapper.getChannelName();
             byte[] data = wrapper.getData();
             if (channelName.equalsIgnoreCase("minecraft:brand") || channelName.equals("MC|Brand")) {
-                player.checkManager.getCheck(PayloadValidator.class).handle(channelName, data);
+                player.checkIndex.getCheck(PayloadValidator.class).handle(channelName, data);
             }
         }
     }

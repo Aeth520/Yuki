@@ -8,12 +8,12 @@ import cn.aeth520.yuki.core.tick.impl.ResetTick;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-public final class TickManager {
+public final class TickLoop {
     private final Map<Class<? extends Tickable>, Tickable> syncTick;
     private final Map<Class<? extends Tickable>, Tickable> asyncTick;
     public int currentTick;
 
-    public TickManager() {
+    public TickLoop() {
         syncTick = new LinkedHashMap<>();
         syncTick.put(ResetTick.class, new ResetTick());
 

@@ -11,7 +11,7 @@ import cn.aeth520.yuki.api.events.Reaction;
 import cn.aeth520.yuki.api.events.SetbackEvent;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.runtime.CheckNameMatcher;
-import cn.aeth520.yuki.runtime.ConfigManager;
+import cn.aeth520.yuki.runtime.PluginSettings;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.gc.GCUtil;
@@ -111,15 +111,15 @@ public class Check implements AbstractCheck {
             return maxVLCache.get(name);
         }
 
-        ConfigManager configManager = PluginLoader.INSTANCE.getConfigManager();
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(configManager.getPunishFile());
+        PluginSettings pluginSettings = PluginLoader.INSTANCE.getPluginSettings();
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(pluginSettings.getPunishFile());
 
         ConfigurationSection punishments = config.getConfigurationSection("Punishments");
         if (punishments == null) return 0;
 
         for (String s : punishments.getKeys(false)) {
             List<String> checks = config.getStringList("Punishments." + s + ".checks");
-            // Reuse the same matching semantics as PunishmentManager so that %max_vl% and the
+            // Reuse the same matching semantics as Penalties so that %max_vl% and the
             // enabled flag cannot disagree.
             if (!CheckNameMatcher.isIncludedName(checks, name, checkName)) continue;
 
@@ -203,7 +203,7 @@ public class Check implements AbstractCheck {
         if (stats != null) stats.increaseViolations();
 
         if (!lastFlagReaction.shouldSkipPunish()) {
-            player.punishmentManager.handleViolation(this);
+            player.penalties.handleViolation(this);
         }
         return true;
     }
@@ -269,7 +269,7 @@ public class Check implements AbstractCheck {
 
         if (lastFlagReaction.shouldSkipAlert()) return false;
 
-        return player.punishmentManager.handleAlert(player, verbose, this);
+        return player.penalties.handleAlert(player, verbose, this);
     }
 
     private boolean canFlagOrAlert() {
@@ -277,18 +277,18 @@ public class Check implements AbstractCheck {
 
         if (exempted) return false;
 
-        if (experimental && !PluginLoader.INSTANCE.getConfigManager().isExperimentalChecks()) return false;
+        if (experimental && !PluginLoader.INSTANCE.getPluginSettings().isExperimentalChecks()) return false;
 
-        if (PluginLoader.INSTANCE.getLagManager().isLagging()) {
-            String message = PluginLoader.INSTANCE.getLangManager().i18n("function.lag-track.message")
+        if (PluginLoader.INSTANCE.getLagProbe().isLagging()) {
+            String message = PluginLoader.INSTANCE.getTranslations().i18n("function.lag-track.message")
                     .replace("%player%", player.getName())
-                    .replace("%time%", PluginLoader.INSTANCE.getLagManager().getLaggingTime(time()) + "")
-                    .replace("%tick-gap%", PluginLoader.INSTANCE.getLagManager().getTickGap() + "")
-                    .replace("%time3%", PluginLoader.INSTANCE.getLagManager().getGCPauseTime() + "")
+                    .replace("%time%", PluginLoader.INSTANCE.getLagProbe().getLaggingTime(time()) + "")
+                    .replace("%tick-gap%", PluginLoader.INSTANCE.getLagProbe().getTickGap() + "")
+                    .replace("%time3%", PluginLoader.INSTANCE.getLagProbe().getGCPauseTime() + "")
                     .replace("%sum%", GCUtil.getTotalGcPauseMillis() + "")
                     .replace("%check_name%", getCheckName());
             LogUtils.console(message);
-            if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.lag-track.print-stacktrace", false)) {
+            if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.lag-track.print-stacktrace", false)) {
                 StackTraceElement[] stackTrace = Yuki.getInstance().getMainThread().getStackTrace();
                 for (StackTraceElement element : stackTrace) {
                     LogUtils.console(element + "");
@@ -301,11 +301,11 @@ public class Check implements AbstractCheck {
     }
 
     public DynamicConfig getConfig() {
-        return PluginLoader.INSTANCE.getConfigManager().getConfig();
+        return PluginLoader.INSTANCE.getPluginSettings().getConfig();
     }
 
     public void resetPlayerUseItem(Player bukkitPlayer) {
-        if (!PluginLoader.INSTANCE.getConfigManager().isMitigateUseItem()) {
+        if (!PluginLoader.INSTANCE.getPluginSettings().isMitigateUseItem()) {
             return;
         }
         if (!mitigationStrategy.allowsResetUseItem()) return;
@@ -400,7 +400,7 @@ public class Check implements AbstractCheck {
 
     public void kickPlayer() {
         LogUtils.consolePrefixed("&cKick by &b" + getConfigName() + " p= " + player.getName());
-        player.disconnect(Component.translatable(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.default")));
+        player.disconnect(Component.translatable(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.default")));
     }
 
     public String formatOffset(double offset) {

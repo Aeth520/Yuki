@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
         utilityClass = true,
         description = "Collects and exposes debug output for the running checks"
 )
-public final class DebugManager extends Check implements PostPredictionCheck {
+public final class DebugOutput extends Check implements PostPredictionCheck {
     public static final Map<Integer, StringBuilder> flags = new ConcurrentHashMap<>();
     private static final String TITLE_COLOR = "§6§l";
     private static final String LABEL_COLOR = "§a";
@@ -45,7 +45,7 @@ public final class DebugManager extends Check implements PostPredictionCheck {
     private final List<Vec3d> baseTickWater = new EvictingQueue<>(60);
     private final Object2IntMap<StringBuilder> continuedDebug = new Object2IntOpenHashMap<>();
 
-    public DebugManager(PlayerSession player) {
+    public DebugOutput(PlayerSession player) {
         super(player);
     }
 

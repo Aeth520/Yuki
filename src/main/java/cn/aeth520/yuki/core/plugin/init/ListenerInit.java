@@ -19,7 +19,7 @@ public final class ListenerInit implements Init {
 
     @Override
     public void init() {
-        final ServerVersion serverVersion = plugin.getPacketEventsManager().getServerVersion();
+        final ServerVersion serverVersion = plugin.getPacketEngine().getServerVersion();
 
         final List<Listener> listeners = Arrays.asList(
                 new SwingSampler(),
@@ -54,7 +54,7 @@ public final class ListenerInit implements Init {
             Bukkit.getPluginManager().registerEvents(new MythicMobDamageWatch(), plugin);
         }
 
-        if (PluginLoader.INSTANCE.getConfigManager().isHookWorldGuard()) {
+        if (PluginLoader.INSTANCE.getPluginSettings().isHookWorldGuard()) {
             Bukkit.getPluginManager().registerEvents(new WorldGuardPlacePass(), plugin);
             LogUtils.consolePrefixed("&c检查到您开启了World Guard的Hook,这可能会造成一些绕过!");
         }

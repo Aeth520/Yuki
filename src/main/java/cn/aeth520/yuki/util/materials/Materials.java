@@ -256,7 +256,7 @@ public class Materials {
 
     public static boolean isWaterlogged(ClientVersion clientVersion, WrappedBlockState state) {
         if (clientVersion.isOlderThanOrEquals(ClientVersion.V_1_12_2)) return false;
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_13))
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_13))
             return false;
 
         StateType type = state.getType();

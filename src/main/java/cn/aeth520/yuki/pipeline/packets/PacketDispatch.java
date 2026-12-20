@@ -58,7 +58,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
 
             boolean didPlace = false;
 
-            if (Materials.isPlaceableWaterBucket(blockPlace.itemStack.getType()) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            if (Materials.isPlaceableWaterBucket(blockPlace.itemStack.getType()) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 blockPlace.replaceClicked = true;
                 WrappedBlockState existing = blockPlace.getExistingBlockData();
                 if (!(boolean) existing.getInternalData().getOrDefault(StateValue.WATERLOGGED, true)) {
@@ -142,7 +142,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
                 player.pitch = pitch;
             }
 
-            player.checkManager.onPostFlyingBlockBreak(blockBreak);
+            player.checkIndex.onPostFlyingBlockBreak(blockBreak);
 
             player.x = lastX;
             player.y = lastY;
@@ -168,7 +168,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
 
     private static void handleBlockPlaceOrUseItem(PacketWrapper<?> packet, PlayerSession player) {
         if (packet instanceof WrapperPlayClientPlayerBlockPlacement place &&
-                Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
+                Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
             if (player.gamemode == GameMode.SPECTATOR || player.gamemode == GameMode.ADVENTURE)
                 return;
 
@@ -210,14 +210,14 @@ public final class PacketDispatch extends PacketListenerAbstract {
                         || placedAgainst == StateTypes.IRON_DOOR || BlockTags.FENCES.contains(placedAgainst))
                         || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && BlockTags.CAULDRONS.contains(placedAgainst)
                         || Materials.isClientSideInteractable(placedAgainst)) {
-                    player.checkManager.onPostFlyingBlockPlace(blockPlace);
+                    player.checkIndex.onPostFlyingBlockPlace(blockPlace);
                     Vector3i location = blockPlace.position;
                     player.clientWorld.tickOpenable(location.x, location.y, location.z);
                     return;
                 }
 
                 if (ConsumesBlockPlace.consumesPlace(player, player.clientWorld.getBlock(blockPlace.position), blockPlace)) {
-                    player.checkManager.onPostFlyingBlockPlace(blockPlace);
+                    player.checkIndex.onPostFlyingBlockPlace(blockPlace);
                     return;
                 }
             }
@@ -236,7 +236,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
 
             BlockPlace blockPlace = new BlockPlace(player, place.getHand(), blockPosition, place.getFaceId(), face, placedWith, WorldRayTrace.getNearestBlockHitResult(player, null, true, false, false), place.getSequence());
 
-            player.checkManager.onPostFlyingBlockPlace(blockPlace);
+            player.checkIndex.onPostFlyingBlockPlace(blockPlace);
 
             blockPlace.isInside = place.getInsideBlock().orElse(false);
 
@@ -279,7 +279,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
                 type = ItemTypes.WATER_BUCKET;
             }
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 WrappedBlockState existing = blockPlace.getExistingBlockData();
                 if (existing.getInternalData().containsKey(StateValue.WATERLOGGED)) {
                     existing.setWaterlogged(false);
@@ -360,7 +360,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
 
         if (event.getConnectionState() != ConnectionState.PLAY) {
             if (event.getConnectionState() != ConnectionState.CONFIGURATION) return;
-            player.checkManager.onPacketReceive(event);
+            player.checkIndex.onPacketReceive(event);
             return;
         }
 
@@ -373,13 +373,13 @@ public final class PacketDispatch extends PacketListenerAbstract {
                 placedWith = player.getInventory().getOffHand();
             }
 
-            if (packet.getFace() == BlockFace.OTHER && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
+            if (packet.getFace() == BlockFace.OTHER && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
                 player.placeUseItemPackets.add(new PendingPlace(packet, player.isSneaking));
             } else {
                 BlockPlace blockPlace = new BlockPlace(player, packet.getHand(), packet.getBlockPosition(), packet.getFaceId(), packet.getFace(), placedWith, WorldRayTrace.getNearestBlockHitResult(player, null, true, false, false), packet.getSequence());
                 blockPlace.cursor = packet.getCursorPosition();
 
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_11) && player.getClientVersion().isOlderThan(ClientVersion.V_1_11)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_11) && player.getClientVersion().isOlderThan(ClientVersion.V_1_11)) {
 
                     if (packet.getCursorPosition().getX() * 15 % 1 == 0 && packet.getCursorPosition().getY() * 15 % 1 == 0 && packet.getCursorPosition().getZ() * 15 % 1 == 0) {
                         int trueByteX = (int) (packet.getCursorPosition().getX() * 15);
@@ -390,7 +390,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
                     }
                 }
 
-                player.checkManager.onBlockPlace(blockPlace);
+                player.checkIndex.onBlockPlace(blockPlace);
 
                 if (event.isCancelled() || blockPlace.isCancelled() || player.getSetbackTeleportUtil().shouldBlockMovement()) {
                     if (!event.isCancelled()) {
@@ -400,7 +400,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
 
                     Vector3i facePos = new Vector3i(packet.getBlockPosition().getX() + packet.getFace().getModX(), packet.getBlockPosition().getY() + packet.getFace().getModY(), packet.getBlockPosition().getZ() + packet.getFace().getModZ());
 
-                    if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
+                    if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
                         HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAcknowledgeBlockChanges(packet.getSequence()));
                     } else {
                         WorldResync.resyncPosition(player, packet.getBlockPosition());
@@ -429,7 +429,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
             player.lastBlockPlaceUseItem = System.currentTimeMillis();
         }
 
-        player.checkManager.onPacketReceive(event);
+        player.checkIndex.onPacketReceive(event);
 
         if (player.packetState.cancelDuplicatePacket) {
             event.setCancelled(true);
@@ -452,6 +452,6 @@ public final class PacketDispatch extends PacketListenerAbstract {
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.serverOpenedInventoryThisTick = true);
         }
 
-        player.checkManager.onPacketSend(event);
+        player.checkIndex.onPacketSend(event);
     }
 }

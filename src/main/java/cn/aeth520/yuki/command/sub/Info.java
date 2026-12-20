@@ -24,14 +24,14 @@ public final class Info extends AbstractCommand {
 
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
-        sender.sendMessage(HookInit.getPlaceholderAPIHook().setPlaceholders(null, PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("commands.info.message")
+        sender.sendMessage(HookInit.getPlaceholderAPIHook().setPlaceholders(null, PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("commands.info.message")
                 .replace("%version%", PluginLoader.INSTANCE.getVersion())
                 .replace("%server%", PluginLoader.INSTANCE.getExternalAPI().getServerName())
                 .replace("%packetevents%", PacketEvents.getAPI().getVersion().toString())
                 .replace("%memory%", getMemoryUsage())
                 .replace("%support_adventure%", PaperUtils.isNativeSupportAdventureApi() + "")
                 .replace("%via%", HookInit.getViaPluginHook().isEnabled() + "")
-                .replace("%server_version%", Yuki.getInstance().getPacketEventsManager().getServerVersion().name())
+                .replace("%server_version%", Yuki.getInstance().getPacketEngine().getServerVersion().name())
                 .replace("%system%", System.getProperty("os.name") == null ? PacketEvents.getAPI().getServerManager().getOS().name() : System.getProperty("os.name"))
                 .replace("%java%", System.getProperties().getProperty("java.version") == null ? "Unknown" : System.getProperties().getProperty("java.version"))));
     }

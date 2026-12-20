@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.runtime.crash.CrashManager;
+import cn.aeth520.yuki.runtime.crash.CrashPayloads;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -27,22 +27,22 @@ public final class Crash extends AbstractCommand {
         String crashType = args.length > 1 ? args[1] : "explosion";
 
         if (processCrash(target, crashType)) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.crash.message"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.crash.message"));
         } else {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.crash.invalid-type"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.crash.invalid-type"));
         }
     }
 
     private boolean processCrash(Player target, String type) {
         switch (type.toLowerCase()) {
-            case "explosion" -> CrashManager.sendExplosion(target);
-            case "posandlook" -> CrashManager.sendInvalidPosition(target);
-            case "invalidparticle" -> CrashManager.sendInvalidParticle(target);
-            case "entity" -> CrashManager.spawnArmorStands(target, 80);
-            case "nbt" -> CrashManager.sendCorruptNBT(target);
-            case "teleport" -> CrashManager.sendNANTeleport(target);
-            case "data" -> CrashManager.sendEntityMeta(target);
-            case "stop" -> CrashManager.cleanupEntities(target);
+            case "explosion" -> CrashPayloads.sendExplosion(target);
+            case "posandlook" -> CrashPayloads.sendInvalidPosition(target);
+            case "invalidparticle" -> CrashPayloads.sendInvalidParticle(target);
+            case "entity" -> CrashPayloads.spawnArmorStands(target, 80);
+            case "nbt" -> CrashPayloads.sendCorruptNBT(target);
+            case "teleport" -> CrashPayloads.sendNANTeleport(target);
+            case "data" -> CrashPayloads.sendEntityMeta(target);
+            case "stop" -> CrashPayloads.cleanupEntities(target);
             default -> { return false; }
         }
         return true;
@@ -69,16 +69,16 @@ public final class Crash extends AbstractCommand {
 
     private boolean validateInput(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.crash.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.crash.usage"));
             return false;
         }
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-found").replace("%player%", args[0]));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-found").replace("%player%", args[0]));
             return false;
         }
         if (target == sender) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-my-self"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-my-self"));
             return false;
         }
         return true;

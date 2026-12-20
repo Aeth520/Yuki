@@ -92,7 +92,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
 
         if (flipPlayerGroundStatus) {
             if (shouldModifyPackets()) {
-                final MovementValidation movementValidation = player.getCheckManager().getCheck(MovementValidation.class);
+                final MovementValidation movementValidation = player.getCheckIndex().getCheck(MovementValidation.class);
                 wrapper.setOnGround(!wrapper.isOnGround());
                 event.markForReEncode(true);
                 if (movementValidation != null) {

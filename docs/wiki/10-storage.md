@@ -7,15 +7,15 @@ Yuki 的存储层是「**接口 → 后端注册表 → 具体实现**」三层�
 ## 1. 分层结构
 
 ```
-ViolationDatabaseManager        // 启动入口 & 类型解析
+StorageBootstrap                // 启动入口 & 类型解析
   └─ BackendRegistry            // 全局后端注册表（单例）
-       ├─ OrmLiteDatabaseManager  (type = "sqlite")
+       ├─ SqlBackend  (type = "sqlite")
        │    ├─ HikariCP 连接池
        │    ├─ ORMLite ConnectionSource
        │    └─ CompositeStorage
-       │         ├─ ViolationOrmLiteUtil  (ViolationManager)
-       │         └─ HistoryOrmLiteUtil    (CheckInfoManager)
-       └─ MongoDBDatabaseManager  (type = "mongodb")
+       │         ├─ ViolationOrmLiteUtil  (ViolationTotals)
+       │         └─ HistoryOrmLiteUtil    (AlertLogStore)
+       └─ MongoBackend  (type = "mongodb")
 ```
 
 ### 接口职责
@@ -24,10 +24,10 @@ ViolationDatabaseManager        // 启动入口 & 类型解析
 |------|------|------|
 | [Backend](../../src/main/java/cn/aeth520/yuki/api/storage/Backend.java) | `api/storage` | `getType()` / `start()` / `stop()` / `getStorage()` / `isAvailable()` |
 | [Storage](../../src/main/java/cn/aeth520/yuki/api/storage/Storage.java) | `api/storage` | 面向调用方的统一门面 |
-| [CompositeStorage](../../src/main/java/cn/aeth520/yuki/api/storage/CompositeStorage.java) | `api/storage` | 组合 `ViolationManager` + `CheckInfoManager`，缺失时安全降级 |
-| [DatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/DatabaseManager.java) | `core/database` | 连接源管理 |
-| [ViolationManager](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/ViolationManager.java) | `core/database` | 按玩家聚合的违规计数 |
-| [CheckInfoManager](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/CheckInfoManager.java) | `core/database` | 违规日志的写入/分页/清除 |
+| [CompositeStorage](../../src/main/java/cn/aeth520/yuki/api/storage/CompositeStorage.java) | `api/storage` | 组合 `ViolationTotals` + `AlertLogStore`，缺失时安全降级 |
+| [DatabaseLifecycle](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/DatabaseLifecycle.java) | `core/database` | 连接源管理 |
+| [ViolationTotals](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/ViolationTotals.java) | `core/database` | 按玩家聚合的违规计数 |
+| [AlertLogStore](../../src/main/java/cn/aeth520/yuki/core/database/interfaces/AlertLogStore.java) | `core/database` | 违规日志的写入/分页/清除 |
 
 `Storage` 门面方法：
 
@@ -44,12 +44,12 @@ ViolationDatabaseManager        // 启动入口 & 类型解析
 
 ## 2. 启动与类型解析
 
-[ViolationDatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/ViolationDatabaseManager.java)：
+[StorageBootstrap](../../src/main/java/cn/aeth520/yuki/core/database/StorageBootstrap.java)：
 
 1. 构造时读取 `database-manager.data-type`（默认 `sqlite`）。
 2. `start()` 清空并注册后端：
-   - `OrmLiteDatabaseManager`（始终可用）
-   - `MongoDBDatabaseManager`（驱动缺失时捕获 `NoClassDefFoundError` 并打印提示）
+   - `SqlBackend`（始终可用）
+   - `MongoBackend`（驱动缺失时捕获 `NoClassDefFoundError` 并打印提示）
 3. `resolveType(...)` 映射：
 
 | 配置值 | 实际后端 |
@@ -59,15 +59,15 @@ ViolationDatabaseManager        // 启动入口 & 类型解析
 | 未知 | `sqlite`，并打印警告 |
 
 4. `registry.getOrDefault(resolvedType, "sqlite")` 取后端并 `start()`。
-5. 从 `Storage` 中取出 `CompositeStorage` 的两个子管理器，暴露为 `getCheckInfoManager()` / `getViolationManager()`。
+5. 从 `Storage` 中取出 `CompositeStorage` 的两个子管理器，暴露为 `getAlertLogStore()` / `getViolationTotals()`。
 
-> 注意：`mysql` / `mariadb` / `h2` 共用**同一个 OrmLite 后端**，区别只在 JDBC URL 与驱动。`OrmLiteDatabaseManager.getType()` 返回固定字符串 `"sqlite"`。
+> 注意：`mysql` / `mariadb` / `h2` 共用**同一个 OrmLite 后端**，区别只在 JDBC URL 与驱动。`SqlBackend.getType()` 返回固定字符串 `"sqlite"`。
 
 ---
 
 ## 3. OrmLite 后端
 
-[OrmLiteDatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/type/OrmLiteDatabaseManager.java#L50-L148) 的启动流程：
+[SqlBackend](../../src/main/java/cn/aeth520/yuki/core/database/type/SqlBackend.java#L50-L148) 的启动流程：
 
 ```
 读取 data-type
@@ -129,7 +129,7 @@ MySQL 驱动版本低于 8.0.28 时自动使用 `useSSL=false`，否则使用 `s
 
 ## 5. MongoDB 后端
 
-[MongoDBDatabaseManager](../../src/main/java/cn/aeth520/yuki/core/database/type/MongoDBDatabaseManager.java) 使用 `org.mongodb:mongodb-driver-sync`，读取：
+[MongoBackend](../../src/main/java/cn/aeth520/yuki/core/database/type/MongoBackend.java) 使用 `org.mongodb:mongodb-driver-sync`，读取：
 
 ```yaml
 database-manager:
@@ -171,12 +171,12 @@ MongoDB driver not bundled — rebuild with -PdbDrivers=mongodb to enable MongoD
 
 | 触发点 | 写入内容 |
 |--------|----------|
-| 惩罚命令 `[save]` | `CheckInfoManager.logAlertSync(...)`，字段来自当前 `PlayerSession` 与 `Check` |
+| 惩罚命令 `[save]` | `AlertLogStore.logAlertSync(...)`，字段来自当前 `PlayerSession` 与 `Check` |
 | `/yuki history` | 读取 `getViolations` / `getViolationLogs` |
 | `/yuki log` | 按 flag ID 上传日志（见 `command/sub/Log.java`） |
 | 玩家退出（可选） | `function.save-violations-on-leave: true` 时保存 VL |
 
-`CompositeStorage.logAlert` 内部就是转发到 `CheckInfoManager`，因此**只要 `[save]` 动作存在，日志才会入库**；仅有 `[alert]` 不会持久化。
+`CompositeStorage.logAlert` 内部就是转发到 `AlertLogStore`，因此**只要 `[save]` 动作存在，日志才会入库**；仅有 `[alert]` 不会持久化。
 
 ---
 
@@ -188,4 +188,4 @@ MongoDB driver not bundled — rebuild with -PdbDrivers=mongodb to enable MongoD
 BackendRegistry.getInstance().register(new MyBackend()); // getType() 返回自定义类型名
 ```
 
-但 `ViolationDatabaseManager.resolveType` 只识别内置类型，自定义后端需要替换/扩展该解析逻辑才能被选用。`BackendRegistry` 提供 `get` / `getOrDefault` / `getAvailableTypes` / `unregister` / `clear`。
+但 `StorageBootstrap.resolveType` 只识别内置类型，自定义后端需要替换/扩展该解析逻辑才能被选用。`BackendRegistry` 提供 `get` / `getOrDefault` / `getAvailableTypes` / `unregister` / `clear`。

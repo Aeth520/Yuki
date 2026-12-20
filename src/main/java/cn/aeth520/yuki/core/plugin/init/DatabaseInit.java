@@ -9,6 +9,6 @@ public final class DatabaseInit implements Init {
     @Override
     public void init() {
         com.j256.ormlite.logger.Logger.setGlobalLogLevel(Level.OFF);
-        PluginLoader.INSTANCE.getDatabaseManager().start();
+        PluginLoader.INSTANCE.getStorageBootstrap().start();
     }
 }

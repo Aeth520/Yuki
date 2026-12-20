@@ -9,7 +9,7 @@ import cn.aeth520.yuki.core.database.dao.HistoryOrmLiteUtil;
 import cn.aeth520.yuki.core.database.dao.ViolationOrmLiteUtil;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
 import cn.aeth520.yuki.core.database.entity.Violation;
-import cn.aeth520.yuki.core.database.interfaces.DatabaseManager;
+import cn.aeth520.yuki.core.database.interfaces.DatabaseLifecycle;
 
 import com.j256.ormlite.jdbc.DataSourceConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
@@ -24,14 +24,14 @@ import java.sql.SQLException;
 import java.util.TimeZone;
 import java.util.logging.Level;
 
-public final class OrmLiteDatabaseManager implements DatabaseManager, Backend {
+public final class SqlBackend implements DatabaseLifecycle, Backend {
     private final Plugin plugin;
     @Getter
     private ConnectionSource connectionSource;
     private HikariDataSource hikariDataSource;
     private CompositeStorage storage;
 
-    public OrmLiteDatabaseManager() {
+    public SqlBackend() {
         this.plugin = Yuki.getInstance();
     }
 
@@ -50,7 +50,7 @@ public final class OrmLiteDatabaseManager implements DatabaseManager, Backend {
     @Override
     public void start() {
         try {
-            String dataType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.data-type", "sqlite").toLowerCase();
+            String dataType = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("database-manager.data-type", "sqlite").toLowerCase();
 
             if (dataType.equals("mariadb")) {
                 dataType = "mysql";
@@ -61,12 +61,12 @@ public final class OrmLiteDatabaseManager implements DatabaseManager, Backend {
 
             switch (dataType) {
                 case "mysql":
-                    String host = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.mysql.host", "localhost");
-                    int port = PluginLoader.INSTANCE.getConfigManager().getConfig().getIntElse("database-manager.mysql.port", 3306);
-                    String database = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.mysql.database", "test");
-                    String username = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.mysql.username", "root");
-                    String password = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.mysql.password", "");
-                    boolean ssl = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("database-manager.mysql.ssl", false);
+                    String host = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("database-manager.mysql.host", "localhost");
+                    int port = PluginLoader.INSTANCE.getPluginSettings().getConfig().getIntElse("database-manager.mysql.port", 3306);
+                    String database = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("database-manager.mysql.database", "test");
+                    String username = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("database-manager.mysql.username", "root");
+                    String password = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("database-manager.mysql.password", "");
+                    boolean ssl = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("database-manager.mysql.ssl", false);
                     String sslParam = "sslMode=DISABLED";
                     try {
                         Class<?> driverClass = Class.forName("com.mysql.cj.jdbc.Driver");

@@ -50,7 +50,7 @@ public final class InventoryMoveClick extends InventoryCheck {
                 return;
             }
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                     && (player.isHorizontalCollision() || player.isVerticalCollision())) {
                 return;
             }
@@ -132,7 +132,7 @@ public final class InventoryMoveClick extends InventoryCheck {
         double y;
         double z;
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             final Vector3d explosion = wrapper.getKnockback();
             if (explosion == null) {
                 return;

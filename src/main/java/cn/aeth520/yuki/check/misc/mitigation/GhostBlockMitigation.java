@@ -106,7 +106,7 @@ public final class GhostBlockMitigation extends BlockPlaceCheck {
 
                     if (!foundNonAir) {
                         if (alertEnable) {
-                            String msg = PluginLoader.INSTANCE.getLangManager()
+                            String msg = PluginLoader.INSTANCE.getTranslations()
                                     .i18n(player, "mitigates.ghost-block.alert.message")
                                     .replace("%distance%", String.valueOf(distance))
                                     .replace("%player%", player.getName())

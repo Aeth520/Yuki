@@ -13,7 +13,7 @@ public final class SwingSampler extends SessionEventBridge {
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onClick(PlayerAnimationEvent event) {
-        if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getString("function.click-listener.mode").contains("bukkit")) {
+        if (!PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("function.click-listener.mode").contains("bukkit")) {
             return;
         }
 

@@ -52,7 +52,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
     private static final Material webMaterial;
 
     static {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
             webMaterial = Material.COBWEB;
         } else {
             webMaterial = Material.valueOf("WEB");
@@ -107,7 +107,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
         final float moveSpeed = moveSpeedRaw;
 
         double horizontalVel = 0;
-        final InventoryMoveClick invCheck = player.getCheckManager().getCheck(InventoryMoveClick.class);
+        final InventoryMoveClick invCheck = player.getCheckIndex().getCheck(InventoryMoveClick.class);
         if (invCheck != null && !invCheck.getVelocityUpdate().isEmpty()) {
             horizontalVel = invCheck.getHorizontalVelocity();
         }

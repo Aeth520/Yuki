@@ -224,7 +224,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                             player.packetState.setSlowedByUsingItem(false);
                         }
 
-                        if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowChangeSlot()) {
+                        if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowChangeSlot()) {
                             NMSUtils.resetItemUsage(player.bukkitPlayer);
                         }
                     }
@@ -240,7 +240,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                 Runnable task = () -> {
                     if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
                         player.packetState.setSlowedByUsingItem(false);
-                        if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowNormal()) {
+                        if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowNormal()) {
                             NMSUtils.resetItemUsage(player.bukkitPlayer);
                         }
                     } else {
@@ -249,7 +249,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                                 player.packetState.setSlowedByUsingItem(false);
                             }
 
-                            if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowNormal() && NMSUtils.getItemUsageHand(player.getBukkitPlayer()) == InteractionHand.OFF_HAND) {
+                            if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowNormal() && NMSUtils.getItemUsageHand(player.getBukkitPlayer()) == InteractionHand.OFF_HAND) {
                                 NMSUtils.resetItemUsage(player.bukkitPlayer);
                             }
                         }
@@ -259,7 +259,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                                 player.packetState.setSlowedByUsingItem(false);
                             }
 
-                            if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowNormal() && NMSUtils.getItemUsageHand(player.getBukkitPlayer()) == InteractionHand.MAIN_HAND) {
+                            if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowNormal() && NMSUtils.getItemUsageHand(player.getBukkitPlayer()) == InteractionHand.MAIN_HAND) {
                                 NMSUtils.resetItemUsage(player.bukkitPlayer);
                             }
                         }
@@ -287,7 +287,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
         } else if (event.getPacketType() == PacketType.Play.Server.ATTACH_ENTITY) {
             WrapperPlayServerAttachEntity attach = new WrapperPlayServerAttachEntity(event);
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9))
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9))
                 return;
 
             if (!attach.isLeash()) {
@@ -395,11 +395,11 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                         && player.clientEntities.serverPlayerVehicle == entityId
                         && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
 
-                        && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21_2)
-                        && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9);
+                        && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_21_2)
+                        && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9);
 
                 if (vanillaVehicleFlight ||
-                        ((Math.abs(deltaX) >= 3.9375 || Math.abs(deltaY) >= 3.9375 || Math.abs(deltaZ) >= 3.9375) && player.getClientVersion().isOlderThan(ClientVersion.V_1_9) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9))) {
+                        ((Math.abs(deltaX) >= 3.9375 || Math.abs(deltaY) >= 3.9375 || Math.abs(deltaZ) >= 3.9375) && player.getClientVersion().isOlderThan(ClientVersion.V_1_9) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9))) {
                     player.user.writePacket(new WrapperPlayServerEntityTeleport(entityId, new Vector3d(data.getX() + deltaX, data.getY() + deltaY, data.getZ() + deltaZ), yaw == null ? data.getYaw() : yaw, pitch == null ? data.getPitch() : pitch, false));
                     event.setCancelled(true);
                     return;

@@ -41,7 +41,7 @@ public class TotemSwapPattern extends InventoryCheck {
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
             WrapperPlayClientClickWindow clickType = new WrapperPlayClientClickWindow(event);
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
                 return;
             }
 

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.pipeline.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.gui.GuiManager;
+import cn.aeth520.yuki.gui.CheckMenu;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,22 +15,22 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Click routing for the anti-cheat panel.
  *
- * <p>Events are intercepted only on containers {@link GuiManager} created itself; other containers
+ * <p>Events are intercepted only on containers {@link CheckMenu} created itself; other containers
  * are untouched. An intercepted event is cancelled at once so panel items cannot be taken out.</p>
  */
 public final class GuiClickRouter implements Listener {
-    private GuiManager guiManager;
+    private CheckMenu checkMenu;
 
-    private GuiManager gui() {
-        if (guiManager == null) {
-            guiManager = PluginLoader.INSTANCE.getGuiManager();
+    private CheckMenu gui() {
+        if (checkMenu == null) {
+            checkMenu = PluginLoader.INSTANCE.getCheckMenu();
         }
-        return guiManager;
+        return checkMenu;
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onClick(@NotNull InventoryClickEvent event) {
-        GuiManager manager = gui();
+        CheckMenu manager = gui();
         if (manager == null) return;
         InventoryHolder holder = event.getInventory().getHolder();
         if (holder == null || !manager.isGuiInventory(holder)) {
@@ -53,7 +53,7 @@ public final class GuiClickRouter implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onDrag(@NotNull InventoryDragEvent event) {
-        GuiManager manager = gui();
+        CheckMenu manager = gui();
         if (manager == null) return;
         InventoryHolder holder = event.getInventory().getHolder();
         if (holder == null || !manager.isGuiInventory(holder)) {

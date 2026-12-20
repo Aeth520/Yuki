@@ -16,7 +16,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 @Getter
-public final class PacketEventsManager {
+public final class PacketEngine {
     private PacketEventsAPI api;
     private ServerVersion serverVersion;
 

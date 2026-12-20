@@ -40,7 +40,7 @@ public class PacketPlayerAttack extends SessionPacketBridge {
             if (!player.clientEntities.entityMap.containsKey(interact.getEntityId()) && !player.clientEntities.serverPositionsMap.containsKey(interact.getEntityId())
 
                     && (!player.clientEntities.entitiesRemovedThisTick.contains(interact.getEntityId()) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14))) {
-                final PacketEntityExistence badPacketsN = player.checkManager.getCheck(PacketEntityExistence.class);
+                final PacketEntityExistence badPacketsN = player.checkIndex.getCheck(PacketEntityExistence.class);
                 if (badPacketsN.buffer++ > 2) {
                     if (badPacketsN.reportViolation("(DSync?)\ne= " + interact.getEntityId() + "\nserver= false")) {
                         player.mitigateDamage();
@@ -54,7 +54,7 @@ public class PacketPlayerAttack extends SessionPacketBridge {
             }
 
             if (interact.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (PluginLoader.INSTANCE.getConfigManager().isMitigateUseItem()) {
+                if (PluginLoader.INSTANCE.getPluginSettings().isMitigateUseItem()) {
                     NMSUtils.resetItemUsage(player.bukkitPlayer);
                 }
                 player.totalFlyingPacketsSent = 0;
@@ -96,13 +96,13 @@ public class PacketPlayerAttack extends SessionPacketBridge {
                         || entity.type == EntityTypes.ENDER_DRAGON
                         && player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2)) {
                     int knockBackLevel = player.getClientVersion().isOlderThan(ClientVersion.V_1_21) && heldItem != null
-                            ? heldItem.getEnchantmentLevel(EnchantmentTypes.KNOCKBACK, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion())
+                            ? heldItem.getEnchantmentLevel(EnchantmentTypes.KNOCKBACK, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion())
                             : 0;
                     final boolean hasNegativeKB = knockBackLevel < 0;
 
                     final boolean isLegacyPlayer = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8);
 
-                    final boolean noCooldown = isLegacyPlayer || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9);
+                    final boolean noCooldown = isLegacyPlayer || Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9);
                     if (!isLegacyPlayer) {
                         knockBackLevel = Math.max(knockBackLevel, 0);
                     }
@@ -116,7 +116,7 @@ public class PacketPlayerAttack extends SessionPacketBridge {
                         }
                     } else if (!isLegacyPlayer && player.lastSprinting) {
                         if (player.maxAttackSlow > 0
-                                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
+                                && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
                                 && player.clientEntities.self.getAttributeValue(Attributes.ATTACK_SPEED) < 16) {
                             return;
                         }

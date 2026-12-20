@@ -29,14 +29,14 @@ public final class AlertCommandProcessor {
     }
 
     public void reload() {
-        DynamicConfig config = PluginLoader.INSTANCE.getConfigManager().getConfig();
+        DynamicConfig config = PluginLoader.INSTANCE.getPluginSettings().getConfig();
         experimentalSymbol = config.getStringElse("output.alerts.expsymbol", "*");
         hoverAction = config.getString("commands.action");
         hoverMessage = config.getString("output.hover");
     }
 
     public String replaceAlertPlaceholders(String original, int vl, Check check, String alertString, String verbose) {
-        String result = PluginLoader.INSTANCE.getLangManager().format(original
+        String result = PluginLoader.INSTANCE.getTranslations().format(original
                 .replace("[alert]", alertString)
                 .replace("[proxy]", alertString)
                 .replace("%check_name%", check.getCheckName())

@@ -14,8 +14,8 @@ public class SyncInit implements Init {
         }
 
         Bukkit.getScheduler().runTaskTimerAsynchronously(Yuki.getInstance(),
-                () -> PluginLoader.INSTANCE.getTickManager().tickSync(), 0, 1);
+                () -> PluginLoader.INSTANCE.getTickLoop().tickSync(), 0, 1);
         Bukkit.getScheduler().runTaskTimerAsynchronously(Yuki.getInstance(),
-                () -> PluginLoader.INSTANCE.getTickManager().tickAsync(), 0, 1);
+                () -> PluginLoader.INSTANCE.getTickLoop().tickAsync(), 0, 1);
     }
 }

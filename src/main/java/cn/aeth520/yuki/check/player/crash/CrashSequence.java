@@ -57,7 +57,7 @@ public final class CrashSequence extends Check implements PacketCheck {
 
     private boolean isSupportedVersion() {
         return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19)
-                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19);
+                && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19);
     }
 
     private void punish(PacketReceiveEvent event) {

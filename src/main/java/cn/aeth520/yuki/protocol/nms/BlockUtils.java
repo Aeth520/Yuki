@@ -27,10 +27,10 @@ public class BlockUtils {
             int pz = loc.getBlockZ();
             int maxY = world.getMaxHeight() - 1;
 
-            boolean isNewVersion = Yuki.getInstance().getPacketEventsManager()
+            boolean isNewVersion = Yuki.getInstance().getPacketEngine()
                     .getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
             com.github.retrooper.packetevents.protocol.player.ClientVersion clientVersion =
-                    Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
+                    Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion();
 
             int minChunkX = (px - radius) >> 4;
             int maxChunkX = (px + radius) >> 4;

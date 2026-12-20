@@ -1,6 +1,6 @@
 package cn.aeth520.yuki;
 
-import cn.aeth520.yuki.runtime.PacketEventsManager;
+import cn.aeth520.yuki.runtime.PacketEngine;
 import cn.aeth520.yuki.pipeline.bukkit.LoginGate;
 import cn.aeth520.yuki.pipeline.bukkit.ViaPipelineHook;
 import cn.aeth520.yuki.platform.Platform;
@@ -21,7 +21,7 @@ public final class Yuki extends JavaPlugin {
     @Getter
     @Setter
     private static volatile boolean enablePlugin;
-    private PacketEventsManager packetEventsManager;
+    private PacketEngine packetEngine;
     private Platform platform;
 
     public Yuki() {
@@ -32,10 +32,10 @@ public final class Yuki extends JavaPlugin {
         // A hard Validate assertion is not used here: PacketEvents can disable the plugin during
         // init() inside onEnable() (which calls this method) while internal state is still incomplete,
         // and a thrown exception would only obscure the real root cause.
-        if (packetEventsManager != null) {
+        if (packetEngine != null) {
             try {
                 HandlerList.unregisterAll(this);
-                packetEventsManager.disable();
+                packetEngine.disable();
             } catch (Throwable throwable) {
                 this.getLogger().warning("Yuki 关闭时出现异常（已忽略）：" + throwable);
             }
@@ -49,8 +49,8 @@ public final class Yuki extends JavaPlugin {
         enablePlugin = false;
         platform = new BukkitPlatform(this);
 
-        packetEventsManager = new PacketEventsManager();
-        packetEventsManager.load();
+        packetEngine = new PacketEngine();
+        packetEngine.load();
 
         LogUtils.consolePrefixed("&aPacketEvent Initialized!");
     }
@@ -65,7 +65,7 @@ public final class Yuki extends JavaPlugin {
         // buries the real root cause (version incompatibility) under a stack trace.
         // Trap that case explicitly and emit an actionable message.
         try {
-            packetEventsManager.init();
+            packetEngine.init();
         } catch (Throwable throwable) {
             // Note: PacketEvents may already have disabled the plugin inside init(), which runs
             // onDisable and clears the static instance, so this must use this.getLogger() and not LogUtils.

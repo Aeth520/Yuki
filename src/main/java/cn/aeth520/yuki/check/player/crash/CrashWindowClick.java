@@ -31,7 +31,7 @@ public final class CrashWindowClick extends Check implements PacketCheck {
 
     public CrashWindowClick(PlayerSession playerSession) {
         super(playerSession);
-        isSupportedVersion = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14);
+        isSupportedVersion = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14);
         lecternId = -1;
         type = MenuType.UNKNOWN;
     }

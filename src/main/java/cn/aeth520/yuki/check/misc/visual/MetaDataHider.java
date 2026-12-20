@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.misc.visual;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.check.misc.visual.MetaDataManager;
+import cn.aeth520.yuki.check.misc.visual.MetaDataIndex;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
@@ -68,13 +68,13 @@ public final class MetaDataHider extends Check implements PacketCheck {
         List<EntityData<?>> entityMetaData = wrapper.getEntityMetadata();
 
         for (EntityData data : entityMetaData) {
-            if (healthHider && data.getIndex() == MetaDataManager.HEALTH) {
+            if (healthHider && data.getIndex() == MetaDataIndex.HEALTH) {
                 float health = Float.parseFloat(String.valueOf(data.getValue()));
                 if (health > 0) {
                     data.setValue(3.0F);
                     push(event, wrapper.getEntityId(), entityMetaData);
                 }
-            } else if (absorptionHider && entityType == EntityTypes.PLAYER && data.getIndex() == MetaDataManager.ABSORPTION) {
+            } else if (absorptionHider && entityType == EntityTypes.PLAYER && data.getIndex() == MetaDataIndex.ABSORPTION) {
                 setDynamicValue(data);
                 push(event, wrapper.getEntityId(), entityMetaData);
             }
@@ -115,6 +115,6 @@ public final class MetaDataHider extends Check implements PacketCheck {
         healthHider = getConfig().getBooleanElse("mitigates.visual.meta.health", false);
         absorptionHider = getConfig().getBooleanElse("mitigates.visual.meta.absorption", false);
 
-        enable = (healthHider || absorptionHider) && PluginLoader.INSTANCE.getConfigManager().isMitigateVisualMetaData();
+        enable = (healthHider || absorptionHider) && PluginLoader.INSTANCE.getPluginSettings().isMitigateVisualMetaData();
     }
 }

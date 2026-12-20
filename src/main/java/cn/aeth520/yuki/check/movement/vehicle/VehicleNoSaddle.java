@@ -32,7 +32,7 @@ public final class VehicleNoSaddle extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE
-                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
+                && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
             if (player.clientEntities.getSelf().getRiding() == null) {
                 return;
             }

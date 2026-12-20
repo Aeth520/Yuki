@@ -65,7 +65,7 @@ public class TotemResurrectWatch extends SessionEventBridge {
             PlayerSession data = getData(player);
             if (data == null) return;
 
-            TotemSwapLimit check = data.getCheckManager().getCheck(TotemSwapLimit.class);
+            TotemSwapLimit check = data.getCheckIndex().getCheck(TotemSwapLimit.class);
             if (check == null) return;
 
             check.reportViolation("5L");

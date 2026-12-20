@@ -6,7 +6,7 @@ public final class InstanceStamp {
     int instanceStamp = 100;
 
     public InstanceStamp(PlayerSession player) {
-        player.lastInstanceManager.addInstance(this);
+        player.lastInstances.addInstance(this);
     }
 
     public boolean hasOccurredSince(int time) {

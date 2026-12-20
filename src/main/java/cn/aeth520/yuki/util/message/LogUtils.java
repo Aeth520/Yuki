@@ -28,8 +28,8 @@ public final class LogUtils {
 
     public static void consolePrefixed(String info) {
         String prefix = "&3Yuki &8» &f";
-        if (PluginLoader.INSTANCE.getConfigManager() != null) {
-            prefix = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("anticheat-prefix", prefix);
+        if (PluginLoader.INSTANCE.getPluginSettings() != null) {
+            prefix = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("anticheat-prefix", prefix);
         }
         console(prefix + info);
     }
@@ -77,7 +77,7 @@ public final class LogUtils {
     }
 
     private static boolean isDevelopEnabled() {
-        return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(DEVELOP_ENABLE_KEY, false);
+        return PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse(DEVELOP_ENABLE_KEY, false);
     }
 
     private static void processLogging(String info, String logType, String consolePrefix, Collection<UUID> targetPlayers) {
@@ -89,7 +89,7 @@ public final class LogUtils {
             sendToPlayers(info, targetPlayers, consolePrefix);
         }
 
-        if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.develop.log", false)) {
+        if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.develop.log", false)) {
             logToFile(info, logType);
         }
     }
@@ -143,11 +143,11 @@ public final class LogUtils {
     }
 
     private static boolean checkSendType(String expectedType) {
-        String sendType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse(SEND_TYPE_KEY, "both");
+        String sendType = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse(SEND_TYPE_KEY, "both");
         return "both".equalsIgnoreCase(sendType) || sendType.equalsIgnoreCase(expectedType);
     }
 
     private static boolean isSubFunctionEnabled(String configKey) {
-        return PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse(configKey, false);
+        return PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse(configKey, false);
     }
 }

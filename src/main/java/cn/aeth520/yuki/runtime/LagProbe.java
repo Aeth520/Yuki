@@ -7,7 +7,7 @@ import lombok.Getter;
 import org.bukkit.scheduler.BukkitRunnable;
 
 @Getter
-public class LagManager extends BukkitRunnable {
+public class LagProbe extends BukkitRunnable {
     private long lastTick;
     private long tick;
 
@@ -20,7 +20,7 @@ public class LagManager extends BukkitRunnable {
     }
 
     public boolean isLagging(long now) {
-        final long waitTick = PluginLoader.INSTANCE.getConfigManager().getConfig().getLong("function.lag-track.tick");
+        final long waitTick = PluginLoader.INSTANCE.getPluginSettings().getConfig().getLong("function.lag-track.tick");
         return now - tick > waitTick || tick - lastTick > waitTick;
     }
 

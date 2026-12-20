@@ -292,7 +292,7 @@ public final class PlayerBaseTick {
                 i = 5;
             }
 
-            double pushUncertainty = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) ? 0.17 : 0.1;
+            double pushUncertainty = Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) ? 0.17 : 0.1;
 
             if (i == 0) {
                 player.uncertaintyWindow.xNegativeUncertainty -= pushUncertainty;

@@ -24,10 +24,10 @@ public class PlaceCancelSync extends SessionEventBridge {
         if (event.isCancelled()) {
             Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
                 data.cancelledBlockTicks = System.currentTimeMillis();
-                AirPlacement placeA = data.getCheckManager().getCheck(AirPlacement.class);
-                ScaffoldRotation scaffoldF = data.getCheckManager().getCheck(ScaffoldRotation.class);
-                PlaceSpeed fastPlaceA = data.getCheckManager().getCheck(PlaceSpeed.class);
-                AttackProtocolOrder killAuraD = data.getCheckManager().getCheck(AttackProtocolOrder.class);
+                AirPlacement placeA = data.getCheckIndex().getCheck(AirPlacement.class);
+                ScaffoldRotation scaffoldF = data.getCheckIndex().getCheck(ScaffoldRotation.class);
+                PlaceSpeed fastPlaceA = data.getCheckIndex().getCheck(PlaceSpeed.class);
+                AttackProtocolOrder killAuraD = data.getCheckIndex().getCheck(AttackProtocolOrder.class);
                 if (scaffoldF != null) scaffoldF.buffer = 0;
                 if (fastPlaceA != null) fastPlaceA.buffer = 0;
                 if (placeA != null) placeA.buffer = 0;

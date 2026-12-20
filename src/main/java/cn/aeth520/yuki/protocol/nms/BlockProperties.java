@@ -160,7 +160,7 @@ public final class BlockProperties {
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_1)) {
             StateType onBlock = BlockProperties.getOnBlock(player, pos.getX(), pos.getY(), pos.getZ());
-            if (onBlock == StateTypes.SOUL_SAND && player.getInventory().getBoots().getEnchantmentLevel(EnchantmentTypes.SOUL_SPEED, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) > 0)
+            if (onBlock == StateTypes.SOUL_SAND && player.getInventory().getBoots().getEnchantmentLevel(EnchantmentTypes.SOUL_SPEED, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) > 0)
                 return 1.0f;
         }
 
@@ -178,7 +178,7 @@ public final class BlockProperties {
 
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)
                     && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16_2)
-                    && player.getInventory().getBoots().getEnchantmentLevel(EnchantmentTypes.SOUL_SPEED, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) > 0)
+                    && player.getInventory().getBoots().getEnchantmentLevel(EnchantmentTypes.SOUL_SPEED, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) > 0)
                 return 1.0f;
             return 0.4f;
         }

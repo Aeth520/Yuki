@@ -36,7 +36,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
 
     @Override
     public void onPredictionComplete(PredictionComplete predictionComplete) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR)
             return;
 
         if (player.exemptOnGround() || !predictionComplete.isChecked()) return;
@@ -75,7 +75,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
                     decayBufferOrViolations();
                 }
             }
-            player.checkManager.getCheck(GroundNoFall.class).flipPlayerGroundStatus = true;
+            player.checkIndex.getCheck(GroundNoFall.class).flipPlayerGroundStatus = true;
         } else {
             decayBufferOrViolations();
         }

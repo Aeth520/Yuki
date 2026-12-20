@@ -94,7 +94,7 @@ public final class SessionRegistry {
         return new User(
                 channel,
                 ConnectionState.PLAY,
-                Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion(),
+                Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion(),
                 new UserProfile(player.getUniqueId(), player.getName())
         );
     }
@@ -112,7 +112,7 @@ public final class SessionRegistry {
                 uuid
         );
 
-        PluginLoader.INSTANCE.getSpectateManager().onQuit(uuid);
+        PluginLoader.INSTANCE.getSpectateSessions().onQuit(uuid);
 
         RotationDerivativeFlow.DEBUG_PLAYERS.remove(user.getName());
     }

@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 @Getter
-public final class AlertManagerImpl implements AlertManager {
+public final class AlertPreferences implements AlertManager {
     private final Set<UUID> enabledAlerts = ConcurrentHashMap.newKeySet();
     private final Set<UUID> enabledVerbose = ConcurrentHashMap.newKeySet();
     private final Set<UUID> enabledDebug = ConcurrentHashMap.newKeySet();
@@ -30,8 +30,8 @@ public final class AlertManagerImpl implements AlertManager {
     @Override
     public void toggleAlerts(UUID uuid) {
         toggleSetting(enabledAlerts, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("output.alerts.enable"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("output.alerts.disable")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("output.alerts.enable"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("output.alerts.disable")
         );
     }
 
@@ -43,8 +43,8 @@ public final class AlertManagerImpl implements AlertManager {
     @Override
     public void toggleVerbose(UUID uuid) {
         toggleSetting(enabledVerbose, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("output.verbose.enable"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("output.verbose.disable")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("output.verbose.enable"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("output.verbose.disable")
         );
     }
 
@@ -56,16 +56,16 @@ public final class AlertManagerImpl implements AlertManager {
     @Override
     public void toggleDebug(UUID uuid) {
         toggleSetting(enabledDebug, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "normal"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "normal")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.enable").replace("%type%", "normal"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.disable").replace("%type%", "normal")
         );
     }
 
     @Override
     public void togglePacketCancelDebug(UUID uuid) {
         toggleSetting(enabledPacketCancel, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "cancel"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "cancel")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.enable").replace("%type%", "cancel"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.disable").replace("%type%", "cancel")
         );
     }
 
@@ -77,8 +77,8 @@ public final class AlertManagerImpl implements AlertManager {
     @Override
     public void toggleSyncDebug(UUID uuid) {
         toggleSetting(enabledSync, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "sync"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "sync")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.enable").replace("%type%", "sync"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.disable").replace("%type%", "sync")
         );
     }
 
@@ -90,8 +90,8 @@ public final class AlertManagerImpl implements AlertManager {
     @Override
     public void toggleMitigateDebug(UUID uuid) {
         toggleSetting(enabledMitigate, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "mitigate"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "mitigate")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.enable").replace("%type%", "mitigate"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.disable").replace("%type%", "mitigate")
         );
     }
 
@@ -103,8 +103,8 @@ public final class AlertManagerImpl implements AlertManager {
     @Override
     public void toggleSetbackDebug(UUID uuid) {
         toggleSetting(enabledSetBack, uuid,
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "setback"),
-                () -> PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "setback")
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.enable").replace("%type%", "setback"),
+                () -> PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.disable").replace("%type%", "setback")
         );
     }
 

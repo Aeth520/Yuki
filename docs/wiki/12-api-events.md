@@ -138,7 +138,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 | 事件 | 字段 | 触发位置 | 是否实际触发 |
 |------|------|----------|--------------|
 | `FlagEvent` | `player`、`check`；只读 `violations` / `checkType` / `setback` | [Check.flag()](../../src/main/java/cn/aeth520/yuki/check/Check.java#L164-L190) | ✓ |
-| `PunishEvent` | `player`、`check` | `PunishmentManager` 执行 kick/ban 前 | ✓ |
+| `PunishEvent` | `player`、`check` | `Penalties` 执行 kick/ban 前 | ✓ |
 | `SetbackEvent` | `player`、`check` | `Check.setbackIfAboveSetbackVL(...)` | ✓ |
 | `MitigateEvent` | `player`、`check` | `Check.shuffleHotbar()` / `resetPlayerUseItem()` 内 | ✓ |
 | `PredictionEvent` | `player`、`check`、`offset` | `MovementValidation` | ✓ |

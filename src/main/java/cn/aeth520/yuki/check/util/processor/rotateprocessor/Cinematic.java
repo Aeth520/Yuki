@@ -98,7 +98,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
     }
 
     private void applyCinematicLock(RotationUpdate rotationUpdate, boolean lockedFlag) {
-        boolean allowed = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.allowed-cinematic", false);
+        boolean allowed = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.allowed-cinematic", false);
         if (this.isTotallyNotCinematic > 0 || !allowed) {
             this.isTotallyNotCinematic--;
             rotationUpdate.setCinematicLocked(false);
@@ -145,7 +145,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
             cinematicTicks--;
         }
 
-        boolean allowed = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.allowed-cinematic", false);
+        boolean allowed = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.allowed-cinematic", false);
         rotationUpdate.setCinematic((cinematicTicks > 2 || tick - lastCinematicTicks < 80) && allowed);
 
         if (rotationUpdate.isCinematic() && cinematicTicks > 3) {

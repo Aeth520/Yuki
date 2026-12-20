@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.runtime.ConfigManager;
+import cn.aeth520.yuki.runtime.PluginSettings;
 import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
@@ -36,7 +36,7 @@ public class ElytraSpeedLimit extends SessionEventBridge {
 
         if (data == null) return;
 
-        final ConfigManager config = PluginLoader.INSTANCE.getConfigManager();
+        final PluginSettings config = PluginLoader.INSTANCE.getPluginSettings();
         boolean enabled = config.getConfig().getBooleanElse("mitigates.elytra.enable", true);
         boolean speedLimitEnabled = config.getConfig().getBooleanElse("mitigates.elytra.limit-speed.enable", true);
         double maxSpeed = config.getConfig().getDoubleElse("mitigates.elytra.limit-speed.max-speed", 10.0);
@@ -78,7 +78,7 @@ public class ElytraSpeedLimit extends SessionEventBridge {
         boolean isUsingFirework = false;
         // HumanEntity#isHandRaised is a 1.13+ API and throws NoSuchMethodError on 1.9-1.12.
         // The reference resolves lazily, so it cannot affect class loading unless actually reached.
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion()
+        if (Yuki.getInstance().getPacketEngine().getServerVersion()
                 .isNewerThanOrEquals(ServerVersion.V_1_13) && player.isHandRaised()) {
             boolean mainHandFirework = data.getInventory().getItemInHand(InteractionHand.MAIN_HAND).getType() == ItemTypes.FIREWORK_ROCKET;
             boolean offHandFirework = data.getInventory().getItemInHand(InteractionHand.OFF_HAND).getType() == ItemTypes.FIREWORK_ROCKET;

@@ -26,12 +26,12 @@ public final class Debug extends AbstractCommand {
     @Override
     public void execute(@NotNull Player sender, @NotNull String label, @NotNull String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.usage"));
             return;
         }
 
-        if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.develop.enable", false)) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.no-develop"));
+        if (!PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.develop.enable", false)) {
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.no-develop"));
             return;
         }
 
@@ -63,7 +63,7 @@ public final class Debug extends AbstractCommand {
                 toggleAnalysisDebug(sender, args);
                 break;
             default:
-                sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
+                sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.usage"));
         }
     }
 
@@ -89,35 +89,35 @@ public final class Debug extends AbstractCommand {
 
     private void togglePredictionDebug(Player sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.usage"));
             return;
         }
         Player targetPlayer = getTargetPlayer(sender, args[1]);
         if (targetPlayer != null) {
             PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
             if (playerSession != null) {
-                playerSession.getCheckManager().getMotionDebugHandler().toggleListener(sender);
+                playerSession.getCheckIndex().getMotionDebugHandler().toggleListener(sender);
             }
         }
     }
 
     private void toggleRotationDebug(Player sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.usage"));
             return;
         }
         Player targetPlayer = getTargetPlayer(sender, args[1]);
         if (targetPlayer != null) {
             PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
             if (playerSession != null) {
-                playerSession.getCheckManager().getRotationDebugHandler().toggleListener(sender);
+                playerSession.getCheckIndex().getRotationDebugHandler().toggleListener(sender);
             }
         }
     }
 
     private void toggleAnalysisDebug(Player sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.usage"));
             return;
         }
         Player targetPlayer = getTargetPlayer(sender, args[1]);
@@ -129,7 +129,7 @@ public final class Debug extends AbstractCommand {
     private Player getTargetPlayer(Player sender, String playerName) {
         Player targetPlayer = Bukkit.getPlayer(playerName);
         if (targetPlayer == null) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-found").replace("%player%", playerName));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-found").replace("%player%", playerName));
         }
         return targetPlayer;
     }
@@ -137,10 +137,10 @@ public final class Debug extends AbstractCommand {
     private void toggleAnalysisForPlayer(Player sender, Player targetPlayer) {
         if (!RotationDerivativeFlow.DEBUG_PLAYERS.contains(targetPlayer.getName())) {
             RotationDerivativeFlow.DEBUG_PLAYERS.add(targetPlayer.getName());
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.enable").replace("%type%", "analysis"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.enable").replace("%type%", "analysis"));
         } else {
             RotationDerivativeFlow.DEBUG_PLAYERS.remove(targetPlayer.getName());
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.debug.disable").replace("%type%", "analysis"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.debug.disable").replace("%type%", "analysis"));
         }
     }
 

@@ -245,7 +245,7 @@ cd Yuki
 - **Manifold**：编译期处理器
 - **Lombok**：代码简化
 
-启动层采用「容器 + 组装根 + 门面 + 有序阶段表」结构（`ServiceRegistry` / `RootService` / `PluginLoader` / `InitManager`），设计说明见 [docs/重写说明.md](./docs/重写说明.md)，分层细节见 [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md)。
+启动层采用「容器 + 组装根 + 门面 + 有序阶段表」结构（`ServiceRegistry` / `RootService` / `PluginLoader` / `StartupSequence`），设计说明见 [docs/重写说明.md](./docs/重写说明.md)，分层细节见 [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md)。
 
 ## 致谢
 

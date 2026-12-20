@@ -8,19 +8,19 @@ import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.util.Vector3i;
 import org.bukkit.OfflinePlayer;
 
-public final class LangManager {
+public final class Translations {
     public String format(String string) {
         return ColorUtils.color(string.replace("%prefix%",
-                PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
+                PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
     }
 
     public String i18n(String string) {
-        String config = PluginLoader.INSTANCE.getConfigManager().getConfig().getString(string);
+        String config = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString(string);
         return config != null ? format("%prefix%" + config) : string;
     }
 
     public String i18nWithoutPrefix(String string) {
-        String config = PluginLoader.INSTANCE.getConfigManager().getConfig().getString(string);
+        String config = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString(string);
         return config != null ? format(config) : string;
     }
 

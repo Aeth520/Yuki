@@ -56,7 +56,7 @@ import org.bukkit.Bukkit;
 import java.util.*;
 
 public class ClientWorld {
-    public static final ClientVersion blockVersion = Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
+    public static final ClientVersion blockVersion = Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion();
     private static final WrappedBlockState airData = WrappedBlockState.getByGlobalId(blockVersion, 0);
     public final PlayerSession player;
     public final Long2ObjectMap<Column> chunks;
@@ -137,7 +137,7 @@ public class ClientWorld {
                             getBlock(vector3i),
                             WrappedBlockState.getByGlobalId(originalBlockId),
                             vector3i,
-                            PluginLoader.INSTANCE.getTickManager().currentTick,
+                            PluginLoader.INSTANCE.getTickLoop().currentTick,
                             BlockModification.Cause.HANDLE_NETTY_SYNC_TRANSACTION
                     )
             );
@@ -167,9 +167,9 @@ public class ClientWorld {
     }
 
     private static BaseChunk create() {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_18)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_18)) {
             return new Chunk_v1_18();
-        } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)) {
+        } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)) {
             return new Chunk_v1_9(0, DataPalette.createForChunk());
         }
         return new Chunk_v1_9(0, new DataPalette(new ListPalette(4), new LegacyFlexibleStorage(4, 4096), PaletteType.CHUNK));
@@ -184,7 +184,7 @@ public class ClientWorld {
         List<Vector3i> toApplyBlocks = this.currentlyChangedBlocks;
         this.currentlyChangedBlocks = new LinkedList<>();
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
             int confirmationId = 0;
             if (wrapper instanceof WrapperPlayClientPlayerBlockPlacement) {
                 confirmationId = ((WrapperPlayClientPlayerBlockPlacement) wrapper).getSequence();
@@ -284,7 +284,7 @@ public class ClientWorld {
             WrappedBlockState otherDoor = getBlock(blockX,
                     blockY + (data.getHalf() == Half.LOWER ? 1 : -1), blockZ);
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 if (BlockTags.DOORS.contains(otherDoor.getType())) {
                     otherDoor.setOpen(!otherDoor.isOpen());
                     updateBlock(blockX, blockY + (data.getHalf() == Half.LOWER ? 1 : -1), blockZ, otherDoor.getGlobalId());
@@ -435,7 +435,7 @@ public class ClientWorld {
             BlockFace badTwo = needed.getCCW();
 
             boolean isPowered = false;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 switch (needed) {
                     case DOWN:
                         isPowered = true;
@@ -635,7 +635,7 @@ public class ClientWorld {
     }
 
     public void setDimension(DimensionType dimension) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_17))
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_17))
             return;
 
         minHeight = dimension.getMinY();

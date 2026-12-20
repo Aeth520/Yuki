@@ -32,7 +32,7 @@ public class CrashBundle extends Check implements PacketCheck {
             return;
         }
 
-        if (Yuki.getInstance().getPacketEventsManager()
+        if (Yuki.getInstance().getPacketEngine()
                 .getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_17)) {
             return;
         }

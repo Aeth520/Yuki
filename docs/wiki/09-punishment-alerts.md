@@ -15,8 +15,8 @@ Check.flag(...)
   │    ├─ INTERRUPT             → 记 VL，不告警、不惩罚
   │    └─ INTERRUPT_AND_REPORT  → 正常流程（默认）
   ├─ VL 累加（含上限、衰减、setback-vl 判定）
-  ├─ punishmentManager.handleViolation(check)   // 写 ViolationTracker
-  └─ punishmentManager.handleAlert(player, verbose, check, info...)
+  ├─ penalties.handleViolation(check)           // 写 ViolationTracker
+  └─ penalties.handleAlert(player, verbose, check, info...)
 ```
 
 `Reaction` 定义在 [Reaction.java](../../src/main/java/cn/aeth520/yuki/api/events/Reaction.java)，与 `YukiCancellableEvent` 的 `setCancelled` 兼容：
@@ -55,7 +55,7 @@ ViolationTracker
 
 ## 3. 惩罚配置与加载
 
-[PunishmentManager.reload()](../../src/main/java/cn/aeth520/yuki/runtime/PunishmentManager.java#L48-L110) 从 `Punishments` 读取惩罚组：
+[Penalties.reload()](../../src/main/java/cn/aeth520/yuki/runtime/Penalties.java#L48-L110) 从 `Punishments` 读取惩罚组：
 
 ```yaml
 Punishments:
@@ -80,7 +80,7 @@ Punishments:
 
 ### checks 匹配实现
 
-匹配逻辑集中在 `runtime/CheckNameMatcher.java`，`PunishmentManager` 与 `Check.getMaxVLFromConfig()` 共用同一套语义。
+匹配逻辑集中在 `runtime/CheckNameMatcher.java`，`Penalties` 与 `Check.getMaxVLFromConfig()` 共用同一套语义。
 
 代码对每个 `checks` 条目：
 
@@ -104,7 +104,7 @@ Punishments:
 
 ## 4. 告警渲染与命令执行
 
-[PunishmentManager.handleAlert(...)](../../src/main/java/cn/aeth520/yuki/runtime/PunishmentManager.java#L141-L195)：
+[Penalties.handleAlert(...)](../../src/main/java/cn/aeth520/yuki/runtime/Penalties.java#L141-L195)：
 
 1. 取 `output.alerts.format.normal` 作为告警模板。
 2. 遍历所有 `ViolationTracker.PunishGroup`，命中当前检查后取 VL。
@@ -120,15 +120,15 @@ Punishments:
 | 动作 | 行为 | 实现位置 |
 |------|------|----------|
 | `[alert]` | 异步发给订阅者；`output.alerts.console` 为真时写控制台；受 `output.alerts.throttle`（默认 500ms）节流；启用 `output.proxy-bridge.alerts` 时经 `ProxyBridge` 转发到代理端 | `executeStandardCommand` |
-| `[save]` | 调用 `CheckInfoManager.logAlertSync(...)` 落库 | 同上 |
+| `[save]` | 调用 `AlertLogStore.logAlertSync(...)` 落库 | 同上 |
 | `[setback]` | `setbackTeleportUtil.executeNonSimulatingSetback()`（受 `yuki.exempt.setback` 豁免） | 同上 |
 | `[shuffle]` | `check.shuffleHotbar()` 打乱快捷栏 | 同上 |
 | `[reset-use]` | `check.resetPlayerUseItem(player)` | 同上 |
 | `[close-inventory]` | `player.getUser().closeInventory()` | 同上 |
-| `[kick]` | `ModerationManager.kick(player, reason)` | `executeExtendedCommand` |
-| `[ban]` | `ModerationManager.ban(name, reason, duration)` | 同上 |
-| `[banip]` | `ModerationManager.banIp(ip, reason, duration)` | 同上 |
-| `[warn]` | `ModerationManager.warn(player, msg)` | 同上 |
+| `[kick]` | `ModerationActions.kick(player, reason)` | `executeExtendedCommand` |
+| `[ban]` | `ModerationActions.ban(name, reason, duration)` | 同上 |
+| `[banip]` | `ModerationActions.banIp(ip, reason, duration)` | 同上 |
+| `[warn]` | `ModerationActions.warn(player, msg)` | 同上 |
 | `[code] <script>` | QLExpress 执行脚本 | `executeCodeCommand` |
 | 其他 | 主线程 `Bukkit.dispatchCommand(console, cmd)` | 默认分支 |
 
@@ -156,9 +156,9 @@ Punishments:
 
 ---
 
-## 5. 告警订阅：AlertManagerImpl
+## 5. 告警订阅：AlertPreferences
 
-[AlertManagerImpl.java](../../src/main/java/cn/aeth520/yuki/runtime/AlertManagerImpl.java) 维护多组 UUID 集合：
+[AlertPreferences.java](../../src/main/java/cn/aeth520/yuki/runtime/AlertPreferences.java) 维护多组 UUID 集合：
 
 | 集合 | 开关方法 | 作用 |
 |------|----------|------|
@@ -177,7 +177,7 @@ Punishments:
 
 ## 6. 缓解（Mitigate）
 
-缓解是「不依赖惩罚阈值、由检查主动降低作弊收益」的机制，开关集中在 `settings.yml` 的 `mitigates.*`，并由 [ConfigManager](../../src/main/java/cn/aeth520/yuki/runtime/ConfigManager.java#L142-L169) 缓存为 `mitigate*` 字段：
+缓解是「不依赖惩罚阈值、由检查主动降低作弊收益」的机制，开关集中在 `settings.yml` 的 `mitigates.*`，并由 [PluginSettings](../../src/main/java/cn/aeth520/yuki/runtime/PluginSettings.java#L142-L169) 缓存为 `mitigate*` 字段：
 
 | 分组 | 键 | 行为 |
 |------|----|------|
@@ -204,9 +204,9 @@ Punishments:
 
 ---
 
-## 7. 封禁与踢出：ModerationManager
+## 7. 封禁与踢出：ModerationActions
 
-[ModerationManager.java](../../src/main/java/cn/aeth520/yuki/runtime/moderation/ModerationManager.java) 封装 Bukkit 封禁 API，全部在主线程执行：
+[ModerationActions.java](../../src/main/java/cn/aeth520/yuki/runtime/moderation/ModerationActions.java) 封装 Bukkit 封禁 API，全部在主线程执行：
 
 | 方法 | 行为 |
 |------|------|
@@ -220,9 +220,9 @@ Punishments:
 
 ---
 
-## 8. 服务器卡顿：LagManager
+## 8. 服务器卡顿：LagProbe
 
-[LagManager.java](../../src/main/java/cn/aeth520/yuki/runtime/LagManager.java) 由 `LagTrackInit` 启动，周期性记录 tick 延迟与 GC 暂停：
+[LagProbe.java](../../src/main/java/cn/aeth520/yuki/runtime/LagProbe.java) 由 `LagTrackInit` 启动，周期性记录 tick 延迟与 GC 暂停：
 
 | 方法 | 说明 |
 |------|------|
@@ -240,10 +240,10 @@ Punishments:
 
 | 组件 | 作用 |
 |------|------|
-| [DebugManager](../../src/main/java/cn/aeth520/yuki/runtime/DebugManager.java) | 静态 `Map<Integer, StringBuilder> flags`，按 flag 标识收集预测调试文本；`onPredictionComplete` 写入 |
+| [DebugOutput](../../src/main/java/cn/aeth520/yuki/runtime/DebugOutput.java) | 静态 `Map<Integer, StringBuilder> flags`，按 flag 标识收集预测调试文本；`onPredictionComplete` 写入 |
 | [PerformanceMonitor](../../src/main/java/cn/aeth520/yuki/runtime/PerformanceMonitor.java) | `recordCheckTime(name, nanos)` / `recordTickTime(nanos)`；输出 `TickStats`（平均/最大/最小/P95）与 `CheckStats`（总耗时、次数、均值、最大），`/yuki perf` 展示最慢检查 |
-| [SpectateManager](../../src/main/java/cn/aeth520/yuki/runtime/SpectateManager.java) | 旁观模式：隐藏目标对其他人的可见性，退出时恢复位置 |
-| [DiscordWebhookManager](../../src/main/java/cn/aeth520/yuki/runtime/DiscordWebhookManager.java) | 异步 POST 到 `discord.webhook-url`，5s 超时；`/yuki discordtest` 验证配置 |
+| [SpectateSessions](../../src/main/java/cn/aeth520/yuki/runtime/SpectateSessions.java) | 旁观模式：隐藏目标对其他人的可见性，退出时恢复位置 |
+| [DiscordWebhook](../../src/main/java/cn/aeth520/yuki/runtime/DiscordWebhook.java) | 异步 POST 到 `discord.webhook-url`，5s 超时；`/yuki discordtest` 验证配置 |
 
 配置键：`discord.enabled`、`discord.webhook-url`、`discord.username`、`discord.avatar-url`。
 

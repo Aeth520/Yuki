@@ -46,8 +46,8 @@ public final class BreakMulti extends Check implements BlockBreakCheck {
 
         if (hasBroken && (blockBreak.face != lastFace || !blockBreak.position.equals(lastPos))) {
             final String verbose = "f= " + blockBreak.face + "\nlf= " + lastFace
-                    + "\np= " + PluginLoader.INSTANCE.getLangManager().toUnlabeledString(blockBreak.position)
-                    + "\nlp= " + PluginLoader.INSTANCE.getLangManager().toUnlabeledString(lastPos);
+                    + "\np= " + PluginLoader.INSTANCE.getTranslations().toUnlabeledString(blockBreak.position)
+                    + "\nlp= " + PluginLoader.INSTANCE.getTranslations().toUnlabeledString(lastPos);
             if (!player.canSkipTicksPreVia()) {
                 if (reportViolation(verbose) && shouldModifyPackets()) {
                     blockBreak.cancel();

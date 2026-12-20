@@ -19,6 +19,13 @@
   命名，改为描述其实际动作的独立类名（如 `PlayerAttackListener` → `AttackInterceptor`、
   `CheckManagerListener` → `PacketDispatch`、`PlayerJoinQuitListener` → `SessionLifecycle`）。
   仅重命名与引用替换，注册顺序、事件优先级、判定逻辑与配置键均未变动。
+- **服务层不再以 `*Manager` 命名**：24 个管理器类改为描述其职责的类名（如
+  `CheckManager` → `CheckIndex`、`PunishmentManager` → `Penalties`、`ConfigManager` → `PluginSettings`、
+  `ViolationDatabaseManager` → `StorageBootstrap`、`PacketEventsManager` → `PacketEngine`），
+  对应的 `PlayerSession` / `ServiceRegistry` 字段与 `PluginLoader` 取值方法同步改名
+  （如 `player.checkManager` → `player.checkIndex`、`getCheckManager()` → `getCheckIndex()`、
+  `getPacketEventsManager()` → `getPacketEngine()`）。对外 API 契约不变：`api/AlertManager`
+  接口名与 `PluginLoader.getAlertManager()` 保留，只改内部实现类名。
 - **包名统一为 `cn.aeth520.yuki`**（原 `cn.aetheris.yuki`），同步 `plugin.yml` 的 `main`。
   这是唯一会让插件彻底加载不上的变更，已在干净环境单独复验。
 - **检测类按机制重命名**：`AimA`/`AutoClickerB`/`SprintD` 这类「域名词 + 单字母后缀」的类名
@@ -31,9 +38,9 @@
   顺带修掉 `NoSlowWeb` 被同时登记到两个阶段导致的空跑。
 - **启动层改为显式阶段表**：新增 `ServiceRegistry` 作为服务容器，`PluginLoader` 收敛为
   纯委托门面（13 个 public 字段改私有），`RootService` 改为有序 Phase 列表且 start/stop 对称；
-  `InitManager` 去掉四个 `ClassLoadingMap`，修复 `HookInit` 被实例化两次的缺陷。
+  `StartupSequence` 去掉四个 `ClassLoadingMap`，修复 `HookInit` 被实例化两次的缺陷。
 - **惩罚配置精简**：抽出 `CheckNameMatcher` 与 `PunishmentCommandParser`，
-  `PunishmentManager` 改为基于解析器的规则匹配，`punishments/{zh,en}.yml` 移除重复条目
+  `Penalties` 改为基于解析器的规则匹配，`punishments/{zh,en}.yml` 移除重复条目
   （约 1650 行）。
 - **手写容器替换为 JDK 集合**：删除 `UnsafeLinkedList`（1030 行）、
   `ConcurrentReferenceHashMap`（1325 行）、`ClassLoadingMap`；`EvictingList`/`EvictingQueue`
@@ -111,7 +118,7 @@
   不改变任何检查的判定阈值。未开启或未达阈值时行为与原先完全一致。
 
 ### 变更
-- `PluginLoader` 增加 `guiManager`，`RootService` 在玩家上下文阶段初始化；`GuiListener` 随其它
+- `PluginLoader` 增加 `checkMenu`，`RootService` 在玩家上下文阶段初始化；`GuiListener` 随其它
   Bukkit 监听器一并注册，只在面板自建容器上拦截点击与拖拽。
 - 菜单材质名做了 1.8 与 1.9+ 的别名回退（如 `PLAYER_HEAD` → `SKULL_ITEM`），避免老版本因材质名
   缺失导致面板无法打开。
@@ -188,7 +195,7 @@
 - **回弹击退导致的 Post 误判**：`MovementCheckRunner` 在判定是否重置 0.03 不确定性时，
   未排除「插件自己下发的 setback 击退」。新增 `VectorData.isSetbackKb(PlayerData)`
   （1.9–1.21.1 生效），命中时不重置，避免回弹落地前一 tick 误触发 Post。
-- **pre-via 检查被重复派发**：`CheckManager.onPacketReceive` 同时派发了 `preViaPacketChecks`
+- **pre-via 检查被重复派发**：`CheckIndex.onPacketReceive` 同时派发了 `preViaPacketChecks`
   与 `preViaPostPredictionChecks`，而 `onPreViaPacketReceive` 已经派发过同一批检查。
   结果是 `ClientMessageSpam`、`PacketJumpBoost/K/N/Q/I` 每个数据包会被调用两次，`buffer` 翻倍、误判概率上升。
   现从 `onPacketReceive` 中移除这两个桶（pre-via 阶段由独立监听器负责）。
@@ -201,7 +208,7 @@
   - 删除 `PaperUtils.getTPS(Location, boolean isFolia)` 的 Folia 分支（含 `getRegionTPS`
     反射与 `runTask` 包装），改为单一的 `PaperUtils.getTPS()`，内部走
     `SpigotReflectionUtil.getTPS()`，Paper 与 Spigot 通用。
-  - 删除 `ConfigManager.hookFoliaTPS` 字段与 `hooks.luminol` 配置读取（该字段此前无任何读取点，
+  - 删除 `PluginSettings.hookFoliaTPS` 字段与 `hooks.luminol` 配置读取（该字段此前无任何读取点，
     属死配置）；同步删除 `settings/zh.yml`、`settings/en.yml` 中的 `hooks.luminol` 项。
   - 删除 `/yuki info` 的 `%folia%` 占位符与 `messages/{zh,en}.yml` 中对应的
     `是否是Folia` / `Is Folia` 行（该值此前硬编码为 `false`）。

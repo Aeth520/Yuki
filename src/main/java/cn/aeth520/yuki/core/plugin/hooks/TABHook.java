@@ -13,7 +13,7 @@ public final class TABHook extends AbstractHook {
     public void hook() {
         if (Bukkit.getPluginManager().getPlugin("TAB") != null
                 && HookInit.getViaPluginHook().isEnabled()
-                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+                && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
             LogUtils.consolePrefixed("&c如果您的 &fTAB &c插件中的配置关闭了 &f'compensate-for-packetevents-bug' &c!");
             LogUtils.consolePrefixed("&c这很有可能造成绕过和误判,请立刻关闭这个选项!");
             super.enabled = true;

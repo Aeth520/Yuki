@@ -167,7 +167,7 @@ public class BlockPlace {
         if (state.getType() == StateTypes.VINE) {
             if (baseReplaceable) return true;
             if (heldItem != state.getType()) return false;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && !state.isUp())
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && !state.isUp())
                 return true;
             if (state.getNorth() == North.FALSE) return true;
             if (state.getSouth() == South.FALSE) return true;
@@ -412,7 +412,7 @@ public class BlockPlace {
 
     public void setFaceId(int face) {
         this.faceId = face;
-        this.face = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
+        this.face = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
                 ? BlockFace.getBlockFaceByValue(faceId)
                 : BlockFace.getLegacyBlockFaceByValue(faceId);
     }
@@ -566,7 +566,7 @@ public class BlockPlace {
             return;
         }
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
             if (state.getInternalData().containsKey(StateValue.WATERLOGGED)) {
                 state.setWaterlogged(existingState.getType() == StateTypes.WATER && existingState.getLevel() == 0);
             }

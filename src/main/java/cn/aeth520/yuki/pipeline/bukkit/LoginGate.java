@@ -13,7 +13,7 @@ public final class LoginGate implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerLogin(PlayerLoginEvent event) {
         if (!Yuki.isEnablePlugin()) {
-            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.loading"));
+            event.disallow(PlayerLoginEvent.Result.KICK_OTHER, PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.loading"));
         }
     }
 }

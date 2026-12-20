@@ -34,7 +34,7 @@ public final class TickInit implements Init, Listener {
             long startNanos = System.nanoTime();
             for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
                 if (!player.bypass) {
-                    player.checkManager.getEntityReplication().onEndOfTickEvent();
+                    player.checkIndex.getEntityReplication().onEndOfTickEvent();
                 }
             }
             PerformanceMonitor.getInstance().recordTickTime(System.nanoTime() - startNanos);
@@ -43,11 +43,11 @@ public final class TickInit implements Init, Listener {
 
     @Override
     public void init() {
-        if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.sender.post", false)) {
+        if (!PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.sender.post", false)) {
             return;
         }
 
-        boolean useUnsafe = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("function.sender.unsafe");
+        boolean useUnsafe = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("function.sender.unsafe");
 
         if (!hookTickList(useUnsafe) && !PaperUtils.registerTickEndEvent(this, this::tickAllPlayers)) {
             logUnsupportedCoreError();
@@ -58,7 +58,7 @@ public final class TickInit implements Init, Listener {
     }
 
     private void onEndOfTick(PlayerSession player) {
-        player.checkManager.getEntityReplication().onEndOfTickEvent();
+        player.checkIndex.getEntityReplication().onEndOfTickEvent();
     }
 
     private void tickAllPlayers() {

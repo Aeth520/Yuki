@@ -109,7 +109,7 @@ public final class PacketPostOrder extends Check implements PostPredictionCheck 
                 if (sentFlying) post.add(event.getPacketType());
             } else if (ANIMATION.equals(packetType)
                     && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
-                    || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8))
+                    || Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8))
                     && player.getClientVersion().isOlderThan(ClientVersion.V_1_13)
                     && isExemptFromSwingingCheck < player.lastTransactionReceived.get()) {
                 if (sentFlying) post.add(event.getPacketType());

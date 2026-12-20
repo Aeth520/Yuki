@@ -15,7 +15,7 @@ public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMul
     private static final int MASK_STATE = 0x7FFF;
 
     private static final boolean HAS_TRUST_EDGES =
-            Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_19_4);
+            Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_19_4);
 
     @Override
     public void handleMultiBlockChange(PlayerSession player, PacketSendEvent event) {

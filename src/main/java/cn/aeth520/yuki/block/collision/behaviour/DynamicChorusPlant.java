@@ -64,7 +64,7 @@ public final class DynamicChorusPlant implements ShapeFactory {
 
         Set<BlockFace> directions;
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
             directions = new HashSet<>();
             if (block.getWest() == West.TRUE) directions.add(BlockFace.WEST);
             if (block.getEast() == East.TRUE) directions.add(BlockFace.EAST);

@@ -61,7 +61,7 @@ public final class AttackInterceptor extends SessionEventBridge {
                     damager.getEyeLocation(),
                     AABB.of(target),
                     parseMaterials(
-                            PluginLoader.INSTANCE.getConfigManager()
+                            PluginLoader.INSTANCE.getPluginSettings()
                                     .getConfig()
                                     .getStringList("Reach.ray-trace-blacklist")
                     )
@@ -70,7 +70,7 @@ public final class AttackInterceptor extends SessionEventBridge {
             if (!isVisible) {
                 Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
                     PlayerSession data = getData(damager);
-                    ReachRaytrace check = data.getCheckManager().getCheck(ReachRaytrace.class);
+                    ReachRaytrace check = data.getCheckIndex().getCheck(ReachRaytrace.class);
                     if (check != null) {
                         if (check.reportViolation("target= " + target.getName() + "\nloc= " + damager.getEyeLocation().clone())) {
                             data.mitigateDamage();
@@ -86,7 +86,7 @@ public final class AttackInterceptor extends SessionEventBridge {
     private void postCheck(PlayerSession data) {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
             if (data != null) {
-                AttackProtocolOrder orderCheck = data.getCheckManager().getCheck(AttackProtocolOrder.class);
+                AttackProtocolOrder orderCheck = data.getCheckIndex().getCheck(AttackProtocolOrder.class);
                 if (orderCheck != null) {
                     double diff = Math.abs(System.currentTimeMillis() - data.getLastFlying());
 
@@ -133,7 +133,7 @@ public final class AttackInterceptor extends SessionEventBridge {
     }
 
     private double calculateDamage(double gotDamage, PlayerSession data) {
-        String type = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        String type = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getStringElse("mitigates.attack.reduce-type", "Dynamic").toLowerCase();
 
         return switch (type) {
@@ -195,7 +195,7 @@ public final class AttackInterceptor extends SessionEventBridge {
     }
 
     private double calculateFixedDamage(double damage) {
-        double mitigationPercentage = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        double mitigationPercentage = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getDoubleElse("mitigates.attack.damage", 50);
         mitigationPercentage = Math.max(1, Math.min(99, mitigationPercentage));
 

@@ -6,7 +6,7 @@ import org.bukkit.OfflinePlayer;
 
 import java.util.Map;
 
-public interface ViolationManager {
+public interface ViolationTotals {
 
     void logAlertSync(OfflinePlayer offlinePlayer, PlayerSession player, Map<String, Double> violations);
 

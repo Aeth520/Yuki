@@ -20,7 +20,7 @@ public final class PacketListenerInit implements Init {
 
     @Override
     public void init() {
-        final ServerVersion serverVersion = plugin.getPacketEventsManager().getServerVersion();
+        final ServerVersion serverVersion = plugin.getPacketEngine().getServerVersion();
 
         final List<PacketListenerCommon> listeners = Arrays.asList(
                 new PreViaDispatch(),

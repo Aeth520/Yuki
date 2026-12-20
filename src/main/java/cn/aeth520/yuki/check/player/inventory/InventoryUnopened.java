@@ -24,7 +24,7 @@ public final class InventoryUnopened extends InventoryCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
                 || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) return;
 
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {

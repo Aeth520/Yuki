@@ -29,6 +29,6 @@ public final class EquipmentSlot extends Slot {
 
     public boolean mayPickup(PlayerSession slot) {
         ItemStack stack = this.getItem();
-        return (stack.isEmpty() || slot.gamemode == GameMode.CREATIVE || stack.getEnchantmentLevel(EnchantmentTypes.BINDING_CURSE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) == 0) && super.mayPickup(slot);
+        return (stack.isEmpty() || slot.gamemode == GameMode.CREATIVE || stack.getEnchantmentLevel(EnchantmentTypes.BINDING_CURSE, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) == 0) && super.mayPickup(slot);
     }
 }

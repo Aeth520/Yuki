@@ -80,8 +80,8 @@ public final class InventoryJump extends InventoryCheck {
         boolean isFence = player.uncertaintyWindow.isSteppingOnFence;
         boolean isRiptid = player.isRiptidePose() || player.sinceRiptideSpinTick < 20 || player.packetState.tryingToRiptide;
         boolean serverSentVelocity = player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion();
-        boolean takingVelocity = player.checkManager.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
-                || player.checkManager.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0 && player.checkManager.getCheck(MovementValidation.class).getOffset() < 0.005;
+        boolean takingVelocity = player.checkIndex.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
+                || player.checkIndex.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0 && player.checkIndex.getCheck(MovementValidation.class).getOffset() < 0.005;
         boolean exempt = isExempt(ExemptType.FLYING, ExemptType.CLIMBING, ExemptType.BED, ExemptType.WAS_SWIMMING, ExemptType.SWIMMING, ExemptType.LIQUID, ExemptType.ELYTRA_FLYING);
 
         return isFence || exempt || isRiptid || serverSentVelocity || takingVelocity;

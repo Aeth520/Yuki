@@ -96,14 +96,14 @@ public final class PointThreeEstimator {
 
             final VelocityUpdate oldFirstBreadKB = player.firstBreadKB;
             final VelocityUpdate oldLikelyKB = player.likelyKB;
-            player.firstBreadKB = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
-            player.likelyKB = player.checkManager.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), true);
+            player.firstBreadKB = player.checkIndex.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
+            player.likelyKB = player.checkIndex.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), true);
 
             final VelocityUpdate oldFirstBreadEx = player.firstBreadExplosion;
             final VelocityUpdate oldLikelyEx = player.likelyExplosions;
 
-            player.firstBreadExplosion = player.checkManager.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            player.likelyExplosions = player.checkManager.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), true);
+            player.firstBreadExplosion = player.checkIndex.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            player.likelyExplosions = player.checkIndex.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), true);
 
             player.updateVelocityMovementSkipping();
 
@@ -140,7 +140,7 @@ public final class PointThreeEstimator {
 
     public boolean controlsVerticalMovement() {
         return isNearFluid || isNearClimbable || isNearHorizontalFlowingLiquid || isNearVerticalFlowingLiquid || isNearBubbleColumn || isGliding || player.uncertaintyWindow.influencedByBouncyBlock()
-                || player.checkManager.getKnockbackHandler().isKnockbackPointThree() || player.checkManager.getExplosionHandler().isExplosionPointThree();
+                || player.checkIndex.getKnockbackHandler().isKnockbackPointThree() || player.checkIndex.getExplosionHandler().isExplosionPointThree();
     }
 
     public void updatePlayerPotions(PotionType potion, Integer level) {

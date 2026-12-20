@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import java.util.UUID;
 
 public class TrackedEntityHorse extends TrackedEntityTrackYaw {
-    private static final boolean HAS_SADDLE_SENT_BY_SERVER = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_21_4);
+    private static final boolean HAS_SADDLE_SENT_BY_SERVER = Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_21_4);
     public boolean isRearing = false;
     public boolean hasSaddle = false;
     public boolean isTame = false;
@@ -28,7 +28,7 @@ public class TrackedEntityHorse extends TrackedEntityTrackYaw {
 
         trackAttribute(ValuedAttribute.ranged(Attributes.JUMP_STRENGTH, 0.7, 0, preAttribute ? 2 : 32)
                 .withSetRewriter((oldValue, newValue) -> {
-                    if (preAttribute && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
+                    if (preAttribute && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
                         return oldValue;
                     }
 

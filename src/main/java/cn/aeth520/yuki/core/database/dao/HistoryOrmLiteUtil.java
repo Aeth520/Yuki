@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.database.dao;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
-import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
+import cn.aeth520.yuki.core.database.interfaces.AlertLogStore;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 
 import com.j256.ormlite.dao.Dao;
@@ -17,7 +17,7 @@ import org.bukkit.OfflinePlayer;
 import java.sql.SQLException;
 import java.util.List;
 
-public final class HistoryOrmLiteUtil implements CheckInfoManager {
+public final class HistoryOrmLiteUtil implements AlertLogStore {
     private final Dao<CheckInfo, Integer> dao;
 
     public HistoryOrmLiteUtil(ConnectionSource connectionSource) {
@@ -30,10 +30,10 @@ public final class HistoryOrmLiteUtil implements CheckInfoManager {
 
     @Override
     public void logAlertSync(OfflinePlayer offlinePlayer, boolean exp, String verbose, String checkName, int violations, String description, String ping, boolean lagging, boolean moveLagging, String tps, String brand, String version) {
-        final String dataType = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.data-type");
+        final String dataType = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.data-type");
 
         CheckInfo entity = new CheckInfo(
-                HookInit.getPlaceholderAPIHook().setPlaceholders(offlinePlayer, PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("database-manager.server-name")),
+                HookInit.getPlaceholderAPIHook().setPlaceholders(offlinePlayer, PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("database-manager.server-name")),
                 offlinePlayer.getUniqueId(),
                 offlinePlayer.getName(),
                 checkName,

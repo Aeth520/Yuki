@@ -32,7 +32,7 @@ public class VelocityMotionDrift extends Check implements PostPredictionCheck {
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!predictionComplete.isChecked() || predictionComplete.getData().isTeleport()) return;
         if (player.getVelocitySinceTick() == 1) {
-            InventoryMoveClick velocityUpdate = player.getCheckManager().getCheck(InventoryMoveClick.class);
+            InventoryMoveClick velocityUpdate = player.getCheckIndex().getCheck(InventoryMoveClick.class);
             if (velocityUpdate != null) {
                 final double deltaXZ = player.getDeltaXZ();
 

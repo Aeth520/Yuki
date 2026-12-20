@@ -6,7 +6,7 @@ import cn.aeth520.yuki.api.storage.Backend;
 import cn.aeth520.yuki.api.storage.CompositeStorage;
 import cn.aeth520.yuki.api.storage.Storage;
 import cn.aeth520.yuki.core.database.dao.HistoryMongoDBUtil;
-import cn.aeth520.yuki.core.database.interfaces.DatabaseManager;
+import cn.aeth520.yuki.core.database.interfaces.DatabaseLifecycle;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -18,7 +18,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.logging.Level;
 
-public final class MongoDBDatabaseManager implements DatabaseManager, Backend {
+public final class MongoBackend implements DatabaseLifecycle, Backend {
     private final Plugin plugin;
     private MongoClient mongoClient;
     @Getter
@@ -26,17 +26,17 @@ public final class MongoDBDatabaseManager implements DatabaseManager, Backend {
     private CompositeStorage storage;
     private boolean started = false;
 
-    public MongoDBDatabaseManager() {
+    public MongoBackend() {
         this.plugin = Yuki.getInstance();
     }
 
     private void setupMongoDB() {
-        String host = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.mongodb.host");
-        int port = Integer.parseInt(PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.mongodb.port"));
-        String databaseName = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.mongodb.database");
-        String username = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.mongodb.username");
-        String password = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.mongodb.password");
-        String authDatabase = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("database-manager.mongodb.authentication-database");
+        String host = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.mongodb.host");
+        int port = Integer.parseInt(PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.mongodb.port"));
+        String databaseName = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.mongodb.database");
+        String username = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.mongodb.username");
+        String password = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.mongodb.password");
+        String authDatabase = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("database-manager.mongodb.authentication-database");
 
         String connectionString = String.format("mongodb://%s:%s@%s:%d/%s?authSource=%s", username, password, host, port, databaseName, authDatabase);
         mongoClient = MongoClients.create(connectionString);

@@ -12,7 +12,7 @@ public final class ResetTick implements Tickable {
             return;
         }
         for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
-            player.checkManager.getEntityReplication().tickStartTick();
+            player.checkIndex.getEntityReplication().tickStartTick();
         }
     }
 }

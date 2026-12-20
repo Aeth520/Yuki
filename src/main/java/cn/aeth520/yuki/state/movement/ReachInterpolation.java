@@ -42,7 +42,7 @@ public final class ReachInterpolation {
         this.player = player;
         this.entity = entity;
 
-        if (!isPointNine && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
+        if (!isPointNine && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
             targetLocation.expand(0.03125);
         }
 

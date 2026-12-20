@@ -4,14 +4,14 @@ import cn.aeth520.yuki.Yuki;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 
-public final class MetaDataManager {
+public final class MetaDataIndex {
     public static int HEALTH;
     public static int ABSORPTION;
     public static int TAMABLE_TAMED;
     public static int TAMABLE_OWNER;
 
     public static void register() {
-        final ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
+        final ServerVersion version = Yuki.getInstance().getPacketEngine().getServerVersion();
 
         HEALTH = version.isNewerThanOrEquals(ServerVersion.V_1_17) ? 9 :
                 version.isNewerThanOrEquals(ServerVersion.V_1_14) ? 8 :

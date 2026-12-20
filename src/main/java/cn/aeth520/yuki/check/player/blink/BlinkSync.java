@@ -192,7 +192,7 @@ public final class BlinkSync extends Check implements PacketCheck {
             return;
         }
 
-        if (player.getCheckManager().getCheck(MovementValidation.class).getOffset() > 0.5) {
+        if (player.getCheckIndex().getCheck(MovementValidation.class).getOffset() > 0.5) {
             updateBlinkTimestamps();
             return;
         }
@@ -280,7 +280,7 @@ public final class BlinkSync extends Check implements PacketCheck {
     private boolean onVoid(PacketLocation loc) {
         // Scans downward block by block; the coordinates must be built from the loop variable y,
         // otherwise only the player's own block is ever inspected.
-        final int minY = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? -70 : 0;
+        final int minY = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? -70 : 0;
         for (int y = loc.getBlockY(); y >= minY; y--) {
             final StateType type = player.getClientWorld().getBlock(loc.getBlockX(), y, loc.getBlockZ()).getType();
             if (!type.isAir()) {

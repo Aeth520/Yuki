@@ -50,7 +50,7 @@ public final class ClickerAverageInterval extends Check implements PacketCheck {
             }
         } else if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
             if (!isExempt(ExemptType.INTERACT)) {
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
                     if (flying > 10 && player.elapsedMS(event.getTimestamp(), player.lastFlying) <= 70L) {
                         samples.add(flying);
                     }

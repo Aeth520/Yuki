@@ -112,7 +112,7 @@ public final class DynamicStair implements ShapeFactory {
     public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         int shapeOrdinal;
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                 && version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
             shapeOrdinal = toEnumShape(block.getShape()).ordinal();
         } else {

@@ -61,7 +61,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
         if (event.getPacketType() == PacketType.Play.Server.EXPLOSION) {
             WrapperPlayServerExplosion explosion = new WrapperPlayServerExplosion(event);
 
-            final boolean hasBlocks = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21_2);
+            final boolean hasBlocks = Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_21_2);
 
             if (hasBlocks) {
                 this.handleBlockExplosions(explosion);

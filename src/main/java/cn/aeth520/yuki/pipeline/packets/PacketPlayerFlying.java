@@ -43,7 +43,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
         data.lastFlyingDelay = now - data.lastFlying;
         data.lastFlying = now;
         data.lagging = (data.lastFlyingDelay < 10L || data.lastFlyingDelay > 90L)
-                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8);
+                && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8);
 
         if (data.lastFlyingDelay > 110L) {
             data.lastDelayedFlyingPacket = now;
@@ -89,7 +89,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
             if (wrapper.hasPositionChanged()) {
                 updateMovementData(data, newLoc);
                 if ((data.isClimbing || data.isWasTouchingWater()) && data.getDeltaY() > 0.005 && data.isOnGround()) {
-                    final GroundNoFall check = data.getCheckManager().getCheck(GroundNoFall.class);
+                    final GroundNoFall check = data.getCheckIndex().getCheck(GroundNoFall.class);
                     if (check != null) {
                         check.flipPlayerGroundStatus = true;
                         if (!data.isClientClaimsLastOnGround()) {
@@ -100,7 +100,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
                 if (now - data.lastLocationData.getTimeStamp() > 110L) {
                     data.lastDelayedMovePacket = now;
                 }
-                if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowInventory() && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
+                if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowInventory() && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                     if (data.bukkitPlayer != null) {
                         if (data.isDropItem()) {
                             NMSUtils.resetItemUsage(data.bukkitPlayer);
@@ -112,7 +112,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
             }
         }
 
-        final double maxTPS = PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("function.limit.max-tps", 19);
+        final double maxTPS = PluginLoader.INSTANCE.getPluginSettings().getConfig().getDoubleElse("function.limit.max-tps", 19);
         if (data.getTPS() < maxTPS) return;
 
         final Player bukkitPlayer = data.getBukkitPlayer();
@@ -121,7 +121,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
         final PacketLocation from = data.getLastLocationData();
         final PacketLocation to = data.getLocationData();
 
-        if (PluginLoader.INSTANCE.getConfigManager().isMitigatePosTeleport()
+        if (PluginLoader.INSTANCE.getPluginSettings().isMitigatePosTeleport()
                 && data.gamemode == GameMode.SURVIVAL
                 && !data.packetState.lastPacketWasTeleport
                 && !data.isRespawn()
@@ -130,7 +130,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
                 && !data.isRiptidePose()
                 && !data.getSetbackTeleportUtil().insideUnloadedChunk()) {
             double diff = MathUtil.calculateDistance(from, to);
-            final double threshold = PluginLoader.INSTANCE.getConfigManager()
+            final double threshold = PluginLoader.INSTANCE.getPluginSettings()
                     .getConfig().getDoubleElse("mitigates.invalid-pos.teleport.need", 12);
 
             if (data.getLocationData() == to) {

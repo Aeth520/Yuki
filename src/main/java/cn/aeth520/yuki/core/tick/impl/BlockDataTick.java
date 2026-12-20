@@ -12,7 +12,7 @@ public final class BlockDataTick implements Tickable {
             return;
         }
         for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
-            player.blockHistory.cleanup(PluginLoader.INSTANCE.getTickManager().currentTick - 2);
+            player.blockHistory.cleanup(PluginLoader.INSTANCE.getTickLoop().currentTick - 2);
         }
     }
 }

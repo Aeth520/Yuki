@@ -26,30 +26,30 @@ public class Punish extends AbstractCommand {
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.punish.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.punish.usage"));
             return;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
 
         if (target == null) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-found").replace("%player%", args[0]));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-found").replace("%player%", args[0]));
             return;
         }
 
         if (target == sender) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-my-self"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-my-self"));
             return;
         }
 
         PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(target);
         if (data == null) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "not-data-user"));
             return;
         }
 
         if (data.isBypass()) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "not-data-user"));
             return;
         }
 
@@ -57,7 +57,7 @@ public class Punish extends AbstractCommand {
         String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);
         String antiCheatName = FakeAntiCheatUtils.getName(randomKey);
         final String command = PluginLoader.INSTANCE.getExternalAPI().replaceVariables(data,
-                PluginLoader.INSTANCE.getConfigManager().getConfig().getString("function.command-punish.command")
+                PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("function.command-punish.command")
                         .replace("%anticheat%", antiCheatName)
                         .replace("%anticheat_color%", colorCode),
                 false);
@@ -70,7 +70,7 @@ public class Punish extends AbstractCommand {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
                 }
             }
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.punish.message"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.punish.message"));
             target.getWorld().strikeLightningEffect(target.getLocation().clone());
         });
     }

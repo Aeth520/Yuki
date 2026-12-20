@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
-import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
+import cn.aeth520.yuki.core.database.interfaces.AlertLogStore;
 import cn.aeth520.yuki.util.message.ColorUtils;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.time.TimeUtils;
@@ -34,49 +34,49 @@ public final class History extends AbstractCommand {
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.history.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.history.usage"));
             return;
         }
 
         if (args[0].equalsIgnoreCase("clear")) {
             if (args.length == 1) {
                 if (!sender.hasPermission("yuki.commands.history.clear")) {
-                    sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("no-permission"));
+                    sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("no-permission"));
                     return;
                 }
                 clearAllHistory(sender);
             } else if (args.length == 2) {
                 OfflinePlayer target = getOfflinePlayerByName(args[1]);
                 if (target == null) {
-                    sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-found").replace("%player%", args[1]));
+                    sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-found").replace("%player%", args[1]));
                     return;
                 }
                 clearPlayerHistory(sender, target);
             } else {
-                sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.history.usage"));
+                sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.history.usage"));
             }
             return;
         }
 
         OfflinePlayer target = getOfflinePlayerByName(args[0]);
         if (target == null) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("not-found").replace("%player%", args[0]));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("not-found").replace("%player%", args[0]));
             return;
         }
 
         int page = args.length > 1 ? parsePage(args[1]) : 1;
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            CheckInfoManager checkInfoManager = PluginLoader.INSTANCE.getDatabaseManager().getCheckInfoManager();
-            long logCount = checkInfoManager.getLogCount(target);
+            AlertLogStore alertLogStore = PluginLoader.INSTANCE.getStorageBootstrap().getAlertLogStore();
+            long logCount = alertLogStore.getLogCount(target);
 
-            List<CheckInfo> logs = checkInfoManager.getViolations(
-                    target, page, PluginLoader.INSTANCE.getConfigManager().getConfig().getIntElse("commands.history.pages", 10)
+            List<CheckInfo> logs = alertLogStore.getViolations(
+                    target, page, PluginLoader.INSTANCE.getPluginSettings().getConfig().getIntElse("commands.history.pages", 10)
             );
 
             long maxPages = (long) Math.ceil((float) logCount / 10);
 
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target,
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target,
                             "commands.history.header")
                     .replace("%page%", String.valueOf(page))
                     .replace("%maxPages%", String.valueOf(maxPages)));
@@ -84,7 +84,7 @@ public final class History extends AbstractCommand {
             for (int i = logs.size() - 1; i >= 0; i--) {
                 CheckInfo log = logs.get(i);
 
-                String hoverContent = ColorUtils.color(String.join("\n", PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("output.hover", List.of(
+                String hoverContent = ColorUtils.color(String.join("\n", PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringListElse("output.hover", List.of(
                                 "&5延迟: &f%ping% &7(&fLag= &c%lagging% &7| &c%movelagging%&7)&f | &5卡顿程度: &f%tps% | &5玩家版本: &f%brand% %version%", "",
                                 "&5检查描述:", "&f%description%", "",
                                 "&5详细:", "&f%verbose%", "",
@@ -100,10 +100,10 @@ public final class History extends AbstractCommand {
 
                 TextComponent checkNameComponent = new TextComponent(ColorUtils.color(log.getCheckName()));
                 checkNameComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hoverContent).create()));
-                checkNameComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("hover-command", "/yuki spectate") + " " + target.getName()));
-                String[] splitMessage = PluginLoader.INSTANCE.getLangManager().i18n("commands.history.entry")
+                checkNameComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("hover-command", "/yuki spectate") + " " + target.getName()));
+                String[] splitMessage = PluginLoader.INSTANCE.getTranslations().i18n("commands.history.entry")
                         .replace("%player%", args[0])
-                        .replace("%exp%", log.isExp() ? PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("output.alerts.expsymbol") : "")
+                        .replace("%exp%", log.isExp() ? PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("output.alerts.expsymbol") : "")
                         .replace("%vl%", String.valueOf(log.getVl()))
                         .replace("%timeago%", TimeUtils.formatRelativeTime(log.getCreatedAt()))
                         .replace("%server%", ColorUtils.color(log.getServer()))
@@ -137,17 +137,17 @@ public final class History extends AbstractCommand {
 
     private void clearAllHistory(@NotNull CommandSender sender) {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            CheckInfoManager checkInfoManager = PluginLoader.INSTANCE.getDatabaseManager().getCheckInfoManager();
-            checkInfoManager.clearAllLogs();
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.history.clean-all"));
+            AlertLogStore alertLogStore = PluginLoader.INSTANCE.getStorageBootstrap().getAlertLogStore();
+            alertLogStore.clearAllLogs();
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.history.clean-all"));
         });
     }
 
     private void clearPlayerHistory(@NotNull CommandSender sender, OfflinePlayer target) {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            CheckInfoManager checkInfoManager = PluginLoader.INSTANCE.getDatabaseManager().getCheckInfoManager();
-            checkInfoManager.clearLogs(target);
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.history.clean"));
+            AlertLogStore alertLogStore = PluginLoader.INSTANCE.getStorageBootstrap().getAlertLogStore();
+            alertLogStore.clearLogs(target);
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.history.clean"));
         });
     }
 

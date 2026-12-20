@@ -42,7 +42,7 @@ public enum MenuType {
     private final int id;
 
     public static void register() {
-        ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
+        ServerVersion version = Yuki.getInstance().getPacketEngine().getServerVersion();
         MenuType[] menuTypes = MenuType.values();
 
         int menuIdLimit;
@@ -63,7 +63,7 @@ public enum MenuType {
             return UNKNOWN;
         }
 
-        ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
+        ServerVersion version = Yuki.getInstance().getPacketEngine().getServerVersion();
 
         if (version.isOlderThan(ServerVersion.V_1_20_3)) {
             if (id >= 7) {

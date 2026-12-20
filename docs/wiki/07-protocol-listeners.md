@@ -54,7 +54,7 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 
 | 监听器 | 优先级 | 职责 |
 |--------|--------|------|
-| `PacketDispatch` | `LOWEST` | 主干分发：调用 `CheckManager` 的所有管线 |
+| `PacketDispatch` | `LOWEST` | 主干分发：调用 `CheckIndex` 的所有管线 |
 | `PreViaDispatch` | `LOWEST` | Via 转换前的状态修正，先于检查处理 |
 | `PacketPlayerFlying` | `LOWEST` | flying 包计时器与位置/朝向提交 |
 | `PacketPlayerDigging` / `PacketPlayerAttack` | `LOWEST` | 破坏/攻击动作采样 |
@@ -86,7 +86,7 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 onPacketReceive(event)
   ├─ 插件未完成启动 → return
   ├─ SessionRegistry.getPlayer(user) == null → return
-  ├─ checkManager.onPacketReceive(event)        // 分发给各管线
+  ├─ checkIndex.onPacketReceive(event)          // 分发给各管线
   ├─ PLAYER_BLOCK_PLACEMENT 特殊处理 → onBlockPlace(...)
   ├─ 包被取消 → cancelDuplicatePacket 标记
   └─ 排队区放置/破坏 → handleQueuedPlaces / handleQueuedBreaks
@@ -100,11 +100,11 @@ onPacketReceive(event)
 
 ### 发送路径
 
-`onPacketSend` 只处理 `PLAYING` 状态，然后交给 `checkManager.onPacketSend(event)`，供检查在服务端下行包上做补偿（例如同步修正、隐藏实体、取消包）。
+`onPacketSend` 只处理 `PLAYING` 状态，然后交给 `checkIndex.onPacketSend(event)`，供检查在服务端下行包上做补偿（例如同步修正、隐藏实体、取消包）。
 
 ### 分发目标
 
-[CheckManager](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java) 提供以下转发方法，每一种对应一个 `CheckPhase`：
+[CheckIndex](../../src/main/java/cn/aeth520/yuki/runtime/CheckIndex.java) 提供以下转发方法，每一种对应一个 `CheckPhase`：
 
 | 方法 | 管线 |
 |------|------|
@@ -146,7 +146,7 @@ onPacketReceive(event)
 - 各类 `since...Ticks` 计时器（用于 Timer、AutoClicker、BadPackets 等检查的间隔判断）
 - 位置与朝向的提交入口
 
-它是纯状态维护层，不做判定；判定在 `CheckManager` 管线和预测引擎中完成。
+它是纯状态维护层，不做判定；判定在 `CheckIndex` 管线和预测引擎中完成。
 
 ---
 
@@ -225,7 +225,7 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 ```
 Netty I/O 线程
   ├─ PreViaDispatch
-  ├─ PacketDispatch → CheckManager → 各检查 / MotionRunner
+  ├─ PacketDispatch → CheckIndex → 各检查 / MotionRunner
   └─ 世界读取器 → ClientWorld
 
 主线程（Bukkit）

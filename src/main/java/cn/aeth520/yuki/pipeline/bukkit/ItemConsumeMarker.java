@@ -19,7 +19,7 @@ public class ItemConsumeMarker extends SessionEventBridge {
         if (data == null) return;
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            AttackProtocolOrder check = data.getCheckManager().getCheck(AttackProtocolOrder.class);
+            AttackProtocolOrder check = data.getCheckIndex().getCheck(AttackProtocolOrder.class);
             if (check == null) {
                 return;
             }

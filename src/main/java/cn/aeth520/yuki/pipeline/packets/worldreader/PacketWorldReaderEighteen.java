@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
 public class PacketWorldReaderEighteen extends BasePacketWorldReader {
     private static final ChunkReader_v1_18 CHUNK_READER_V_1_18 = new ChunkReader_v1_18();
-    private static final boolean PRE_1_21_5 = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21_5);
+    private static final boolean PRE_1_21_5 = Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_21_5);
 
     @Override
     public void handleMapChunk(PlayerSession player, PacketSendEvent event) {

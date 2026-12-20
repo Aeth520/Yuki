@@ -25,7 +25,7 @@ public final class ScaffoldDirection extends BlockPlaceCheck {
 
     @Override
     public void onBlockPlace(BlockPlace place) {
-        if (place.getFaceId() == 255 && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
+        if (place.getFaceId() == 255 && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
             return;
         }
 

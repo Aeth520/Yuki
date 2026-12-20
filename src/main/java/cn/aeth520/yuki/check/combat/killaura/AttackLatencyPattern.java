@@ -60,7 +60,7 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (isTransaction(event.getPacketType())) {
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_17) && event.getPacketType() == PacketType.Play.Client.WINDOW_CONFIRMATION && !new WrapperPlayClientWindowConfirmation(event).isAccepted()) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_17) && event.getPacketType() == PacketType.Play.Client.WINDOW_CONFIRMATION && !new WrapperPlayClientWindowConfirmation(event).isAccepted()) {
                 return;
             }
 

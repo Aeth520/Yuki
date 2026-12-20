@@ -1,19 +1,19 @@
 package cn.aeth520.yuki;
 
-import cn.aeth520.yuki.core.database.ViolationDatabaseManager;
-import cn.aeth520.yuki.runtime.AlertManagerImpl;
-import cn.aeth520.yuki.runtime.ConfigManager;
-import cn.aeth520.yuki.runtime.DiscordWebhookManager;
-import cn.aeth520.yuki.runtime.FeatureManager;
-import cn.aeth520.yuki.runtime.InitManager;
-import cn.aeth520.yuki.runtime.LagManager;
-import cn.aeth520.yuki.runtime.LangManager;
+import cn.aeth520.yuki.core.database.StorageBootstrap;
+import cn.aeth520.yuki.runtime.AlertPreferences;
+import cn.aeth520.yuki.runtime.PluginSettings;
+import cn.aeth520.yuki.runtime.DiscordWebhook;
+import cn.aeth520.yuki.runtime.FeatureFlags;
+import cn.aeth520.yuki.runtime.StartupSequence;
+import cn.aeth520.yuki.runtime.LagProbe;
+import cn.aeth520.yuki.runtime.Translations;
 import cn.aeth520.yuki.runtime.SessionRegistry;
 import cn.aeth520.yuki.runtime.RootService;
 import cn.aeth520.yuki.runtime.ServiceRegistry;
-import cn.aeth520.yuki.runtime.SpectateManager;
-import cn.aeth520.yuki.runtime.TickManager;
-import cn.aeth520.yuki.runtime.moderation.ModerationManager;
+import cn.aeth520.yuki.runtime.SpectateSessions;
+import cn.aeth520.yuki.runtime.TickLoop;
+import cn.aeth520.yuki.runtime.moderation.ModerationActions;
 import cn.aeth520.yuki.util.AntiCheatUtil;
 
 import org.jetbrains.annotations.NotNull;
@@ -58,60 +58,60 @@ public final class PluginLoader {
         return version;
     }
 
-    public ConfigManager getConfigManager() {
-        return services.getConfigManager();
+    public PluginSettings getPluginSettings() {
+        return services.getPluginSettings();
     }
 
-    public LangManager getLangManager() {
-        return services.getLangManager();
+    public Translations getTranslations() {
+        return services.getTranslations();
     }
 
-    public FeatureManager getFeatureManager() {
-        return services.getFeatureManager();
+    public FeatureFlags getFeatureFlags() {
+        return services.getFeatureFlags();
     }
 
-    public DiscordWebhookManager getDiscordWebhookManager() {
-        return services.getDiscordWebhookManager();
+    public DiscordWebhook getDiscordWebhook() {
+        return services.getDiscordWebhook();
     }
 
-    public ViolationDatabaseManager getDatabaseManager() {
-        return services.getDatabaseManager();
+    public StorageBootstrap getStorageBootstrap() {
+        return services.getStorageBootstrap();
     }
 
     public AntiCheatUtil getExternalAPI() {
         return services.getExternalAPI();
     }
 
-    public AlertManagerImpl getAlertManager() {
-        return services.getAlertManager();
+    public AlertPreferences getAlertManager() {
+        return services.getAlertPreferences();
     }
 
-    public SpectateManager getSpectateManager() {
-        return services.getSpectateManager();
+    public SpectateSessions getSpectateSessions() {
+        return services.getSpectateSessions();
     }
 
-    public LagManager getLagManager() {
-        return services.getLagManager();
+    public LagProbe getLagProbe() {
+        return services.getLagProbe();
     }
 
-    public TickManager getTickManager() {
-        return services.getTickManager();
+    public TickLoop getTickLoop() {
+        return services.getTickLoop();
     }
 
-    public ModerationManager getModerationManager() {
-        return services.getModerationManager();
+    public ModerationActions getModerationActions() {
+        return services.getModerationActions();
     }
 
     public SessionRegistry getSessionRegistry() {
         return services.getSessionRegistry();
     }
 
-    public cn.aeth520.yuki.gui.GuiManager getGuiManager() {
-        return services.getGuiManager();
+    public cn.aeth520.yuki.gui.CheckMenu getCheckMenu() {
+        return services.getCheckMenu();
     }
 
-    public InitManager getInitManager() {
-        return services.getInitManager();
+    public StartupSequence getStartupSequence() {
+        return services.getStartupSequence();
     }
 
     public boolean isDisable() {

@@ -24,7 +24,7 @@ import org.bukkit.plugin.PluginManager;
 import java.util.*;
 import java.util.function.Consumer;
 
-public final class CheckManager {
+public final class CheckIndex {
     private final Map<Class<? extends PostPredictionCheck>, PostPredictionCheck> preViaPostPredictionChecks;
     private final Map<Class<? extends PacketCheck>, PacketCheck> preViaPacketChecks;
     private final Map<Class<? extends PacketCheck>, PacketCheck> packetChecks;
@@ -40,7 +40,7 @@ public final class CheckManager {
     private PacketEntityReplication packetEntityReplication;
     private ClientInventory inventory;
 
-    public CheckManager(PlayerSession player) {
+    public CheckIndex(PlayerSession player) {
         this.packetChecks = new LinkedHashMap<>();
         this.preViaPacketChecks = new LinkedHashMap<>();
         this.positionCheck = new LinkedHashMap<>();

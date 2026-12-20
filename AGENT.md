@@ -40,11 +40,11 @@ src/main/java/cn/aeth520/yuki/
 ├── runtime/                            # 管理器层
 │   ├── ServiceRegistry.java            # 长期服务的类型化容器（setter 仅包内可见）
 │   ├── RootService.java                # 组装根：按阶段表启动、逆序回滚
-│   ├── InitManager.java                # 启动/钩子/关闭三步的有序列表
+│   ├── StartupSequence.java            # 启动/钩子/关闭三步的有序列表
 │   ├── CheckRegistry.java              # 检查声明表（增删检查只改这里）
 │   ├── CheckPhase.java                 # 处理阶段枚举，每阶段绑定必需接口
 │   ├── SessionRegistry.java            # UUID → PlayerSession
-│   ├── PunishmentManager.java          # 惩罚执行（假反作弊名/假时长等心理战）
+│   ├── Penalties.java                  # 惩罚执行（假反作弊名/假时长等心理战）
 │   └── SetbackTeleportUtil.java        # 回退传送
 ├── player/PlayerSession.java           # 每玩家上下文（检查、镜像、采样历史）
 ├── pipeline/packets|bukkit/            # 事件入口

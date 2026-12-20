@@ -13,7 +13,7 @@ public final class DiscordTest extends AbstractCommand {
 
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
-        boolean success = PluginLoader.INSTANCE.getDiscordWebhookManager().test();
+        boolean success = PluginLoader.INSTANCE.getDiscordWebhook().test();
         if (success) {
             sender.sendMessage("§a✔ Discord webhook test message sent!");
         } else {

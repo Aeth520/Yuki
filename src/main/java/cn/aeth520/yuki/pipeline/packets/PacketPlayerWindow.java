@@ -44,7 +44,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
                 PlayerSession player = getData(event.getUser());
                 if (player == null) return;
 
-                if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowInventory()) {
+                if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowInventory()) {
                     NMSUtils.resetItemUsage(player.getBukkitPlayer());
                 }
 
@@ -61,11 +61,11 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
                 player.dropItem = true;
             }
 
-            if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowInventory()) {
+            if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowInventory()) {
                 NMSUtils.resetItemUsage(player.getBukkitPlayer());
             }
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
                     && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
                 handleInventoryOpen(player);
             }

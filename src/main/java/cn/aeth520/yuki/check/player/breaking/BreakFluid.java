@@ -56,7 +56,7 @@ public final class BreakFluid extends Check implements BlockBreakCheck {
 
         final StateType block = blockBreak.block.getType();
 
-        int newTick = PluginLoader.INSTANCE.getTickManager().currentTick;
+        int newTick = PluginLoader.INSTANCE.getTickLoop().currentTick;
         if (lastTick == newTick
                 && lastBreakLoc.equals(blockBreak.position)
                 && !didLastFlag

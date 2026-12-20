@@ -26,7 +26,7 @@ public final class PacketHidePlayerInfo extends SessionPacketBridge {
     @Override
     public void onPacketSend(PacketSendEvent event) {
         if (event.getPacketType() == PacketType.Play.Server.PLAYER_INFO) {
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2))
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2))
                 return;
 
             PlayerSession receiver = getData(event.getUser());
@@ -42,7 +42,7 @@ public final class PacketHidePlayerInfo extends SessionPacketBridge {
 
                 int hideCount = 0;
                 for (WrapperPlayServerPlayerInfo.PlayerData playerSession : nmsPlayerInfoDataList) {
-                    if (PluginLoader.INSTANCE.getSpectateManager().shouldHidePlayer(receiver, playerSession)) {
+                    if (PluginLoader.INSTANCE.getSpectateSessions().shouldHidePlayer(receiver, playerSession)) {
                         hideCount++;
                         if (playerSession.getGameMode() == GameMode.SPECTATOR)
                             playerSession.setGameMode(GameMode.SURVIVAL);
@@ -70,7 +70,7 @@ public final class PacketHidePlayerInfo extends SessionPacketBridge {
                 for (WrapperPlayServerPlayerInfoUpdate.PlayerInfo entry : wrapper.getEntries()) {
                     WrapperPlayServerPlayerInfoUpdate.PlayerInfo modifiedPacket = null;
                     final UserProfile gameProfile = entry.getGameProfile();
-                    if (PluginLoader.INSTANCE.getSpectateManager().shouldHidePlayer(receiver, gameProfile.getUUID())) {
+                    if (PluginLoader.INSTANCE.getSpectateSessions().shouldHidePlayer(receiver, gameProfile.getUUID())) {
                         hideCount++;
 
                         if (entry.getGameMode() == GameMode.SPECTATOR) {

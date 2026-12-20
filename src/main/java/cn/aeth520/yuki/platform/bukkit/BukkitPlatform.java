@@ -35,7 +35,7 @@ public final class BukkitPlatform implements Platform {
     public void disablePlugin() {
         if (!Bukkit.getOnlinePlayers().isEmpty()) {
             Bukkit.getOnlinePlayers().forEach(player ->
-                    player.kickPlayer(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.maintenance")));
+                    player.kickPlayer(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.maintenance")));
         }
         Bukkit.getServer().getPluginManager().disablePlugin(plugin);
     }

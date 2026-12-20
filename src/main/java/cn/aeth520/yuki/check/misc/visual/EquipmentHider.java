@@ -30,7 +30,7 @@ public final class EquipmentHider extends Check implements PacketCheck {
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
-        if (player.bypass || player.noModifyPacketPermission || !PluginLoader.INSTANCE.getConfigManager().isMitigateVisualEquipment()) {
+        if (player.bypass || player.noModifyPacketPermission || !PluginLoader.INSTANCE.getPluginSettings().isMitigateVisualEquipment()) {
             return;
         }
 

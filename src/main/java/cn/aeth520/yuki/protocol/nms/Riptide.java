@@ -17,9 +17,9 @@ public final class Riptide {
 
         int riptideLevel;
         if (mainHandItem.getType() == ItemTypes.TRIDENT) {
-            riptideLevel = mainHandItem.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+            riptideLevel = mainHandItem.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
         } else if (offHandItem.getType() == ItemTypes.TRIDENT) {
-            riptideLevel = offHandItem.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+            riptideLevel = offHandItem.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
         } else {
             return new Vec3d();
         }

@@ -54,7 +54,7 @@ public final class AirPlacement extends BlockPlaceCheck {
         Vector3i blockPos = place.position;
         StateType placeAgainst = player.clientWorld.getBlockType(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
-        int currentTick = PluginLoader.INSTANCE.getTickManager().currentTick;
+        int currentTick = PluginLoader.INSTANCE.getTickLoop().currentTick;
         Iterable<BlockModification> blockModifications = player.blockHistory.getRecentModifications((blockModification) -> currentTick - blockModification.tick() < 2
                 && blockPos.equals(blockModification.location())
                 && (blockModification.cause() == BlockModification.Cause.START_DIGGING || blockModification.cause() == BlockModification.Cause.HANDLE_NETTY_SYNC_TRANSACTION));
@@ -73,7 +73,7 @@ public final class AirPlacement extends BlockPlaceCheck {
 
             if (buffer++ > 3) {
                 if (reportViolation("m= " + place.getMaterial().getName()
-                        + "\ntick= " + PluginLoader.INSTANCE.getTickManager().currentTick) && shouldCancel()) {
+                        + "\ntick= " + PluginLoader.INSTANCE.getTickLoop().currentTick) && shouldCancel()) {
                     place.resync();
                     player.mitigateDamage();
                     lastFlag = time();

@@ -9,7 +9,7 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 public final class PaperMCHook extends AbstractHook {
     @Override
     public void hook() {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_11_2)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_11_2)
                 && !Boolean.getBoolean("paper.explicit-flush")) {
             LogUtils.consolePrefixed("&c您需要为您的服务器启动参数添加 &e-Dpaper.explicit-flush=true &c参数才能获取Reach/HitBoxs额外的精准度!");
             super.enabled = true;

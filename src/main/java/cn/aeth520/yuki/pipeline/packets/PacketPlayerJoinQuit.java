@@ -69,7 +69,7 @@ public final class PacketPlayerJoinQuit extends SessionPacketBridge {
             Player player = Bukkit.getPlayer(user.getProfile().getUUID());
             if (player != null) {
                 PluginLoader.INSTANCE.getAlertManager().handlePlayerQuit(player.getUniqueId());
-                PluginLoader.INSTANCE.getSpectateManager().onQuit(player.getUniqueId());
+                PluginLoader.INSTANCE.getSpectateSessions().onQuit(player.getUniqueId());
                 RotationDerivativeFlow.DEBUG_PLAYERS.remove(player.getName());
                 LogUtils.consolePrefixed("&fHandling disconnection for " + user.getName());
             }

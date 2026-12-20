@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.core.database.interfaces;
 
-public interface DatabaseManager {
+public interface DatabaseLifecycle {
 
     void start();
 

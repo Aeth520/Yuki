@@ -202,13 +202,13 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     }
 
     private boolean isExempt() {
-        if (player.isFlying && !PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.flying-check.packet", false)) {
+        if (player.isFlying && !PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.flying-check.packet", false)) {
             return true;
         }
-        if (player.getTPS() < PluginLoader.INSTANCE.getConfigManager().getConfig().getDoubleElse("function.limit.max-tps", 19)) {
+        if (player.getTPS() < PluginLoader.INSTANCE.getPluginSettings().getConfig().getDoubleElse("function.limit.max-tps", 19)) {
             return true;
         }
-        if (PluginLoader.INSTANCE.getLagManager().isLagging(time()) && PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.lag-track.setback", false)) {
+        if (PluginLoader.INSTANCE.getLagProbe().isLagging(time()) && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.lag-track.setback", false)) {
             return true;
         }
         if (player.getExemptProcessor().isExempt(ExemptType.INVALID_GAMEMODE)) {
@@ -261,8 +261,8 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
         Vec3d clientVel = lastKnownGoodPosition.vector.clone();
 
-        Pair<VelocityUpdate, Vec3d> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
-        VelocityUpdate futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
+        Pair<VelocityUpdate, Vec3d> futureKb = player.checkIndex.getKnockbackHandler().getFutureKnockback();
+        VelocityUpdate futureExplosion = player.checkIndex.getExplosionHandler().getFutureExplosion();
 
         if (futureKb.first() != null) {
             clientVel = futureKb.second();
@@ -317,7 +317,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             if (player.inVehicle()) {
                 int vehicleId = player.getRidingVehicleId();
                 if (player.clientEntities.serverPlayerVehicle != null) {
-                    if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
+                    if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                         HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerSetPassengers(vehicleId, new int[2]));
                     } else {
                         HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAttachEntity(vehicleId, -1, false));
@@ -338,7 +338,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             }
 
             double y = position.getY();
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
                 y += 1.62;
             }
 
@@ -393,7 +393,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                 break;
             } else if (player.lastTransactionReceived.get() > teleportPos.getTransaction()) {
                 if (!player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)) {
-                    player.checkManager.getCheck(PacketInteractSpoof.class).reportViolation("threshold= " + threshold);
+                    player.checkIndex.getCheck(PacketInteractSpoof.class).reportViolation("threshold= " + threshold);
                 }
                 pendingTeleports.poll();
                 requiredSetBack.setPlugin(false);

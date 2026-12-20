@@ -227,15 +227,15 @@ public final class ClientEntities {
 
         if (entity.isAgeable) {
             int id;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                 id = 12;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 id = 11;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
                 id = 12;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                 id = 14;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 id = 15;
             } else {
                 id = 16;
@@ -255,15 +255,15 @@ public final class ClientEntities {
 
         if (entity instanceof TrackedEntitySizeable sizeable) {
             int id;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                 id = 16;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 id = 11;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
                 id = 12;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                 id = 14;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 id = 15;
             } else {
                 id = 16;
@@ -283,13 +283,13 @@ public final class ClientEntities {
         if (entity instanceof TrackedEntityShulker shulker) {
             int id;
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 id = 11;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
                 id = 12;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                 id = 14;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 id = 15;
             } else {
                 id = 16;
@@ -317,25 +317,25 @@ public final class ClientEntities {
 
         if (entity instanceof TrackedEntityRideable rideable) {
             int offset = 0;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                 if (entity.type == EntityTypes.PIG) {
                     EntityData<?> pigSaddle = WatchableIndexUtil.getIndex(watchableObjects, 16);
                     if (pigSaddle != null) {
                         rideable.hasSaddle = ((byte) pigSaddle.getValue()) != 0;
                     }
                 }
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 offset = 5;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
                 offset = 4;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                 offset = 2;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 offset = 1;
             }
 
             if (entity.type == EntityTypes.PIG) {
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5))
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5))
                     offset = 1;
 
                 EntityData<?> pigSaddle = WatchableIndexUtil.getIndex(watchableObjects, 17 - offset);
@@ -368,16 +368,16 @@ public final class ClientEntities {
         }
 
         if (entity instanceof TrackedEntityHorse horse) {
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
                 int offset = 0;
 
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                     offset = 5;
-                } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
+                } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
                     offset = 4;
-                } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+                } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                     offset = 2;
-                } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+                } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                     offset = 1;
                 }
 
@@ -390,7 +390,7 @@ public final class ClientEntities {
                     horse.isRearing = (info & 0x20) != 0;
                 }
 
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)) {
                     if (entity instanceof TrackedEntityCamel camel) {
                         EntityData<?> entityData = WatchableIndexUtil.getIndex(watchableObjects, 18);
                         if (entityData != null) {
@@ -413,7 +413,7 @@ public final class ClientEntities {
             }
         }
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
             EntityData<?> gravity = WatchableIndexUtil.getIndex(watchableObjects, 5);
 
             if (gravity != null) {
@@ -428,9 +428,9 @@ public final class ClientEntities {
 
         if (entity.type == EntityTypes.FIREWORK_ROCKET) {
             int offset = 0;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)) {
                 offset = 2;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 offset = 1;
             }
 
@@ -453,11 +453,11 @@ public final class ClientEntities {
 
         if (entity instanceof TrackedEntityHook hook) {
             int index;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 index = 5;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                 index = 6;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 index = 7;
             } else {
                 index = 8;
@@ -472,13 +472,13 @@ public final class ClientEntities {
 
         if (entity instanceof TrackedEntityArmorStand) {
             int index;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 index = 10;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_13_2)) {
                 index = 11;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_14_4)) {
                 index = 13;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_16_5)) {
                 index = 14;
             } else {
                 index = 15;
@@ -493,13 +493,13 @@ public final class ClientEntities {
             }
         }
 
-        if (entity instanceof TrackedEntityGuardian && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_11)) {
+        if (entity instanceof TrackedEntityGuardian && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_11)) {
             int index;
             int isElderlyBitMask;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
                 index = 16;
                 isElderlyBitMask = 0x04;
-            } else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_10)) {
+            } else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_10)) {
                 index = 11;
                 isElderlyBitMask = 0x04;
             } else {

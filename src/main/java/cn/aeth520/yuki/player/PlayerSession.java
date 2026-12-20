@@ -27,9 +27,9 @@ import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHappyGhast;
 import cn.aeth520.yuki.entity.TrackedEntitySelf;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
-import cn.aeth520.yuki.runtime.CheckManager;
-import cn.aeth520.yuki.runtime.LastInstanceManager;
-import cn.aeth520.yuki.runtime.PunishmentManager;
+import cn.aeth520.yuki.runtime.CheckIndex;
+import cn.aeth520.yuki.runtime.LastInstances;
+import cn.aeth520.yuki.runtime.Penalties;
 import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
 import cn.aeth520.yuki.pipeline.bukkit.AttackInterceptor;
 import cn.aeth520.yuki.pipeline.packets.PacketDispatch;
@@ -111,8 +111,8 @@ public class PlayerSession implements PlayerAPI {
 
     public final Queue<Pair<Short, Long>> transactionsSent = new ConcurrentLinkedQueue<>();
     // ~~~ Session resources ~~~
-    public final CheckManager checkManager;
-    public final PunishmentManager punishmentManager;
+    public final CheckIndex checkIndex;
+    public final Penalties penalties;
     public final MotionRunner motionRunner;
     public final SyncedTags tagManager;
     public final PacketActionProcessor packetActionProcessor;
@@ -264,7 +264,7 @@ public class PlayerSession implements PlayerAPI {
     public boolean couldSkipTick = false;
     public SupportBlock supportBlock = new SupportBlock(null, false);
 
-    public LastInstanceManager lastInstanceManager;
+    public LastInstances lastInstances;
     public int totalFlyingPacketsSent;
 
     public Vec3d baseTickAddition = new Vec3d();
@@ -398,13 +398,13 @@ public class PlayerSession implements PlayerAPI {
 
         fireworkTracker = new FireworkTracker(this);
 
-        lastInstanceManager = new LastInstanceManager(this);
+        lastInstances = new LastInstances(this);
         exemptProcessor = new ExemptProcessor(this);
         clickProcessor = new ClickProcessor(this);
         packetActionProcessor = new PacketActionProcessor(this);
-        checkManager = new CheckManager(this);
-        rotateProcessor = getCheckManager().getRotationCheck(RotateProcessor.class);
-        punishmentManager = new PunishmentManager(this);
+        checkIndex = new CheckIndex(this);
+        rotateProcessor = getCheckIndex().getRotationCheck(RotateProcessor.class);
+        penalties = new Penalties(this);
         motionRunner = new MotionRunner(this);
         tagManager = new SyncedTags(this);
 
@@ -442,7 +442,7 @@ public class PlayerSession implements PlayerAPI {
     public void onPacketCancel() {
         if (spamThreshold != -1 && cancelledPackets.incrementAndGet() > spamThreshold && !isClientACUser()) {
             LogUtils.console("&c踢出玩家 &f" + getName() + " &c因为其发送了大量的数据包! &7(&b" + cancelledPackets + "&7)");
-            disconnect(Component.translatable(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.packet").replace("%pps%", cancelledPackets.incrementAndGet() + "")));
+            disconnect(Component.translatable(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.packet").replace("%pps%", cancelledPackets.incrementAndGet() + "")));
             cancelledPackets.set(0);
         }
     }
@@ -509,7 +509,7 @@ public class PlayerSession implements PlayerAPI {
         if (!transactionsSent.isEmpty() && id > transactionsSent.peek().first() && !TimeUtils.hasExpired(joinTime, transactionJoinWaitTime)) {
 
             if (transactionsSent.peek() != null) {
-                getCheckManager().getCheck(PacketTransactionOrder.class).startFlag("sent= " + id + "\nactually= " + transactionsSent.peek().first(), transactionsSent.size());
+                getCheckIndex().getCheck(PacketTransactionOrder.class).startFlag("sent= " + id + "\nactually= " + transactionsSent.peek().first(), transactionsSent.size());
             }
         }
         Pair<Short, Long> data = null;
@@ -529,7 +529,7 @@ public class PlayerSession implements PlayerAPI {
 
             if (skipped > transactionSkip && !TimeUtils.hasExpired(joinTime, transactionJoinWaitTime))
 
-                getCheckManager().getCheck(PacketTransactionOrder.class).startFlag("skipped= " + skipped, skipped);
+                getCheckIndex().getCheck(PacketTransactionOrder.class).startFlag("skipped= " + skipped, skipped);
 
             do {
                 data = transactionsSent.poll();
@@ -569,7 +569,7 @@ public class PlayerSession implements PlayerAPI {
         final TransactionStrategy strategy;
 
         if (!TimeUtils.hasExpired(joinTime, 5)) {
-            strategy = TransactionStrategy.resolve(PluginLoader.INSTANCE.getConfigManager()
+            strategy = TransactionStrategy.resolve(PluginLoader.INSTANCE.getPluginSettings()
                     .getConfig().getStringElse("function.transaction.type", TransactionStrategy.DEFAULT.id()));
         } else {
             strategy = TransactionStrategy.DEFAULT;
@@ -662,7 +662,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     private PacketWrapper<?> createPacket(short transactionID) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
             return new WrapperPlayServerPing(transactionID);
         } else {
             return new WrapperPlayServerWindowConfirmation((byte) 0, transactionID, false);
@@ -683,7 +683,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public void timedOut() {
-        disconnect(Component.translatable(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.timed-out")));
+        disconnect(Component.translatable(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.timed-out")));
     }
 
     public float getMaxUpStep() {
@@ -708,7 +708,7 @@ public class PlayerSession implements PlayerAPI {
         if (lastTransSent != 0 && lastTransSent + 80 < System.currentTimeMillis()) {
             sendTransaction(true);
         }
-        if ((System.nanoTime() - getPlayerClockAtLeast()) > PluginLoader.INSTANCE.getConfigManager().getMaxPingTransaction() * 1e9) {
+        if ((System.nanoTime() - getPlayerClockAtLeast()) > PluginLoader.INSTANCE.getPluginSettings().getMaxPingTransaction() * 1e9) {
             if (!isSkipTimeOut) {
                 timedOut();
             }
@@ -764,7 +764,7 @@ public class PlayerSession implements PlayerAPI {
         if (likelyKB != null) knockback.add(new MovementFrame(likelyKB.vector, MovementFrame.FrameKind.Knockback));
 
         boolean kbPointThree = pointThreeEstimator.determineCanSkipTick(BlockProperties.getFrictionInfluencedSpeed((float) (speed * (isSprinting ? 1.3 : 1)), this), knockback);
-        checkManager.getKnockbackHandler().setPointThree(kbPointThree);
+        checkIndex.getKnockbackHandler().setPointThree(kbPointThree);
 
         Set<MovementFrame> explosion = new HashSet<>();
         if (firstBreadExplosion != null)
@@ -773,7 +773,7 @@ public class PlayerSession implements PlayerAPI {
             explosion.add(new MovementFrame(likelyExplosions.vector, MovementFrame.FrameKind.Explosion));
 
         boolean explosionPointThree = pointThreeEstimator.determineCanSkipTick(BlockProperties.getFrictionInfluencedSpeed((float) (speed * (isSprinting ? 1.3 : 1)), this), explosion);
-        checkManager.getExplosionHandler().setPointThree(explosionPointThree);
+        checkIndex.getExplosionHandler().setPointThree(explosionPointThree);
 
         if (kbPointThree || explosionPointThree) {
             uncertaintyWindow.lastPointThree.reset();
@@ -789,7 +789,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public ClientVersion getClientVersion() {
-        return Objects.requireNonNullElseGet(user.getClientVersion(), () -> ClientVersion.getById(Yuki.getInstance().getPacketEventsManager().getServerVersion().getProtocolVersion()));
+        return Objects.requireNonNullElseGet(user.getClientVersion(), () -> ClientVersion.getById(Yuki.getInstance().getPacketEngine().getServerVersion().getProtocolVersion()));
     }
 
     public boolean isTickingReliablyFor(int ticks) {
@@ -806,7 +806,7 @@ public class PlayerSession implements PlayerAPI {
         this.noSetbackPermission = bukkitPlayer.hasPermission("yuki.exempt.setback");
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
-            for (AbstractCheck check : getCheckManager().allChecks.values()) {
+            for (AbstractCheck check : getCheckIndex().allChecks.values()) {
                 if (check instanceof Check) {
                     ((Check) check).updateExempted();
                 }
@@ -819,7 +819,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public ClientInventory getInventory() {
-        return checkManager.getInventory();
+        return checkIndex.getInventory();
     }
 
     @Override
@@ -895,7 +895,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public SetbackTeleportUtil getSetbackTeleportUtil() {
-        return checkManager.getSetbackUtil();
+        return checkIndex.getSetbackUtil();
     }
 
     public void handleMountVehicle(int vehicleID) {
@@ -903,7 +903,7 @@ public class PlayerSession implements PlayerAPI {
         EntitySnapshot data = clientEntities.getTrackedEntity(vehicleID);
 
         if (data != null) {
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
                 if (EntityTypes.isTypeInstanceOf(data.getEntityType(), EntityTypes.BOAT) ||
                         EntityTypes.isTypeInstanceOf(data.getEntityType(), EntityTypes.ABSTRACT_HORSE) ||
                         data.getEntityType() == EntityTypes.PIG ||
@@ -954,7 +954,7 @@ public class PlayerSession implements PlayerAPI {
 
     public boolean canGlide() {
         if (getClientVersion().isOlderThan(ClientVersion.V_1_21_2)
-                || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21_2)) {
+                || Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_21_2)) {
             final ItemStack chestPlate = getInventory().getChestplate();
             return chestPlate.getType() == ItemTypes.ELYTRA && chestPlate.getDamageValue() < chestPlate.getMaxDamage() - 1;
         }
@@ -984,7 +984,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Contract(pure = true)
     public boolean supportsEndTick() {
-        return supportsEndTickPreVia() && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2);
+        return supportsEndTickPreVia() && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2);
     }
 
     @Contract(pure = true)
@@ -1034,7 +1034,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public String getBrand() {
-        return getCheckManager().getCheck(PayloadValidator.class).getBrand();
+        return getCheckIndex().getCheck(PayloadValidator.class).getBrand();
     }
 
     @Override
@@ -1074,7 +1074,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public Collection<? extends AbstractCheck> getChecks() {
-        return getCheckManager().allChecks.values();
+        return getCheckIndex().allChecks.values();
     }
 
     public void runNettyTaskInMs(Runnable runnable, int ms) throws IllegalStateException {
@@ -1098,12 +1098,12 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public void onReload() {
-        forceStuckSpeed = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.force-mitigate-types.stuck-move", true);
-        forceSlowMovement = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.force-mitigate-types.slow-move", true);
-        spamThreshold = PluginLoader.INSTANCE.getConfigManager().getConfig().getIntElse("function.limit.packet", 100);
-        transactionSkip = PluginLoader.INSTANCE.getConfigManager().getConfig().getIntElse("PacketTransactionOrder.skips", 0);
-        transactionJoinWaitTime = PluginLoader.INSTANCE.getConfigManager().getConfig().getIntElse("PacketTransactionOrder.join-time", 5);
-        asyncTransactionSend = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.transaction.netty", false);
+        forceStuckSpeed = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.force-mitigate-types.stuck-move", true);
+        forceSlowMovement = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.force-mitigate-types.slow-move", true);
+        spamThreshold = PluginLoader.INSTANCE.getPluginSettings().getConfig().getIntElse("function.limit.packet", 100);
+        transactionSkip = PluginLoader.INSTANCE.getPluginSettings().getConfig().getIntElse("PacketTransactionOrder.skips", 0);
+        transactionJoinWaitTime = PluginLoader.INSTANCE.getPluginSettings().getConfig().getIntElse("PacketTransactionOrder.join-time", 5);
+        asyncTransactionSend = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.transaction.netty", false);
     }
 
     public long elapsedMS(long now, long time) {
@@ -1131,7 +1131,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public String getChannel() {
-        return getCheckManager().getCheck(PayloadValidator.class).getChannel();
+        return getCheckIndex().getCheck(PayloadValidator.class).getChannel();
     }
 
     public void randomiseAim(Player player, Location location) {
@@ -1154,14 +1154,14 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public void mitigateDamage(String name) {
-        if (!AttackInterceptor.user.contains(name) && PluginLoader.INSTANCE.getConfigManager().isMitigateReduceDamage()) {
+        if (!AttackInterceptor.user.contains(name) && PluginLoader.INSTANCE.getPluginSettings().isMitigateReduceDamage()) {
             AttackInterceptor.user.add(name);
         }
     }
 
     public void mitigateDamage() {
         final String name = getName();
-        if (!AttackInterceptor.user.contains(name) && PluginLoader.INSTANCE.getConfigManager().isMitigateReduceDamage()) {
+        if (!AttackInterceptor.user.contains(name) && PluginLoader.INSTANCE.getPluginSettings().isMitigateReduceDamage()) {
             AttackInterceptor.user.add(name);
         }
     }

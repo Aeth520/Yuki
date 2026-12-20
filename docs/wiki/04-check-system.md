@@ -10,7 +10,7 @@
 | 类型接口 | `check/type/*.java` | 定义检查能接收的事件签名 |
 | `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckRegistry.java) | 检查类 → 处理阶段的单一声明表 |
 | `CheckPhase` | [CheckPhase.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckPhase.java) | 处理阶段枚举，每个阶段绑定一个必须实现的接口 |
-| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java) | 每玩家检查实例容器与分发器 |
+| `CheckIndex` | [CheckIndex.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckIndex.java) | 每玩家检查实例容器与分发器 |
 | `CheckStatistics` | [CheckStatistics.java](../../src/main/java/cn/aeth520/yuki/check/CheckStatistics.java) | 按检查聚合的全局统计（traffic/pass/fail/violation） |
 
 ## 2. 注解 `@CheckData`
@@ -59,7 +59,7 @@ flowchart TD
     D --> E{Reaction}
     E -->|IGNORE| F
     E -->|INTERRUPT| G[VL++ 但不告警/不惩罚]
-    E -->|INTERRUPT_AND_REPORT| H[VL++ → punishmentManager.handleViolation&#40;&#41;]
+    E -->|INTERRUPT_AND_REPORT| H[VL++ → penalties.handleViolation&#40;&#41;]
     H --> I[handleAlert → 渲染告警/执行命令]
 ```
 
@@ -70,7 +70,7 @@ flowchart TD
 | `flag()` | 统计 → 豁免判定 → 触发 `FlagEvent` → 保存 `lastFlagReaction` → VL++ → 调 `handleViolation()` |
 | `flagAndAlert(String verbose)` | `flag()` 成功后再 `alert(verbose)` |
 | `flagWithSetback()` / `flagAndAlertWithSetback()` | flag 后按 `setbackVL` 执行回退 |
-| `alert(String verbose)` | 再次过豁免 → `Reaction.shouldSkipAlert()` → `punishmentManager.handleAlert(...)` |
+| `alert(String verbose)` | 再次过豁免 → `Reaction.shouldSkipAlert()` → `penalties.handleAlert(...)` |
 | `rewardVL()` | VL 减去 `decay`，并计 pass 统计 |
 | `rewardBufferAndVL()` | buffer 为 0 时衰减 VL，否则衰减 buffer |
 | `setbackIfAboveSetbackVL()` | 超过 `setbackVL` → `SetbackEvent` → `SetbackTeleportUtil.executeViolationSetback()` |
@@ -88,7 +88,7 @@ flowchart TD
    - `maxTps > 0 && player.getTPS() < maxTps`；
 2. 本检查 `exempted` 权限位；
 3. 实验性检查且 `function.experimental=false`；
-4. `LagManager.isLagging()` → 输出 lag-track 消息（可选堆栈）并拒绝标记。
+4. `LagProbe.isLagging()` → 输出 lag-track 消息（可选堆栈）并拒绝标记。
 
 ## 5. 检查类型与管线
 
@@ -124,7 +124,7 @@ flowchart TD
 | `BLOCK_PLACE` | `BlockPlaceCheck` | 方块放置 |
 | `BLOCK_BREAK` | `BlockBreakCheck` | 方块破坏 |
 
-`CheckManager` 构造时按阶段调用 `CheckRegistry.fill(phase, map, player)` 把实例装进对应桶。
+`CheckIndex` 构造时按阶段调用 `CheckRegistry.fill(phase, map, player)` 把实例装进对应桶。
 一个类可以声明在多个阶段（写成 `declare(X.class, X::new, POSITION, ROTATION)`），此时每个
 阶段各持一份独立实例，不共享 buffer。
 
@@ -132,10 +132,10 @@ flowchart TD
 
 - `ClickProcessor`、`PacketActionProcessor` 的工厂取 `player.getClickProcessor()`
   等已有对象，声明在 `PACKET`；
-- `FireworkTracker`、`LastInstanceManager` 的工厂取 `player.fireworkTracker` 等字段，
+- `FireworkTracker`、`LastInstances` 的工厂取 `player.fireworkTracker` 等字段，
   声明在 `POST_PREDICTION`。
 
-### 5.3 `CheckManager` 分发 API
+### 5.3 `CheckIndex` 分发 API
 
 | 方法 | 调用的阶段桶 |
 |------|----------|
@@ -154,11 +154,11 @@ flowchart TD
 > `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
 > 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
-`CheckManager` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCooldownTimeline()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
+`CheckIndex` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCooldownTimeline()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
 
 ### 5.4 权限注册
 
-`CheckManager.init()` 异步收集所有非 `utilityClass` 检查的 `configName`，注册 `yuki.exempt.<configName 小写>`，默认 `PermissionDefault.FALSE`。这保证每个检查都能被单独豁免，而不需要预先写死在 `plugin.yml`。
+`CheckIndex.init()` 异步收集所有非 `utilityClass` 检查的 `configName`，注册 `yuki.exempt.<configName 小写>`，默认 `PermissionDefault.FALSE`。这保证每个检查都能被单独豁免，而不需要预先写死在 `plugin.yml`。
 
 ## 6. 检查分类（`CheckType`）
 
@@ -212,7 +212,7 @@ flowchart TD
 4. `checks/zh.yml` 与 `checks/en.yml` 同步加配置段；
 5. 如需惩罚，`punishments/zh.yml` 与 `punishments/en.yml` 同步加 `checks` 引用（默认前缀匹配，`$` 精确，`!` 排除）。
 
-> **常见陷阱**：`PunishmentManager` 只会把 `punishments.yml` 中**被某个 group 引用到**的检查
+> **常见陷阱**：`Penalties` 只会把 `punishments.yml` 中**被某个 group 引用到**的检查
 > `setEnabled(true)`。只在 `CheckRegistry` 注册、却忘了在 `punishments.yml` 登记的检查会永远
 > `isEnabled() == false`，既不检测也不报错。`SprintWater` 在 26.12.4 之前就是这种状态。
 

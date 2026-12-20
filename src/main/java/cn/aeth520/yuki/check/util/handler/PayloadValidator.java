@@ -30,7 +30,7 @@ import java.util.List;
         description = "Validates custom payload packets against the declared channel"
 )
 public final class PayloadValidator extends Check implements PacketCheck {
-    public static final String clientChannel = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) ? "minecraft:brand" : "MC|Brand";
+    public static final String clientChannel = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) ? "minecraft:brand" : "MC|Brand";
     @Getter
     private String brand = "Vanilla";
     @Getter
@@ -68,19 +68,19 @@ public final class PayloadValidator extends Check implements PacketCheck {
             brand = parseBrand(data);
         }
 
-        final boolean enable = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.kick-invalid-forge-player", false);
+        final boolean enable = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.kick-invalid-forge-player", false);
         final boolean hasReachHacks = brand.contains("forge")
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2)
                 && player.getClientVersion().isOlderThan(ClientVersion.V_1_19_4);
         if (hasReachHacks && enable) {
-            player.disconnect(Component.text(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix(PluginLoader.INSTANCE.getLangManager().format("kick.invalid-forge"))));
+            player.disconnect(Component.text(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix(PluginLoader.INSTANCE.getTranslations().format("kick.invalid-forge"))));
             return;
         }
 
-        final List<String> blackListClient = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringList("output.client-brand.should-kick");
+        final List<String> blackListClient = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringList("output.client-brand.should-kick");
         for (String client : blackListClient) {
             if (brand.contains(client)) {
-                player.disconnect(Component.text(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix(PluginLoader.INSTANCE.getLangManager().format("kick.invalid-client"))));
+                player.disconnect(Component.text(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix(PluginLoader.INSTANCE.getTranslations().format("kick.invalid-client"))));
                 return;
             }
         }
@@ -89,11 +89,11 @@ public final class PayloadValidator extends Check implements PacketCheck {
             return;
         }
 
-        if (player.checkManager.getCheck(ExploitLog4j.class).checkString(brand)) {
+        if (player.checkIndex.getCheck(ExploitLog4j.class).checkString(brand)) {
             brand = "Log4j2 Exploit";
         }
 
-        if (!PluginLoader.INSTANCE.getConfigManager().isIgnoredClient(brand)) {
+        if (!PluginLoader.INSTANCE.getPluginSettings().isIgnoredClient(brand)) {
             sendBrandMessage();
         }
 
@@ -114,7 +114,7 @@ public final class PayloadValidator extends Check implements PacketCheck {
     }
 
     private void sendBrandMessage() {
-        String message = PluginLoader.INSTANCE.getLangManager().i18n("output.client-brand.format");
+        String message = PluginLoader.INSTANCE.getTranslations().i18n("output.client-brand.format");
         message = PluginLoader.INSTANCE.getExternalAPI().replaceVariables(getPlayer(), message, true);
         message = HookInit.getPlaceholderAPIHook().setPlaceholders(getPlayer().bukkitPlayer, message);
 

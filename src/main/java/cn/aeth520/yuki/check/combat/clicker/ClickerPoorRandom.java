@@ -40,7 +40,7 @@ public final class ClickerPoorRandom extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
             if (!isExempt(ExemptType.INTERACT)) {
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8)) {
                     if (delay > 10 && player.elapsedMS(event.getTimestamp(), player.lastFlying) <= 70L) {
                         delays.add(delay);
                     }

@@ -53,13 +53,13 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
 
     @Override
     public String getServerName() {
-        return HookInit.getPlaceholderAPIHook().setPlaceholders(null, PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("database-manager.server-name"));
+        return HookInit.getPlaceholderAPIHook().setPlaceholders(null, PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("database-manager.server-name"));
     }
 
     @Override
     public void setServerName(String name) {
         variableReplacements.put("%server%", user -> name);
-        final File dbFile = PluginLoader.INSTANCE.getConfigManager().getDatabaseFile();
+        final File dbFile = PluginLoader.INSTANCE.getPluginSettings().getDatabaseFile();
         final YamlConfiguration database = YamlConfiguration.loadConfiguration(dbFile);
         database.set("database-manager.server-name", name);
         try {
@@ -139,7 +139,7 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
 
     @Override
     public void reload() {
-        PluginLoader.INSTANCE.getConfigManager().reload();
+        PluginLoader.INSTANCE.getPluginSettings().reload();
         // Rescan function.placeholder after a config reload to sync the custom placeholders
         registerCustomPlaceholders();
         Check.clearMaxVLCache();
@@ -147,13 +147,13 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
             ChannelHelper.runInEventLoop(playerSession.user.getChannel(), () -> {
                 playerSession.onReload();
                 playerSession.updatePermissions();
-                playerSession.punishmentManager.reload();
-                for (AbstractCheck abstractCheck : playerSession.checkManager.allChecks.values()) {
+                playerSession.penalties.reload();
+                for (AbstractCheck abstractCheck : playerSession.checkIndex.allChecks.values()) {
                     abstractCheck.reload();
                 }
             });
         }
-        PluginLoader.INSTANCE.getSpectateManager().init();
+        PluginLoader.INSTANCE.getSpectateSessions().init();
         PluginLoader.INSTANCE.getExternalAPI().init();
         ProxyBridge.reload();
     }
@@ -190,7 +190,7 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         variableReplacements.put("%world%", PlayerAPI::getBukkitWorldName);
         variableReplacements.put("%lagging%", user -> String.valueOf(user.isFlyingLagging()));
         variableReplacements.put("%move_lagging%", user -> String.valueOf(user.isMoveLagging()));
-        variableReplacements.put("%prefix%", user -> ColorUtils.color(PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
+        variableReplacements.put("%prefix%", user -> ColorUtils.color(PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
         variableReplacements.put("%server%", user -> getServerName());
         variableReplacements.put("%random_string%", user -> FakeAntiCheatUtils.generateRandomString());
         variableReplacements.put("%random_int%", user -> FakeAntiCheatUtils.generateRandomInt() + "");
@@ -218,7 +218,7 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
 
         try {
             final YamlConfiguration yaml = YamlConfiguration.loadConfiguration(
-                    PluginLoader.INSTANCE.getConfigManager().getSettingsFile());
+                    PluginLoader.INSTANCE.getPluginSettings().getSettingsFile());
             final ConfigurationSection section = yaml.getConfigurationSection("function.placeholder");
             if (section == null) return;
 

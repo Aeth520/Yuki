@@ -97,18 +97,18 @@ public class PreViaDispatch extends PacketListenerAbstract {
         if (player.inVehicle() ? event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE : WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
             int kbEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
 
-            VelocityUpdate calculatedFirstBreadKb = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(kbEntityId, player.lastTransactionReceived.get());
-            VelocityUpdate calculatedRequireKb = player.checkManager.getKnockbackHandler().calculateRequiredKB(kbEntityId, player.lastTransactionReceived.get(), false);
+            VelocityUpdate calculatedFirstBreadKb = player.checkIndex.getKnockbackHandler().calculateFirstBreadKnockBack(kbEntityId, player.lastTransactionReceived.get());
+            VelocityUpdate calculatedRequireKb = player.checkIndex.getKnockbackHandler().calculateRequiredKB(kbEntityId, player.lastTransactionReceived.get(), false);
             player.firstBreadKB = calculatedFirstBreadKb == null ? player.firstBreadKB : calculatedFirstBreadKb;
             player.likelyKB = calculatedRequireKb == null ? player.likelyKB : calculatedRequireKb;
 
-            VelocityUpdate calculateFirstBreadExplosion = player.checkManager.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            VelocityUpdate calculateRequiredExplosion = player.checkManager.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
+            VelocityUpdate calculateFirstBreadExplosion = player.checkIndex.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            VelocityUpdate calculateRequiredExplosion = player.checkIndex.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
             player.firstBreadExplosion = calculateFirstBreadExplosion == null ? player.firstBreadExplosion : calculateFirstBreadExplosion;
             player.likelyExplosions = calculateRequiredExplosion == null ? player.likelyExplosions : calculateRequiredExplosion;
         }
 
-        player.checkManager.onPrePredictionReceivePacket(event);
+        player.checkIndex.onPrePredictionReceivePacket(event);
 
         if (event.isCancelled() && (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) || event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE)) {
             player.packetState.cancelDuplicatePacket = false;
@@ -118,7 +118,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             WrapperPlayClientPlayerFlying flying = new WrapperPlayClientPlayerFlying(event);
             Location pos = flying.getLocation();
-            boolean ignoreRotation = player.packetState.lastPacketWasOnePointSeventeenDuplicate && PluginLoader.INSTANCE.getConfigManager().isIgnoreDuplicatePacketRotation();
+            boolean ignoreRotation = player.packetState.lastPacketWasOnePointSeventeenDuplicate && PluginLoader.INSTANCE.getPluginSettings().isIgnoreDuplicatePacketRotation();
             handleFlying(player, pos.getX(), pos.getY(), pos.getZ(), ignoreRotation ? 0 : pos.getYaw(), ignoreRotation ? 0 : pos.getPitch(), flying.hasPositionChanged(), flying.hasRotationChanged() && !ignoreRotation, flying.isOnGround(), teleportSnapshot, event);
         }
 
@@ -139,7 +139,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
             player.pitch = move.getPitch();
 
             final VehiclePositionUpdate update = new VehiclePositionUpdate(clamp, position, move.getYaw(), move.getPitch(), player.packetState.lastPacketWasTeleport);
-            player.checkManager.onVehiclePositionUpdate(update);
+            player.checkIndex.onVehiclePositionUpdate(update);
 
             player.packetState.receivedSteerVehicle = false;
         }
@@ -148,7 +148,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
             handleDigging(player, event);
         }
 
-        player.checkManager.onPreViaPacketReceive(event);
+        player.checkIndex.onPreViaPacketReceive(event);
 
         if (event.getPacketType() == PacketType.Play.Client.CLIENT_TICK_END) {
             player.serverOpenedInventoryThisTick = false;
@@ -172,7 +172,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
         if (player == null) return;
 
-        player.checkManager.onPreViaPacketSend(event);
+        player.checkIndex.onPreViaPacketSend(event);
     }
 
     private boolean isMojangStupid(PlayerSession player, PacketReceiveEvent event, WrapperPlayClientPlayerFlying flying) {
@@ -193,8 +193,8 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
                         || player.inVehicle())) {
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9)) {
-                if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("mitigates.duplicate.cancel", true)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9)) {
+                if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("mitigates.duplicate.cancel", true)) {
                     player.packetState.cancelDuplicatePacket = true;
                 }
             } else {
@@ -204,7 +204,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
             player.packetState.lastPacketWasOnePointSeventeenDuplicate = true;
 
-            if (!PluginLoader.INSTANCE.getConfigManager().isIgnoreDuplicatePacketRotation()) {
+            if (!PluginLoader.INSTANCE.getPluginSettings().isIgnoreDuplicatePacketRotation()) {
                 if (player.yaw != location.getYaw() || player.pitch != location.getPitch()) {
                     player.lastYaw = player.yaw;
                     player.lastPitch = player.pitch;
@@ -267,7 +267,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
             float deltaPitch = player.pitch - player.lastPitch;
 
             final RotationUpdate rUpdate = new RotationUpdate(player, new HeadAngle(player.lastYaw, player.lastPitch), new HeadAngle(player.yaw, player.pitch), deltaYaw, deltaPitch);
-            player.checkManager.onRotationUpdate(rUpdate);
+            player.checkIndex.onRotationUpdate(rUpdate);
         }
 
         if (hasPosition) {
@@ -288,7 +288,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
                 player.y = clampVector.getY();
                 player.z = clampVector.getZ();
 
-                player.checkManager.onPositionUpdate(update);
+                player.checkIndex.onPositionUpdate(update);
             } else if (update.isTeleport()) {
                 player.getSetbackTeleportUtil().onPredictionComplete(new PredictionComplete(0, update, true));
             }
@@ -318,7 +318,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
         final BlockBreak blockBreak = new BlockBreak(player, packet.getBlockPosition(), packet.getBlockFace(), packet.getBlockFaceId(), action, packet.getSequence(), player.clientWorld.getBlock(packet.getBlockPosition()));
 
-        player.checkManager.onBlockBreak(blockBreak);
+        player.checkIndex.onBlockBreak(blockBreak);
 
         if (blockBreak.isCancelled()) {
             event.setCancelled(true);
@@ -345,7 +345,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
                                 player.clientWorld.getBlock(blockBreak.position),
                                 WrappedBlockState.getByGlobalId(0),
                                 blockBreak.position,
-                                PluginLoader.INSTANCE.getTickManager().currentTick,
+                                PluginLoader.INSTANCE.getTickLoop().currentTick,
                                 BlockModification.Cause.START_DIGGING
                         )
                 );

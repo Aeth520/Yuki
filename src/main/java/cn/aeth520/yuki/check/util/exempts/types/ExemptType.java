@@ -68,8 +68,8 @@ public enum ExemptType {
     MOVE_LAGGING(PlayerSession::isMoveLagging),
     INVALID_MOVEMENT(player -> player.bukkitPlayer != null && player.bukkitPlayer.getLocation().distanceSquared(player.bukkitPlayer.getLocation()) < 9.0E-4D),
 
-    SERVER_VERSION(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)),
-    NFPGAY(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_15_2)),
+    SERVER_VERSION(player -> Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)),
+    NFPGAY(player -> Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_15_2)),
 
     VEHICLE(PlayerSession::inVehicle),
     VEHICLE_SWITCH(player -> player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)),
@@ -78,7 +78,7 @@ public enum ExemptType {
     SERVER_SENT_PULLBACK(player -> player.getSetbackTeleportUtil().isSendingSetback),
     SERVER_SENT_ROTATE(player -> player.isSentRotate),
 
-    VOID(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? (player.y < -70.0) : (player.y < 0.0) || player.isVoid()),
+    VOID(player -> Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? (player.y < -70.0) : (player.y < 0.0) || player.isVoid()),
 
     WEB(PlayerSession::isInWeb),
     WEAPON_SHOOT(player -> player.getSinceWeaponShootTicks() < 5);

@@ -37,7 +37,7 @@ public class MovementTicker {
     }
 
     public static void handleEntityCollisions(PlayerSession player) {
-        final boolean serverSupported = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9);
+        final boolean serverSupported = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9);
         boolean hasEntityPushing = !(player.getClientVersion().isOlderThan(ClientVersion.V_1_9)
 
                 || (!serverSupported
@@ -51,7 +51,7 @@ public class MovementTicker {
             playerBox.encompass(GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f).expand(player.getMovementThreshold()));
             playerBox.expand(0.2);
 
-            final TeamHandler teamHandler = player.checkManager.getPacketCheck(TeamHandler.class);
+            final TeamHandler teamHandler = player.checkIndex.getPacketCheck(TeamHandler.class);
             final EntityTeam playerTeam = teamHandler != null ? teamHandler.getPlayerTeam() : null;
             for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
                 CuboidShape entityBox = entity.getPossibleCollisionBoxes();

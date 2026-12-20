@@ -84,7 +84,7 @@ public final class ClientInventory extends Check implements PacketCheck {
             return packetSlot - 36;
         }
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && packetSlot == 45) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && packetSlot == 45) {
             return 40;
         }
         return -1;
@@ -129,7 +129,7 @@ public final class ClientInventory extends Check implements PacketCheck {
     }
 
     public ItemStack getOffHand() {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9))
             return ItemStack.EMPTY;
         ItemStack item = isPacketInventoryActive || player.bukkitPlayer == null ? inventory.getOffhand() :
                 SpigotConversionUtil.fromBukkitItemStack(player.bukkitPlayer.getInventory().getItemInOffHand());
@@ -260,7 +260,7 @@ public final class ClientInventory extends Check implements PacketCheck {
             if (player.gamemode != GameMode.CREATIVE) return;
 
             boolean valid = action.getSlot() >= 1 &&
-                    (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_8) ?
+                    (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_8) ?
                             action.getSlot() <= 45 : action.getSlot() < 45);
 
             if (valid) {
@@ -323,7 +323,7 @@ public final class ClientInventory extends Check implements PacketCheck {
             MenuType menuType = MenuType.getMenuType(open.getType());
 
             AbstractContainerMenu newMenu;
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14)) {
                 newMenu = MenuType.getMenuFromID(player, inventory, menuType);
             } else {
                 newMenu = MenuType.getMenuFromString(player, inventory, open.getLegacyType(), open.getLegacySlots(), open.getHorseId());

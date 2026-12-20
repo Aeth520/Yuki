@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.runtime.DebugManager;
+import cn.aeth520.yuki.runtime.DebugOutput;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
@@ -134,11 +134,11 @@ public final class PredictionDebugOverlay extends Check implements PostPredictio
     public void toggleListener(Player player) {
         if (!listeners.remove(player)) {
             listeners.add(player);
-            DebugManager.setEnable(true);
-            player.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(player, "commands.debug.enable").replace("%type%", "prediction"));
+            DebugOutput.setEnable(true);
+            player.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(player, "commands.debug.enable").replace("%type%", "prediction"));
         } else {
-            DebugManager.setEnable(false);
-            player.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(player, "commands.debug.disable").replace("%type%", "prediction"));
+            DebugOutput.setEnable(false);
+            player.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(player, "commands.debug.disable").replace("%type%", "prediction"));
         }
     }
 

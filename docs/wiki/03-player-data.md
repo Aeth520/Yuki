@@ -16,8 +16,8 @@
 ```java
 public final UUID uuid;                       // 玩家 UUID
 public final User user;                       // PacketEvents User（通道/版本/连接状态）
-public final CheckManager checkManager;       // 全部检查实例
-public final PunishmentManager punishmentManager;
+public final CheckIndex checkIndex;           // 全部检查实例
+public final Penalties penalties;
 public final MotionRunner movementCheckRunner;
 public final SyncedTags tagManager;
 public final PacketActionProcessor packetActionProcessor;
@@ -73,7 +73,7 @@ public ExemptProcessor exemptProcessor;
 | `shouldCheck(User)` | 检查通道是否打开、是否在豁免集合、是否拥有 `yuki.exempt` |
 | `addUser(User)` | 通过判定后创建 `PlayerSession` |
 | `getPlayer(User/OfflinePlayer/UUID)` | 多态查询；支持离线玩家构造临时 `User` |
-| `remove(User)` / `onDisconnect(User)` | 清理并通知 AlertManager/SpectateManager |
+| `remove(User)` / `onDisconnect(User)` | 清理并通知 AlertPreferences/SpectateSessions |
 | `createUser(OfflinePlayer)` | 从 Bukkit 玩家通道构造 PacketEvents `User` |
 | `getEntries()` / `size()` | 遍历所有在线数据 |
 
@@ -139,9 +139,9 @@ public ExemptProcessor exemptProcessor;
 
 ## 8. 与检查的关系
 
-- 检查构造时拿到 `PlayerSession`，通过 `player.checkManager` 获取其它检查（如 `ClientInventory`、`VelocityIgnore`）。
+- 检查构造时拿到 `PlayerSession`，通过 `player.checkIndex` 获取其它检查（如 `ClientInventory`、`VelocityIgnore`）。
 - 检查读取 `player.clientWorld` 判断方块，读取 `player.clientEntities` 判断实体，读取 `player.packetStateData` 判断包状态。
-- 检查写入 VL 后由 `player.punishmentManager.handleViolation(this)` 进入惩罚流程（见 [09](09-punishment-alerts.md)）。
+- 检查写入 VL 后由 `player.penalties.handleViolation(this)` 进入惩罚流程（见 [09](09-punishment-alerts.md)）。
 
 ---
 

@@ -5,29 +5,29 @@ import cn.aeth520.yuki.api.storage.Backend;
 import cn.aeth520.yuki.api.storage.BackendRegistry;
 import cn.aeth520.yuki.api.storage.CompositeStorage;
 import cn.aeth520.yuki.api.storage.Storage;
-import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
-import cn.aeth520.yuki.core.database.interfaces.DatabaseManager;
-import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
-import cn.aeth520.yuki.core.database.type.MongoDBDatabaseManager;
-import cn.aeth520.yuki.core.database.type.OrmLiteDatabaseManager;
+import cn.aeth520.yuki.core.database.interfaces.AlertLogStore;
+import cn.aeth520.yuki.core.database.interfaces.DatabaseLifecycle;
+import cn.aeth520.yuki.core.database.interfaces.ViolationTotals;
+import cn.aeth520.yuki.core.database.type.MongoBackend;
+import cn.aeth520.yuki.core.database.type.SqlBackend;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import lombok.Getter;
 
-public final class ViolationDatabaseManager {
+public final class StorageBootstrap {
     private final String dataManagerType;
     @Getter
-    private DatabaseManager databaseManager;
+    private DatabaseLifecycle storageBootstrap;
     @Getter
-    private CheckInfoManager checkInfoManager;
+    private AlertLogStore alertLogStore;
     @Getter
-    private ViolationManager violationManager;
+    private ViolationTotals violationTotals;
     @Getter
     private Storage storage;
     private Backend backend;
 
-    public ViolationDatabaseManager() {
-        this.dataManagerType = PluginLoader.INSTANCE.getConfigManager().getConfig()
+    public StorageBootstrap() {
+        this.dataManagerType = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getStringElse("database-manager.data-type", "sqlite")
                 .toLowerCase();
     }
@@ -38,9 +38,9 @@ public final class ViolationDatabaseManager {
 
         BackendRegistry registry = BackendRegistry.getInstance();
         registry.clear();
-        registry.register(new OrmLiteDatabaseManager());
+        registry.register(new SqlBackend());
         try {
-            registry.register(new MongoDBDatabaseManager());
+            registry.register(new MongoBackend());
         } catch (NoClassDefFoundError e) {
             LogUtils.consolePrefixed("&7MongoDB driver not bundled — rebuild with &b-PdbDrivers=mongodb &7to enable MongoDB support.");
         }
@@ -54,11 +54,11 @@ public final class ViolationDatabaseManager {
 
         if (backend != null) {
             backend.start();
-            this.databaseManager = (DatabaseManager) backend;
+            this.storageBootstrap = (DatabaseLifecycle) backend;
             this.storage = backend.getStorage();
             if (storage instanceof CompositeStorage composite) {
-                this.checkInfoManager = composite.getCheckInfoManager();
-                this.violationManager = composite.getViolationManager();
+                this.alertLogStore = composite.getAlertLogStore();
+                this.violationTotals = composite.getViolationTotals();
             }
         }
 

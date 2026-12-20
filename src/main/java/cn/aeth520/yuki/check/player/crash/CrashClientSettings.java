@@ -32,7 +32,7 @@ public final class CrashClientSettings extends Check implements PacketCheck {
 
             int viewDistance = wrapper.getViewDistance();
 
-            final ExploitLog4j exploitA = player.checkManager.getCheck(ExploitLog4j.class);
+            final ExploitLog4j exploitA = player.checkIndex.getCheck(ExploitLog4j.class);
 
             boolean invalidLocale = exploitA.checkString(wrapper.getLocale());
 

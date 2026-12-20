@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.api.storage;
 
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
-import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
-import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
+import cn.aeth520.yuki.core.database.interfaces.AlertLogStore;
+import cn.aeth520.yuki.core.database.interfaces.ViolationTotals;
 
 import org.bukkit.OfflinePlayer;
 
@@ -10,72 +10,72 @@ import java.util.List;
 import java.util.Map;
 
 public final class CompositeStorage implements Storage {
-    private final ViolationManager violationManager;
-    private final CheckInfoManager checkInfoManager;
+    private final ViolationTotals violationTotals;
+    private final AlertLogStore alertLogStore;
 
-    public CompositeStorage(ViolationManager violationManager, CheckInfoManager checkInfoManager) {
-        this.violationManager = violationManager;
-        this.checkInfoManager = checkInfoManager;
+    public CompositeStorage(ViolationTotals violationTotals, AlertLogStore alertLogStore) {
+        this.violationTotals = violationTotals;
+        this.alertLogStore = alertLogStore;
     }
 
-    public CompositeStorage(CheckInfoManager checkInfoManager) {
-        this.violationManager = null;
-        this.checkInfoManager = checkInfoManager;
+    public CompositeStorage(AlertLogStore alertLogStore) {
+        this.violationTotals = null;
+        this.alertLogStore = alertLogStore;
     }
 
-    public ViolationManager getViolationManager() {
-        return violationManager;
+    public ViolationTotals getViolationTotals() {
+        return violationTotals;
     }
 
-    public CheckInfoManager getCheckInfoManager() {
-        return checkInfoManager;
+    public AlertLogStore getAlertLogStore() {
+        return alertLogStore;
     }
 
     @Override
     public void logAlert(OfflinePlayer offlinePlayer, boolean exp, String verbose,
                          String checkName, int violations, String description, String ping,
                          boolean lagging, boolean moveLagging, String tps, String brand, String version) {
-        if (checkInfoManager != null) {
-            checkInfoManager.logAlertSync(offlinePlayer, exp, verbose, checkName, violations,
+        if (alertLogStore != null) {
+            alertLogStore.logAlertSync(offlinePlayer, exp, verbose, checkName, violations,
                     description, ping, lagging, moveLagging, tps, brand, version);
         }
     }
 
     @Override
     public Map<String, Integer> getViolations(OfflinePlayer player) {
-        if (violationManager != null) {
-            return violationManager.getViolations(player);
+        if (violationTotals != null) {
+            return violationTotals.getViolations(player);
         }
         return Map.of();
     }
 
     @Override
     public long getLogCount(OfflinePlayer player) {
-        if (checkInfoManager != null) {
-            return checkInfoManager.getLogCount(player);
+        if (alertLogStore != null) {
+            return alertLogStore.getLogCount(player);
         }
         return 0;
     }
 
     @Override
     public List<CheckInfo> getViolationLogs(OfflinePlayer player, int page, int limit) {
-        if (checkInfoManager != null) {
-            return checkInfoManager.getViolations(player, page, limit);
+        if (alertLogStore != null) {
+            return alertLogStore.getViolations(player, page, limit);
         }
         return List.of();
     }
 
     @Override
     public void clearLogs(OfflinePlayer player) {
-        if (checkInfoManager != null) {
-            checkInfoManager.clearLogs(player);
+        if (alertLogStore != null) {
+            alertLogStore.clearLogs(player);
         }
     }
 
     @Override
     public void clearAllLogs() {
-        if (checkInfoManager != null) {
-            checkInfoManager.clearAllLogs();
+        if (alertLogStore != null) {
+            alertLogStore.clearAllLogs();
         }
     }
 

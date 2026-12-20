@@ -36,11 +36,11 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
     private boolean hasFlag(WrapperPlayServerRespawn respawn, byte flag) {
         if (flag == KEEP_ATTRIBUTES) {
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_15)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_15)) {
                 return false;
             }
         } else if (flag == KEEP_TRACKED_DATA) {
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_15)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_15)) {
                 return true;
             }
         }
@@ -58,7 +58,7 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
             if (player.packetState.lastFood == health.getFood()
                     && player.packetState.lastHealth == health.getHealth()
                     && player.packetState.lastSaturation == health.getFoodSaturation()
-                    && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
+                    && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9))
                 return;
 
             player.packetState.lastFood = health.getFood();
@@ -95,7 +95,7 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
             player.dimensionType = joinGame.getDimensionType();
             player.worldName = joinGame.getWorldName();
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_17))
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_17))
                 return;
             player.clientWorld.setDimension(joinGame.getDimensionType());
         }
@@ -141,7 +141,7 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
                     player.clientEntities.self.hasGravity = true;
                     player.playerEntityHasGravity = true;
                     player.packetState.inputSnapshot = new InputSnapshot(false, false, false, false, false, false, false);
-                    player.checkManager.getCheck(ElytraFrequency.class).exempt = true;
+                    player.checkIndex.getCheck(ElytraFrequency.class).exempt = true;
 
                     if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19_4)) {
                         player.isSprinting = false;
@@ -172,7 +172,7 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
                 player.pose = Pose.STANDING;
                 player.clientVelocity = new Vec3d();
                 player.gamemode = respawn.getGameMode();
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
                     player.clientWorld.setDimension(respawn.getDimensionType());
                 }
 
@@ -185,11 +185,11 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
     }
 
     private boolean isWorldChange(PlayerSession player, WrapperPlayServerRespawn respawn) {
-        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_16)) {
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_16)) {
             return !Objects.equals(respawn.getWorldName().orElse(null), player.worldName);
         }
 
-        ClientVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
+        ClientVersion version = Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion();
         return respawn.getDimensionType().getId(version) != player.dimensionType.getId(version)
                 || !Objects.equals(respawn.getDimensionType().getName(), player.dimensionType.getName());
     }

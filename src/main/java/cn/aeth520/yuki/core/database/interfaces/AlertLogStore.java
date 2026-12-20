@@ -6,7 +6,7 @@ import org.bukkit.OfflinePlayer;
 
 import java.util.List;
 
-public interface CheckInfoManager {
+public interface AlertLogStore {
     void logAlertSync(OfflinePlayer offlinePlayer, boolean exp, String verbose, String checkName, int violations, String description, String ping, boolean lagging, boolean moveLagging, String tps, String brand, String version);
 
     long getLogCount(OfflinePlayer player);

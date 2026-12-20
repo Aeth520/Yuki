@@ -30,7 +30,7 @@ public final class AutoTotemGuard extends SessionPacketBridge {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
-            if (!PluginLoader.INSTANCE.getConfigManager().isMitigateAutoTotem()) {
+            if (!PluginLoader.INSTANCE.getPluginSettings().isMitigateAutoTotem()) {
                 return;
             }
 
@@ -95,7 +95,7 @@ public final class AutoTotemGuard extends SessionPacketBridge {
             if (data == null) {
                 return;
             }
-            final InventoryAttack check = data.getCheckManager().getCheck(InventoryAttack.class);
+            final InventoryAttack check = data.getCheckIndex().getCheck(InventoryAttack.class);
             if (check != null) {
                 check.setBuffer(check.getBuffer() + 1);
                 if (check.getBuffer() > 3.5) {

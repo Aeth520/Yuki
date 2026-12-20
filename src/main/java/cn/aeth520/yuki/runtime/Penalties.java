@@ -8,7 +8,7 @@ import cn.aeth520.yuki.api.events.CommandExecuteEvent;
 import cn.aeth520.yuki.api.events.PunishEvent;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.runtime.code.ExpressCommandInstance;
-import cn.aeth520.yuki.runtime.moderation.ModerationManager;
+import cn.aeth520.yuki.runtime.moderation.ModerationActions;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.encrypt.AESUtil;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
@@ -30,7 +30,7 @@ import java.util.logging.Level;
 /**
  * Coordinates punishment config loading, violation tracking, and alert command execution.
  */
-public final class PunishmentManager {
+public final class Penalties {
     private final PlayerSession player;
     private final ViolationTracker violationTracker;
     private final AlertCommandProcessor alertProcessor;
@@ -44,7 +44,7 @@ public final class PunishmentManager {
     /** Minimum interval (milliseconds) between two alerts for the same player; 0 disables throttling. */
     private long alertThrottleMs = 500L;
 
-    public PunishmentManager(PlayerSession player) {
+    public Penalties(PlayerSession player) {
         this.player = player;
         this.violationTracker = new ViolationTracker();
         this.alertProcessor = new AlertCommandProcessor(player, violationTracker);
@@ -54,7 +54,7 @@ public final class PunishmentManager {
     // --- Reload ---
 
     public void reload() {
-        DynamicConfig config = PluginLoader.INSTANCE.getConfigManager().getConfig();
+        DynamicConfig config = PluginLoader.INSTANCE.getPluginSettings().getConfig();
         List<String> punish = config.getStringListElse("Punishments", new ArrayList<>());
         alertProcessor.reload();
         // Alert throttle window: repeated alerts for the same player inside the window are dropped
@@ -81,7 +81,7 @@ public final class PunishmentManager {
                     List<ViolationTracker.ParsedCommand> parsed = new ArrayList<>();
                     List<AbstractCheck> checksList = new ArrayList<>();
 
-                    for (AbstractCheck check : player.checkManager.allChecks.values()) {
+                    for (AbstractCheck check : player.checkIndex.allChecks.values()) {
                         if (!CheckNameMatcher.isIncluded(checks, check)) continue;
 
                         checksList.add(check);
@@ -138,7 +138,7 @@ public final class PunishmentManager {
     }
 
     private void disableAllChecks() {
-        for (AbstractCheck check : player.checkManager.allChecks.values()) {
+        for (AbstractCheck check : player.checkIndex.allChecks.values()) {
             if (check.isEnabled()) {
                 check.setEnabled(false);
                 Bukkit.getPluginManager().callEvent(new CheckToggleEvent(player, check, false));
@@ -167,11 +167,11 @@ public final class PunishmentManager {
     // --- Alert & Command Execution ---
 
     public boolean handleAlert(PlayerSession player, String verbose, Check check, String... info) {
-        String alertString = PluginLoader.INSTANCE.getLangManager().i18n("output.alerts.format.normal");
+        String alertString = PluginLoader.INSTANCE.getTranslations().i18n("output.alerts.format.normal");
         String hoverCMD = alertProcessor.getHoverAction().replace("%player%", player.getName());
         String hoverString = alertProcessor.getHoverMessage();
 
-        boolean testMode = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.testmode", false);
+        boolean testMode = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.testmode", false);
         boolean sentDebug = false;
 
         if (!hoverCMD.startsWith("/")) {
@@ -198,7 +198,7 @@ public final class PunishmentManager {
                             onlinePlayer.spigot().sendMessage(message);
                         }
                     }
-                    if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("output.verbose.console", false)) {
+                    if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.verbose.console", false)) {
                         LogUtils.console(cmd);
                     }
                     ProxyBridge.forwardVerbose(player, cmd);
@@ -305,7 +305,7 @@ public final class PunishmentManager {
                     Bukkit.getOnlinePlayers().stream().filter(onlinePlayer ->
                             PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts().contains(onlinePlayer.getUniqueId())
                     ).forEach(onlinePlayer -> onlinePlayer.spigot().sendMessage(message));
-                    if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("output.alerts.console", true)) {
+                    if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.alerts.console", true)) {
                         LogUtils.console(cmd);
                     }
                 });
@@ -314,7 +314,7 @@ public final class PunishmentManager {
             }
             case "[save]" -> {
                 OfflinePlayer offlinePlayer = Yuki.getInstance().getServer().getOfflinePlayer(player.getUniqueId());
-                PluginLoader.INSTANCE.getDatabaseManager().getCheckInfoManager().logAlertSync(
+                PluginLoader.INSTANCE.getStorageBootstrap().getAlertLogStore().logAlertSync(
                         offlinePlayer, check.getExperimental(), verbose, check.getCheckName(), vl,
                         check.getDescription(), player.getTransactionPing() + "/" + player.getKeepAlivePing(),
                         player.isLagging(), player.isMoveLagging(),
@@ -351,19 +351,19 @@ public final class PunishmentManager {
 
     private boolean executeExtendedCommand(ViolationTracker.ParsedCommand command, String rawCmd, String cmd, Check check, boolean testMode, boolean sentDebug) {
         if (rawCmd.startsWith("[kick]")) {
-            ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
+            ModerationActions mod = PluginLoader.INSTANCE.getModerationActions();
             String reason = stripActionTag(cmd, "[kick]");
             if (player.getBukkitPlayer() != null) {
                 mod.kick(player.getBukkitPlayer(), reason);
             }
         } else if (rawCmd.startsWith("[ban]") && !rawCmd.startsWith("[banip]")) {
-            ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
+            ModerationActions mod = PluginLoader.INSTANCE.getModerationActions();
             String[] parts = stripActionTag(cmd, "[ban]").split("\\s+", 2);
             String duration = parts.length > 0 ? parts[0] : "permanent";
             String reason = parts.length > 1 ? parts[1] : "Banned by Yuki";
             mod.ban(player.getName(), reason, duration);
         } else if (rawCmd.startsWith("[banip]")) {
-            ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
+            ModerationActions mod = PluginLoader.INSTANCE.getModerationActions();
             if (player.getBukkitPlayer() != null && player.getBukkitPlayer().getAddress() != null) {
                 String ip = player.getBukkitPlayer().getAddress().getAddress().getHostAddress();
                 String[] parts = stripActionTag(cmd, "[banip]").split("\\s+", 2);
@@ -372,13 +372,13 @@ public final class PunishmentManager {
                 mod.banIp(ip, reason, duration);
             }
         } else if (rawCmd.startsWith("[warn]")) {
-            ModerationManager mod = PluginLoader.INSTANCE.getModerationManager();
+            ModerationActions mod = PluginLoader.INSTANCE.getModerationActions();
             String warnMsg = stripActionTag(cmd, "[warn]");
             if (player.getBukkitPlayer() != null) {
                 mod.warn(player.getBukkitPlayer(), warnMsg);
             }
         } else {
-            final boolean fixDuplicateCommand = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.fix-duplicate-command-punish", false);
+            final boolean fixDuplicateCommand = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.fix-duplicate-command-punish", false);
             if (player.isPunish() && fixDuplicateCommand) {
                 return sentDebug;
             }
@@ -400,8 +400,8 @@ public final class PunishmentManager {
                 }
             });
 
-            String broadcast = PluginLoader.INSTANCE.getLangManager()
-                    .i18nWithoutPrefix(PluginLoader.INSTANCE.getLangManager().format("broadcast"))
+            String broadcast = PluginLoader.INSTANCE.getTranslations()
+                    .i18nWithoutPrefix(PluginLoader.INSTANCE.getTranslations().format("broadcast"))
                     .replace("%player%", player.getName());
             String broadcastCmd = cmd;
             if (broadcastCmd.contains(player.getName())) {
@@ -416,14 +416,14 @@ public final class PunishmentManager {
                     player.setCancelCommand(true);
                     return sentDebug;
                 }
-                if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.kick-broadcast", false)) {
+                if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.kick-broadcast", false)) {
                     Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-                        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_8_8)) {
+                        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_8_8)) {
                             Bukkit.getOnlinePlayers().forEach(p -> p.sendMessage(broadcast));
                         } else {
                             Bukkit.broadcastMessage(broadcast);
                         }
-                        if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.kick-strike-lightning-effect", false)) {
+                        if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.kick-strike-lightning-effect", false)) {
                             player.getBukkitPlayer().getWorld().strikeLightningEffect(player.getBukkitPlayer().getLocation().clone());
                         }
                         LogUtils.console(broadcast);

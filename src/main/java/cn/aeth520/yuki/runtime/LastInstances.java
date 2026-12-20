@@ -17,10 +17,10 @@ import java.util.List;
         utilityClass = true,
         description = "Tracks the most recent instance of each tracked type"
 )
-public final class LastInstanceManager extends Check implements PostPredictionCheck {
+public final class LastInstances extends Check implements PostPredictionCheck {
     private final List<InstanceStamp> instances = new ArrayList<>();
 
-    public LastInstanceManager(PlayerSession player) {
+    public LastInstances(PlayerSession player) {
         super(player);
     }
 

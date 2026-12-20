@@ -85,7 +85,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
         trackAttribute(ValuedAttribute.ranged(Attributes.BLOCK_INTERACTION_RANGE, 4.5, 0, 64)
                 .withGetRewriter(value -> {
                     if (player.gamemode == GameMode.CREATIVE
-                            && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_20_5)) {
+                            && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_20_5)) {
                         return 5.0;
                     }
 
@@ -98,12 +98,12 @@ public final class TrackedEntitySelf extends TrackedEntity {
                         return 0d;
                     }
 
-                    double depthStrider = EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.DEPTH_STRIDER, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+                    double depthStrider = EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.DEPTH_STRIDER, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) {
                         return depthStrider;
                     }
 
-                    if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
+                    if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
                         return depthStrider / 3;
                     }
 
@@ -124,7 +124,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
                         return clamped;
                     }
 
-                    if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
+                    if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
                         return clamped;
                     }
 
@@ -140,7 +140,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
     @Override
     public void addPotionEffect(PotionType effect, int amplifier) {
         if (effect == PotionTypes.BLINDNESS && !hasPotionEffect(PotionTypes.BLINDNESS)) {
-            player.checkManager.getCheck(NoSlowBlindness.class).startedSprintingBeforeBlind = player.isSprinting;
+            player.checkIndex.getCheck(NoSlowBlindness.class).startedSprintingBeforeBlind = player.isSprinting;
         }
 
         player.pointThreeEstimator.updatePlayerPotions(effect, amplifier);

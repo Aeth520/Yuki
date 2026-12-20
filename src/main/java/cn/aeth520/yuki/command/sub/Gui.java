@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.gui.GuiManager;
+import cn.aeth520.yuki.gui.CheckMenu;
 
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +23,7 @@ public final class Gui extends AbstractCommand {
 
     @Override
     public void execute(@NotNull Player player, @NotNull String label, @NotNull String[] args) {
-        GuiManager manager = PluginLoader.INSTANCE.getGuiManager();
+        CheckMenu manager = PluginLoader.INSTANCE.getCheckMenu();
         if (manager == null) {
             return;
         }

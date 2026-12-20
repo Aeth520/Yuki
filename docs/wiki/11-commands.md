@@ -122,7 +122,7 @@ CommandInit.init()
 
 ### 检查豁免权限
 
-[CheckManager.init()](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java#L268-L293) 异步注册：
+[CheckIndex.init()](../../src/main/java/cn/aeth520/yuki/runtime/CheckIndex.java#L268-L293) 异步注册：
 
 ```
 yuki.exempt.<configName 小写>
@@ -156,7 +156,7 @@ yuki.exempt.<configName 小写>
 
 `Delay` 把剩余参数拼接为命令，延迟后由控制台执行，用于制造「非即时踢出」的观感。
 
-`/yuki punish <player> <check>` 则直接复用 `PunishmentManager` 的惩罚执行链，便于人工验证配置。
+`/yuki punish <player> <check>` 则直接复用 `Penalties` 的惩罚执行链，便于人工验证配置。
 
 ---
 

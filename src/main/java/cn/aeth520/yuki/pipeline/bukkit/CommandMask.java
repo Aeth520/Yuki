@@ -22,12 +22,12 @@ public final class CommandMask extends SessionEventBridge {
         final String command = event.getMessage().toLowerCase().replace("/", "");
         final Player player = event.getPlayer();
 
-        boolean enabled = PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.command-blocker.command.enable", true);
-        String message = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("command-blocker.message", "Unknown command. Type \"/help\" for help.");
-        String anticheatName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("function.command-blocker.plugin-name", "Yuki");
-        List<String> fakePluginNames = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("function.command-blocker.command.fake-plugins-add", new LinkedList<>());
-        List<String> containsName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("function.command-blocker.command.blocks.contains", new LinkedList<>());
-        List<String> equalsName = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringListElse("function.command-blocker.command.blocks.equals", new LinkedList<>());
+        boolean enabled = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.command-blocker.command.enable", true);
+        String message = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("command-blocker.message", "Unknown command. Type \"/help\" for help.");
+        String anticheatName = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("function.command-blocker.plugin-name", "Yuki");
+        List<String> fakePluginNames = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringListElse("function.command-blocker.command.fake-plugins-add", new LinkedList<>());
+        List<String> containsName = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringListElse("function.command-blocker.command.blocks.contains", new LinkedList<>());
+        List<String> equalsName = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringListElse("function.command-blocker.command.blocks.equals", new LinkedList<>());
 
         if (!enabled || event.isCancelled()) {
             return;

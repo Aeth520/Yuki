@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerVe
 import org.bukkit.Location;
 
 public final class PacketServerTeleport extends SessionPacketBridge {
-    private static final boolean STUPID_TELEPORT_SYSTEM = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2);
+    private static final boolean STUPID_TELEPORT_SYSTEM = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2);
 
     public PacketServerTeleport() {
         super(PacketListenerPriority.LOW);
@@ -112,7 +112,7 @@ public final class PacketServerTeleport extends SessionPacketBridge {
                 event.getTasksAfterSend().add(() -> player.clientEntities.self.eject());
             }
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_8))
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_8))
                 pos = pos.withY(pos.getY() - 1.62);
 
             Location target = new Location(null, pos.getX(), pos.getY(), pos.getZ());

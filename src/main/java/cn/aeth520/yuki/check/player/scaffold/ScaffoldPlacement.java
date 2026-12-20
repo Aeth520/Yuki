@@ -32,7 +32,7 @@ public final class ScaffoldPlacement extends BlockPlaceCheck {
         final Vector3f cursor = place.getCursor();
         if (cursor == null) return;
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13))
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13))
             return;
 
         double allowed = Materials.isShapeExceedsCube(place.getPlacedAgainstMaterial()) || place.getPlacedAgainstMaterial() == StateTypes.LECTERN ? 1.5 : 1;

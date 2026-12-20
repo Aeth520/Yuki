@@ -80,7 +80,7 @@ if ("mongodb" in dbDrivers) implementation(mongodb)
 注意：
 
 - `mariadb` 与 `mysql` 共用 `mysql-connector-j`。
-- 未打包的驱动在运行时不可用，`ViolationDatabaseManager` 会降级到 SQLite；MongoDB 会打印明确的重新构建提示。
+- 未打包的驱动在运行时不可用，`StorageBootstrap` 会降级到 SQLite；MongoDB 会打印明确的重新构建提示。
 
 ---
 

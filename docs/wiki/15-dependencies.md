@@ -44,7 +44,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 
 | 依赖 | 版本 | 用途 | 使用位置 |
 |------|------|------|----------|
-| `packetevents-spigot` | 2.14.0（本地 jar） | 数据包收发框架，所有协议层监听的基础 | `runtime/PacketEventsManager`、`pipeline/packets/**` |
+| `packetevents-spigot` | 2.14.0（本地 jar） | 数据包收发框架，所有协议层监听的基础 | `runtime/PacketEngine`、`pipeline/packets/**` |
 | `fr.mrmicky:FastInv` | 3.1.1 | 轻量 GUI 菜单库 | `util/inventory/menu/**`、部分命令界面 |
 | `com.alibaba:QLExpress` | 3.3.4 | 表达式引擎，用于配置中的条件/数值表达式 | 惩罚与检查配置的条件求值 |
 | `net.kyori:adventure-api` | 4.23.0 | 文本组件模型 | 消息渲染 |
@@ -54,11 +54,11 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 | `it.unimi.dsi:fastutil-core` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等）；core 只含常用类型族 | `ClientWorld`、缓存结构 |
 | `commons-lang:commons-lang` | 2.6 | 旧版 commons-lang（部分历史代码引用） | 少量遗留调用 |
 | `org.apache.commons:commons-math3` | 3.6.1 | 统计/分布计算 | 数学与检测统计 |
-| `com.zaxxer:HikariCP` | 6.3.0 | JDBC 连接池 | `OrmLiteDatabaseManager` |
+| `com.zaxxer:HikariCP` | 6.3.0 | JDBC 连接池 | `SqlBackend` |
 | `com.j256.ormlite:ormlite-core` | 6.1 | ORM 核心 | 实体映射 `CheckInfo`、`Violation` |
 | `com.j256.ormlite:ormlite-jdbc` | 6.1 | ORM JDBC 后端 | 同上 |
 | `org.yaml:snakeyaml` | 2.4 | YAML 解析（Configuralize 的底层） | 配置加载 |
-| `github.scarsz:configuralize` | 1.4.1 | `DynamicConfig` 动态配置框架 | `ConfigManager` |
+| `github.scarsz:configuralize` | 1.4.1 | `DynamicConfig` 动态配置框架 | `PluginSettings` |
 
 **注意**：`configuralize` 显式排除传递依赖 `org.yaml:snakeyaml`，由项目自己声明 2.4 版本，避免版本分裂。
 
@@ -103,7 +103,7 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 | `mongodb` | mongodb-driver-sync（含 bson 传递依赖） | 文档型存储 |
 | 组合（`mysql,mongodb`） | 两者都打 | 逗号分隔，大小写不敏感 |
 
-**降级行为**：驱动缺失时后端不可用，`ViolationDatabaseManager.resolveType` 会把 `h2/sqlite/mysql/mariadb` 统一映射到 SQLite 后端，并在控制台提示。详见 [10-storage.md](10-storage.md#2-启动与类型解析)。
+**降级行为**：驱动缺失时后端不可用，`StorageBootstrap.resolveType` 会把 `h2/sqlite/mysql/mariadb` 统一映射到 SQLite 后端，并在控制台提示。详见 [10-storage.md](10-storage.md#2-启动与类型解析)。
 
 ---
 
@@ -398,7 +398,7 @@ cn.aeth520.yuki
 | 依赖 | 升级风险 | 建议 |
 |------|----------|------|
 | PacketEvents | 包结构在 2.x 内部有变动，`io.github.retrooper` 与 `com.github.retrooper` 两套重定位都必须保留 | 升级后全量回归包监听器 |
-| Configuralize | `DynamicConfig` API 变动会影响 5 个配置源 | 升级后校验 `ConfigManager.reload()` |
+| Configuralize | `DynamicConfig` API 变动会影响 5 个配置源 | 升级后校验 `PluginSettings.reload()` |
 | ORMLite / HikariCP | 表结构与连接池参数兼容性 | 只在次要版本内升级 |
 | fastutil | 影响 `ClientWorld` 的 `Long2ObjectMap` 行为 | 锁版本，避免隐式升级 |
 | Manifold | 编译器与运行时 `-rt` 版本必须严格一致 | 四个坐标统一版本号 |

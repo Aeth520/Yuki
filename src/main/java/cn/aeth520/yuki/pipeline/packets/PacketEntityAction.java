@@ -44,26 +44,26 @@ public final class PacketEntityAction extends SessionPacketBridge {
                             player.bukkitPlayer.setSneaking(!player.bukkitPlayer.isSneaking());
                         }
 
-                        event.setCancelled(PluginLoader.INSTANCE.getConfigManager().isMitigateElytraOnGround());
+                        event.setCancelled(PluginLoader.INSTANCE.getPluginSettings().isMitigateElytraOnGround());
                         player.onPacketCancel();
                         LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use elytra but on ground");
                         break;
                     }
 
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) return;
-                    player.checkManager.getCheck(ElytraGlideState.class).onStartGliding(event);
+                    player.checkIndex.getCheck(ElytraGlideState.class).onStartGliding(event);
 
                     if (player.canGlide()) {
                         player.isGliding = true;
                         player.pointThreeEstimator.updatePlayerGliding();
                     } else {
-                        if (PluginLoader.INSTANCE.getConfigManager().isMitigateGhostElytra()) {
+                        if (PluginLoader.INSTANCE.getPluginSettings().isMitigateGhostElytra()) {
                             player.getSetbackTeleportUtil().executeForceResync();
                             if (player.bukkitPlayer != null) {
                                 player.bukkitPlayer.setSneaking(!player.bukkitPlayer.isSneaking());
                             }
                         }
-                        event.setCancelled(PluginLoader.INSTANCE.getConfigManager().isMitigateGhostElytra());
+                        event.setCancelled(PluginLoader.INSTANCE.getPluginSettings().isMitigateGhostElytra());
                         player.onPacketCancel();
                         LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use ghost elyra");
                     }

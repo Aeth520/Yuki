@@ -50,14 +50,14 @@ public final class WorldResync {
 
             int blockId;
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-                blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+                blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
             } else {
                 blockId = BlockStateIds.legacyId(block);
             }
 
             HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerBlockChange(pos, blockId));
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
                 HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAcknowledgeBlockChanges(sequence));
             }
         });
@@ -77,7 +77,7 @@ public final class WorldResync {
         World world = player.bukkitPlayer.getWorld();
 
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-                    boolean flat = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
+                    boolean flat = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
 
                     if (player.bukkitPlayer == null) return;
 
@@ -130,7 +130,7 @@ public final class WorldResync {
                                             int blockId;
 
                                             if (flat) {
-                                                blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+                                                blockId = BlockStateIds.idFor(block, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
                                             } else {
                                                 blockId = BlockStateIds.legacyId(block);
                                             }

@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 @Getter
-public final class ConfigManager {
+public final class PluginSettings {
     private final File settingsFile;
     private final File messagesFile;
     private final File checkConfigFile;
@@ -47,7 +47,7 @@ public final class ConfigManager {
     private double performanceTolerance = 1.5;
     private int performanceMaxEntities = 80;
 
-    public ConfigManager() {
+    public PluginSettings() {
         settingsFile = new File(Yuki.getInstance().getDataFolder(), "settings.yml");
         messagesFile = new File(Yuki.getInstance().getDataFolder(), "messages.yml");
         checkConfigFile = new File(Yuki.getInstance().getDataFolder(), "check.yml");

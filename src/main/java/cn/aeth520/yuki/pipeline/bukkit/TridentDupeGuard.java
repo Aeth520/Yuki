@@ -86,7 +86,7 @@ public class TridentDupeGuard extends SessionEventBridge {
             return;
         }
 
-        boolean enable = PluginLoader.INSTANCE.getConfigManager().isMitigateTridentUse();
+        boolean enable = PluginLoader.INSTANCE.getPluginSettings().isMitigateTridentUse();
 
         if (!enable) {
             return;
@@ -112,7 +112,7 @@ public class TridentDupeGuard extends SessionEventBridge {
             return;
         }
 
-        final ExploitDupeReset check = data.getCheckManager().getCheck(ExploitDupeReset.class);
+        final ExploitDupeReset check = data.getCheckIndex().getCheck(ExploitDupeReset.class);
 
         event.setCancelled(true);
         useTridentSet.remove(player.getName());

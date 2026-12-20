@@ -27,17 +27,17 @@ public final class SessionLifecycle extends SessionEventBridge {
                 PluginLoader.INSTANCE.getAlertManager().toggleAlerts(player.getUniqueId());
             }
             if (player.hasPermission("yuki.commands.spectate")
-                    && PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("output.spectators.hide-all", false)) {
-                PluginLoader.INSTANCE.getSpectateManager().onLogin(player);
+                    && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.spectators.hide-all", false)) {
+                PluginLoader.INSTANCE.getSpectateSessions().onLogin(player);
             }
 
-            if (PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
+            if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
                 if (data != null) {
-                    Map<String, Integer> violations = PluginLoader.INSTANCE.getDatabaseManager().getViolationManager().getViolations(player);
+                    Map<String, Integer> violations = PluginLoader.INSTANCE.getStorageBootstrap().getViolationTotals().getViolations(player);
                     if (violations == null || violations.isEmpty()) {
                         return;
                     }
-                    for (AbstractCheck checks : data.getCheckManager().allChecks.values()) {
+                    for (AbstractCheck checks : data.getCheckIndex().allChecks.values()) {
                         Integer vl = violations.get(checks.getCheckName());
                         if (vl != null) {
                             checks.setViolations(vl);
@@ -57,19 +57,19 @@ public final class SessionLifecycle extends SessionEventBridge {
 
             Map<String, Double> violations = new HashMap<>();
 
-            if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
+            if (!PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.save-violations-on-leave", false)) {
                 return;
             }
 
             if (data != null) {
-                for (AbstractCheck checks : data.getCheckManager().allChecks.values()) {
+                for (AbstractCheck checks : data.getCheckIndex().allChecks.values()) {
                     if (checks.getViolations() > 0 && checks.getCheckName() != null) {
                         violations.put(checks.getCheckName(), checks.getViolations());
                     }
                 }
             }
             if (!violations.isEmpty()) {
-                PluginLoader.INSTANCE.getDatabaseManager().getViolationManager().logAlertSync(player, data, violations);
+                PluginLoader.INSTANCE.getStorageBootstrap().getViolationTotals().logAlertSync(player, data, violations);
             }
         });
     }

@@ -54,7 +54,7 @@ public final class BlockBreakSpeed {
             StateTypes.BREWING_STAND,
             StateTypes.ENDER_CHEST
     );
-    private static final boolean serverUsesComponentsAndRules = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5);
+    private static final boolean serverUsesComponentsAndRules = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5);
     @Getter
     private static float speed = 1.0f;
 
@@ -198,10 +198,10 @@ public final class BlockBreakSpeed {
         }
 
         if (speedMultiplier > 1.0f) {
-            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
+            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
                 speedMultiplier += (float) player.clientEntities.self.getAttributeValue(Attributes.MINING_EFFICIENCY);
             } else {
-                int digSpeed = tool.getEnchantmentLevel(EnchantmentTypes.BLOCK_EFFICIENCY, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
+                int digSpeed = tool.getEnchantmentLevel(EnchantmentTypes.BLOCK_EFFICIENCY, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
                 if (digSpeed > 0) {
                     speedMultiplier += digSpeed * digSpeed + 1;
                 }
@@ -237,10 +237,10 @@ public final class BlockBreakSpeed {
         speedMultiplier *= (float) player.clientEntities.self.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
 
         if (player.fluidOnEyes == FluidTag.WATER) {
-            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
+            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
                 speedMultiplier *= (float) player.clientEntities.self.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
             } else {
-                if (EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.AQUA_AFFINITY, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) == 0) {
+                if (EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.AQUA_AFFINITY, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) == 0) {
                     speedMultiplier /= 5;
                 }
             }

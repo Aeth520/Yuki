@@ -65,7 +65,7 @@ public class DynamicConnecting {
 
         if (BlockTags.STAIRS.contains(target)) {
 
-            if (v.isOlderThan(ClientVersion.V_1_12) || (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_11) && v.isNewerThanOrEquals(ClientVersion.V_1_13)))
+            if (v.isOlderThan(ClientVersion.V_1_12) || (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_11) && v.isNewerThanOrEquals(ClientVersion.V_1_13)))
                 return false;
             return targetBlock.getFacing().getOppositeFace() == direction;
         } else if (canConnectToGate(fence) && BlockTags.FENCE_GATES.contains(target)) {

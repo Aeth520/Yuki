@@ -38,13 +38,13 @@ public final class PacketPlayerTabComplete extends SessionPacketBridge {
             return;
         }
 
-        boolean enabled = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        boolean enabled = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getBooleanElse("function.command-blocker.tab-complete", true);
         if (!enabled || player.hasPermission("yuki.antiplugin")) {
             return;
         }
 
-        final String anticheatName = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        final String anticheatName = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getStringElse("function.command-blocker.plugin-name", "Yuki");
 
         final WrapperPlayServerTabComplete wrapper = new WrapperPlayServerTabComplete(event);

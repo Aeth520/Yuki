@@ -38,7 +38,7 @@ import java.util.List;
  * and instantiated {@link HookInit} twice — once for hooking and once for unhooking. Both are now a
  * plain ordered list plus a single shared {@link Hook}.</p>
  */
-public final class InitManager {
+public final class StartupSequence {
     /** Steps that run once, in this order, during {@link #init()}. */
     private final List<Init> startupSteps = new ArrayList<>(16);
 
@@ -48,7 +48,7 @@ public final class InitManager {
     /** Steps that run once, in reverse registration order, during {@link #stop()}. */
     private final List<Stop> shutdownSteps = new ArrayList<>(4);
 
-    public InitManager() {
+    public StartupSequence() {
         // --- Startup ---------------------------------------------------------
         // Player exemption cache must exist before any packet can be processed.
         startupSteps.add(new ExemptInit());
@@ -72,9 +72,9 @@ public final class InitManager {
         if (externalAPI != null) {
             startupSteps.add(externalAPI);
         }
-        SpectateManager spectateManager = PluginLoader.INSTANCE.getSpectateManager();
-        if (spectateManager != null) {
-            startupSteps.add(spectateManager);
+        SpectateSessions spectateSessions = PluginLoader.INSTANCE.getSpectateSessions();
+        if (spectateSessions != null) {
+            startupSteps.add(spectateSessions);
         }
 
         // Always last: purely informational, must not delay the rest.

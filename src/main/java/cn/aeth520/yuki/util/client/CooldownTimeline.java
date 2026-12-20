@@ -47,7 +47,7 @@ public final class CooldownTimeline extends Check implements PositionCheck {
     }
 
     public boolean hasItem(ItemStack item) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             ItemUseCooldown cooldown = item.getComponentOr(ComponentTypes.USE_COOLDOWN, null);
             if (cooldown != null) {
                 final Optional<ResourceLocation> cooldownGroup = cooldown.getCooldownGroup();

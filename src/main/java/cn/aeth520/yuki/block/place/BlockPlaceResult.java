@@ -908,14 +908,14 @@ public enum BlockPlaceResult {
                 door.setOpen(true);
             }
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 door.setHinge(hinge);
             }
 
             door.setHalf(Half.LOWER);
             place.set(door);
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                 door.setHalf(Half.UPPER);
                 place.setAbove(door);
             } else {

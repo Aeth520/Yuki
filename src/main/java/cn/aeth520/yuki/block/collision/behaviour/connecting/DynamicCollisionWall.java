@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 public final class DynamicCollisionWall extends DynamicConnecting implements ShapeFactory {
 
     private final VoxelShape[] COLLISION_BOXES = makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, false, 1);
-    private final boolean isNewServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
+    private final boolean isNewServer = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
 
     @Override
     public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {

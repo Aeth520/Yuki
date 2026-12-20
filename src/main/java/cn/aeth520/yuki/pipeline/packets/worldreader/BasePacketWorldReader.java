@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.*;
 
 public class BasePacketWorldReader extends SessionPacketBridge {
     private final static VersionedMultiBlockChangeHandler versionedMultiBlockChangeHandler
-            = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)
+            = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)
             ? new V1160MultiBlockChangeBitRepackHandler()
             : new LegacyMultiBlockChangeHandler();
 

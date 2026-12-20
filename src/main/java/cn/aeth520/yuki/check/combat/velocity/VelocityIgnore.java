@@ -209,7 +209,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
         if (player.likelyKB != null) {
             final double offsetKnockBack = player.likelyKB.offset;
             if (offsetKnockBack > offsetToFlag) {
-                if (tempFixedSync && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_17) && offsetKnockBack > 0.28 && offsetKnockBack < 0.3 && player.getDeltaXZ() < 8) {
+                if (tempFixedSync && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_17) && offsetKnockBack > 0.28 && offsetKnockBack < 0.3 && player.getDeltaXZ() < 8) {
                     return;
                 }
 

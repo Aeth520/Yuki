@@ -23,7 +23,7 @@ public final class FreezeEnforcement extends SessionEventBridge {
     final String message;
 
     public FreezeEnforcement() {
-        this.message = PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("commands.freeze.target-side");
+        this.message = PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("commands.freeze.target-side");
     }
 
     @EventHandler
@@ -155,8 +155,8 @@ public final class FreezeEnforcement extends SessionEventBridge {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        boolean enable = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("function.freeze.punish.enable");
-        String command = PluginLoader.INSTANCE.getConfigManager().getConfig().getString(ColorUtils.color("function.freeze.punish.command")
+        boolean enable = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("function.freeze.punish.enable");
+        String command = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString(ColorUtils.color("function.freeze.punish.command")
         );
         if (FreezeRegistry.isFrozen(player)) {
             FreezeRegistry.setFrozen(player, false);

@@ -42,7 +42,7 @@ public final class Collisions {
     public static final ImmutableList<Axis> YXZ_AXIS_ORDER = ImmutableList.of(Collisions.Axis.Y, Collisions.Axis.X, Collisions.Axis.Z);
     public static final ImmutableList<Collisions.Axis> YZX_AXIS_ORDER = ImmutableList.of(Collisions.Axis.Y, Collisions.Axis.Z, Collisions.Axis.X);
     private static final double COLLISION_EPSILON = 1.0E-7;
-    private static final boolean IS_FOURTEEN = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14);
+    private static final boolean IS_FOURTEEN = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14);
     private static final List<List<Axis>> allAxisCombinations = Arrays.asList(
             Arrays.asList(Axis.Y, Axis.X, Axis.Z),
             Arrays.asList(Axis.Y, Axis.Z, Axis.X),
@@ -117,7 +117,7 @@ public final class Collisions {
     public static boolean addWorldBorder(PlayerSession player, CuboidShape wantedBB, List<CuboidShape> listOfBlocks, boolean onlyCheckCollide) {
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
-            PacketWorldBorder border = player.checkManager.getPacketCheck(PacketWorldBorder.class);
+            PacketWorldBorder border = player.checkIndex.getPacketCheck(PacketWorldBorder.class);
             double centerX = border.getCenterX();
             double centerZ = border.getCenterZ();
 

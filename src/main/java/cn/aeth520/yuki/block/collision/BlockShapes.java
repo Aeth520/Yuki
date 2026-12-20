@@ -31,7 +31,7 @@ public enum BlockShapes implements ShapeFactory {
     VINE((player, version, block, x, y, z) -> {
         CompositeShape boxes = new CompositeShape(5);
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isUp())
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isUp())
             boxes.add(new SixteenthShape(0.0D, 15.0D, 0.0D, 16.0D, 16.0D, 16.0D));
 
         if (block.getWest() == West.TRUE)
@@ -516,7 +516,7 @@ public enum BlockShapes implements ShapeFactory {
     SNOW((player, version, data, x, y, z) -> {
         int layers = data.getLayers();
         if (layers == 1 && version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                     || !HookInit.getViaPluginHook().isEnabled() || !Via.getConfig().isSnowCollisionFix()) {
                 return EmptyShape.INSTANCE;
             }

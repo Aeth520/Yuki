@@ -22,7 +22,7 @@ public final class ChatFloodGuard extends SessionEventBridge {
         PlayerSession data = getData(player);
         if (data == null) return;
 
-        MessageRepetition check = data.getCheckManager().getCheck(MessageRepetition.class);
+        MessageRepetition check = data.getCheckIndex().getCheck(MessageRepetition.class);
         if (check == null || !check.shouldModifyPackets()) return;
 
         data.runSafely(() -> {
@@ -122,7 +122,7 @@ public final class ChatFloodGuard extends SessionEventBridge {
                 if (check.getViolations() >= check.cancelVL && check.cancelEnabled) {
                     event.setCancelled(true);
                     event.getPlayer().sendMessage(
-                            PluginLoader.INSTANCE.getLangManager().i18n("stop-chat")
+                            PluginLoader.INSTANCE.getTranslations().i18n("stop-chat")
                     );
                 }
             }

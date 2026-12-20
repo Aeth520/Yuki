@@ -6,7 +6,7 @@ Yuki 的配置体系建立在 **Configuralize（`github.scarsz.configuralize`）
 
 ## 1. 配置管理器
 
-[ConfigManager.java](../../src/main/java/cn/aeth520/yuki/runtime/ConfigManager.java) 是唯一配置入口，构造时完成「定位文件 → 探测语言 → 建源 → 首次加载」。
+[PluginSettings.java](../../src/main/java/cn/aeth520/yuki/runtime/PluginSettings.java) 是唯一配置入口，构造时完成「定位文件 → 探测语言 → 建源 → 首次加载」。
 
 ### 文件映射
 
@@ -47,7 +47,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 
 ## 2. reload 流程
 
-[ConfigManager.reload()](../../src/main/java/cn/aeth520/yuki/runtime/ConfigManager.java#L85-L170) 的顺序：
+[PluginSettings.reload()](../../src/main/java/cn/aeth520/yuki/runtime/PluginSettings.java#L85-L170) 的顺序：
 
 1. `config.saveAllDefaults(false)`：把 jar 内缺失的键补写到磁盘。
 2. `config.loadAll()`：重新读入全部 YAML。
@@ -71,7 +71,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 
 ## 3. 配置字段与开关
 
-`ConfigManager` 在 reload 后缓存以下字段（供检查热路径直接读取，避免重复解析 YAML）：
+`PluginSettings` 在 reload 后缓存以下字段（供检查热路径直接读取，避免重复解析 YAML）：
 
 | 字段 | 配置键 | 说明 |
 |------|--------|------|
@@ -136,7 +136,7 @@ MovementValidation:
 
 ## 5. 多语言与文本渲染
 
-[LangManager.java](../../src/main/java/cn/aeth520/yuki/runtime/LangManager.java) 负责所有文案的格式化：
+[Translations.java](../../src/main/java/cn/aeth520/yuki/runtime/Translations.java) 负责所有文案的格式化：
 
 | 方法 | 行为 |
 |------|------|
@@ -196,7 +196,7 @@ MovementValidation:
 
 ## 7. 功能开关（Feature Flags）
 
-[FeatureManager](../../src/main/java/cn/aeth520/yuki/runtime/FeatureManager.java) 是全局单例：
+[FeatureFlags](../../src/main/java/cn/aeth520/yuki/runtime/FeatureFlags.java) 是全局单例：
 
 | 默认 flag | 默认值 |
 |-----------|--------|
@@ -216,11 +216,11 @@ MovementValidation:
 管理员执行 `/yuki reload`（`Reload` 子命令）后，依次触发：
 
 ```
-ConfigManager.reload()
-  → LangManager（无状态，直接生效）
-  → PunishmentManager.reload()（每玩家重建 PunishGroup）
-  → FeatureManager.reload()
-  → ViolationDatabaseManager（按需重连）
+PluginSettings.reload()
+  → Translations（无状态，直接生效）
+  → Penalties.reload()（每玩家重建 PunishGroup）
+  → FeatureFlags.reload()
+  → StorageBootstrap（按需重连）
   → AntiCheatUtil 变量重注册
 ```
 

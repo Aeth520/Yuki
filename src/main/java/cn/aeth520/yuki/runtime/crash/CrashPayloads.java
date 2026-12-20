@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.*;
 
-public class CrashManager {
+public class CrashPayloads {
     private static final int NBT_DATA_LIMIT = 1000;
     private static final String LONG_STRING = new String(new char[32767]);
 
@@ -132,7 +132,7 @@ public class CrashManager {
         SCHEDULER.shutdownNow();
         try {
             if (!SCHEDULER.awaitTermination(5, TimeUnit.SECONDS)) {
-                Yuki.getInstance().getLogger().warning("CrashManager scheduler did not terminate in time");
+                Yuki.getInstance().getLogger().warning("CrashPayloads scheduler did not terminate in time");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

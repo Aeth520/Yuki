@@ -19,12 +19,12 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 │   Java 版本校验、控制台输出、监听器注册、禁用插件                            │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 入口层        Yuki(JavaPlugin) → Main → PluginLoader → RootService        │
-│   生命周期、服务装配、InitManager 的 init/hook/stop 阶段                    │
+│   生命周期、服务装配、StartupSequence 的 init/hook/stop 阶段                │
 ├──────────────────────────────────────────────────────────────────────────┤
-│ 功能层        ConfigManager / LangManager / FeatureManager               │
-│               PunishmentManager / AlertManager / Spectate / Lag / Tick   │
-│               CheckManager / CheckRegistry / SetbackTeleportUtil         │
-│               ViolationDatabaseManager / DiscordWebhook / Performance     │
+│ 功能层        PluginSettings / Translations / FeatureFlags               │
+│               Penalties / AlertManager / Spectate / Lag / Tick           │
+│               CheckIndex / CheckRegistry / SetbackTeleportUtil           │
+│               StorageBootstrap / DiscordWebhook / Performance             │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 领域层        check(检查) / motion(预测) / block(方块与碰撞)     │
 │               entity(实体镜像) / data(玩家数据) / util.client(延迟补偿)     │
@@ -62,10 +62,10 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 `PluginLoader.INSTANCE` 是服务定位器（Service Locator），本身不持有状态，全部委托给 `ServiceRegistry`：
 
 ```
-configManager, langManager, discordWebhookManager, featureManager,
-databaseManager, externalAPI(AntiCheatUtil), alertManager,
-spectateManager, lagManager, tickManager, moderationManager,
-playerDataManager, initManager, guiManager, disable
+pluginSettings, translations, discordWebhook, featureFlags,
+storageBootstrap, externalAPI(AntiCheatUtil), alertPreferences,
+spectateSessions, lagProbe, tickLoop, moderationActions,
+playerDataManager, startupSequence, checkMenu, disable
 ```
 
 任何检查/监听器通过 `PluginLoader.INSTANCE.getXxx()` 取服务，避免层层构造注入。`ServiceRegistry` 的 setter 是包内可见的，只有 `RootService` 能写；因此运行期没有任何代码可以替换掉正在使用的服务。
@@ -75,15 +75,15 @@ playerDataManager, initManager, guiManager, disable
 ```
 PlayerSession (implements PlayerAPI)
 ├── user: PacketEvents User（通道、UUID、客户端版本）
-├── checkManager: CheckManager（10 条管线的检查实例容器）
-├── punishmentManager: PunishmentManager（VL→命令）
+├── checkIndex: CheckIndex（10 条管线的检查实例容器）
+├── penalties: Penalties（VL→命令）
 ├── movementCheckRunner: MotionRunner（预测入口）
 ├── clientWorld / clientEntities / clientInventory（延迟补偿镜像）
 ├── uncertaintyHandler / pointThreeEstimator（预测不确定性）
 ├── rotateProcessor / clickProcessor / packetActionProcessor（采样处理器）
 ├── tagManager: SyncedTags（队伍/标签同步）
 ├── exemptProcessor: ExemptProcessor（统一豁免判定）
-├── lastInstanceManager / setbackTeleportUtil（回退与实例追踪）
+├── lastInstances / setbackTeleportUtil（回退与实例追踪）
 └── 大量运行时状态字段（位置、速度、姿态、计时器……）
 ```
 
@@ -95,12 +95,12 @@ PlayerSession (implements PlayerAPI)
 flowchart LR
     C[客户端] -->|PacketReceive| PL[PacketEvents 监听器]
     PL --> PD[PlayerSession]
-    PD --> CM[CheckManager 分发]
+    PD --> CM[CheckIndex 分发]
     CM --> CHK[各检查 onPacketReceive]
     PD --> MR[MotionRunner]
     MR --> PE[PredictionEngine 模拟]
     PE -->|偏移量| CHK2[PostPrediction 检查]
-    CHK2 -->|flag| PM[PunishmentManager]
+    CHK2 -->|flag| PM[Penalties]
     PM -->|告警/命令/回退| S[服务端/玩家]
     S -->|PacketSend| PL2[PacketSend 监听器]
     PL2 --> CW[ClientWorld/Entities 更新]
@@ -125,14 +125,14 @@ graph TD
     PL --> RS[RootService 组装根]
     RS --> SR[ServiceRegistry 服务容器]
     PL -.读取.-> SR
-    RS --> CFG[ConfigManager/LangManager/FeatureManager]
-    RS --> DB[ViolationDatabaseManager]
-    RS --> PM[PunishmentManager/AlertManager/Lag/Tick]
+    RS --> CFG[PluginSettings/Translations/FeatureFlags]
+    RS --> DB[StorageBootstrap]
+    RS --> PM[Penalties/AlertManager/Lag/Tick]
     RS --> PDM[SessionRegistry]
-    RS --> INIT[InitManager]
+    RS --> INIT[StartupSequence]
     INIT --> LST[listener 包]
     PDM --> PD[PlayerSession]
-    PD --> CM[CheckManager]
+    PD --> CM[CheckIndex]
     CM --> CR[CheckRegistry]
     CR --> CHK[check 检测域]
     CHK --> PRED[motion]

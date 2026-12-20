@@ -9,14 +9,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class FeatureManager {
+public final class FeatureFlags {
     @Getter
-    private static final FeatureManager instance = new FeatureManager();
+    private static final FeatureFlags instance = new FeatureFlags();
 
     private final Map<String, Boolean> defaults = new LinkedHashMap<>();
     private final Map<String, Boolean> flags = new ConcurrentHashMap<>();
 
-    private FeatureManager() {
+    private FeatureFlags() {
         registerDefaults();
     }
 
@@ -37,7 +37,7 @@ public final class FeatureManager {
         flags.clear();
         for (Map.Entry<String, Boolean> entry : defaults.entrySet()) {
             String key = entry.getKey();
-            boolean value = PluginLoader.INSTANCE.getConfigManager()
+            boolean value = PluginLoader.INSTANCE.getPluginSettings()
                     .getConfig().getBooleanElse("features." + key, entry.getValue());
             flags.put(key, value);
         }

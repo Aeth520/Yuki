@@ -29,14 +29,14 @@ public final class PacketEventsHook extends AbstractHook {
         checkConflictPlugins();
         super.enabled = true;
 
-        final String type = PluginLoader.INSTANCE.getConfigManager().getConfig().getString("function.click-listener.mode");
+        final String type = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("function.click-listener.mode");
         if (type.isEmpty()) {
             return;
         }
-        if (type.equalsIgnoreCase("bukkit") && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_17)) {
+        if (type.equalsIgnoreCase("bukkit") && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_17)) {
             LogUtils.consolePrefixed("&c检查到您的服务器低于 &b1.17 &c而您使用了 &bBukkit &c的动作收包 这很可能造成一些错误或者误判!!!");
         }
-        if (type.equalsIgnoreCase("packet") && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
+        if (type.equalsIgnoreCase("packet") && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
             LogUtils.consolePrefixed("&c检查到您的服务器高于 &b1.17 &c而您使用了 &bPacket &c的动作收包 这很可能造成一些错误或者误判!!!");
         }
     }

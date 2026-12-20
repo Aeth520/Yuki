@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * change that state through methods exposed by {@link AbstractCheck}, so it depends on no internal
  * structure beyond Bukkit events.</p>
  */
-public final class GuiManager {
+public final class CheckMenu {
     /** Category order and display names, kept in sync with the {@link CheckType} group constants. */
     private static final Map<String, String> CATEGORY_NAMES = new LinkedHashMap<>();
     private static final Map<String, List<CheckType>> CATEGORY_TYPES = new LinkedHashMap<>();

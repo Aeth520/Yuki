@@ -93,7 +93,7 @@ public final class ColorUtils {
     }
 
     public static String color(String message) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)) {
             message = translateHexCodes(message);
         }
         return LEGACY_SECTION.serialize(LEGACY_AMPERSAND.deserialize(message));

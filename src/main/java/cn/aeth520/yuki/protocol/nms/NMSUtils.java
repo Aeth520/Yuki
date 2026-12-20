@@ -56,7 +56,7 @@ public final class NMSUtils {
 
     @SneakyThrows
     public static void resetItemUsage(@Nullable Player player) {
-        if (!PluginLoader.INSTANCE.getConfigManager().isMitigateUseItem()) {
+        if (!PluginLoader.INSTANCE.getPluginSettings().isMitigateUseItem()) {
             return;
         }
         if (resetItemUsage == null) {
@@ -152,7 +152,7 @@ public final class NMSUtils {
 
     @SneakyThrows
     private static @Nullable ItemUsageReset createItemUsageResetFunction() {
-        final ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
+        final ServerVersion version = Yuki.getInstance().getPacketEngine().getServerVersion();
 
         // ---------- 1.8.x ----------
         if (version.isOlderThan(ServerVersion.V_1_9)) {
@@ -295,7 +295,7 @@ public final class NMSUtils {
 
     @SneakyThrows
     private static @Nullable ItemUsageHandGetter createItemUsageHandGetterFunction() {
-        final ServerVersion version = Yuki.getInstance().getPacketEventsManager().getServerVersion();
+        final ServerVersion version = Yuki.getInstance().getPacketEngine().getServerVersion();
 
         // ---------- Paper 1.16.5+: go through the Bukkit API directly ----------
         if (version.isNewerThanOrEquals(ServerVersion.V_1_16_5) && PaperUtils.PAPER) {

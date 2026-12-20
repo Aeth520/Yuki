@@ -52,7 +52,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
             }
         } else if (event.getPacketType() == PacketType.Play.Client.ANIMATION
                 && !isExempt(ExemptType.INTERACT, ExemptType.LAGGING, ExemptType.PLACING)
-                && PluginLoader.INSTANCE.getConfigManager().getConfig().getString("function.click-listener.mode").contains("packet")) {
+                && PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("function.click-listener.mode").contains("packet")) {
             ++swings;
             final long now = time();
             if (lastSwing > 0L) {

@@ -68,7 +68,7 @@ public final class BreakAbort extends Check implements BlockBreakCheck {
                 }
 
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14_4) || (!lastBlockWasInstantBreak && pos.equals(lastCancelledBlock))) {
-                    if (reportViolation("action= CANCELLED_DIGGING" + "\nlast= " + PluginLoader.INSTANCE.getLangManager().toUnlabeledString(lastBlock) + "\npos=" + PluginLoader.INSTANCE.getLangManager().toUnlabeledString(pos))) {
+                    if (reportViolation("action= CANCELLED_DIGGING" + "\nlast= " + PluginLoader.INSTANCE.getTranslations().toUnlabeledString(lastBlock) + "\npos=" + PluginLoader.INSTANCE.getTranslations().toUnlabeledString(pos))) {
                         if (shouldModifyPackets()) {
                             blockBreak.cancel();
                             lastFlag = time();
@@ -90,7 +90,7 @@ public final class BreakAbort extends Check implements BlockBreakCheck {
                 if (time() - lastAbortFlag < 600L) {
                     return;
                 }
-                if (reportViolation("action= FINISHED_DIGGING" + "\nlast=" + PluginLoader.INSTANCE.getLangManager().toUnlabeledString(lastBlock) + "\npos=" + PluginLoader.INSTANCE.getLangManager().toUnlabeledString(pos))) {
+                if (reportViolation("action= FINISHED_DIGGING" + "\nlast=" + PluginLoader.INSTANCE.getTranslations().toUnlabeledString(lastBlock) + "\npos=" + PluginLoader.INSTANCE.getTranslations().toUnlabeledString(pos))) {
                     if (shouldModifyPackets()) {
                         blockBreak.cancel();
                         lastAbortFlag = time();

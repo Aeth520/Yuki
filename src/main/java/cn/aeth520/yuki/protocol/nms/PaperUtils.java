@@ -69,7 +69,7 @@ public final class PaperUtils {
     }
 
     public static void teleport(Player player, Location location) {
-        if (PAPER && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_14_4)) {
+        if (PAPER && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_14_4)) {
             teleportAsyncSilently(player, location);
         } else {
             player.teleport(location);

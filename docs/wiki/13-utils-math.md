@@ -58,7 +58,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | `util/ghostblock/GhostBlockUtil` | 幽灵方块判定工具 |
 | `util/update/*` | 检查管线投递对象：`PositionUpdate`、`RotationUpdate`、`VehiclePositionUpdate`、`BlockPlace`、`BlockBreak`、`PredictionComplete` |
 
-`util/update` 是 `CheckManager` 分发方法的参数类型，新增管线时应复用这些对象而不是自定义结构。
+`util/update` 是 `CheckIndex` 分发方法的参数类型，新增管线时应复用这些对象而不是自定义结构。
 
 ---
 
@@ -145,7 +145,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | 类 | 作用 |
 |----|------|
 | [DiagnosticDump](../../src/main/java/cn/aeth520/yuki/util/dump/DiagnosticDump.java) | `/yuki dump` 生成 JSON 诊断包 |
-| `util/gc/GCUtil` | GC 暂停探测（供 `LagManager` 使用） |
+| `util/gc/GCUtil` | GC 暂停探测（供 `LagProbe` 使用） |
 | `util/fake/FakeAntiCheatUtils` | 随机伪反作弊名/颜色/随机串 |
 | `util/encrypt/AESUtil` | `%special_random_string%` 加密 |
 | `util/time/TimeUtils` / `Watch` | 计时与秒表 |
@@ -156,7 +156,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 > 曾是自研的 Netty 通道注入层，用于在分叉服务端上替换 PacketEvents 的注入器。
 > 现已统一由 PacketEvents 自身的 `SpigotPacketEventsBuilder` 完成注入，这三个类全仓无引用，
 > 属于死代码，已在 26.12.2 中删除。需要自定义注入时请参考
-> [`runtime/PacketEventsManager`](../../src/main/java/cn/aeth520/yuki/runtime/PacketEventsManager.java)。
+> [`runtime/PacketEngine`](../../src/main/java/cn/aeth520/yuki/runtime/PacketEngine.java)。
 
 `BukkitPlatform.checkJavaVersion()` 在启动早期强制要求 Java 17+，不满足则拒绝加载。
 

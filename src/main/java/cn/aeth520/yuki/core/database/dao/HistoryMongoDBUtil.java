@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.database.dao;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
-import cn.aeth520.yuki.core.database.interfaces.CheckInfoManager;
+import cn.aeth520.yuki.core.database.interfaces.AlertLogStore;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 
 import com.mongodb.client.MongoCollection;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public final class HistoryMongoDBUtil implements CheckInfoManager {
+public final class HistoryMongoDBUtil implements AlertLogStore {
     private final MongoCollection<Document> violationsCollection;
 
     public HistoryMongoDBUtil(MongoCollection<Document> violationsCollection) {
@@ -27,7 +27,7 @@ public final class HistoryMongoDBUtil implements CheckInfoManager {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
             try {
                 Document document = new Document()
-                        .append("server", HookInit.getPlaceholderAPIHook().setPlaceholders(offlinePlayer, PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("database-manager.server-name")))
+                        .append("server", HookInit.getPlaceholderAPIHook().setPlaceholders(offlinePlayer, PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("database-manager.server-name")))
                         .append("uuid", offlinePlayer.getUniqueId())
                         .append("player_name", offlinePlayer.getName())
                         .append("check_name", checkName)

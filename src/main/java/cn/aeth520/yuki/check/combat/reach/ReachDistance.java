@@ -162,17 +162,17 @@ public final class ReachDistance extends Check implements PacketCheck {
                     }
                 }
                 case REACH_ENTITY -> {
-                    if (player.checkManager.getCheck(ReachEntity.class).reportViolation(result.verbose())) {
+                    if (player.checkIndex.getCheck(ReachEntity.class).reportViolation(result.verbose())) {
                         player.mitigateDamage();
                     }
                 }
                 case HITBOX_PLAYER -> {
-                    if (player.checkManager.getCheck(ReachMiss.class).reportViolation(result.verbose())) {
+                    if (player.checkIndex.getCheck(ReachMiss.class).reportViolation(result.verbose())) {
                         player.mitigateDamage();
                     }
                 }
                 case HITBOX_ENTITY -> {
-                    if (player.checkManager.getCheck(ReachEntityRange.class).reportViolation(result.verbose())) {
+                    if (player.checkIndex.getCheck(ReachEntityRange.class).reportViolation(result.verbose())) {
                         player.mitigateDamage();
                     }
                 }

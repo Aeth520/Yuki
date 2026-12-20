@@ -28,7 +28,7 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
     public void onPacketReceive(PacketReceiveEvent event) {
         final PacketTypeCommon packetType = event.getPacketType();
         if (packetType == PacketType.Play.Client.CLICK_WINDOW) {
-            final boolean shouldMitigate = PluginLoader.INSTANCE.getConfigManager().isMitigateInventory();
+            final boolean shouldMitigate = PluginLoader.INSTANCE.getPluginSettings().isMitigateInventory();
             if (shouldMitigate && closeTransaction != NONE && !player.bypass && !player.noModifyPacketPermission && !isExempted()) {
                 event.setCancelled(true);
                 player.onPacketCancel();

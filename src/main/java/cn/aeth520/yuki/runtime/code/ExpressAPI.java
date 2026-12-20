@@ -18,7 +18,7 @@ public class ExpressAPI {
     private String verbose;
 
     public void executeCommand(String command) {
-        String cmd = playerSession.punishmentManager.replaceAlertPlaceholders(command, vl, check, alertString, verbose);
+        String cmd = playerSession.penalties.replaceAlertPlaceholders(command, vl, check, alertString, verbose);
 
         String randomKey = FakeAntiCheatUtils.getRandomName();
         String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);

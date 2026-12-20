@@ -63,7 +63,7 @@ public class PredictionEngine {
     private void doPredictions(PlayerSession player, List<MovementFrame> possibleVelocities, float speed) {
         possibleVelocities.sort((a, b) -> sortVectorData(a, b, player));
 
-        player.checkManager.getPostPredictionCheck(SneakingEstimator.class).storePossibleVelocities(possibleVelocities);
+        player.checkIndex.getPostPredictionCheck(SneakingEstimator.class).storePossibleVelocities(possibleVelocities);
 
         double bestInput = Double.MAX_VALUE;
 
@@ -108,30 +108,30 @@ public class PredictionEngine {
                 // reduceOffset takes a linear quantity, so the squared distance must be rooted first.
                 // Subtracting on the squared distance would zero out every offset below ~0.1-0.17
                 // linear, which makes knockback cheats immune while the uncertainty source is near.
-                player.checkManager.getKnockbackHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkIndex.getKnockbackHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if (clientVelAfterInput.isExplosion()) {
-                player.checkManager.getExplosionHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkIndex.getExplosionHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if ((clientVelAfterInput.isKnockback() || clientVelAfterInput.isExplosion()) && !clientVelAfterInput.isZeroPointZeroThree()) {
                 boolean wasVelocityPointThree = player.pointThreeEstimator.determineCanSkipTick(speed, new HashSet<>(Collections.singletonList(clientVelAfterInput)));
 
                 if (clientVelAfterInput.isKnockback()) {
-                    player.checkManager.getKnockbackHandler().setPointThree(wasVelocityPointThree);
+                    player.checkIndex.getKnockbackHandler().setPointThree(wasVelocityPointThree);
                 }
                 if (clientVelAfterInput.isExplosion()) {
-                    player.checkManager.getExplosionHandler().setPointThree(wasVelocityPointThree);
+                    player.checkIndex.getExplosionHandler().setPointThree(wasVelocityPointThree);
                 }
             }
 
             if (player.packetState.isSlowedByUsingItem() && !clientVelAfterInput.isFlipItem()) {
-                player.checkManager.getNoSlow().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkIndex.getNoSlow().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
-            if (player.checkManager.getKnockbackHandler().shouldIgnoreForPrediction(clientVelAfterInput) ||
-                    player.checkManager.getExplosionHandler().shouldIgnoreForPrediction(clientVelAfterInput)) {
+            if (player.checkIndex.getKnockbackHandler().shouldIgnoreForPrediction(clientVelAfterInput) ||
+                    player.checkIndex.getExplosionHandler().shouldIgnoreForPrediction(clientVelAfterInput)) {
                 continue;
             }
 
@@ -146,7 +146,7 @@ public class PredictionEngine {
                 bestInput = resultAccuracy;
             }
 
-            if (bestInput < 1e-5 * 1e-5 && !player.checkManager.getKnockbackHandler().wouldFlag() && !player.checkManager.getExplosionHandler().wouldFlag()) {
+            if (bestInput < 1e-5 * 1e-5 && !player.checkIndex.getKnockbackHandler().wouldFlag() && !player.checkIndex.getExplosionHandler().wouldFlag()) {
                 break;
             }
         }
@@ -416,12 +416,12 @@ public class PredictionEngine {
      * threshold, the factor stays at 1.0, which keeps the behaviour identical to the default.</p>
      */
     private static double entityUncertaintyFactor(PlayerSession player) {
-        final cn.aeth520.yuki.runtime.ConfigManager configManager =
-                cn.aeth520.yuki.PluginLoader.INSTANCE.getConfigManager();
-        if (configManager == null || !configManager.isPerformanceMode()) {
+        final cn.aeth520.yuki.runtime.PluginSettings pluginSettings =
+                cn.aeth520.yuki.PluginLoader.INSTANCE.getPluginSettings();
+        if (pluginSettings == null || !pluginSettings.isPerformanceMode()) {
             return 1.0;
         }
-        final int maxEntities = configManager.getPerformanceMaxEntities();
+        final int maxEntities = pluginSettings.getPerformanceMaxEntities();
         if (maxEntities <= 0) {
             return 1.0;
         }
@@ -429,7 +429,7 @@ public class PredictionEngine {
         if (visibleEntities <= maxEntities) {
             return 1.0;
         }
-        return Math.max(1.0, configManager.getPerformanceTolerance());
+        return Math.max(1.0, pluginSettings.getPerformanceTolerance());
     }
 
     public Vec3d handleStartingVelocityUncertainty(PlayerSession player, MovementFrame vector, Vec3d targetVec) {
@@ -529,7 +529,7 @@ public class PredictionEngine {
         levitation = player.pointThreeEstimator.negativeLevitation(minVector.getY());
         box.combineToMinimum(box.minX, levitation, box.minZ);
 
-        SneakingEstimator sneaking = player.checkManager.getPostPredictionCheck(SneakingEstimator.class);
+        SneakingEstimator sneaking = player.checkIndex.getPostPredictionCheck(SneakingEstimator.class);
         box.minX += sneaking.getSneakingPotentialHiddenVelocity().minX;
         box.minZ += sneaking.getSneakingPotentialHiddenVelocity().minZ;
         box.maxX += sneaking.getSneakingPotentialHiddenVelocity().maxX;

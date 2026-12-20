@@ -48,7 +48,7 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
         lastFlag = 0L;
         ignorePost = false;
         conflictWithOtherAc = PluginConflictRegistry.anyLoaded()
-                && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16);
+                && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16);
     }
 
     @Override

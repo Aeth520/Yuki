@@ -66,7 +66,7 @@ import static cn.aeth520.yuki.runtime.CheckPhase.*;
  * <p>
  * One entry per check class states which processing phase(s) it belongs to. Adding a check
  * means adding exactly one line here; the phase decides which listener bucket the instance
- * is dispatched from, and {@link CheckManager} reads the buckets through {@link #fill}.
+ * is dispatched from, and {@link CheckIndex} reads the buckets through {@link #fill}.
  * <p>
  * Instances are created per phase, so a class declared in two phases owns two independent
  * instances (and therefore two independent violation buffers) — never one shared object
@@ -332,11 +332,11 @@ public final class CheckRegistry {
             declare(NoSlowBlocking.class, NoSlowBlocking::new, POST_PREDICTION),
             declare(GhostBlockScanner.class, GhostBlockScanner::new, POST_PREDICTION),
             declare(PredictionDebugOverlay.class, PredictionDebugOverlay::new, POST_PREDICTION),
-            declare(DebugManager.class, DebugManager::new, POST_PREDICTION),
+            declare(DebugOutput.class, DebugOutput::new, POST_PREDICTION),
             declare(SetbackTeleportUtil.class, SetbackTeleportUtil::new, POST_PREDICTION),
             declare(SneakingEstimator.class, SneakingEstimator::new, POST_PREDICTION),
             declare(FireworkTracker.class, player -> player.fireworkTracker, POST_PREDICTION),
-            declare(LastInstanceManager.class, player -> player.lastInstanceManager, POST_PREDICTION),
+            declare(LastInstances.class, player -> player.lastInstances, POST_PREDICTION),
             // --- BLOCK_PLACE ---
             declare(GhostBlockMitigation.class, GhostBlockMitigation::new, BLOCK_PLACE),
             declare(InventoryPlace.class, InventoryPlace::new, BLOCK_PLACE),

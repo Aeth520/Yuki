@@ -12,7 +12,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 
-public final class DiscordWebhookManager {
+public final class DiscordWebhook {
     private boolean enabled;
     private String webhookUrl;
     private String username;
@@ -22,12 +22,12 @@ public final class DiscordWebhookManager {
     public String getUsername() { return username; }
     public String getAvatarUrl() { return avatarUrl; }
 
-    public DiscordWebhookManager() {
+    public DiscordWebhook() {
         reload();
     }
 
     public void reload() {
-        var config = PluginLoader.INSTANCE.getConfigManager().getConfig();
+        var config = PluginLoader.INSTANCE.getPluginSettings().getConfig();
         this.enabled = config.getBooleanElse("discord.enabled", false);
         this.webhookUrl = config.getStringElse("discord.webhook-url", "");
         this.username = config.getStringElse("discord.username", "Yuki");

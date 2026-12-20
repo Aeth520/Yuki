@@ -85,7 +85,7 @@ public class DetectionContext {
     }
 
     public void flagDetection(RotationDetectionStrategy strategy, String reason) {
-        if (playerSession.getCheckManager().getCheck(RotationStrategyChain.class).reportViolation(strategy.getCheckName() + " | " + reason)) {
+        if (playerSession.getCheckIndex().getCheck(RotationStrategyChain.class).reportViolation(strategy.getCheckName() + " | " + reason)) {
             playerSession.mitigateDamage();
         }
     }

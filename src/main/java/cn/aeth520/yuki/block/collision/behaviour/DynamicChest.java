@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.Type;
 
 public final class DynamicChest implements ShapeFactory {
     public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState chest, int x, int y, int z) {
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                 && version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
             if (chest.getTypeData() == Type.SINGLE) {
                 return new SixteenthShape(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);

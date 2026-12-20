@@ -35,7 +35,7 @@ public final class CrashSign extends Check implements PacketCheck {
     public CrashSign(PlayerSession player) {
         super(player);
         this.isLegacyClient = player.getClientVersion().isOlderThan(ClientVersion.V_1_9);
-        this.isLegacyServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9);
+        this.isLegacyServer = Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9);
     }
 
     @Override

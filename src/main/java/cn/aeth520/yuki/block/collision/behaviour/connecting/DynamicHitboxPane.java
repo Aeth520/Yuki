@@ -48,14 +48,14 @@ public final class DynamicHitboxPane extends DynamicConnecting implements Hitbox
     }
 
     private boolean isModernVersion(ClientVersion version) {
-        return Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
+        return Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                 && version.isNewerThanOrEquals(ClientVersion.V_1_13);
     }
 
     private boolean shouldUseOldPaneShape(ClientVersion version, boolean north, boolean south, boolean east, boolean west) {
         return (!north && !south && !east && !west) &&
                 (version.isOlderThanOrEquals(ClientVersion.V_1_8) ||
-                        (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) &&
+                        (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) &&
                                 version.isNewerThanOrEquals(ClientVersion.V_1_13)));
     }
 

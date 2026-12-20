@@ -38,7 +38,7 @@ import java.util.Set;
 public final class BreakSpeed extends Check implements BlockBreakCheck {
 
     private static final Set<StateType> EXEMPT_STATES = Set.of();
-    private final boolean clientOlderThanServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().getProtocolVersion() > player.getClientVersion().getProtocolVersion();
+    private final boolean clientOlderThanServer = Yuki.getInstance().getPacketEngine().getServerVersion().getProtocolVersion() > player.getClientVersion().getProtocolVersion();
 
     double maximumBlockDamage = 0;
 

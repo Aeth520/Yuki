@@ -32,7 +32,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.*;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 
 public final class PacketPlayerDigging extends SessionPacketBridge {
-    private static final boolean RELIABLE_COMPONENT_SYSTEM = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4);
+    private static final boolean RELIABLE_COMPONENT_SYSTEM = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4);
 
     public PacketPlayerDigging() {
         super(PacketListenerPriority.LOWEST);
@@ -44,7 +44,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
             return;
         }
 
-        if (player.checkManager.getCooldownTimeline().hasItem(item)) {
+        if (player.checkIndex.getCooldownTimeline().hasItem(item)) {
             player.packetState.setSlowedByUsingItem(false);
             return;
         }
@@ -89,7 +89,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
             if (item.getType() == ItemTypes.SPLASH_POTION)
                 return;
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9) && item.getLegacyData() > 16384) {
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9) && item.getLegacyData() > 16384) {
                 return;
             }
 
@@ -115,7 +115,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
             if ((HookInit.getMythicMobsHook().mythicMobItem(bukkitMainHand) && player.packetState.eatingHand == hand) ||
                     ((player.packetState.eatingHand == hand
                             && HookInit.getMythicMobsHook().mythicMobItem(bukkitOffHand)
-                            && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_8)))) {
+                            && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_8)))) {
                 player.packetState.setSlowedByUsingItem(false);
                 return;
             }
@@ -139,7 +139,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
                 && item.getDamageValue() < item.getMaxDamage() - 1
                 && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13_2)
                 || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8))) {
-            player.packetState.setSlowedByUsingItem(item.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) <= 0);
+            player.packetState.setSlowedByUsingItem(item.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) <= 0);
             player.packetState.eatingHand = hand;
         }
 
@@ -164,7 +164,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
         if (material.hasAttribute(ItemTypes.ItemAttribute.SWORD)) {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8))
                 player.packetState.setSlowedByUsingItem(true);
-            else if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
+            else if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9))
                 player.packetState.setSlowedByUsingItem(false);
         }
     }
@@ -225,11 +225,11 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
                 player.packetState.setSlowedByUsingItem(false);
                 player.packetState.slowedByUsingItemTransaction = player.lastTransactionReceived.get();
 
-                if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+                if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
                     ItemStack hand = player.packetState.eatingHand == InteractionHand.OFF_HAND ? player.getInventory().getOffHand() : player.getInventory().getHeldItem();
 
                     if (hand.getType() == ItemTypes.TRIDENT
-                            && hand.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) > 0) {
+                            && hand.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) > 0) {
                         player.packetState.tryingToRiptide = true;
                     }
                 }
@@ -245,8 +245,8 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
                         && player.packetState.getSlowedByUsingItemSlot() != player.packetState.lastSlotSelected
                         || player.getInventory().getItemInHand(player.packetState.eatingHand).isEmpty()) {
                     player.packetState.setSlowedByUsingItem(false);
-                    player.checkManager.getCheck(NoSlowBlocking.class).didSlotChangeLastTick = true;
-                    player.checkManager.getCheck(NoSlowUseItem.class).didSlotChangeLastTick = true;
+                    player.checkIndex.getCheck(NoSlowBlocking.class).didSlotChangeLastTick = true;
+                    player.checkIndex.getCheck(NoSlowUseItem.class).didSlotChangeLastTick = true;
                 }
             }
         }
@@ -262,7 +262,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
             PacketDispatch.handleQueuedPlaces(player, false, 0, 0, System.currentTimeMillis());
 
             if (player.packetState.lastSlotSelected != slot) {
-                if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowChangeSlot()) {
+                if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowChangeSlot()) {
                     NMSUtils.resetItemUsage(player.bukkitPlayer);
                 }
 
@@ -283,7 +283,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
                     ? new WrapperPlayClientUseItem(event).getHand()
                     : InteractionHand.MAIN_HAND;
 
-            if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)
+            if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)
                     && player.gamemode == GameMode.SPECTATOR)
                 return;
 

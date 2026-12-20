@@ -2,9 +2,9 @@ package cn.aeth520.yuki.runtime;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.core.database.ViolationDatabaseManager;
-import cn.aeth520.yuki.runtime.crash.CrashManager;
-import cn.aeth520.yuki.runtime.moderation.ModerationManager;
+import cn.aeth520.yuki.core.database.StorageBootstrap;
+import cn.aeth520.yuki.runtime.crash.CrashPayloads;
+import cn.aeth520.yuki.runtime.moderation.ModerationActions;
 import cn.aeth520.yuki.util.AntiCheatUtil;
 import cn.aeth520.yuki.util.encrypt.AESUtil;
 import cn.aeth520.yuki.util.message.LogUtils;
@@ -64,12 +64,12 @@ public final class RootService {
 
         @Override
         public void start() {
-            services.setConfigManager(new ConfigManager());
-            services.setLangManager(new LangManager());
-            FeatureManager features = FeatureManager.getInstance();
+            services.setPluginSettings(new PluginSettings());
+            services.setTranslations(new Translations());
+            FeatureFlags features = FeatureFlags.getInstance();
             features.loadFromConfig();
-            services.setFeatureManager(features);
-            services.setDiscordWebhookManager(new DiscordWebhookManager());
+            services.setFeatureFlags(features);
+            services.setDiscordWebhook(new DiscordWebhook());
             AESUtil.init();
         }
     };
@@ -84,7 +84,7 @@ public final class RootService {
 
         @Override
         public void start() {
-            services.setDatabaseManager(new ViolationDatabaseManager());
+            services.setStorageBootstrap(new StorageBootstrap());
             services.setExternalAPI(new AntiCheatUtil());
         }
     };
@@ -99,11 +99,11 @@ public final class RootService {
 
         @Override
         public void start() {
-            services.setAlertManager(new AlertManagerImpl());
-            services.setSpectateManager(new SpectateManager());
-            services.setLagManager(new LagManager());
-            services.setTickManager(new TickManager());
-            services.setModerationManager(new ModerationManager());
+            services.setAlertPreferences(new AlertPreferences());
+            services.setSpectateSessions(new SpectateSessions());
+            services.setLagProbe(new LagProbe());
+            services.setTickLoop(new TickLoop());
+            services.setModerationActions(new ModerationActions());
             // The proxy bridge registers its outbound channel once the configuration is ready;
             // when it is disabled the call returns immediately.
             ProxyBridge.init();
@@ -121,7 +121,7 @@ public final class RootService {
         @Override
         public void start() {
             services.setSessionRegistry(new SessionRegistry());
-            services.setGuiManager(new cn.aeth520.yuki.gui.GuiManager());
+            services.setCheckMenu(new cn.aeth520.yuki.gui.CheckMenu());
         }
     };
 
@@ -135,15 +135,15 @@ public final class RootService {
 
         @Override
         public void start() {
-            InitManager init = new InitManager();
-            services.setInitManager(init);
+            StartupSequence init = new StartupSequence();
+            services.setStartupSequence(init);
             init.init();
             init.hook();
         }
 
         @Override
         public void stop() {
-            InitManager init = services.getInitManager();
+            StartupSequence init = services.getStartupSequence();
             if (init != null) {
                 init.unHook();
                 init.stop();
@@ -177,7 +177,7 @@ public final class RootService {
         services.setDisable(true);
 
         // Crash handling first: it owns a watchdog that must not fire during teardown.
-        CrashManager.shutdown();
+        CrashPayloads.shutdown();
 
         for (int i = started.size() - 1; i >= 0; i--) {
             started.get(i).stop();

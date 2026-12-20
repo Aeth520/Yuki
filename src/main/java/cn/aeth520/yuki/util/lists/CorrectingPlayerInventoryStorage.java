@@ -40,7 +40,7 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
 
     public void handleClientClaimedSlotSet(int slot) {
         if (isValidSlot(slot)) {
-            pendingSlots.put(slot, PluginLoader.INSTANCE.getTickManager().currentTick + 5);
+            pendingSlots.put(slot, PluginLoader.INSTANCE.getTickLoop().currentTick + 5);
         }
     }
 
@@ -57,7 +57,7 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
         }
         int transaction = serverPredictions.getOrDefault(slot, -1);
         if (transaction == -1 || player.lastTransactionReceived.get() >= transaction) {
-            pendingSlots.put(slot, PluginLoader.INSTANCE.getTickManager().currentTick + 5);
+            pendingSlots.put(slot, PluginLoader.INSTANCE.getTickLoop().currentTick + 5);
             serverPredictions.remove(slot);
         }
         super.setItem(slot, item);
@@ -66,7 +66,7 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
     public void tickWithBukkit() {
         if (player.bukkitPlayer == null) return;
 
-        int currentTick = PluginLoader.INSTANCE.getTickManager().currentTick;
+        int currentTick = PluginLoader.INSTANCE.getTickLoop().currentTick;
         processPendingSlots(currentTick);
         handleInventoryRefresh();
         checkRandomSlot(currentTick);

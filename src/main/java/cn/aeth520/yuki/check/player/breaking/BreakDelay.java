@@ -59,7 +59,7 @@ public final class BreakDelay extends Check implements BlockBreakCheck {
         if (blockBreak.action == DiggingAction.START_DIGGING
                 && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)
                 && ticks < minTicks
-                && PluginLoader.INSTANCE.getConfigManager().isMitigateInvalidBreak()) {
+                && PluginLoader.INSTANCE.getPluginSettings().isMitigateInvalidBreak()) {
             blockBreak.cancel();
             LogUtils.mitigate("&b" + player.getName() + "&7 has been reset break (&b" + ticks + "&7)");
         }

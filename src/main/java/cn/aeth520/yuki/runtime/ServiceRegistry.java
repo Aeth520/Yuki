@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.runtime;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.core.database.ViolationDatabaseManager;
-import cn.aeth520.yuki.runtime.moderation.ModerationManager;
+import cn.aeth520.yuki.core.database.StorageBootstrap;
+import cn.aeth520.yuki.runtime.moderation.ModerationActions;
 import cn.aeth520.yuki.util.AntiCheatUtil;
 
 import lombok.AccessLevel;
@@ -26,41 +26,41 @@ import java.util.Map;
 public final class ServiceRegistry {
     // --- Configuration & i18n ---
     @Setter(AccessLevel.PACKAGE)
-    private ConfigManager configManager;
+    private PluginSettings pluginSettings;
     @Setter(AccessLevel.PACKAGE)
-    private LangManager langManager;
+    private Translations translations;
     @Setter(AccessLevel.PACKAGE)
-    private FeatureManager featureManager;
+    private FeatureFlags featureFlags;
     @Setter(AccessLevel.PACKAGE)
-    private DiscordWebhookManager discordWebhookManager;
+    private DiscordWebhook discordWebhook;
 
     // --- Infrastructure & storage ---
     @Setter(AccessLevel.PACKAGE)
-    private ViolationDatabaseManager databaseManager;
+    private StorageBootstrap storageBootstrap;
     @Setter(AccessLevel.PACKAGE)
     private AntiCheatUtil externalAPI;
 
     // --- Domain services ---
     @Setter(AccessLevel.PACKAGE)
-    private AlertManagerImpl alertManager;
+    private AlertPreferences alertPreferences;
     @Setter(AccessLevel.PACKAGE)
-    private SpectateManager spectateManager;
+    private SpectateSessions spectateSessions;
     @Setter(AccessLevel.PACKAGE)
-    private LagManager lagManager;
+    private LagProbe lagProbe;
     @Setter(AccessLevel.PACKAGE)
-    private TickManager tickManager;
+    private TickLoop tickLoop;
     @Setter(AccessLevel.PACKAGE)
-    private ModerationManager moderationManager;
+    private ModerationActions moderationActions;
 
     // --- Player context ---
     @Setter(AccessLevel.PACKAGE)
     private SessionRegistry sessionRegistry;
     @Setter(AccessLevel.PACKAGE)
-    private cn.aeth520.yuki.gui.GuiManager guiManager;
+    private cn.aeth520.yuki.gui.CheckMenu checkMenu;
 
     // --- Lifecycle ---
     @Setter(AccessLevel.PACKAGE)
-    private InitManager initManager;
+    private StartupSequence startupSequence;
 
     private boolean disable = false;
 

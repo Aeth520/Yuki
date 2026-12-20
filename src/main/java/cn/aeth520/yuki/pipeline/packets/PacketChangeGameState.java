@@ -34,7 +34,7 @@ public final class PacketChangeGameState extends Check implements PacketCheck {
                     }
 
                     if (previous == GameMode.SPECTATOR && player.gamemode != GameMode.SPECTATOR) {
-                        PluginLoader.INSTANCE.getSpectateManager().spectatingPlayers.containsKey(player.uuid);
+                        PluginLoader.INSTANCE.getSpectateSessions().spectatingPlayers.containsKey(player.uuid);
                     }
                 });
             }

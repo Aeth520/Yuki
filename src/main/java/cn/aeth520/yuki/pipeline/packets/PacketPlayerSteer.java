@@ -92,7 +92,7 @@ public final class PacketPlayerSteer extends SessionPacketBridge {
 
                     player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) &&
 
-                    Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
+                    Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                 return;
             }
 
@@ -102,8 +102,8 @@ public final class PacketPlayerSteer extends SessionPacketBridge {
             player.vehicleFrame.lastDummy = true;
 
             int controllingEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
-            player.firstBreadKB = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
-            player.likelyKB = player.checkManager.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), false);
+            player.firstBreadKB = player.checkIndex.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
+            player.likelyKB = player.checkIndex.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), false);
 
             if (player.firstBreadKB != null) {
                 player.clientVelocity = player.firstBreadKB.vector;
@@ -112,11 +112,11 @@ public final class PacketPlayerSteer extends SessionPacketBridge {
                 player.clientVelocity = player.likelyKB.vector;
             }
 
-            player.firstBreadExplosion = player.checkManager.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            player.likelyExplosions = player.checkManager.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
+            player.firstBreadExplosion = player.checkIndex.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            player.likelyExplosions = player.checkIndex.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
 
-            player.checkManager.getExplosionHandler().forceExempt();
-            player.checkManager.getKnockbackHandler().forceExempt();
+            player.checkIndex.getExplosionHandler().forceExempt();
+            player.checkIndex.getKnockbackHandler().forceExempt();
 
             player.lastX = player.x;
             player.lastY = player.y;

@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public final class ModerationManager {
+public final class ModerationActions {
     private static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)([smhdwMy])", Pattern.CASE_INSENSITIVE);
 
     public void kick(Player player, String reason) {

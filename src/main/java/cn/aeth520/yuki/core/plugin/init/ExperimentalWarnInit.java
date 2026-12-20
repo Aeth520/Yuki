@@ -10,7 +10,7 @@ import org.bukkit.Bukkit;
 public class ExperimentalWarnInit implements Init {
     @Override
     public void init() {
-        if (!PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("function.experimental")) {
+        if (!PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("function.experimental")) {
             Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> {
                 LogUtils.consolePrefixed("&c检测到您没有开启实验性模式，这可能会少很多有用的检测");
                 LogUtils.consolePrefixed("&c这些检测因为还需要长久的测试来保证其的稳定性，所以您不开启就可能会造成一些绕过!");

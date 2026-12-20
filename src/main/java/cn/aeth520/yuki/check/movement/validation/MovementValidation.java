@@ -64,7 +64,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             return;
         }
 
-        if (player.isGliding && PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.ignore-elytra", false)) {
+        if (player.isGliding && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.ignore-elytra", false)) {
             decayViolations();
             return;
         }
@@ -78,12 +78,12 @@ public final class MovementValidation extends Check implements PostPredictionChe
             return;
         }
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)
                 && isExempt(ExemptType.INVALID_GAMEMODE)) {
             return;
         }
 
-        if ((player.isWorldChange() && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20))
+        if ((player.isWorldChange() && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20))
                 || player.getSetbackTeleportUtil().insideUnloadedChunk()) {
             decayViolations();
             return;
@@ -113,7 +113,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
         }
 
         if (player.bukkitPlayer != null && player.bukkitPlayer.getAllowFlight() &&
-                !PluginLoader.INSTANCE.getConfigManager().getConfig().getBooleanElse("function.flying-check.bukkit", false)) {
+                !PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.flying-check.bukkit", false)) {
             return;
         }
 
@@ -169,7 +169,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
                     resetPlayerUseItem(player.bukkitPlayer);
                 }
                 if (!silent && currentOffset > 0.0845 && !player.isClientClaimsLastOnGround() && !player.isOnGround() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
-                    final GroundNoFall groundSpoof = player.getCheckManager().getCheck(GroundNoFall.class);
+                    final GroundNoFall groundSpoof = player.getCheckIndex().getCheck(GroundNoFall.class);
                     groundSpoof.flipPlayerGroundStatus = true;
                     player.getSetbackTeleportUtil().executeTeleport(player.getLocationData().clone().add(0, 0.5, 0));
                 }

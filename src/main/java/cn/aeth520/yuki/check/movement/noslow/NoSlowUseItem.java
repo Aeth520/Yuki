@@ -72,7 +72,7 @@ public final class NoSlowUseItem extends Check implements PostPredictionCheck {
                         buffer = 0.0;
                     }
                 }
-                if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowChangeSlot()) {
+                if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowChangeSlot()) {
                     resetPlayerUseItem(player.getBukkitPlayer());
                 }
             }

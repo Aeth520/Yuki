@@ -43,7 +43,7 @@ public final class ElytraMotionChange extends Check implements PostPredictionChe
             return;
         }
 
-        if (!Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_8)) {
+        if (!Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_8)) {
             return;
         }
 

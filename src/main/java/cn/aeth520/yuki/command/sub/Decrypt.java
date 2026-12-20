@@ -19,7 +19,7 @@ public final class Decrypt extends AbstractCommand {
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.decrypt.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.decrypt.usage"));
             return;
         }
 
@@ -27,10 +27,10 @@ public final class Decrypt extends AbstractCommand {
 
         try {
             String decrypted = AESUtil.decrypt(cipherText);
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.decrypt.message")
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.decrypt.message")
                     .replace("%message%", decrypted));
         } catch (Exception e) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.decrypt.fail")
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.decrypt.fail")
                     .replace("%message%", e.getMessage() == null ? "unknown" : e.getMessage()));
         }
     }

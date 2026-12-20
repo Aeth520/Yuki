@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.database.dao;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.database.entity.Violation;
-import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
+import cn.aeth520.yuki.core.database.interfaces.ViolationTotals;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.j256.ormlite.dao.Dao;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class ViolationOrmLiteUtil implements ViolationManager {
+public class ViolationOrmLiteUtil implements ViolationTotals {
     private final Dao<Violation, Integer> dao;
 
     public ViolationOrmLiteUtil(ConnectionSource connectionSource) {
@@ -34,7 +34,7 @@ public class ViolationOrmLiteUtil implements ViolationManager {
     public void logAlertSync(OfflinePlayer offlinePlayer, PlayerSession player, Map<String, Double> violations) {
         UUID playerId = offlinePlayer.getUniqueId();
         String uuidStr = playerId.toString();
-        String dataType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.data-type", "sqlite").toLowerCase();
+        String dataType = PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("database-manager.data-type", "sqlite").toLowerCase();
         String ip = getPlayerIp(player);
         if (dataType.equals("sqlite")) {
             deleteExistingViolations(uuidStr);

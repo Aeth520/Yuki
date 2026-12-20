@@ -111,7 +111,7 @@ public final class NoSlowBlocking extends Check implements PostPredictionCheck {
 
     private @NotNull String getVerbose(ItemStack useHand, ItemStack mainHand, ItemStack offHand) {
         String alert;
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_8)) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_8)) {
             alert = "o= " + bestOffset
                     + "\ng= " + player.isOnGround() + " | " + player.isServerOnGround()
                     + "\nsc= " + player.getLastServerChangeSlot()

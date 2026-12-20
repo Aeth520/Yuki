@@ -58,9 +58,9 @@ public final class ProxyBridge {
 
     /** Re-reads the configuration. */
     public static void reload() {
-        alertsEnabled = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        alertsEnabled = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getBooleanElse("output.proxy-bridge.alerts", false);
-        verboseEnabled = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        verboseEnabled = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getBooleanElse("output.proxy-bridge.verbose", false);
         if ((alertsEnabled || verboseEnabled) && !registered) {
             init();

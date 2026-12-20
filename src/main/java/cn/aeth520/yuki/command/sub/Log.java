@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.runtime.DebugManager;
+import cn.aeth520.yuki.runtime.DebugOutput;
 
 import com.google.common.base.Charsets;
 import com.google.gson.Gson;
@@ -28,7 +28,7 @@ public final class Log extends AbstractCommand {
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         if (args.length < 1) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.prediciton-logs.usage"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.prediciton-logs.usage"));
             return;
         }
 
@@ -36,27 +36,27 @@ public final class Log extends AbstractCommand {
         try {
             flagId = Integer.parseInt(args[0]);
         } catch (NumberFormatException e) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.prediciton-logs.invalid"));
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.prediciton-logs.invalid"));
             return;
         }
 
-        final StringBuilder flagData = DebugManager.getFlag(flagId);
+        final StringBuilder flagData = DebugOutput.getFlag(flagId);
         if (flagData == null) {
-            sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.prediciton-logs.not-found")
+            sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.prediciton-logs.not-found")
                     .replace("%flagId%", String.valueOf(flagId)));
             return;
         }
 
         String logContent = flagData.toString();
-        sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.prediciton-logs.uploading"));
+        sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.prediciton-logs.uploading"));
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
             String url = uploadPaste(logContent);
             if (url != null) {
-                sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.prediciton-logs.uploadded")
+                sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.prediciton-logs.uploadded")
                         .replace("%url%", url));
             } else {
-                sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.prediciton-logs.uploadfail"));
+                sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.prediciton-logs.uploadfail"));
             }
         });
     }
@@ -65,7 +65,7 @@ public final class Log extends AbstractCommand {
     public List<String> tabCompleter(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         List<String> completions = new ArrayList<>();
         if (args.length == 1) {
-            for (Integer id : DebugManager.flags.keySet()) {
+            for (Integer id : DebugOutput.flags.keySet()) {
                 String flag = id.toString();
                 if (StringUtil.startsWithIgnoreCase(flag, args[0])) {
                     completions.add(flag);

@@ -12,7 +12,7 @@ import cn.aeth520.yuki.check.type.VehicleCheck;
 /**
  * The processing phase a check instance is dispatched from.
  * <p>
- * A phase owns one bucket in {@link CheckManager} and one interface its members must implement.
+ * A phase owns one bucket in {@link CheckIndex} and one interface its members must implement.
  * The interface is what the phase's dispatch method actually calls, so declaring a check in a
  * phase it cannot serve is a startup error rather than a silently skipped callback.
  */

@@ -13,7 +13,7 @@ public final class MythicMobsHook extends AbstractHook {
     @Override
     public void hook() {
         final Plugin mythicMobs = Bukkit.getPluginManager().getPlugin("MythicMobs");
-        if (PluginLoader.INSTANCE.getConfigManager().isHookMythicMobs() && mythicMobs != null) {
+        if (PluginLoader.INSTANCE.getPluginSettings().isHookMythicMobs() && mythicMobs != null) {
             // No 5.x-only restriction: the reflective bridge handles both 4.x and 5.x, and a failed
             // resolve leaves the hook disabled
             if (!MythicMobsReflect.resolve()) {

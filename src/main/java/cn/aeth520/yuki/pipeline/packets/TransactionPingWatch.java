@@ -45,7 +45,7 @@ public final class TransactionPingWatch extends SessionPacketBridge {
             }
 
             if (!transaction.isAccepted()) {
-                if (data.checkManager.getCheck(PacketKeepAliveEcho.class).reportViolation("id= " + id)) {
+                if (data.checkIndex.getCheck(PacketKeepAliveEcho.class).reportViolation("id= " + id)) {
                     event.setCancelled(true);
                     return;
                 }
@@ -113,13 +113,13 @@ public final class TransactionPingWatch extends SessionPacketBridge {
     private void executeHighPingKick(PlayerSession data) {
         if (!data.isBypass()
                 && !(data.getBukkitPlayer() != null && data.getBukkitPlayer().hasPermission("yuki.exempt.highpingkick"))
-                && PluginLoader.INSTANCE.getConfigManager().isHighPingKick()) {
+                && PluginLoader.INSTANCE.getPluginSettings().isHighPingKick()) {
             if (data.getExemptProcessor().isExempt(ExemptType.JOIN)) {
                 return;
             }
 
             long currentPing = data.getTransactionPing();
-            double maxPing = PluginLoader.INSTANCE.getConfigManager().getHighPingThreshold();
+            double maxPing = PluginLoader.INSTANCE.getPluginSettings().getHighPingThreshold();
 
             if (currentPing > maxPing) {
                 long currentTime = System.currentTimeMillis();
@@ -129,8 +129,8 @@ public final class TransactionPingWatch extends SessionPacketBridge {
                 long diff = currentTime - lastExceededTime;
                 DecimalFormat df = new DecimalFormat("#.#");
                 String formatted = df.format(diff);
-                if (diff >= (PluginLoader.INSTANCE.getConfigManager().getHighPingDuration() * 1000L)) {
-                    data.disconnect(Component.text(ColorUtils.color(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.invalid-ping")
+                if (diff >= (PluginLoader.INSTANCE.getPluginSettings().getHighPingDuration() * 1000L)) {
+                    data.disconnect(Component.text(ColorUtils.color(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.invalid-ping")
                             .replace("%ping%", data.getTransactionPing() + "")
                             .replace("%duration%", formatted))));
                 }

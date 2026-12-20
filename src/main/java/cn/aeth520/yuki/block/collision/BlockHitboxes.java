@@ -33,7 +33,7 @@ public enum BlockHitboxes implements HitboxResolver {
             return new CuboidShape(0, 0, 0, 1, 1, 1, true);
         }
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && data.isUp()) {
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && data.isUp()) {
             boxes.add(new SixteenthShape(0, 15, 0, 16, 16, 16));
         }
 

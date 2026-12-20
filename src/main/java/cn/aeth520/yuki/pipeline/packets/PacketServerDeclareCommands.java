@@ -37,7 +37,7 @@ public final class PacketServerDeclareCommands extends SessionPacketBridge {
             return;
         }
 
-        final boolean enabled = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        final boolean enabled = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getBooleanElse("function.command-blocker.hide-declare-commands", true);
         if (!enabled) {
             return;
@@ -141,13 +141,13 @@ public final class PacketServerDeclareCommands extends SessionPacketBridge {
         hidden.add("yk");
         // Disguise name. An alias may still expose the real name, but the node carrying the
         // disguise must be hidden all the same.
-        final String disguise = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        final String disguise = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getStringElse("function.command-blocker.plugin-name", "");
         if (disguise != null && !disguise.isBlank()) {
             hidden.add(disguise.toLowerCase(Locale.ROOT));
         }
         // Additional hidden commands from the configuration
-        final List<String> extra = PluginLoader.INSTANCE.getConfigManager().getConfig()
+        final List<String> extra = PluginLoader.INSTANCE.getPluginSettings().getConfig()
                 .getStringListElse("function.command-blocker.hide-declare-commands-list", List.of());
         for (String name : extra) {
             if (name != null && !name.isBlank()) {

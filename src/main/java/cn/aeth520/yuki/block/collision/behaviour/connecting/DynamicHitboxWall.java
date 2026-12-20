@@ -37,7 +37,7 @@ public final class DynamicHitboxWall extends DynamicConnecting implements Hitbox
         int up;
 
         if (isModernServer()) {
-            boolean sixteen = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_16);
+            boolean sixteen = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_16);
             north = getConnectionValue(state.getNorth(), sixteen);
             east = getConnectionValue(state.getEast(), sixteen);
             south = getConnectionValue(state.getSouth(), sixteen);
@@ -55,7 +55,7 @@ public final class DynamicHitboxWall extends DynamicConnecting implements Hitbox
     }
 
     private boolean isModernServer() {
-        return Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
+        return Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
     }
 
     private int getConnectionValue(Enum<?> direction, boolean sixteen) {

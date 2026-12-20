@@ -43,7 +43,7 @@ public class VelocitySpoof extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (!Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
+        if (!Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
             return;
         }
 

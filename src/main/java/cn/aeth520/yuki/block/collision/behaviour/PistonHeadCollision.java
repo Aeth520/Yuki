@@ -16,12 +16,12 @@ public final class PistonHeadCollision implements ShapeFactory {
     @Override
     public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
 
-        double longAmount = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isShort() ? 0 : 4;
+        double longAmount = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isShort() ? 0 : 4;
 
-        if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2) || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2))
+        if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2) || Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2))
             longAmount = 4;
 
-        if (version.isOlderThan(ClientVersion.V_1_9) || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
+        if (version.isOlderThan(ClientVersion.V_1_9) || Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9))
             longAmount = 0;
 
         return switch (block.getFacing()) {

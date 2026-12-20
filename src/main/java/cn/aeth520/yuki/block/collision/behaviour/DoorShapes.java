@@ -37,7 +37,7 @@ public final class DoorShapes implements ShapeFactory {
         boolean isClosed;
         boolean isRightHinge;
 
-        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)
                 || version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             if (door.getHalf() == Half.LOWER) {
                 WrappedBlockState above = player.clientWorld.getBlock(x, y + 1, z);

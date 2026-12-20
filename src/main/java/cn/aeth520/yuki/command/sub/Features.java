@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.runtime.FeatureManager;
+import cn.aeth520.yuki.runtime.FeatureFlags;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
 import org.bukkit.command.CommandSender;
@@ -25,7 +25,7 @@ public class Features extends AbstractCommand {
 
     @Override
     public void execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
-        FeatureManager fm = FeatureManager.getInstance();
+        FeatureFlags fm = FeatureFlags.getInstance();
 
         if (args.length == 0) {
             listFlags(sender, fm);
@@ -61,7 +61,7 @@ public class Features extends AbstractCommand {
         }
     }
 
-    private void listFlags(CommandSender sender, FeatureManager fm) {
+    private void listFlags(CommandSender sender, FeatureFlags fm) {
         sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "=== Yuki 功能开关 ==="));
         for (Map.Entry<String, Boolean> entry : fm.getAllFlags().entrySet()) {
             String key = entry.getKey();
@@ -75,7 +75,7 @@ public class Features extends AbstractCommand {
         sender.sendMessage(ColorUtils.color(COLOR_LABEL + "* 表示与默认值不同"));
     }
 
-    private void toggleFlag(CommandSender sender, FeatureManager fm, String key, boolean enable) {
+    private void toggleFlag(CommandSender sender, FeatureFlags fm, String key, boolean enable) {
         if (!fm.isRegistered(key)) {
             sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_OFF + "未知功能开关: " + key));
             return;
@@ -97,7 +97,7 @@ public class Features extends AbstractCommand {
             }
         } else if (args.length == 2 && (args[0].equalsIgnoreCase("enable") || args[0].equalsIgnoreCase("disable")
                 || args[0].equalsIgnoreCase("on") || args[0].equalsIgnoreCase("off"))) {
-            for (String key : FeatureManager.getInstance().getAllFlags().keySet()) {
+            for (String key : FeatureFlags.getInstance().getAllFlags().keySet()) {
                 if (key.startsWith(args[1].toLowerCase(Locale.ROOT))) {
                     result.add(key);
                 }

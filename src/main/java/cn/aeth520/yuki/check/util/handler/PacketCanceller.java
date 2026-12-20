@@ -71,7 +71,7 @@ public final class PacketCanceller extends Check implements PacketCheck {
                 LogUtils.cancel("&b" + player.getName() + "&7 Canceled VEHICLE packet for player in vehicle but not send pos packet");
             }
 
-            if (player.isInBed && new Vector3d(player.x, player.y, player.z).distanceSquared(player.bedPosition) > 1 && PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.movement.in-bed")) {
+            if (player.isInBed && new Vector3d(player.x, player.y, player.z).distanceSquared(player.bedPosition) > 1 && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.movement.in-bed")) {
                 event.setCancelled(true);
                 player.mitigateDamage();
                 LogUtils.cancel("&b" + player.getName() + "&7 Canceled ALL_PACKET for player sent in bed packet but server not");
@@ -116,14 +116,14 @@ public final class PacketCanceller extends Check implements PacketCheck {
     @Override
     public void reload() {
         super.reload();
-        this.enableSync = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.enable");
-        this.enableMovementInteract = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.movement.interact");
-        this.enableMovementWrongOffset = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.movement.wrong-offset.enable");
-        this.enableVehicleMovementWrongOffset = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.vehicles.wrong-offset");
-        this.enableVehiclePacket = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.vehicles.packet");
-        this.enableVehicleInBed = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.vehicles.in-bed");
-        this.enableSyncDied = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.movement.died.enable");
-        this.enableMovementDiedBukkit = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.movement.died.bukkit");
-        this.enableMovementDiedPacket = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("sync.movement.died.packet");
+        this.enableSync = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.enable");
+        this.enableMovementInteract = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.movement.interact");
+        this.enableMovementWrongOffset = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.movement.wrong-offset.enable");
+        this.enableVehicleMovementWrongOffset = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.vehicles.wrong-offset");
+        this.enableVehiclePacket = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.vehicles.packet");
+        this.enableVehicleInBed = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.vehicles.in-bed");
+        this.enableSyncDied = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.movement.died.enable");
+        this.enableMovementDiedBukkit = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.movement.died.bukkit");
+        this.enableMovementDiedPacket = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("sync.movement.died.packet");
     }
 }

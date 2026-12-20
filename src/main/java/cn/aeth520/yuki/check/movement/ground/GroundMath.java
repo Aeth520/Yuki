@@ -110,7 +110,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
             return;
         }
 
-        final GroundNoFall check = player.getCheckManager().getCheck(GroundNoFall.class);
+        final GroundNoFall check = player.getCheckIndex().getCheck(GroundNoFall.class);
         if (check == null) {
             return;
         }

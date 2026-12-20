@@ -89,8 +89,8 @@ public final class InventoryMove extends InventoryCheck {
         boolean isFence = player.uncertaintyWindow.isSteppingOnFence;
         boolean isRiptid = player.packetState.tryingToRiptide || player.predictedVelocity.isTrident() || player.isRiptidePose;
         boolean serverSentVelocity = player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion();
-        boolean takingVelocity = player.checkManager.getCheck(InventoryMoveClick.class) != null && (player.checkManager.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
-                || player.checkManager.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0);
+        boolean takingVelocity = player.checkIndex.getCheck(InventoryMoveClick.class) != null && (player.checkIndex.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
+                || player.checkIndex.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0);
         boolean isElytra = player.isGliding;
         boolean exempt = isExempt(ExemptType.FLYING, ExemptType.CLIMBING, ExemptType.BED, ExemptType.WAS_SWIMMING, ExemptType.SWIMMING, ExemptType.LIQUID);
 

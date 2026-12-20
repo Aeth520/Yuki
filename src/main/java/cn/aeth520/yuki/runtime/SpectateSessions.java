@@ -16,7 +16,7 @@ import org.bukkit.entity.Player;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class SpectateManager implements Init {
+public final class SpectateSessions implements Init {
     public final Map<UUID, PreviousState> spectatingPlayers = new ConcurrentHashMap<>();
     private final Set<UUID> hiddenPlayers = ConcurrentHashMap.newKeySet();
     private final Set<String> allowedWorlds = new HashSet<>();
@@ -24,7 +24,7 @@ public final class SpectateManager implements Init {
 
     @Override
     public void init() {
-        allowedWorlds.addAll(PluginLoader.INSTANCE.getConfigManager().getConfig().getStringList("output.spectators.allowed-world"));
+        allowedWorlds.addAll(PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringList("output.spectators.allowed-world"));
         checkWorld = !allowedWorlds.isEmpty();
     }
 

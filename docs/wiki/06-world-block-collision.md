@@ -105,7 +105,7 @@ public enum BlockShapes implements ShapeFactory {
   → BlockPlaceFactory 计算放置结果
   → 更新背包/世界镜像
   → ClientWorld.stopPredicting()
-  → checkManager.onBlockPlace / onPostFlyingBlockPlace
+  → checkIndex.onBlockPlace / onPostFlyingBlockPlace
 ```
 
 ### 3.2 破坏
@@ -182,7 +182,7 @@ public enum BlockShapes implements ShapeFactory {
 | `BlockPlace` / `BlockBreak` | 放置/破坏描述 |
 | `PredictionComplete` | 预测完成结果（偏移、位置、传送标志、是否需要 setback） |
 
-这些对象在监听器/预测引擎中创建，传给 `CheckManager` 分发到对应管线。
+这些对象在监听器/预测引擎中创建，传给 `CheckIndex` 分发到对应管线。
 
 ## 8. 关键约定
 
