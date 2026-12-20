@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.misc.mitigation;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.time.Watch;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -57,7 +57,7 @@ public final class PacketMitigation extends Check implements PacketCheck {
     private void handleWindowClickPacket(PacketReceiveEvent event) {
         if (lagInventoryMitigate && (time() - player.getTranDelay()) >= 120) {
             event.setCancelled(true);
-            LogUtils.mitigate("&b" + player.getName() + "&7 has been cancel inventory action (&b" + (time() - player.getTranDelay()) + "&7)");
+            Logs.mitigate("&b" + player.getName() + "&7 has been cancel inventory action (&b" + (time() - player.getTranDelay()) + "&7)");
         }
     }
 
@@ -81,7 +81,7 @@ public final class PacketMitigation extends Check implements PacketCheck {
                 fakeLagDecisionBuffer++;
                 if (fakeLagDecisionBuffer > 7) {
                     executeSetback();
-                    LogUtils.setback("&b " + player.getName() + "&7 has been setback for timer-range &7(c=&b" + fakeLagCount + "&7)");
+                    Logs.setback("&b " + player.getName() + "&7 has been setback for timer-range &7(c=&b" + fakeLagCount + "&7)");
                 }
                 fakeLagCount = 0;
             } else {
@@ -100,7 +100,7 @@ public final class PacketMitigation extends Check implements PacketCheck {
         fakeLagTimer.reset();
         if (shouldCancelActions.get()) {
             if (lastSetBackTimer.hasTimeElapsed(SETBACK_COOLDOWN_MS)) {
-                LogUtils.setback("&b " + player.getName() + "&7 has been setback for delay packet &7(t=&b" + lastSetBackTimer.getTime() + "&7)");
+                Logs.setback("&b " + player.getName() + "&7 has been setback for delay packet &7(t=&b" + lastSetBackTimer.getTime() + "&7)");
                 executeSetback();
                 // The reset must follow the setback. Outside this branch every flying packet
                 // would reset the timer, so the 150 ms cooldown could never elapse

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.runtime.PluginSettings;
 import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
@@ -93,7 +93,7 @@ public class ElytraSpeedLimit extends SessionEventBridge {
             final Vector newVelocity = velocity.normalize().multiply(pitchAdjustedMaxSpeed / 20);
             if (!data.isNoSetbackPermission()) player.setVelocity(newVelocity);
 
-            LogUtils.debug(String.format(
+            Logs.debug(String.format(
                     "Limited elytra speed for %s | Original: %.2f m/s | Max allowed: %.2f m/s | Pitch: %.1f° | Firework: %s",
                     player.getName(), speed, pitchAdjustedMaxSpeed, pitch, isUsingFirework
             ));

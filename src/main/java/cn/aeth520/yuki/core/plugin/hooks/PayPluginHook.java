@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.runtime.AbstractHook;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import org.bukkit.Bukkit;
 
@@ -18,10 +18,10 @@ public final class PayPluginHook extends AbstractHook {
                     && !serverName.contains("大厅")
                     && !serverName.contains("lobby")
                     && !serverName.contains("主城")) {
-                LogUtils.consolePrefixed("&c请你将DataManager配置中的ServerName改为带有hub或者大厅,否则该Hook将不会生效!");
+                Logs.consolePrefixed("&c请你将DataManager配置中的ServerName改为带有hub或者大厅,否则该Hook将不会生效!");
             return;
         }
-        LogUtils.consolePrefixed("&c检查到您开启了7yPay的Hook,这可能会造成服务器崩溃或者刷物品的漏洞!");
+        Logs.consolePrefixed("&c检查到您开启了7yPay的Hook,这可能会造成服务器崩溃或者刷物品的漏洞!");
             enabled = true;
         }
     }

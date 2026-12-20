@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -41,7 +41,7 @@ public final class AttackProtocolOrder extends Check implements PacketCheck {
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             WrapperPlayClientPlayerFlying flying = new WrapperPlayClientPlayerFlying(event);
             if (flying.hasRotationChanged()) {
-                float angle = MathUtil.getDistanceBetweenAngles(player.getLastYaw(), player.getYaw());
+                float angle = Maths.getDistanceBetweenAngles(player.getLastYaw(), player.getYaw());
                 if (angle > 90f && Math.abs(flying.getLocation().getPitch()) <= 60) {
                     this.lastSnapTime = time();
                     this.snapAngle = angle;

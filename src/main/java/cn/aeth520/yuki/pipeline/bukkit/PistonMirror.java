@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.block.helper.BlockFaceHelper;
+import cn.aeth520.yuki.block.helper.BlockFaces;
 import cn.aeth520.yuki.state.block.PistonState;
 import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
@@ -72,7 +72,7 @@ public final class PistonMirror extends SessionEventBridge {
 
         final int chunkX = event.getBlock().getX() >> 4;
         final int chunkZ = event.getBlock().getZ() >> 4;
-        final BlockFace blockFace = BlockFaceHelper.fromBukkitFace(event.getDirection());
+        final BlockFace blockFace = BlockFaces.fromBukkitFace(event.getDirection());
         final Vector3i sourcePos = new Vector3i(piston.getX(), piston.getY(), piston.getZ());
 
         for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
@@ -90,7 +90,7 @@ public final class PistonMirror extends SessionEventBridge {
         boolean hasHoneyBlock = false;
 
         List<CuboidShape> boxes = new ArrayList<>();
-        BlockFace face = BlockFaceHelper.fromBukkitFace(event.getDirection());
+        BlockFace face = BlockFaces.fromBukkitFace(event.getDirection());
 
         if (event.getBlocks().isEmpty()) {
             Block piston = event.getBlock();

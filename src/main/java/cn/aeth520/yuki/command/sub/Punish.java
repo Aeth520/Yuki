@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
+import cn.aeth520.yuki.util.fake.FakeBrands;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -53,9 +53,9 @@ public class Punish extends AbstractCommand {
             return;
         }
 
-        String randomKey = FakeAntiCheatUtils.getRandomName();
-        String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);
-        String antiCheatName = FakeAntiCheatUtils.getName(randomKey);
+        String randomKey = FakeBrands.getRandomName();
+        String colorCode = FakeBrands.getColorCode(randomKey);
+        String antiCheatName = FakeBrands.getName(randomKey);
         final String command = PluginLoader.INSTANCE.getExternalAPI().replaceVariables(data,
                 PluginLoader.INSTANCE.getPluginSettings().getConfig().getString("function.command-punish.command")
                         .replace("%anticheat%", antiCheatName)

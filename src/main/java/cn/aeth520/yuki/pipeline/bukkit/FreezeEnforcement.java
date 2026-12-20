@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.state.player.FreezeRegistry;
 import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
@@ -156,7 +156,7 @@ public final class FreezeEnforcement extends SessionEventBridge {
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         boolean enable = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("function.freeze.punish.enable");
-        String command = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString(ColorUtils.color("function.freeze.punish.command")
+        String command = PluginLoader.INSTANCE.getPluginSettings().getConfig().getString(Colors.color("function.freeze.punish.command")
         );
         if (FreezeRegistry.isFrozen(player)) {
             FreezeRegistry.setFrozen(player, false);

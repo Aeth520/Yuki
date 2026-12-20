@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.combat.rotation.strategy;
 
 import cn.aeth520.yuki.check.util.rotation.RotationDetectionStrategy;
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import java.util.ArrayDeque;
@@ -72,7 +72,7 @@ public class FrictionDetection implements RotationDetectionStrategy {
         }
 
         if ((Math.abs(currentYawVelocity) > 100 || Math.abs(currentPitchVelocity) > 100)) {
-            double correlation = MathUtil.pearsonCorrelation(
+            double correlation = Maths.pearsonCorrelation(
                     yawVelocities.stream().mapToDouble(Double::doubleValue).toArray(),
                     pitchVelocities.stream().mapToDouble(Double::doubleValue).toArray()
             );

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -78,8 +78,8 @@ public final class RotationAxisDeviation extends Check implements RotationCheck 
                         pitchSq += p * p;
                     }
 
-                    double yawStd = yawValid > 0 ? MathUtil.stdDev(yawSum, yawSq, yawValid) : 0;
-                    double pitchStd = yawValid > 0 ? MathUtil.stdDev(pitchSum, pitchSq, yawValid) : 0;
+                    double yawStd = yawValid > 0 ? Maths.stdDev(yawSum, yawSq, yawValid) : 0;
+                    double pitchStd = yawValid > 0 ? Maths.stdDev(pitchSum, pitchSq, yawValid) : 0;
 
                     if (yawValid > 8) {
                         if ((yawStd < 0.25F && pitchStd > 2.85F) || (pitchStd < 0.05F && yawStd > 2.45F)) {

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.*;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
@@ -161,15 +161,15 @@ public final class BoundingBoxSize {
                 }
 
                 Vector3d offset = new Vector3d(seatOffset, 0d, 0d);
-                offset = yRot(MathUtil.radians(-entityYaw.interpYaw) - ((float) Math.PI / 2f), offset);
+                offset = yRot(Maths.radians(-entityYaw.interpYaw) - ((float) Math.PI / 2f), offset);
                 return new Vector3d(x + offset.x, y + (double) ridingOffset, z + offset.z);
             } else if (entity.getType() == EntityTypes.LLAMA) {
-                float cosYaw = player.trigHandler.cos(MathUtil.radians(entityYaw.interpYaw));
-                float sinYaw = player.trigHandler.sin(MathUtil.radians(entityYaw.interpYaw));
+                float cosYaw = player.trigHandler.cos(Maths.radians(entityYaw.interpYaw));
+                float sinYaw = player.trigHandler.sin(Maths.radians(entityYaw.interpYaw));
                 return new Vector3d(x + (double) (0.3f * sinYaw), y + getPassengerRidingOffset(player, entity) - 0.35f, z + (double) (0.3f * cosYaw));
             } else if (entity.getType() == EntityTypes.CHICKEN) {
-                float sinYaw = player.trigHandler.sin(MathUtil.radians(entityYaw.interpYaw));
-                float cosYaw = player.trigHandler.cos(MathUtil.radians(entityYaw.interpYaw));
+                float sinYaw = player.trigHandler.sin(Maths.radians(entityYaw.interpYaw));
+                float cosYaw = player.trigHandler.cos(Maths.radians(entityYaw.interpYaw));
                 y = y + (getHeight(player, entity) * 0.5f);
                 return new Vector3d(x + (double) (0.1f * sinYaw), y - 0.35f, z - (double) (0.1f * cosYaw));
             }

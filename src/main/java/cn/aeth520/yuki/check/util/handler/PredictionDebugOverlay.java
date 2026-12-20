@@ -8,7 +8,7 @@ import cn.aeth520.yuki.runtime.DebugOutput;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -107,10 +107,10 @@ public final class PredictionDebugOverlay extends Check implements PostPredictio
         listeners.removeIf(player -> !player.isOnline());
 
         if (outputToConsole) {
-            LogUtils.console(prefix + p);
-            LogUtils.console(prefix + a);
-            LogUtils.console(prefix + c);
-            LogUtils.console(prefix + o);
+            Logs.console(prefix + p);
+            Logs.console(prefix + a);
+            Logs.console(prefix + c);
+            Logs.console(prefix + o);
         }
     }
 

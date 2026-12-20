@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -79,12 +79,12 @@ public final class BaritoneRotationDivisor extends Check implements RotationChec
         float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
         if (deltaPitch > 0.1 && lastDeltaPitch > 0.1) {
             checking = true;
-            long expanded = (long) (deltaPitch * MathUtil.EXPANDER);
-            long lastExpanded = (long) (lastDeltaPitch * MathUtil.EXPANDER);
+            long expanded = (long) (deltaPitch * Maths.EXPANDER);
+            long lastExpanded = (long) (lastDeltaPitch * Maths.EXPANDER);
 
-            long gcd = MathUtil.gcd_eac(expanded, lastExpanded);
+            long gcd = Maths.gcd_eac(expanded, lastExpanded);
 
-            lastDivisor = gcd / MathUtil.EXPANDER;
+            lastDivisor = gcd / Maths.EXPANDER;
         }
     }
 }

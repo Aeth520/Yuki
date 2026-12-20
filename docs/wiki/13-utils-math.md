@@ -8,12 +8,12 @@
 
 | 类 | 作用 |
 |----|------|
-| [MathUtil](../../src/main/java/cn/aeth520/yuki/math/MathUtil.java) | `@UtilityClass` 常量与函数：`hypot`、`radians`、`floor`、`clamp`、`EXPANDER`、`MINIMUM_DIVISOR`、log2 缓存表 |
+| [Maths](../../src/main/java/cn/aeth520/yuki/math/Maths.java) | `@UtilityClass` 常量与函数：`hypot`、`radians`、`floor`、`clamp`、`EXPANDER`、`MINIMUM_DIVISOR`、log2 缓存表 |
 | [VanillaMath](../../src/main/java/cn/aeth520/yuki/math/VanillaMath.java) | 原版 `sin/cos` 查表实现 |
 | [OptifineFastMath](../../src/main/java/cn/aeth520/yuki/math/OptifineFastMath.java) | OptiFine 快速三角（会改变移动向量） |
 | [LegacyFastMath](../../src/main/java/cn/aeth520/yuki/math/LegacyFastMath.java) | 1.8 之前的快速三角 |
 | [TrigMath](../../src/main/java/cn/aeth520/yuki/math/TrigMath.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
-| [VectorUtils](../../src/main/java/cn/aeth520/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vec3d)` 限制到世界坐标范围 |
+| [VectorBounds](../../src/main/java/cn/aeth520/yuki/math/VectorBounds.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vec3d)` 限制到世界坐标范围 |
 | [GenerateBigRate](../../src/main/java/cn/aeth520/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
 
 ### 向量体系（`math/vector/`）
@@ -23,11 +23,11 @@ Vec3d                      // 对外统一向量类型（Cloneable / Serializabl
   └─ IVector                   // 向量操作接口
        ├─ CompatibleVector3    // 纯 Java 实现
        └─ SimdVector3          // jdk.incubator.vector 实现
-VecFactory                     // 运行时选择实现（DoubleVectorBridge.isCanUse()）
+Vectors                        // 运行时选择实现（DoubleVectorBridge.isCanUse()）
 DoubleVectorBridge             // SIMD 可用性探测与桥接
 ```
 
-`Vec3d` 的构造与运算统一走 `VecFactory`，因此同一套检查代码可以在支持 SIMD 的 JVM 上获得加速，在旧环境自动回退。
+`Vec3d` 的构造与运算统一走 `Vectors`，因此同一套检查代码可以在支持 SIMD 的 JVM 上获得加速，在旧环境自动回退。
 
 > 构建时通过 `--add-modules jdk.incubator.vector` 启用 SIMD（见 [14-build-run-deploy.md](14-build-run-deploy.md)）。
 
@@ -94,12 +94,12 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [ColorUtils](../../src/main/java/cn/aeth520/yuki/util/message/ColorUtils.java) | `&` 颜色码、十六进制 `#RRGGBB` 转换 |
-| [LogUtils](../../src/main/java/cn/aeth520/yuki/util/message/LogUtils.java) | `console` / `consolePrefixed` / `setback` 等带前缀日志 |
+| [Colors](../../src/main/java/cn/aeth520/yuki/util/message/Colors.java) | `&` 颜色码、十六进制 `#RRGGBB` 转换 |
+| [Logs](../../src/main/java/cn/aeth520/yuki/util/message/Logs.java) | `console` / `consolePrefixed` / `setback` 等带前缀日志 |
 | `util/color/GradientParser` | 渐变色解析 |
 | `util/color/V1_16RGBText` | 1.16+ RGB 文本 |
 
-`LogUtils.setback(...)` 是排查回弹问题的第一手日志来源。
+`Logs.setback(...)` 是排查回弹问题的第一手日志来源。
 
 ---
 
@@ -107,7 +107,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [YamlUtil](../../src/main/java/cn/aeth520/yuki/util/yaml/YamlUtil.java) | 配置增量合并（详见 [08-config-i18n.md](08-config-i18n.md)） |
+| [ConfigMigration](../../src/main/java/cn/aeth520/yuki/util/yaml/ConfigMigration.java) | 配置增量合并（详见 [08-config-i18n.md](08-config-i18n.md)） |
 | `config/*` | 内置的 Bukkit 风格 YAML 实现（`YamlConfiguration`、`MemorySection`、序列化） |
 
 `config/` 是 Yuki 自带的 YAML 库拷贝，避免与服务器端的 Bukkit 配置实现产生版本冲突。
@@ -145,10 +145,10 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | 类 | 作用 |
 |----|------|
 | [DiagnosticDump](../../src/main/java/cn/aeth520/yuki/util/dump/DiagnosticDump.java) | `/yuki dump` 生成 JSON 诊断包 |
-| `util/gc/GCUtil` | GC 暂停探测（供 `LagProbe` 使用） |
-| `util/fake/FakeAntiCheatUtils` | 随机伪反作弊名/颜色/随机串 |
-| `util/encrypt/AESUtil` | `%special_random_string%` 加密 |
-| `util/time/TimeUtils` / `Watch` | 计时与秒表 |
+| `util/gc/GcPauses` | GC 暂停探测（供 `LagProbe` 使用） |
+| `util/fake/FakeBrands` | 随机伪反作弊名/颜色/随机串 |
+| `util/encrypt/AesCipher` | `%special_random_string%` 加密 |
+| `util/time/Timestamps` / `Watch` | 计时与秒表 |
 | `util/graphing/GraphUtil` | 控制台图表 |
 | `platform/*` | `Platform` 与 `BukkitPlatform`（Java 版本校验、调度抽象） |
 
@@ -165,8 +165,8 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 ## 11. 使用约定
 
 1. **不要重复实现已有工具**：颜色、日志、向量、碰撞箱、YAML 都已有实现。
-2. **数学走 `MathUtil`**：`clamp`、`radians`、`hypot` 等避免手写误差。
+2. **数学走 `Maths`**：`clamp`、`radians`、`hypot` 等避免手写误差。
 3. **向量优先 `Vec3d`**：与 PacketEvents 的 `Vector3d` 转换只在包边界处进行。
 4. **历史采样用 `EvictingList`**：带均值/方差，适合统计类检查（Aim、AutoClicker）。
-5. **日志用 `LogUtils`**：统一前缀，方便 `/yuki dump` 与日志分析。
+5. **日志用 `Logs`**：统一前缀，方便 `/yuki dump` 与日志分析。
 6. **材质判断用 `Materials`**：内部已处理 1.8–1.21 的注册名差异。

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.state.block.SupportBlock;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 
@@ -101,7 +101,7 @@ public final class BlockProperties {
 
     private static StateType getBlockPosBelowThatAffectsMyMovement(PlayerSession player, SupportBlock supportBlock, Vector3d playerPos) {
         Vector3i pos = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_19_4)
-                ? new Vector3i(MathUtil.floor(playerPos.getX()), MathUtil.floor(playerPos.getY() - 0.5000001), MathUtil.floor(playerPos.getZ()))
+                ? new Vector3i(Maths.floor(playerPos.getX()), Maths.floor(playerPos.getY() - 0.5000001), Maths.floor(playerPos.getZ()))
                 : getOnPos(player, playerPos, supportBlock, 0.500001F);
         return player.clientWorld.getBlockType(pos.x, pos.y, pos.z);
     }
@@ -115,9 +115,9 @@ public final class BlockProperties {
                     !BlockTags.WALLS.contains(stateType) &&
                     !BlockTags.FENCE_GATES.contains(stateType);
 
-            return shouldReturn ? mainBlockPos.withY(MathUtil.floor(playerPos.getY() - (double) searchBelowPlayer)) : mainBlockPos;
+            return shouldReturn ? mainBlockPos.withY(Maths.floor(playerPos.getY() - (double) searchBelowPlayer)) : mainBlockPos;
         } else {
-            return new Vector3i(MathUtil.floor(playerPos.getX()), MathUtil.floor(playerPos.getY() - searchBelowPlayer), MathUtil.floor(playerPos.getZ()));
+            return new Vector3i(Maths.floor(playerPos.getX()), Maths.floor(playerPos.getY() - searchBelowPlayer), Maths.floor(playerPos.getZ()));
         }
     }
 
@@ -142,10 +142,10 @@ public final class BlockProperties {
     }
 
     private static StateType getOnBlock(PlayerSession player, double x, double y, double z) {
-        StateType blockBelow = player.clientWorld.getBlockType(MathUtil.floor(x), MathUtil.floor(y - 0.2F), MathUtil.floor(z));
+        StateType blockBelow = player.clientWorld.getBlockType(Maths.floor(x), Maths.floor(y - 0.2F), Maths.floor(z));
 
         if (blockBelow.isAir()) {
-            StateType deeperBlock = player.clientWorld.getBlockType(MathUtil.floor(x), MathUtil.floor(y - 1.2F), MathUtil.floor(z));
+            StateType deeperBlock = player.clientWorld.getBlockType(Maths.floor(x), Maths.floor(y - 1.2F), Maths.floor(z));
 
             if (Materials.isFence(deeperBlock) || Materials.isWall(deeperBlock) || Materials.isGate(deeperBlock)) {
                 return deeperBlock;
@@ -187,6 +187,6 @@ public final class BlockProperties {
 
     private static float getModernVelocityMultiplier(PlayerSession player, float blockSpeedFactor) {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) return blockSpeedFactor;
-        return (float) MathUtil.lerp((float) player.clientEntities.self.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), blockSpeedFactor, 1.0F);
+        return (float) Maths.lerp((float) player.clientEntities.self.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), blockSpeedFactor, 1.0F);
     }
 }

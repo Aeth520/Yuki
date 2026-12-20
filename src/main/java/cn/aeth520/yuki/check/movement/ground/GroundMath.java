@@ -8,8 +8,8 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
-import cn.aeth520.yuki.util.message.LogUtils;
-import cn.aeth520.yuki.util.time.TimeUtils;
+import cn.aeth520.yuki.util.message.Logs;
+import cn.aeth520.yuki.util.time.Timestamps;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -69,7 +69,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
                 || player.getUncertaintyWindow().isSteppingNearScaffolding
                 || player.getUncertaintyWindow().isNearGlitchyBlock
                 || player.exemptOnGround()
-                || TimeUtils.elapsed(player.getCancelledBlockTicks(), 10L)
+                || Timestamps.elapsed(player.getCancelledBlockTicks(), 10L)
         ) {
             decayBufferOrViolations();
             return;
@@ -118,7 +118,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
             player.getSetbackTeleportUtil().executeViolationSetback();
             player.setFallDistance(0);
             player.mitigateDamage();
-            LogUtils.mitigate("&b" + player.getName() + "&7 has been reset ground stats for &bSpoofGround &7(" + clientGround + " | " + mathGround + ")");
+            Logs.mitigate("&b" + player.getName() + "&7 has been reset ground stats for &bSpoofGround &7(" + clientGround + " | " + mathGround + ")");
             check.flipPlayerGroundStatus = true;
         }
 

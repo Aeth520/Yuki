@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -130,7 +130,7 @@ public final class TransactionPingWatch extends SessionPacketBridge {
                 DecimalFormat df = new DecimalFormat("#.#");
                 String formatted = df.format(diff);
                 if (diff >= (PluginLoader.INSTANCE.getPluginSettings().getHighPingDuration() * 1000L)) {
-                    data.disconnect(Component.text(ColorUtils.color(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.invalid-ping")
+                    data.disconnect(Component.text(Colors.color(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.invalid-ping")
                             .replace("%ping%", data.getTransactionPing() + "")
                             .replace("%duration%", formatted))));
                 }

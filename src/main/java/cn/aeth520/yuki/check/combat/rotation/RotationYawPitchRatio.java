@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -80,7 +80,7 @@ public final class RotationYawPitchRatio extends Check implements RotationCheck 
                 if (ratioWindow.size() > windowSize) {
                     ratioWindow.poll();
                 }
-                double avgRatio = MathUtil.getAverage(ratioWindow);
+                double avgRatio = Maths.getAverage(ratioWindow);
                 if (ratioWindow.size() >= windowSize && avgRatio > ratioThreshold) {
                     if (++buffer > maxBuffer) {
                         if (reportViolation("avg= " + avgRatio +

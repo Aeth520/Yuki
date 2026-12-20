@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 @UtilityClass
-public final class AxisUtil {
+public final class AxisMerge {
 
     public static @NotNull CuboidShape combine(@NotNull CuboidShape base, @NotNull CuboidShape toMerge) {
         boolean insideX = toMerge.minX <= base.minX && toMerge.maxX >= base.maxX;

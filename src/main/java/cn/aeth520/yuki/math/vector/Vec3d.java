@@ -28,7 +28,7 @@ public class Vec3d implements Cloneable, Serializable {
     }
 
     public Vec3d(double x, double y, double z) {
-        this.delegate = VecFactory.vecWith(x, y, z);
+        this.delegate = Vectors.vecWith(x, y, z);
     }
 
     public Vec3d(@NotNull IVector delegate) {

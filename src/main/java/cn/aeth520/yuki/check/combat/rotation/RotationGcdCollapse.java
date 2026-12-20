@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.state.player.HeadAngle;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -49,9 +49,9 @@ public final class RotationGcdCollapse extends Check implements RotationCheck {
                 && (double) deltaYaw > 0.001
                 && deltaYaw <= 5.0F
                 && lastDeltaYaw <= 5.0F && Math.abs(to.getPitch()) <= 80.0F) {
-            double gcdYAW = MathUtil.getGcd(deltaYaw, lastDeltaYaw);
+            double gcdYAW = Maths.getGcd(deltaYaw, lastDeltaYaw);
             if (gcdYAW < 0.009 && !rotationUpdate.isCinematic()) {
-                double gcdPITCH = MathUtil.getGcd(deltaPitch, lastDeltaPitch);
+                double gcdPITCH = Maths.getGcd(deltaPitch, lastDeltaPitch);
                 if (deltaPitch > 0.0F && gcdPITCH < 0.009) {
                     streak = 0;
                     buffer = 0.0;

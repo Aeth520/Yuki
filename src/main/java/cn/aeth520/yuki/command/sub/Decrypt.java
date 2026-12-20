@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.util.encrypt.AESUtil;
+import cn.aeth520.yuki.util.encrypt.AesCipher;
 
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +26,7 @@ public final class Decrypt extends AbstractCommand {
         String cipherText = String.join(" ", args).trim();
 
         try {
-            String decrypted = AESUtil.decrypt(cipherText);
+            String decrypted = AesCipher.decrypt(cipherText);
             sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.decrypt.message")
                     .replace("%message%", decrypted));
         } catch (Exception e) {

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.runtime.PerformanceMonitor.CheckStats;
 import cn.aeth520.yuki.runtime.PerformanceMonitor.TickStats;
 import cn.aeth520.yuki.runtime.PerformanceMonitor;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -35,7 +35,7 @@ public class Perf extends AbstractCommand {
         if (args.length > 0 && args[0].equalsIgnoreCase("reset")) {
             PerformanceMonitor.getInstance().reset();
             cn.aeth520.yuki.check.CheckStatistics.resetAll();
-            sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki " + "&8» " + COLOR_GOOD + "性能统计已重置"));
+            sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki " + "&8» " + COLOR_GOOD + "性能统计已重置"));
             return;
         }
 
@@ -48,30 +48,30 @@ public class Perf extends AbstractCommand {
             int activeChecks = monitor.getCheckStats().size();
             List<Map.Entry<String, CheckStats>> slowest = monitor.getSlowestChecks(5);
 
-            sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "=== Yuki 性能监控 ==="));
-            sender.sendMessage(ColorUtils.color(
+            sender.sendMessage(Colors.color(COLOR_ACCENT + "=== Yuki 性能监控 ==="));
+            sender.sendMessage(Colors.color(
                     COLOR_LABEL + "TPS: " + colorByTps(tps) + String.format("%.1f", tps)
                             + " " + COLOR_LABEL + "MSPT: " + colorByMspt(mspt) + String.format("%.1f", mspt) + "ms"));
-            sender.sendMessage(ColorUtils.color(
+            sender.sendMessage(Colors.color(
                     COLOR_LABEL + "每 tick 平均: " + colorByMspt(tickStats.getAverageMs()) + String.format("%.2f", tickStats.getAverageMs()) + "ms"
                             + " " + COLOR_LABEL + "最大: " + COLOR_BAD + String.format("%.2f", tickStats.getMaxMs()) + "ms"
                             + " " + COLOR_LABEL + "95分位: " + colorByMspt(tickStats.getP95Ms()) + String.format("%.2f", tickStats.getP95Ms()) + "ms"));
-            sender.sendMessage(ColorUtils.color(
+            sender.sendMessage(Colors.color(
                     COLOR_LABEL + "采样 tick 数: " + COLOR_TEXT + tickStats.getSampleCount()
                             + " " + COLOR_LABEL + "活跃检查数: " + COLOR_TEXT + activeChecks
                             + " " + COLOR_LABEL + "总检查次数: " + COLOR_TEXT + totalChecks));
 
             if (slowest.isEmpty()) {
-                sender.sendMessage(ColorUtils.color(COLOR_LABEL + "暂无检查统计数据"));
+                sender.sendMessage(Colors.color(COLOR_LABEL + "暂无检查统计数据"));
             } else {
-                sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "--- 最慢检查 (Top 5) ---"));
+                sender.sendMessage(Colors.color(COLOR_ACCENT + "--- 最慢检查 (Top 5) ---"));
                 int rank = 1;
                 for (Map.Entry<String, CheckStats> entry : slowest) {
                     CheckStats stats = entry.getValue();
                     String avgMs = String.format("%.3f", stats.getAverageMs());
                     String maxMs = String.format("%.3f", stats.getMaxNanos() / 1_000_000.0);
                     long count = stats.getCount();
-                    sender.sendMessage(ColorUtils.color(
+                    sender.sendMessage(Colors.color(
                             COLOR_LABEL + rank + ". " + COLOR_TEXT + entry.getKey()
                                     + " " + COLOR_LABEL + "- " + colorByMspt(stats.getAverageMs()) + avgMs + "ms"
                                     + " " + COLOR_LABEL + "(max " + COLOR_BAD + maxMs + "ms"
@@ -80,17 +80,17 @@ public class Perf extends AbstractCommand {
                 }
             }
 
-            sender.sendMessage(ColorUtils.color(COLOR_LABEL + "提示: 使用 " + COLOR_TEXT + "/yuki perf reset" + COLOR_LABEL + " 重置统计"));
+            sender.sendMessage(Colors.color(COLOR_LABEL + "提示: 使用 " + COLOR_TEXT + "/yuki perf reset" + COLOR_LABEL + " 重置统计"));
 
             // --- Detection outcome statistics ---
             List<Map.Entry<String, cn.aeth520.yuki.check.CheckStatistics>> topVl =
                     cn.aeth520.yuki.check.CheckStatistics.topByViolations(5);
             if (!topVl.isEmpty()) {
-                sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "--- 检测统计: 违规最多 (Top 5) ---"));
+                sender.sendMessage(Colors.color(COLOR_ACCENT + "--- 检测统计: 违规最多 (Top 5) ---"));
                 for (Map.Entry<String, cn.aeth520.yuki.check.CheckStatistics> entry : topVl) {
                     cn.aeth520.yuki.check.CheckStatistics s = entry.getValue();
                     if (s.totalViolations() == 0) break;
-                    sender.sendMessage(ColorUtils.color(
+                    sender.sendMessage(Colors.color(
                             COLOR_TEXT + entry.getKey()
                                     + COLOR_LABEL + " - 违规 " + COLOR_BAD + s.totalViolations()
                                     + COLOR_LABEL + " / 触发 " + COLOR_TEXT + s.totalProcessed()
@@ -103,10 +103,10 @@ public class Perf extends AbstractCommand {
                     cn.aeth520.yuki.check.CheckStatistics s = entry.getValue();
                     if (s.totalFails() < 10) break;
                     if (!gatedHeaderSent) {
-                        sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "--- 被门控拦截最多 (Top 3, 可能配置问题) ---"));
+                        sender.sendMessage(Colors.color(COLOR_ACCENT + "--- 被门控拦截最多 (Top 3, 可能配置问题) ---"));
                         gatedHeaderSent = true;
                     }
-                    sender.sendMessage(ColorUtils.color(
+                    sender.sendMessage(Colors.color(
                             COLOR_TEXT + entry.getKey()
                                     + COLOR_LABEL + " - 拦截 " + COLOR_WARN + s.totalFails()
                                     + COLOR_LABEL + " / 违规 " + COLOR_TEXT + s.totalViolations()));

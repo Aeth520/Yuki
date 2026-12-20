@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.combat.rotation.model;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -48,8 +48,8 @@ public final class FeatureNormalizer {
 
     private double zScore(Deque<Double> window, double value) {
         if (window.size() < 2) return 0.0;
-        double mean = MathUtil.mean(window);
-        double std = MathUtil.stdDev(window, mean);
+        double mean = Maths.mean(window);
+        double std = Maths.stdDev(window, mean);
         return std > MIN_STD ? (value - mean) / std : 0.0;
     }
 

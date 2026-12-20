@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -44,8 +44,8 @@ public final class ClickerNoRandom extends Check implements PacketCheck {
                     }
 
                     if (delays.size() == 40) {
-                        double average = MathUtil.getAverage(delays);
-                        double std = MathUtil.stdDev(average, delays);
+                        double average = Maths.getAverage(delays);
+                        double std = Maths.stdDev(average, delays);
                         if (!(average <= 2.0) || !(std < 0.15) || !(player.getCps() > 8.0)) {
                             decayBufferOrViolations();
                         } else if (buffer++ > 10.0) {

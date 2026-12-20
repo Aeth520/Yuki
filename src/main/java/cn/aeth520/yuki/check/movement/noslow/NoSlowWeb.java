@@ -9,7 +9,7 @@ import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.PositionUpdate;
@@ -114,7 +114,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
         final double horizontalVelocity = horizontalVel;
 
         final double motY = to.getY() - from.getY();
-        final double distance = MathUtil.getHorizontalDistance(from, to);
+        final double distance = Maths.getHorizontalDistance(from, to);
         final WrappedBlockState toBlock = player.getClientWorld().getBlock(to.toVector3i());
         final CuboidShape aabb =
                 player.getBoundingBox().copy().expand(1.5, 0, 1.5);

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.runtime.AbstractHook;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -34,10 +34,10 @@ public final class PacketEventsHook extends AbstractHook {
             return;
         }
         if (type.equalsIgnoreCase("bukkit") && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_17)) {
-            LogUtils.consolePrefixed("&c检查到您的服务器低于 &b1.17 &c而您使用了 &bBukkit &c的动作收包 这很可能造成一些错误或者误判!!!");
+            Logs.consolePrefixed("&c检查到您的服务器低于 &b1.17 &c而您使用了 &bBukkit &c的动作收包 这很可能造成一些错误或者误判!!!");
         }
         if (type.equalsIgnoreCase("packet") && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            LogUtils.consolePrefixed("&c检查到您的服务器高于 &b1.17 &c而您使用了 &bPacket &c的动作收包 这很可能造成一些错误或者误判!!!");
+            Logs.consolePrefixed("&c检查到您的服务器高于 &b1.17 &c而您使用了 &bPacket &c的动作收包 这很可能造成一些错误或者误判!!!");
         }
     }
 
@@ -55,14 +55,14 @@ public final class PacketEventsHook extends AbstractHook {
 
     private void checkConflictPlugins() {
         for (String conflictName : PluginConflictRegistry.loadedConflicts()) {
-            LogUtils.consolePrefixed("&c检测到同时安装的 &b" + conflictName
+            Logs.consolePrefixed("&c检测到同时安装的 &b" + conflictName
                     + " &c也在处理数据包，两者可能重复判定，建议只保留一个。");
         }
     }
 
     @Override
     public void unhook() {
-        LogUtils.consolePrefixed("&fTerminate PacketEvent...");
+        Logs.consolePrefixed("&fTerminate PacketEvent...");
 
         if (Bukkit.getOnlinePlayers().isEmpty()) {
             terminatePacketEvents();

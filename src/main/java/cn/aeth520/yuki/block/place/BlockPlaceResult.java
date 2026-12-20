@@ -3,7 +3,7 @@ package cn.aeth520.yuki.block.place;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
-import cn.aeth520.yuki.block.helper.BlockFaceHelper;
+import cn.aeth520.yuki.block.helper.BlockFaces;
 import cn.aeth520.yuki.pipeline.packets.PacketDispatch;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.protocol.nms.Dripstone;
@@ -32,7 +32,7 @@ public enum BlockPlaceResult {
 
     ANVIL((player, place) -> {
         WrappedBlockState data = place.material.createBlockState(ClientWorld.blockVersion);
-        data.setFacing(BlockFaceHelper.getClockWise(place.getPlayerFacing()));
+        data.setFacing(BlockFaces.getClockWise(place.getPlayerFacing()));
         place.set(data);
     }, ItemTags.ANVIL),
 
@@ -121,7 +121,7 @@ public enum BlockPlaceResult {
 
         for (BlockFace face : place.getNearestPlacingDirections()) {
 
-            if (BlockFaceHelper.isFaceHorizontal(face) && place.isFullFace(face)) {
+            if (BlockFaces.isFaceHorizontal(face) && place.isFullFace(face)) {
                 WrappedBlockState ladder = place.material.createBlockState(ClientWorld.blockVersion);
                 ladder.setFacing(face.getOppositeFace());
                 place.set(ladder);
@@ -259,7 +259,7 @@ public enum BlockPlaceResult {
 
     COCOA((player, place) -> {
         for (BlockFace face : place.getNearestPlacingDirections()) {
-            if (BlockFaceHelper.isFaceVertical(face)) continue;
+            if (BlockFaces.isFaceVertical(face)) continue;
             StateType mat = place.getDirectionalState(face).getType();
             if (mat == StateTypes.JUNGLE_LOG || mat == StateTypes.STRIPPED_JUNGLE_LOG || mat == StateTypes.JUNGLE_WOOD) {
                 WrappedBlockState data = place.material.createBlockState(ClientWorld.blockVersion);
@@ -289,7 +289,7 @@ public enum BlockPlaceResult {
 
     LANTERN((player, place) -> {
         for (BlockFace face : place.getNearestPlacingDirections()) {
-            if (BlockFaceHelper.isFaceHorizontal(face)) continue;
+            if (BlockFaces.isFaceHorizontal(face)) continue;
             WrappedBlockState lantern = place.material.createBlockState(ClientWorld.blockVersion);
 
             boolean isHanging = face == BlockFace.UP;
@@ -535,7 +535,7 @@ public enum BlockPlaceResult {
         for (BlockFace face : place.getNearestPlacingDirections()) {
 
             if (face != BlockFace.UP) {
-                if (BlockFaceHelper.isFaceHorizontal(face)) {
+                if (BlockFaces.isFaceHorizontal(face)) {
                     boolean canPlace = isHead || ((isWallSign || place.isFullFace(face)) && (isTorch || place.isSolidBlocking(face)));
                     if (canPlace && face != BlockFace.UP) {
                         dir.setFacing(face.getOppositeFace());
@@ -639,7 +639,7 @@ public enum BlockPlaceResult {
     BANNER((player, place) -> {
         for (BlockFace face : place.getNearestPlacingDirections()) {
             if (place.isSolidBlocking(face) && face != BlockFace.UP) {
-                if (BlockFaceHelper.isFaceHorizontal(face)) {
+                if (BlockFaces.isFaceHorizontal(face)) {
 
                     WrappedBlockState dir = StateTypes.BLACK_WALL_BANNER.createBlockState(ClientWorld.blockVersion);
                     dir.setFacing(face.getOppositeFace());
@@ -717,7 +717,7 @@ public enum BlockPlaceResult {
 
             if (face != BlockFace.UP) {
                 boolean canPlace = place.isFullFace(face);
-                if (BlockFaceHelper.isFaceHorizontal(face)) {
+                if (BlockFaces.isFaceHorizontal(face)) {
                     if (canPlace) {
                         WrappedBlockState coralFan = StateTypes.FIRE_CORAL_WALL_FAN.createBlockState(ClientWorld.blockVersion);
                         coralFan.setFacing(face);
@@ -823,7 +823,7 @@ public enum BlockPlaceResult {
         WrappedBlockState door = place.material.createBlockState(ClientWorld.blockVersion);
 
         BlockFace direction = place.getFace();
-        if (!place.replaceClicked && BlockFaceHelper.isFaceHorizontal(direction)) {
+        if (!place.replaceClicked && BlockFaces.isFaceHorizontal(direction)) {
             door.setFacing(direction);
             boolean clickedTop = place.getClickedLocation().getY() > 0.5;
             Half half = clickedTop ? Half.TOP : Half.BOTTOM;
@@ -862,7 +862,7 @@ public enum BlockPlaceResult {
 
             BlockFace playerFacing = place.getPlayerFacing();
 
-            BlockFace ccw = BlockFaceHelper.getCounterClockwise(playerFacing);
+            BlockFace ccw = BlockFaces.getCounterClockwise(playerFacing);
             WrappedBlockState ccwState = place.getDirectionalState(ccw);
             VoxelShape ccwBox = BlockShapes.getData(ccwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), ccwState);
 
@@ -870,7 +870,7 @@ public enum BlockPlaceResult {
             WrappedBlockState aboveCCWState = player.clientWorld.getBlock(aboveCCWPos);
             VoxelShape aboveCCWBox = BlockShapes.getData(aboveCCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCCWState);
 
-            BlockFace cw = BlockFaceHelper.getPEClockWise(playerFacing);
+            BlockFace cw = BlockFaces.getPEClockWise(playerFacing);
             WrappedBlockState cwState = place.getDirectionalState(cw);
             VoxelShape cwBox = BlockShapes.getData(cwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), cwState);
 
@@ -954,7 +954,7 @@ public enum BlockPlaceResult {
                 }
 
                 starting = new Vector3i(starting.x + direction.getModX(), starting.y + direction.getModY(), starting.z + direction.getModZ());
-                if (BlockFaceHelper.isFaceHorizontal(direction)) {
+                if (BlockFaces.isFaceHorizontal(direction)) {
                     i++;
                 }
             }
@@ -1035,21 +1035,21 @@ public enum BlockPlaceResult {
 
     private static final Map<ItemType, BlockPlaceResult> lookupMap = new ConcurrentHashMap<>();
 
-    private final BlockPlaceFactory data;
+    private final BlockPlaces data;
     private final ItemType[] materials;
 
-    BlockPlaceResult(BlockPlaceFactory data, ItemType... materials) {
+    BlockPlaceResult(BlockPlaces data, ItemType... materials) {
         this.data = data;
         Set<ItemType> mList = new HashSet<>(Arrays.asList(materials));
         mList.remove(null);
         this.materials = mList.toArray(new ItemType[0]);
     }
 
-    BlockPlaceResult(BlockPlaceFactory data, ItemTags tags) {
+    BlockPlaceResult(BlockPlaces data, ItemTags tags) {
         this(data, tags.getStates().toArray(new ItemType[0]));
     }
 
-    BlockPlaceResult(BlockPlaceFactory data, BlockTags tag) {
+    BlockPlaceResult(BlockPlaces data, BlockTags tag) {
         List<ItemType> types = new ArrayList<>(tag.getStates().size());
         for (StateType state : tag.getStates()) {
             types.add(ItemTypes.getTypePlacingState(state));
@@ -1067,7 +1067,7 @@ public enum BlockPlaceResult {
         }
     }
 
-    public static BlockPlaceFactory getMaterialData(ItemType placed) {
+    public static BlockPlaces getMaterialData(ItemType placed) {
         return lookupMap.getOrDefault(placed, NO_DATA).data;
     }
 }

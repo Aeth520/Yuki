@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.math.vector;
 
-public class VecFactory {
+public class Vectors {
     public static IVector vecWith(IVector vector) {
         if (DoubleVectorBridge.isCanUse()) {
             return DoubleVectorBridge.vecWith(vector);

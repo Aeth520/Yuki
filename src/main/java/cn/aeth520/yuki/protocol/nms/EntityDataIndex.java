@@ -4,7 +4,7 @@ import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 
 import java.util.List;
 
-public final class WatchableIndexUtil {
+public final class EntityDataIndex {
 
     public static EntityData getIndex(List<EntityData<?>> objects, int index) {
         for (EntityData object : objects) {

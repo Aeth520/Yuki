@@ -4,8 +4,8 @@ import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
-public final class InputTransformerFactory {
-    private InputTransformerFactory() {
+public final class InputTransforms {
+    private InputTransforms() {
     }
 
     public static InputTransformer create(PlayerSession player) {

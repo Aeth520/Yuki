@@ -15,7 +15,7 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.Shape;
 
 import java.util.stream.IntStream;
 
-public final class DynamicStair implements ShapeFactory {
+public final class DynamicStair implements ShapeSource {
     private static final CuboidShape TOP_AABB = new SixteenthShape(0, 8, 0, 16, 16, 16);
     private static final CuboidShape BOTTOM_AABB = new SixteenthShape(0, 0, 0, 16, 8, 16);
     private static final CuboidShape OCTET_NNN = new SixteenthShape(0.0D, 0.0D, 0.0D, 8.0D, 8.0D, 8.0D);

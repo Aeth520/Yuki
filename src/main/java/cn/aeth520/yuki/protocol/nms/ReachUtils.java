@@ -2,8 +2,8 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.util.Pair;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.Maths;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 
@@ -116,14 +116,14 @@ public class ReachUtils {
 
     public static Vec3d getLook(PlayerSession player, float yaw, float pitch) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
-            float cosYaw = player.trigHandler.cos(MathUtil.radians(-yaw) - (float) Math.PI);
-            float sinYaw = player.trigHandler.sin(MathUtil.radians(-yaw) - (float) Math.PI);
-            float negCosPitch = -player.trigHandler.cos(MathUtil.radians(-pitch));
-            float sinPitch = player.trigHandler.sin(MathUtil.radians(-pitch));
+            float cosYaw = player.trigHandler.cos(Maths.radians(-yaw) - (float) Math.PI);
+            float sinYaw = player.trigHandler.sin(Maths.radians(-yaw) - (float) Math.PI);
+            float negCosPitch = -player.trigHandler.cos(Maths.radians(-pitch));
+            float sinPitch = player.trigHandler.sin(Maths.radians(-pitch));
             return new Vec3d(sinYaw * negCosPitch, sinPitch, cosYaw * negCosPitch);
         } else {
-            float pitchRadians = MathUtil.radians(pitch);
-            float yawRadians = MathUtil.radians(-yaw);
+            float pitchRadians = Maths.radians(pitch);
+            float yawRadians = Maths.radians(-yaw);
             float cosYaw = player.trigHandler.cos(yawRadians);
             float sinYaw = player.trigHandler.sin(yawRadians);
             float cosPitch = player.trigHandler.cos(pitchRadians);
@@ -152,7 +152,7 @@ public class ReachUtils {
         final double[] possibleEyeHeights = player.getPossibleEyeHeights();
         for (double eyes : possibleEyeHeights) {
             Vec3d from = new Vec3d(player.x, player.y + eyes, player.z);
-            Vec3d closestPoint = VectorUtils.cutBoxToVector(from, targetBox);
+            Vec3d closestPoint = VectorBounds.cutBoxToVector(from, targetBox);
             lowest = Math.min(lowest, closestPoint.distance(from));
         }
 

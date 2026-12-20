@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.engine.input;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
@@ -62,6 +62,6 @@ public class ModernInputTransformer implements InputTransformer {
         float x = Math.abs(input.x());
         float z = Math.abs(input.y());
         float additional = z > x ? x / z : z / x;
-        return MathUtil.sqrt(1.0F + MathUtil.square(additional));
+        return Maths.sqrt(1.0F + Maths.square(additional));
     }
 }

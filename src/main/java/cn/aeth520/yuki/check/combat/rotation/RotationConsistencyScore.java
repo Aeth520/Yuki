@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -90,7 +90,7 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
 
     private double calculateDynamicConsistency(RotateProcessor processor) {
         double deltaDotSum = Math.abs(processor.getDeltaDotsX()) + Math.abs(processor.getDeltaDotsY());
-        double a = MathUtil.getFractionalPart(deltaDotSum);
+        double a = Maths.getFractionalPart(deltaDotSum);
 
         if (a < 0.12 || a > 0.88) {
             return 1.0;
@@ -122,8 +122,8 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
     private boolean shouldFlag() {
         if (consistencyScores.size() < ANALYSIS_WINDOW / 2) return false;
 
-        double cMean = MathUtil.exponentialWeightedMean(consistencyScores);
-        double dStd = MathUtil.stdDev(discreteScores, MathUtil.mean(discreteScores));
+        double cMean = Maths.exponentialWeightedMean(consistencyScores);
+        double dStd = Maths.stdDev(discreteScores, Maths.mean(discreteScores));
 
         // The threshold must be at its base value right after an attack and rise as time passes.
         // Scaling it up at timeFactor ~1 instead would multiply it by 2.18 exactly when detection
@@ -137,7 +137,7 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
         return String.format(
                 "C= %.2f (%.2f)\nD= %.2f \nWin= %d",
                 consistency,
-                MathUtil.exponentialWeightedMean(consistencyScores),
+                Maths.exponentialWeightedMean(consistencyScores),
                 discrete,
                 consistencyScores.size()
         );

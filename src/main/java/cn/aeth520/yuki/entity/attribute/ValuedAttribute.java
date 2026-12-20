@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.entity.attribute;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.client.ClientEntities;
 
@@ -116,7 +116,7 @@ public final class ValuedAttribute {
         }
 
         double newValue =
-                MathUtil.clamp((baseValue + additionSum) * (1 + multiplyBaseSum) * multiplyTotalProduct,
+                Maths.clamp((baseValue + additionSum) * (1 + multiplyBaseSum) * multiplyTotalProduct,
                         min, max);
         if (setRewriter != null) {
             newValue = setRewriter.apply(this.value, newValue);

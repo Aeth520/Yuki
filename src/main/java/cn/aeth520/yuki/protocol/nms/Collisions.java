@@ -9,8 +9,8 @@ import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.pipeline.packets.PacketWorldBorder;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.Maths;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.client.ClientWorld;
@@ -124,10 +124,10 @@ public final class Collisions {
             double size = border.getCurrentDiameter() / 2;
             double absoluteMaxSize = border.getAbsoluteMaxSize();
 
-            double minX = Math.floor(MathUtil.clamp(centerX - size, -absoluteMaxSize, absoluteMaxSize));
-            double minZ = Math.floor(MathUtil.clamp(centerZ - size, -absoluteMaxSize, absoluteMaxSize));
-            double maxX = Math.ceil(MathUtil.clamp(centerX + size, -absoluteMaxSize, absoluteMaxSize));
-            double maxZ = Math.ceil(MathUtil.clamp(centerZ + size, -absoluteMaxSize, absoluteMaxSize));
+            double minX = Math.floor(Maths.clamp(centerX - size, -absoluteMaxSize, absoluteMaxSize));
+            double minZ = Math.floor(Maths.clamp(centerZ - size, -absoluteMaxSize, absoluteMaxSize));
+            double maxX = Math.ceil(Maths.clamp(centerX + size, -absoluteMaxSize, absoluteMaxSize));
+            double maxZ = Math.ceil(Maths.clamp(centerZ + size, -absoluteMaxSize, absoluteMaxSize));
 
             double toMinX = player.lastX - minX;
             double toMaxX = maxX - player.lastX;
@@ -398,7 +398,7 @@ public final class Collisions {
         double bestInput = Double.MAX_VALUE;
         Vec3d bestOrderResult = null;
 
-        Vec3d bestTheoreticalCollisionResult = VectorUtils.cutBoxToVector(player.actualMovement, new CuboidShape(0, Math.min(0, desiredY), 0, desiredX, Math.max(stepUpHeight, desiredY), desiredZ).sort());
+        Vec3d bestTheoreticalCollisionResult = VectorBounds.cutBoxToVector(player.actualMovement, new CuboidShape(0, Math.min(0, desiredY), 0, desiredX, Math.max(stepUpHeight, desiredY), desiredZ).sort());
         int zeroCount = (desiredX == 0 ? 1 : 0) + (desiredY == 0 ? 1 : 0) + (desiredZ == 0 ? 1 : 0);
 
         for (List<Axis> order : (data != null && data.isZeroPointZeroThree() ? allAxisCombinations : nonStupidityCombinations)) {
@@ -611,7 +611,7 @@ public final class Collisions {
                 continue;
             }
 
-            if (player.visitedBlocks.add(MathUtil.asLong(blockPos.getX(), blockPos.getY(), blockPos.getZ()))) {
+            if (player.visitedBlocks.add(Maths.asLong(blockPos.getX(), blockPos.getY(), blockPos.getZ()))) {
                 Collisions.onInsideBlock(player, blockType, blockState, blockPos.x, blockPos.y, blockPos.z);
             }
         }
@@ -702,7 +702,7 @@ public final class Collisions {
     public static Iterable<Vector3i> boxTraverseBlocks(PlayerSession player, Vector3d start, Vector3d end, CuboidShape boundingBox) {
         Vector3d direction = end.subtract(start);
         Iterable<Vector3i> initialBlocks = CuboidShape.betweenClosed(boundingBox);
-        if (direction.lengthSquared() < (double) MathUtil.square(0.99999F)) {
+        if (direction.lengthSquared() < (double) Maths.square(0.99999F)) {
             return initialBlocks;
         } else {
             LongSet alreadyVisited = player.getClientVersion().isOlderThan(ClientVersion.V_1_21_5) ? null : new LongOpenHashSet();
@@ -712,7 +712,7 @@ public final class Collisions {
             addCollisionsAlongTravel(alreadyVisited, traversedBlocks, subtractedMinPosition, boxMinPosition, boundingBox);
 
             for (Vector3i blockPos : initialBlocks) {
-                if (alreadyVisited == null || !alreadyVisited.contains(MathUtil.asLong(blockPos.getX(), blockPos.getY(), blockPos.getZ()))) {
+                if (alreadyVisited == null || !alreadyVisited.contains(Maths.asLong(blockPos.getX(), blockPos.getY(), blockPos.getZ()))) {
                     traversedBlocks.add(blockPos);
                 }
             }
@@ -723,18 +723,18 @@ public final class Collisions {
 
     public static void addCollisionsAlongTravel(LongSet alreadyVisited, Set<Vector3i> output, Vector3d start, Vector3d end, CuboidShape boundingBox) {
         Vector3d direction = end.subtract(start);
-        int currentX = MathUtil.floor(start.x);
-        int currentY = MathUtil.floor(start.y);
-        int currentZ = MathUtil.floor(start.z);
-        int stepX = MathUtil.sign(direction.x);
-        int stepY = MathUtil.sign(direction.y);
-        int stepZ = MathUtil.sign(direction.z);
+        int currentX = Maths.floor(start.x);
+        int currentY = Maths.floor(start.y);
+        int currentZ = Maths.floor(start.z);
+        int stepX = Maths.sign(direction.x);
+        int stepY = Maths.sign(direction.y);
+        int stepZ = Maths.sign(direction.z);
         double tMaxX = stepX == 0 ? Double.MAX_VALUE : stepX / direction.x;
         double tMaxY = stepY == 0 ? Double.MAX_VALUE : stepY / direction.y;
         double tMaxZ = stepZ == 0 ? Double.MAX_VALUE : stepZ / direction.z;
-        double tDeltaX = tMaxX * (stepX > 0 ? 1.0 - MathUtil.frac(start.x) : MathUtil.frac(start.x));
-        double tDeltaY = tMaxY * (stepY > 0 ? 1.0 - MathUtil.frac(start.y) : MathUtil.frac(start.y));
-        double tDeltaZ = tMaxZ * (stepZ > 0 ? 1.0 - MathUtil.frac(start.z) : MathUtil.frac(start.z));
+        double tDeltaX = tMaxX * (stepX > 0 ? 1.0 - Maths.frac(start.x) : Maths.frac(start.x));
+        double tDeltaY = tMaxY * (stepY > 0 ? 1.0 - Maths.frac(start.y) : Maths.frac(start.y));
+        double tDeltaZ = tMaxZ * (stepZ > 0 ? 1.0 - Maths.frac(start.z) : Maths.frac(start.z));
         int iterationCount = 0;
 
         while (tDeltaX <= 1.0 || tDeltaY <= 1.0 || tDeltaZ <= 1.0) {
@@ -761,17 +761,17 @@ public final class Collisions {
             Optional<Vector3d> collisionPoint = clip(currentX, currentY, currentZ, currentX + 1, currentY + 1, currentZ + 1, start, end);
             if (collisionPoint.isPresent()) {
                 Vector3d collisionVec = collisionPoint.get();
-                double clampedX = MathUtil.clamp(collisionVec.x, currentX + 1.0E-5F, currentX + 1.0 - 1.0E-5F);
-                double clampedY = MathUtil.clamp(collisionVec.y, currentY + 1.0E-5F, currentY + 1.0 - 1.0E-5F);
-                double clampedZ = MathUtil.clamp(collisionVec.z, currentZ + 1.0E-5F, currentZ + 1.0 - 1.0E-5F);
-                int endX = MathUtil.floor(clampedX + boundingBox.getXSize());
-                int endY = MathUtil.floor(clampedY + boundingBox.getYSize());
-                int endZ = MathUtil.floor(clampedZ + boundingBox.getZSize());
+                double clampedX = Maths.clamp(collisionVec.x, currentX + 1.0E-5F, currentX + 1.0 - 1.0E-5F);
+                double clampedY = Maths.clamp(collisionVec.y, currentY + 1.0E-5F, currentY + 1.0 - 1.0E-5F);
+                double clampedZ = Maths.clamp(collisionVec.z, currentZ + 1.0E-5F, currentZ + 1.0 - 1.0E-5F);
+                int endX = Maths.floor(clampedX + boundingBox.getXSize());
+                int endY = Maths.floor(clampedY + boundingBox.getYSize());
+                int endZ = Maths.floor(clampedZ + boundingBox.getZSize());
 
                 for (int x = currentX; x <= endX; x++) {
                     for (int y = currentY; y <= endY; y++) {
                         for (int z = currentZ; z <= endZ; z++) {
-                            if (alreadyVisited == null || alreadyVisited.add(MathUtil.asLong(x, y, z))) {
+                            if (alreadyVisited == null || alreadyVisited.add(Maths.asLong(x, y, z))) {
                                 output.add(new Vector3i(x, y, z));
                             }
                         }

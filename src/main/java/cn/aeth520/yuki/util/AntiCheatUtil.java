@@ -13,8 +13,8 @@ import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.runtime.ProxyBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.fake.FakeBrands;
+import cn.aeth520.yuki.util.message.Colors;
 
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import lombok.Getter;
@@ -102,9 +102,9 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         }
 
         if (colors) {
-            result = ColorUtils.color(result);
+            result = Colors.color(result);
         }
-        return ColorUtils.translateHexCodes(result);
+        return Colors.translateHexCodes(result);
     }
 
     @Override
@@ -190,10 +190,10 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         variableReplacements.put("%world%", PlayerAPI::getBukkitWorldName);
         variableReplacements.put("%lagging%", user -> String.valueOf(user.isFlyingLagging()));
         variableReplacements.put("%move_lagging%", user -> String.valueOf(user.isMoveLagging()));
-        variableReplacements.put("%prefix%", user -> ColorUtils.color(PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
+        variableReplacements.put("%prefix%", user -> Colors.color(PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
         variableReplacements.put("%server%", user -> getServerName());
-        variableReplacements.put("%random_string%", user -> FakeAntiCheatUtils.generateRandomString());
-        variableReplacements.put("%random_int%", user -> FakeAntiCheatUtils.generateRandomInt() + "");
+        variableReplacements.put("%random_string%", user -> FakeBrands.generateRandomString());
+        variableReplacements.put("%random_int%", user -> FakeBrands.generateRandomInt() + "");
 
         // %anticheat% / %anticheat_color%: keep the name and its color paired within one message
         variableReplacements.put("%anticheat%", user -> getAntiCheatName());
@@ -240,18 +240,18 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
 
     private String getAntiCheatName() {
         refreshAntiCheatKey();
-        return FakeAntiCheatUtils.getName(cachedAntiCheatKey);
+        return FakeBrands.getName(cachedAntiCheatKey);
     }
 
     private String getAntiCheatColor() {
         if (cachedAntiCheatKey == null) refreshAntiCheatKey();
-        return FakeAntiCheatUtils.getColorCode(cachedAntiCheatKey);
+        return FakeBrands.getColorCode(cachedAntiCheatKey);
     }
 
     private void refreshAntiCheatKey() {
         long now = System.currentTimeMillis();
         if (cachedAntiCheatKey == null || now - cachedAntiCheatKeyTime > 100) {
-            cachedAntiCheatKey = FakeAntiCheatUtils.getRandomName();
+            cachedAntiCheatKey = FakeBrands.getRandomName();
             cachedAntiCheatKeyTime = now;
         }
     }

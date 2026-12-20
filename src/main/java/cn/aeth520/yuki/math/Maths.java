@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.stream.DoubleStream;
 
 @UtilityClass
-public class MathUtil {
+public class Maths {
     public final double MINIMUM_DIVISOR = ((Math.pow(0.2f, 3) * 8) * 0.15) - 1e-3;
 
     public final double EXPANDER = Math.pow(2.0, 24.0);
@@ -926,7 +926,7 @@ public class MathUtil {
     }
 
     public double variance(Collection<? extends Number> collection) {
-        double mean = MathUtil.getAverage(collection);
+        double mean = Maths.getAverage(collection);
         double variance = 0.0;
         for (Number num : collection) {
             variance += Math.pow(num.doubleValue() - mean, 2);

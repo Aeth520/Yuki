@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.lists.EvictingList;
@@ -79,7 +79,7 @@ public final class RotationSnapLock extends Check implements RotationCheck {
             double compare = 110;
             boolean invalid = (stack.get(0) < compare && stack.get(2) < compare)
 
-                    || MathUtil.getMax(stack) > 70 && MathUtil.getMin(stack) < compare && MathUtil.getDistinct(stack) != 3;
+                    || Maths.getMax(stack) > 70 && Maths.getMin(stack) < compare && Maths.getDistinct(stack) != 3;
             if (invalid) {
                 float localVl = (centre > 160) ? 3 : (centre < 60) ? 1 : 2;
                 snapBuffer += localVl;

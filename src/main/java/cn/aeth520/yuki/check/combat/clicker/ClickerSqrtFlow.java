@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.time.TimeUtils;
+import cn.aeth520.yuki.util.time.Timestamps;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -43,7 +43,7 @@ public final class ClickerSqrtFlow extends Check implements PacketCheck {
 
             int cps = player.getCps();
 
-            boolean valid = !TimeUtils.elapsed(player.lastBlockDig, 250L) || isExempt(ExemptType.INTERACT);
+            boolean valid = !Timestamps.elapsed(player.lastBlockDig, 250L) || isExempt(ExemptType.INTERACT);
 
             if (valid) {
                 return;

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.math.vector.Vec3d;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
-public class BlockFaceHelper {
+public class BlockFaces {
     public static boolean isFaceVertical(BlockFace face) {
         return face == BlockFace.UP || face == BlockFace.DOWN;
     }

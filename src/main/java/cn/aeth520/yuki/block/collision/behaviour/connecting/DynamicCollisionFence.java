@@ -3,7 +3,7 @@ package cn.aeth520.yuki.block.collision.behaviour.connecting;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
-import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
+import cn.aeth520.yuki.block.collision.shape.ShapeSource;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
-public final class DynamicCollisionFence extends DynamicConnecting implements ShapeFactory {
+public final class DynamicCollisionFence extends DynamicConnecting implements ShapeSource {
     private static final VoxelShape[] COLLISION_BOXES = makeShapes(2.0F, 2.0F, 24.0F, 0.0F, 24.0F, true, 1);
 
     @Override

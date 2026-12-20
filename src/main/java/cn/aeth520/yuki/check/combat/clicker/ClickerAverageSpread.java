@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
@@ -50,7 +50,7 @@ public final class ClickerAverageSpread extends Check implements PacketCheck {
                     }
                 }
                 if (averageTicks.size() > 40) {
-                    final double average = MathUtil.getAverage(averageTicks);
+                    final double average = Maths.getAverage(averageTicks);
                     if (average < 2.5) {
                         if (ticks > 3 && ticks < 20 && lastTicks < 20) {
                             decayBufferOrViolations();

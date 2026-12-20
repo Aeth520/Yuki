@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.math.vector;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
@@ -210,7 +210,7 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
 
     @Override
     public boolean isInSphere(@NotNull IVector origin, double radius) {
-        return distanceSquared(origin) <= MathUtil.square(radius);
+        return distanceSquared(origin) <= Maths.square(radius);
     }
 
     @Override
@@ -265,17 +265,17 @@ public class SimdVector3 implements Cloneable, Serializable, IVector {
 
     @Override
     public int getBlockX() {
-        return MathUtil.mojangFloor(getX());
+        return Maths.mojangFloor(getX());
     }
 
     @Override
     public int getBlockY() {
-        return MathUtil.mojangFloor(getY());
+        return Maths.mojangFloor(getY());
     }
 
     @Override
     public int getBlockZ() {
-        return MathUtil.mojangFloor(getZ());
+        return Maths.mojangFloor(getZ());
     }
 
     @Override

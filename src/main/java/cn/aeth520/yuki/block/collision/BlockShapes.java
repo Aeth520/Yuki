@@ -27,7 +27,7 @@ import com.viaversion.viaversion.api.Via;
 import java.util.*;
 import java.util.stream.Stream;
 
-public enum BlockShapes implements ShapeFactory {
+public enum BlockShapes implements ShapeSource {
     VINE((player, version, block, x, y, z) -> {
         CompositeShape boxes = new CompositeShape(5);
 
@@ -1002,7 +1002,7 @@ public enum BlockShapes implements ShapeFactory {
     private static final Map<StateType, BlockShapes> rawLookupMap = new IdentityHashMap<>();
     public final StateType[] materials;
     public VoxelShape box;
-    public ShapeFactory dynamic;
+    public ShapeSource dynamic;
 
     BlockShapes(VoxelShape box, StateType... states) {
         this.box = box;
@@ -1011,7 +1011,7 @@ public enum BlockShapes implements ShapeFactory {
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    BlockShapes(ShapeFactory dynamic, StateType... states) {
+    BlockShapes(ShapeSource dynamic, StateType... states) {
         this.dynamic = dynamic;
         Set<StateType> mList = new HashSet<>(Arrays.asList(states));
         mList.remove(null);

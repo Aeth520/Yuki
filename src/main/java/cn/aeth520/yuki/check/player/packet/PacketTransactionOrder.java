@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 /**
  * Invalid Transaction Order.
@@ -23,7 +23,7 @@ public final class PacketTransactionOrder extends Check implements PacketCheck {
 
     public void startFlag(String flag, int skips) {
         if (reportViolation(flag)) {
-            LogUtils.consolePrefixed("&f" + player.getName() + " Skipped &b" + skips + " transaction!");
+            Logs.consolePrefixed("&f" + player.getName() + " Skipped &b" + skips + " transaction!");
         }
     }
 }

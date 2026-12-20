@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.state.player.HeadAngle;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.graphing.GraphRenderer;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -73,8 +73,8 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
                     stackYaw.add(yawSample);
                     stackPitch.add(yawSample);
                     if (stackYaw.size() >= 10 && stackPitch.size() >= 10) {
-                        shannonYaw.add(MathUtil.getShannonEntropy(stackYaw));
-                        shannonPitch.add(MathUtil.getShannonEntropy(stackPitch));
+                        shannonYaw.add(Maths.getShannonEntropy(stackYaw));
+                        shannonPitch.add(Maths.getShannonEntropy(stackPitch));
                         stackYaw.clear();
                         stackPitch.clear();
                     }
@@ -120,17 +120,17 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
         float lastDeltaYaw = rotationUpdate.getProcessor().getLastDeltaYaw();
         float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
 
-        boolean invalid = MathUtil.isExponentiallySmall(yawAccel)
+        boolean invalid = Maths.isExponentiallySmall(yawAccel)
                 || yawAccel == 0F
-                || MathUtil.isExponentiallySmall(pitchAccel)
+                || Maths.isExponentiallySmall(pitchAccel)
                 || pitchAccel == 0F;
 
-        long expandedDeltaYaw = (long) (deltaYaw * MathUtil.EXPANDER);
-        long expandedLastDeltaYaw = (long) (lastDeltaYaw * MathUtil.EXPANDER);
-        long expandedDeltaPitch = (long) (deltaPitch * MathUtil.EXPANDER);
-        long expandedLastDeltaPitch = (long) (lastDeltaPitch * MathUtil.EXPANDER);
-        double constantYaw = MathUtil.getGcd(expandedDeltaYaw, expandedLastDeltaYaw);
-        double constantPitch = MathUtil.getGcd(expandedDeltaPitch, expandedLastDeltaPitch);
+        long expandedDeltaYaw = (long) (deltaYaw * Maths.EXPANDER);
+        long expandedLastDeltaYaw = (long) (lastDeltaYaw * Maths.EXPANDER);
+        long expandedDeltaPitch = (long) (deltaPitch * Maths.EXPANDER);
+        long expandedLastDeltaPitch = (long) (lastDeltaPitch * Maths.EXPANDER);
+        double constantYaw = Maths.getGcd(expandedDeltaYaw, expandedLastDeltaYaw);
+        double constantPitch = Maths.getGcd(expandedDeltaPitch, expandedLastDeltaPitch);
 
         boolean cinematic = !invalid && yawAccel < 1F && pitchAccel < 1F;
         if (cinematic) {

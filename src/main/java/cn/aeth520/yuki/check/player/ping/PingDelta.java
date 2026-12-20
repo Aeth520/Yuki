@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -68,7 +68,7 @@ public final class PingDelta extends Check implements PacketCheck {
                         if (reportViolation(String.format(
                                 "k= %.2f\nt= %.2f\nd= %.2f\nh= %.2f\na= %.2f\ns= %.2f\nb= %.2f\nl= %s",
                                 keepAlivePing, transactionPing, delta, dynamicThreshold,
-                                historicalAverage, MathUtil.stdDev(pingHistory), buffer, returnTime
+                                historicalAverage, Maths.stdDev(pingHistory), buffer, returnTime
                         )) && shouldModifyPackets()) {
                             dynamicThreshold = Math.min(dynamicThreshold * 1.15, maxThreshold);
                             if (player.hasAttackedSince(1200L)) {

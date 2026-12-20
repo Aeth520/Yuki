@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -58,9 +58,9 @@ public final class ClickerAverageInterval extends Check implements PacketCheck {
                     samples.add(flying);
                 }
                 if (samples.size() == 500) {
-                    double kur = new Kurtosis().evaluate(MathUtil.dequeTranslator(samples));
-                    double ske = new Skewness().evaluate(MathUtil.dequeTranslator(samples));
-                    double std = new StandardDeviation().evaluate(MathUtil.dequeTranslator(samples));
+                    double kur = new Kurtosis().evaluate(Maths.dequeTranslator(samples));
+                    double ske = new Skewness().evaluate(Maths.dequeTranslator(samples));
+                    double std = new StandardDeviation().evaluate(Maths.dequeTranslator(samples));
                     if (ske < 0.2 && kur < 0.0 && std < 0.7) {
                         if (time() - lastFlag < 500L) {
                             return;

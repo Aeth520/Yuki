@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -52,7 +52,7 @@ public final class ClickerRatioConsistency extends Check implements PacketCheck 
             samples.remove(0);
         }
 
-        double cpsAverage = MathUtil.getAverage(samples);
+        double cpsAverage = Maths.getAverage(samples);
 
         double ratio = cpsAverage > 0 ? cps / cpsAverage : 0;
 

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.block.collision.behaviour;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
-import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
+import cn.aeth520.yuki.block.collision.shape.ShapeSource;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.player.PlayerSession;
@@ -21,7 +21,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import java.util.HashSet;
 import java.util.Set;
 
-public final class DynamicChorusPlant implements ShapeFactory {
+public final class DynamicChorusPlant implements ShapeSource {
     private static final BlockFace[] directions = new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN};
     private static final VoxelShape[] modernShapes = makeShapes();
 

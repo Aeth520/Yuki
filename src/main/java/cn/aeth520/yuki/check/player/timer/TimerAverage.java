@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
@@ -84,12 +84,12 @@ public final class TimerAverage extends Check implements PacketCheck {
     }
 
     private void analyzeMovementPattern() {
-        double weightedAvg = MathUtil.getWeightedAverage(samples);
+        double weightedAvg = Maths.getWeightedAverage(samples);
         double currentSpeed = 50.0 / weightedAvg;
 
         currentThreshold = player.isSprinting() ? strictSpeedThreshold : normalSpeedThreshold;
 
-        final double standardDeviation = MathUtil.getStandardDeviation(samples);
+        final double standardDeviation = Maths.getStandardDeviation(samples);
 
         if (standardDeviation > 10.0) {
             currentThreshold *= 1.2;

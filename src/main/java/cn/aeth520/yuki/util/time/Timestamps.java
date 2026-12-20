@@ -2,7 +2,7 @@ package cn.aeth520.yuki.util.time;
 
 import java.time.Duration;
 
-public final class TimeUtils {
+public final class Timestamps {
     public static boolean hasExpired(long timestamp, long seconds) {
         return System.currentTimeMillis() - timestamp > seconds * 1000L;
     }

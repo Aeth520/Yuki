@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.time.Watch;
@@ -48,7 +48,7 @@ public final class ClickerConsistency extends Check implements PacketCheck {
                 long count = samples.stream().filter(l -> l > 150L).count();
                 int outliers = (int) count;
                 double cps = player.getCps();
-                double average = MathUtil.getAverage(samples);
+                double average = Maths.getAverage(samples);
                 if (outliers == 0 && cps > 7.5 && dc < 7) {
                     if (time() - lastFlag < 700L) {
                         return;

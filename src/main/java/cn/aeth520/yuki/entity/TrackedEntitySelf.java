@@ -4,9 +4,9 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.movement.noslow.NoSlowBlindness;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
+import cn.aeth520.yuki.util.inventory.EnchantmentLevels;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -98,7 +98,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
                         return 0d;
                     }
 
-                    double depthStrider = EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.DEPTH_STRIDER, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
+                    double depthStrider = EnchantmentLevels.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.DEPTH_STRIDER, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion());
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) {
                         return depthStrider;
                     }
@@ -119,7 +119,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
                     }
 
                     int swiftSneak = player.getInventory().getLeggings().getEnchantmentLevel(EnchantmentTypes.SWIFT_SNEAK);
-                    double clamped = MathUtil.clamp(0.3f + swiftSneak * 0.15f, 0f, 1f);
+                    double clamped = Maths.clamp(0.3f + swiftSneak * 0.15f, 0f, 1f);
                     if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) {
                         return clamped;
                     }

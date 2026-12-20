@@ -4,7 +4,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.OptifineFastMath;
 import cn.aeth520.yuki.math.VanillaMath;
 import cn.aeth520.yuki.player.PlayerSession;
@@ -254,7 +254,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
         float inputMagnitude = strafe * strafe + forward * forward;
 
         if (inputMagnitude >= 1.0E-4F) {
-            inputMagnitude = MathUtil.sqrt(inputMagnitude);
+            inputMagnitude = Maths.sqrt(inputMagnitude);
 
             if (inputMagnitude < 1.0F) {
                 inputMagnitude = 1.0F;

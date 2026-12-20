@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.combat.rotation.model;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 public final class LogisticRegressionModel implements InferenceModel {
     private static final double[] DEFAULT_WEIGHTS = {
@@ -48,6 +48,6 @@ public final class LogisticRegressionModel implements InferenceModel {
 
     public double predictProbability(double[] normalizedFeatures) {
         double logit = computeLogit(normalizedFeatures);
-        return MathUtil.sigmoid(logit);
+        return Maths.sigmoid(logit);
     }
 }

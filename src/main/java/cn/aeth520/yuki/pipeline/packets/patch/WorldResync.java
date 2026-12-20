@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.packets.patch;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockStateIds;
 
@@ -64,8 +64,8 @@ public final class WorldResync {
     }
 
     public static void resyncPositions(PlayerSession player, CuboidShape box) {
-        resyncPositions(player, MathUtil.floor(box.minX), MathUtil.floor(box.minY), MathUtil.floor(box.minZ),
-                MathUtil.ceil(box.maxX), MathUtil.ceil(box.maxY), MathUtil.ceil(box.maxZ));
+        resyncPositions(player, Maths.floor(box.minX), Maths.floor(box.minY), Maths.floor(box.minZ),
+                Maths.ceil(box.maxX), Maths.ceil(box.maxY), Maths.ceil(box.maxZ));
     }
 
     public static void resyncPositions(PlayerSession player, int minBlockX, int mY, int minBlockZ, int maxBlockX, int mxY, int maxBlockZ) {

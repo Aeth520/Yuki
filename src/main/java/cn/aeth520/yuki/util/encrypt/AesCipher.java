@@ -13,7 +13,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-public final class AESUtil {
+public final class AesCipher {
     private static final String ALGORITHM = "AES";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
     private static final int KEY_SIZE = 256;
@@ -23,7 +23,7 @@ public final class AESUtil {
 
     private static SecretKey secretKey;
 
-    private AESUtil() {
+    private AesCipher() {
     }
 
     public static void init() {
@@ -59,7 +59,7 @@ public final class AESUtil {
 
     public static String encrypt(String plainText) {
         if (secretKey == null) {
-            throw new IllegalStateException("AESUtil not initialized, call init() first");
+            throw new IllegalStateException("AesCipher not initialized, call init() first");
         }
         try {
             byte[] iv = new byte[IV_SIZE];
@@ -82,7 +82,7 @@ public final class AESUtil {
 
     public static String decrypt(String cipherText) {
         if (secretKey == null) {
-            throw new IllegalStateException("AESUtil not initialized, call init() first");
+            throw new IllegalStateException("AesCipher not initialized, call init() first");
         }
         try {
             byte[] decoded = Base64.getDecoder().decode(cipherText);

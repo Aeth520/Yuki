@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -55,17 +55,17 @@ public final class RotationDualDeviation extends Check implements RotationCheck 
         samplesPitch.add(deltaPitch);
 
         if (samplesYaw.size() >= 20 && samplesPitch.size() >= 20) {
-            final double deviationYaw = MathUtil.getStandardDeviation(samplesYaw);
-            final double deviationPitch = MathUtil.getStandardDeviation(samplesPitch);
+            final double deviationYaw = Maths.getStandardDeviation(samplesYaw);
+            final double deviationPitch = Maths.getStandardDeviation(samplesPitch);
 
-            final double averageYaw = MathUtil.getAverage(samplesYaw);
-            final double averagePitch = MathUtil.getAverage(samplesPitch);
+            final double averageYaw = Maths.getAverage(samplesYaw);
+            final double averagePitch = Maths.getAverage(samplesPitch);
 
             final double differenceYaw = Math.abs(averageYaw - lastAverageYaw);
             final double differencePitch = Math.abs(averagePitch - lastAveragePitch);
 
-            final Pair<List<Double>, List<Double>> outliersYaw = MathUtil.getOutliers(samplesYaw);
-            final Pair<List<Double>, List<Double>> outliersPitch = MathUtil.getOutliers(samplesPitch);
+            final Pair<List<Double>, List<Double>> outliersYaw = Maths.getOutliers(samplesYaw);
+            final Pair<List<Double>, List<Double>> outliersPitch = Maths.getOutliers(samplesPitch);
 
             final int outlierCountYaw = outliersYaw.first().size() + outliersYaw.second().size();
             final int outlierCountPitch = outliersPitch.first().size() + outliersPitch.second().size();

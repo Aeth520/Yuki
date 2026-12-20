@@ -3,7 +3,7 @@ package cn.aeth520.yuki.protocol.nms;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -44,13 +44,13 @@ public final class NMSUtils {
             resetItemUsage = createItemUsageResetFunction();
         } catch (Throwable throwable) {
             resetItemUsage = null;
-            LogUtils.exception("无法初始化物品使用重置（该功能已降级为不可用）", throwable);
+            Logs.exception("无法初始化物品使用重置（该功能已降级为不可用）", throwable);
         }
         try {
             itemUsageHandGetter = createItemUsageHandGetterFunction();
         } catch (Throwable throwable) {
             itemUsageHandGetter = null;
-            LogUtils.exception("无法初始化物品使用手探测（该功能已降级为不可用）", throwable);
+            Logs.exception("无法初始化物品使用手探测（该功能已降级为不可用）", throwable);
         }
     }
 
@@ -158,7 +158,7 @@ public final class NMSUtils {
         if (version.isOlderThan(ServerVersion.V_1_9)) {
             final Class<?> craftHumanEntity = ReflectionUtils.getClass("org.bukkit.craftbukkit.v1_8_R3.entity.CraftHumanEntity");
             if (craftHumanEntity == null) {
-                LogUtils.consolePrefixed("&e未能定位 1.8 的 CraftHumanEntity，物品使用重置已禁用。");
+                Logs.consolePrefixed("&e未能定位 1.8 的 CraftHumanEntity，物品使用重置已禁用。");
                 return null;
             }
             final Method getHandle = craftHumanEntity.getMethod("getHandle");
@@ -167,7 +167,7 @@ public final class NMSUtils {
             final Method clearActiveItem = findNoArgMethod(handleType, "bV", "clearActiveItem");
             final Method isUsingItem = findNoArgMethod(handleType, "bS", "isUsingItem");
             if (clearActiveItem == null) {
-                LogUtils.consolePrefixed("&e未能定位 1.8 的 clearActiveItem，物品使用重置已禁用。");
+                Logs.consolePrefixed("&e未能定位 1.8 的 clearActiveItem，物品使用重置已禁用。");
                 return null;
             }
 
@@ -184,7 +184,7 @@ public final class NMSUtils {
         // ---------- 1.9 - latest ----------
         final Class<?> craftLivingEntity = craftLivingEntity();
         if (craftLivingEntity == null) {
-            LogUtils.consolePrefixed("&e未能定位 CraftLivingEntity，物品使用重置已禁用。");
+            Logs.consolePrefixed("&e未能定位 CraftLivingEntity，物品使用重置已禁用。");
             return null;
         }
 
@@ -211,7 +211,7 @@ public final class NMSUtils {
             final Method handleStop = findNoArgMethod(handleType, "clearActiveItem", "stopUsingItem", "releaseUsingItem");
 
             if (craftClear == null && handleStop == null) {
-                LogUtils.consolePrefixed("&e未能定位 clearActiveItem/stopUsingItem，物品使用重置已禁用。");
+                Logs.consolePrefixed("&e未能定位 clearActiveItem/stopUsingItem，物品使用重置已禁用。");
                 return null;
             }
 
@@ -232,7 +232,7 @@ public final class NMSUtils {
         // 1.13 - 1.20.4: versioned package plus obfuscated names
         final String nmsPackage = nmsPackage();
         if (nmsPackage == null) {
-            LogUtils.consolePrefixed("&e无法识别服务端包名，物品使用重置已禁用。");
+            Logs.consolePrefixed("&e无法识别服务端包名，物品使用重置已禁用。");
             return null;
         }
 
@@ -259,13 +259,13 @@ public final class NMSUtils {
         };
 
         if (clearActiveItemName == null) {
-            LogUtils.consolePrefixed("&e未收录该服务端版本的混淆名（" + nmsPackage + "），物品使用重置已禁用。");
+            Logs.consolePrefixed("&e未收录该服务端版本的混淆名（" + nmsPackage + "），物品使用重置已禁用。");
             return null;
         }
 
         final Method clearActiveItem = findNoArgMethod(handleType, clearActiveItemName, "clearActiveItem");
         if (clearActiveItem == null) {
-            LogUtils.consolePrefixed("&e未能定位 clearActiveItem（" + nmsPackage + "），物品使用重置已禁用。");
+            Logs.consolePrefixed("&e未能定位 clearActiveItem（" + nmsPackage + "），物品使用重置已禁用。");
             return null;
         }
 
@@ -377,7 +377,7 @@ public final class NMSUtils {
                 default -> null;
             };
             if (isUsingItemName == null || getUsingItemHandName == null) {
-                LogUtils.consolePrefixed("&e未收录该服务端版本的混淆名（" + nmsPackage + "），物品使用手探测已禁用。");
+                Logs.consolePrefixed("&e未收录该服务端版本的混淆名（" + nmsPackage + "），物品使用手探测已禁用。");
                 return null;
             }
             isUsingItem = findNoArgMethod(handleType, isUsingItemName, "isUsingItem", "isHandRaised");
@@ -385,7 +385,7 @@ public final class NMSUtils {
         }
 
         if (isUsingItem == null || getUsingItemHand == null) {
-            LogUtils.consolePrefixed("&e未能定位物品使用手相关方法，物品使用手探测已禁用。");
+            Logs.consolePrefixed("&e未能定位物品使用手相关方法，物品使用手探测已禁用。");
             return null;
         }
 

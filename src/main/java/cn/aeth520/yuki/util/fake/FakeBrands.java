@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.util.fake;
 
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-public final class FakeAntiCheatUtils {
+public final class FakeBrands {
     private static final Map<String, String> FAKE_MAP;
     private static final List<String> KEYS;
     private static final char[] RANDOM_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray();
@@ -25,7 +25,7 @@ public final class FakeAntiCheatUtils {
     }
 
     public static String getName(String randomKey) {
-        return ColorUtils.color(randomKey);
+        return Colors.color(randomKey);
     }
 
     public static String generateRandomString() {

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.combat.rotation.model;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import lombok.Getter;
@@ -35,7 +35,7 @@ public final class ProbabilityAggregator {
             return 0;
         }
         List<Double> values = new ArrayList<>(probabilityWindow.getAllValuesAsDouble());
-        lastMean = MathUtil.mean(values);
+        lastMean = Maths.mean(values);
         lastPeak = peak(values);
         return lastMean;
     }

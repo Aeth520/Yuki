@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.inventory;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -48,12 +48,12 @@ public class InventoryClickRate extends InventoryCheck {
             clickSlots.add(wrapper.getSlot());
 
             if (clickSlots.size() == 5) {
-                double variance = MathUtil.variance(clickSlots);
-                double average = MathUtil.getAverage(clickSlots);
+                double variance = Maths.variance(clickSlots);
+                double average = Maths.getAverage(clickSlots);
 
                 if (variance < 5.0 && average > 3.0) {
-                    double avgFormatted = MathUtil.round(average, 4);
-                    double varFormatted = MathUtil.round(variance, 4);
+                    double avgFormatted = Maths.round(average, 4);
+                    double varFormatted = Maths.round(variance, 4);
                     if (buffer++ > 2) {
                         if (reportViolation("avg= " + avgFormatted + "\nvar= " + varFormatted)) {
                             if (getViolations() > getSetbackThreshold()) {

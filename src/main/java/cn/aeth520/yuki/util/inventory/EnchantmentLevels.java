@@ -6,7 +6,7 @@ import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
-public final class EnchantmentHelper {
+public final class EnchantmentLevels {
     public static int getMaximumEnchantLevel(ClientInventory inventory, EnchantmentType enchantmentType, ClientVersion clientVersion) {
         int maxEnchantLevel = 0;
 

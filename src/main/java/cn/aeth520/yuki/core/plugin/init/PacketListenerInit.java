@@ -6,7 +6,7 @@ import cn.aeth520.yuki.pipeline.packets.*;
 import cn.aeth520.yuki.pipeline.packets.worldreader.BasePacketWorldReader;
 import cn.aeth520.yuki.pipeline.packets.worldreader.PacketWorldReaderEight;
 import cn.aeth520.yuki.pipeline.packets.worldreader.PacketWorldReaderEighteen;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
@@ -61,6 +61,6 @@ public final class PacketListenerInit implements Init {
             PacketEvents.getAPI().getEventManager().registerListener(new BasePacketWorldReader());
         }
 
-        LogUtils.consolePrefixed("&aPacketManager Initialized!");
+        Logs.consolePrefixed("&aPacketManager Initialized!");
     }
 }

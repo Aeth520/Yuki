@@ -2,7 +2,7 @@ package cn.aeth520.yuki.runtime;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -10,7 +10,7 @@ import org.bukkit.OfflinePlayer;
 
 public final class Translations {
     public String format(String string) {
-        return ColorUtils.color(string.replace("%prefix%",
+        return Colors.color(string.replace("%prefix%",
                 PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("anticheat-prefix", "&3Yuki &8» &f")));
     }
 

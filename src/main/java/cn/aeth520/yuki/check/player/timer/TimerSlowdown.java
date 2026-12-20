@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
@@ -45,9 +45,9 @@ public final class TimerSlowdown extends Check implements PacketCheck {
                 long delta = time() - lastFlying;
                 samples.add(delta);
                 if (samples.isFull()) {
-                    double average = MathUtil.getAverage(samples);
+                    double average = Maths.getAverage(samples);
                     double speed = 50.0 / average;
-                    double deviation = MathUtil.getStandardDeviation(samples);
+                    double deviation = Maths.getStandardDeviation(samples);
                     if (speed <= 0.75 && deviation < 50.0) {
                         if (buffer++ > 4) {
                             if (reportViolation("s= " + speed

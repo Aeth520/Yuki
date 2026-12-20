@@ -552,7 +552,7 @@ ClickerKurtosis:
   # 默认值: 16
   min-cps: 16
   # min-cps: 当cps峰值超过了多少才进行检测
-  # MathUtil.getKurtosis(samples(25样本)) / 1000.0
+  # Maths.getKurtosis(samples(25样本)) / 1000.0
   # 默认值: 7.5
   max-kurtosis: 4
   # should-cancel: 是否取消异常点击行为 (当在vl大于4时才撤销)

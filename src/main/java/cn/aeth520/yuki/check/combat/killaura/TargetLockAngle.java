@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -54,7 +54,7 @@ public final class TargetLockAngle extends Check implements PacketCheck {
                     float deltaYaw = Math.abs(yaw - lastYaw);
                     float deltaPitch = Math.abs(pitch - lastPitch);
 
-                    double horizontalDistance = MathUtil.hypot(posX - lastPosX, posZ - lastPosZ);
+                    double horizontalDistance = Maths.hypot(posX - lastPosX, posZ - lastPosZ);
                     double acceleration = Math.abs(horizontalDistance - lastHorizontalDistance);
 
                     if (deltaYaw > 25.d

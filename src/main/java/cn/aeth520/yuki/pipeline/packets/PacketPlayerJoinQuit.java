@@ -7,7 +7,7 @@ import cn.aeth520.yuki.core.plugin.hooks.ViaPipelineEnforcer;
 import cn.aeth520.yuki.runtime.SessionRegistry;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.event.UserConnectEvent;
@@ -26,7 +26,7 @@ public final class PacketPlayerJoinQuit extends SessionPacketBridge {
     public void onPacketSend(PacketSendEvent event) {
         if (event.getPacketType() == PacketType.Login.Server.LOGIN_SUCCESS) {
             User user = event.getUser();
-            LogUtils.consolePrefixed("&aRegistering user &b" + user.getName() +
+            Logs.consolePrefixed("&aRegistering user &b" + user.getName() +
                     " &7(" + user.getClientVersion().getReleaseName() + ") &awith uuid " + user.getUUID());
             event.getTasksAfterSend().add(() -> PluginLoader.INSTANCE.getSessionRegistry().addUser(user));
             Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> {
@@ -71,7 +71,7 @@ public final class PacketPlayerJoinQuit extends SessionPacketBridge {
                 PluginLoader.INSTANCE.getAlertManager().handlePlayerQuit(player.getUniqueId());
                 PluginLoader.INSTANCE.getSpectateSessions().onQuit(player.getUniqueId());
                 RotationDerivativeFlow.DEBUG_PLAYERS.remove(player.getName());
-                LogUtils.consolePrefixed("&fHandling disconnection for " + user.getName());
+                Logs.consolePrefixed("&fHandling disconnection for " + user.getName());
             }
         }, 5L);
     }

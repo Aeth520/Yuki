@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.state.player;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import lombok.EqualsAndHashCode;
@@ -42,7 +42,7 @@ public final class AimSample {
             if (version.isOlderThan(ClientVersion.V_1_21_9)) {
                 normalizedPitch %= 360.0F;
             }
-            normalizedPitch = MathUtil.clamp(normalizedPitch, -90.0F, 90.0F);
+            normalizedPitch = Maths.clamp(normalizedPitch, -90.0F, 90.0F);
         }
 
         return new AimSample(yaw, normalizedPitch, transaction);

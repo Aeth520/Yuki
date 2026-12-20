@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import org.bukkit.entity.Player;
@@ -120,9 +120,9 @@ public class RotationDebugOverlay extends Check implements RotationCheck {
         }
 
         if (outputToConsole) {
-            LogUtils.console(prefix + yaw);
-            LogUtils.console(prefix + pitch);
-            LogUtils.console(prefix + divisor);
+            Logs.console(prefix + yaw);
+            Logs.console(prefix + pitch);
+            Logs.console(prefix + divisor);
         }
     }
 

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.logging.Level;
 
-public final class YamlUtil {
+public final class ConfigMigration {
 
     @SneakyThrows
     public static void updateConfig(File configFile, String jarConfigFileName) {

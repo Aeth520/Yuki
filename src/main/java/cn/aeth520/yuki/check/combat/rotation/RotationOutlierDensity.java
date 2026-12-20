@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -49,13 +49,13 @@ public final class RotationOutlierDensity extends Check implements RotationCheck
         final float joltX = Math.abs(deltaYaw - differenceYaw);
         final float joltY = Math.abs(deltaPitch - differencePitch);
 
-        samplesYaw.add((float) MathUtil.roundToPlace(joltX, 2));
-        samplesPitch.add((float) MathUtil.roundToPlace(joltY, 2));
+        samplesYaw.add((float) Maths.roundToPlace(joltX, 2));
+        samplesPitch.add((float) Maths.roundToPlace(joltY, 2));
 
         if (samplesYaw.size() + samplesPitch.size() >= 60) {
             if (!(joltX == 0.0 || joltY == 0.0)) {
-                final Pair<List<Double>, List<Double>> outliersYaw = MathUtil.getOutliers(samplesYaw);
-                final Pair<List<Double>, List<Double>> outliersPitch = MathUtil.getOutliers(samplesPitch);
+                final Pair<List<Double>, List<Double>> outliersYaw = Maths.getOutliers(samplesYaw);
+                final Pair<List<Double>, List<Double>> outliersPitch = Maths.getOutliers(samplesPitch);
 
                 final int distinctYaw = (int) samplesYaw.stream().distinct().count();
                 final int distinctPitch = (int) samplesPitch.stream().distinct().count();

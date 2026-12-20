@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -50,8 +50,8 @@ public final class ClickerPoorRandom extends Check implements PacketCheck {
                     }
                 }
                 if (delays.size() >= 150) {
-                    double std = MathUtil.getStandardDeviation(delays);
-                    double cps = 20.0 / MathUtil.getAverage(delays);
+                    double std = Maths.getStandardDeviation(delays);
+                    double cps = 20.0 / Maths.getAverage(delays);
 
                     if (std < 0.445) {
                         if (time() - lastFlag < 500L) {

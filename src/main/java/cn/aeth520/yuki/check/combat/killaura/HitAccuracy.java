@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
@@ -81,7 +81,7 @@ public final class HitAccuracy extends Check implements PacketCheck {
             lastTarget = target;
             lastAttack = (int) time() / 1000;
             if (hitList.size() == sampleSize) {
-                double accuracy = MathUtil.calculateTruePercentage(hitList);
+                double accuracy = Maths.calculateTruePercentage(hitList);
                 double averageTargetMovement = getAverageTargetMovement();
                 double cps = player.getCps();
                 if (cps > minCps) {
@@ -117,7 +117,7 @@ public final class HitAccuracy extends Check implements PacketCheck {
             }
             lastPosition = position;
         }
-        return MathUtil.getAverageDouble(movements);
+        return Maths.getAverageDouble(movements);
     }
 
     @Override

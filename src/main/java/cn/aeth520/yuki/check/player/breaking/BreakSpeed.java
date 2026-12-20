@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockBreakSpeed;
 import cn.aeth520.yuki.util.update.BlockBreak;
@@ -137,7 +137,7 @@ public final class BreakSpeed extends Check implements BlockBreakCheck {
 
     private void clampBalance() {
         double balance = Math.max(1000, (player.getTransactionPing()));
-        blockBreakBalance = MathUtil.clamp(blockBreakBalance, -balance, balance);
-        blockDelayBalance = MathUtil.clamp(blockDelayBalance, -balance, balance);
+        blockBreakBalance = Maths.clamp(blockBreakBalance, -balance, balance);
+        blockDelayBalance = Maths.clamp(blockDelayBalance, -balance, balance);
     }
 }

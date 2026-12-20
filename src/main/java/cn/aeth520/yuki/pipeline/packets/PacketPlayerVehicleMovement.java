@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -40,6 +40,6 @@ public final class PacketPlayerVehicleMovement extends SessionPacketBridge {
         player.lastVehicleY = player.vehicleY;
         player.lastVehicleZ = player.vehicleZ;
 
-        player.vehicleDeltaXZ = MathUtil.hypot(player.vehicleDeltaX, player.vehicleDeltaZ);
+        player.vehicleDeltaXZ = Maths.hypot(player.vehicleDeltaX, player.vehicleDeltaZ);
     }
 }

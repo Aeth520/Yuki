@@ -64,7 +64,7 @@ flowchart TD
 | `PredictionEngineWaterLegacy` | 旧版水中移动 |
 | `PredictionEngineLava` | 岩浆 |
 | `PredictionEngineElytra` | 鞘翅滑翔 |
-| `motion.engine.input.InputTransformerFactory` | 输入向量变换（不同客户端版本/输入法） |
+| `motion.engine.input.InputTransforms` | 输入向量变换（不同客户端版本/输入法） |
 | `motion.engine.rideable.PredictionEngineBoat` | 船类载具 |
 
 `PredictionEngine` 的候选速度来源，分三步叠加：

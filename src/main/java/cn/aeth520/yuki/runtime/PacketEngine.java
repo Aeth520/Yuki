@@ -2,7 +2,7 @@ package cn.aeth520.yuki.runtime;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.hooks.ViaPipelineEnforcer;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.PacketEventsAPI;
@@ -80,15 +80,15 @@ public final class PacketEngine {
             }
         }
         if (!known) {
-            LogUtils.consolePrefixed("&c您的服务端版本为 &e" + bukkitVersion
+            Logs.consolePrefixed("&c您的服务端版本为 &e" + bukkitVersion
                     + "&c，但内置的 PacketEvents 尚不支持该版本（最高识别到 &e"
                     + ServerVersion.getLatest().getReleaseName() + "&c）。");
-            LogUtils.consolePrefixed("&c插件将按 &e" + resolved.getReleaseName()
+            Logs.consolePrefixed("&c插件将按 &e" + resolved.getReleaseName()
                     + "&c 处理，可能出现误判；请等待 Yuki 更新内置 PacketEvents。");
             return;
         }
         if (!resolved.getReleaseName().startsWith(expected)) {
-            LogUtils.consolePrefixed("&c服务端版本 &e" + bukkitVersion
+            Logs.consolePrefixed("&c服务端版本 &e" + bukkitVersion
                     + "&c 与 PacketEvents 识别出的 &e" + resolved.getReleaseName()
                     + "&c 不一致，版本相关功能可能异常；请尝试更新 Yuki，或检查是否有其他插件改写了服务端版本字符串。");
         }

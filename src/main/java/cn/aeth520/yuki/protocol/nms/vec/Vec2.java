@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms.vec;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -34,13 +34,13 @@ public record Vec2(float x, float y) {
     }
 
     public Vec2 normalized() {
-        float length = MathUtil.sqrt(this.x * this.x + this.y * this.y);
+        float length = Maths.sqrt(this.x * this.x + this.y * this.y);
         return length < 1.0E-4F ? ZERO : new Vec2(this.x / length, this.y / length);
     }
 
     @Contract(pure = true)
     public float length() {
-        return MathUtil.sqrt(this.x * this.x + this.y * this.y);
+        return Maths.sqrt(this.x * this.x + this.y * this.y);
     }
 
     @Contract(pure = true)

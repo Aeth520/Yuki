@@ -6,7 +6,7 @@ import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.player.BlockHit;
 import cn.aeth520.yuki.state.util.Pair;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 
@@ -80,15 +80,15 @@ public class WorldRayTrace {
     }
 
     public static BlockHit traverseBlocks(PlayerSession player, Vector3d start, Vector3d end, BiFunction<WrappedBlockState, Vector3i, BlockHit> predicate) {
-        double endX = MathUtil.lerp(-1.0E-7D, end.x, start.x);
-        double endY = MathUtil.lerp(-1.0E-7D, end.y, start.y);
-        double endZ = MathUtil.lerp(-1.0E-7D, end.z, start.z);
-        double startX = MathUtil.lerp(-1.0E-7D, start.x, end.x);
-        double startY = MathUtil.lerp(-1.0E-7D, start.y, end.y);
-        double startZ = MathUtil.lerp(-1.0E-7D, start.z, end.z);
-        int floorStartX = MathUtil.floor(startX);
-        int floorStartY = MathUtil.floor(startY);
-        int floorStartZ = MathUtil.floor(startZ);
+        double endX = Maths.lerp(-1.0E-7D, end.x, start.x);
+        double endY = Maths.lerp(-1.0E-7D, end.y, start.y);
+        double endZ = Maths.lerp(-1.0E-7D, end.z, start.z);
+        double startX = Maths.lerp(-1.0E-7D, start.x, end.x);
+        double startY = Maths.lerp(-1.0E-7D, start.y, end.y);
+        double startZ = Maths.lerp(-1.0E-7D, start.z, end.z);
+        int floorStartX = Maths.floor(startX);
+        int floorStartY = Maths.floor(startY);
+        int floorStartZ = Maths.floor(startZ);
 
         if (start.equals(end)) return null;
 
@@ -110,9 +110,9 @@ public class WorldRayTrace {
         double posYInverse = ySign == 0 ? Double.MAX_VALUE : ySign / yDiff;
         double posZInverse = zSign == 0 ? Double.MAX_VALUE : zSign / zDiff;
 
-        double xStep = posXInverse * (xSign > 0 ? 1.0D - MathUtil.frac(startX) : MathUtil.frac(startX));
-        double yStep = posYInverse * (ySign > 0 ? 1.0D - MathUtil.frac(startY) : MathUtil.frac(startY));
-        double zStep = posZInverse * (zSign > 0 ? 1.0D - MathUtil.frac(startZ) : MathUtil.frac(startZ));
+        double xStep = posXInverse * (xSign > 0 ? 1.0D - Maths.frac(startX) : Maths.frac(startX));
+        double yStep = posYInverse * (ySign > 0 ? 1.0D - Maths.frac(startY) : Maths.frac(startY));
+        double zStep = posZInverse * (zSign > 0 ? 1.0D - Maths.frac(startZ) : Maths.frac(startZ));
 
         while (xStep <= 1.0D || yStep <= 1.0D || zStep <= 1.0D) {
             if (xStep < yStep) {

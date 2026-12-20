@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.events.PlayerFoundOreEvent;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Cluster;
 
@@ -57,9 +57,9 @@ public final class XRayHeuristic extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (isFlying(event.getPacketType())) {
             double dist = lastMiningPos == null ? 0 : (
-                    MathUtil.square(lastMiningPos.x - player.getLocationData().getX()) +
-                            MathUtil.square(lastMiningPos.y - player.getLocationData().getY()) +
-                            MathUtil.square(lastMiningPos.z - player.getLocationData().getZ()));
+                    Maths.square(lastMiningPos.x - player.getLocationData().getX()) +
+                            Maths.square(lastMiningPos.y - player.getLocationData().getY()) +
+                            Maths.square(lastMiningPos.z - player.getLocationData().getZ()));
             if (dist > 20 * 20) {
                 reset();
             }
@@ -69,7 +69,7 @@ public final class XRayHeuristic extends Check implements PacketCheck {
         WrapperPlayClientPlayerDigging digging = new WrapperPlayClientPlayerDigging(event);
         if (digging.getAction() != DiggingAction.START_DIGGING && digging.getAction() != DiggingAction.FINISHED_DIGGING)
             return;
-        double dist = lastMiningPos == null ? 0 : (MathUtil.square(lastMiningPos.x - digging.getBlockPosition().x) + MathUtil.square(lastMiningPos.y - digging.getBlockPosition().y) + MathUtil.square(lastMiningPos.z - digging.getBlockPosition().z));
+        double dist = lastMiningPos == null ? 0 : (Maths.square(lastMiningPos.x - digging.getBlockPosition().x) + Maths.square(lastMiningPos.y - digging.getBlockPosition().y) + Maths.square(lastMiningPos.z - digging.getBlockPosition().z));
         if (dist > 10 * 10) {
             reset();
         }
@@ -85,7 +85,7 @@ public final class XRayHeuristic extends Check implements PacketCheck {
             if (oreEvent.isCancelled()) {
                 return;
             }
-            double distOre = lastOrePos == null ? 0 : (MathUtil.square(lastOrePos.x - digging.getBlockPosition().x) + MathUtil.square(lastOrePos.y - digging.getBlockPosition().y) + MathUtil.square(lastOrePos.z - digging.getBlockPosition().z));
+            double distOre = lastOrePos == null ? 0 : (Maths.square(lastOrePos.x - digging.getBlockPosition().x) + Maths.square(lastOrePos.y - digging.getBlockPosition().y) + Maths.square(lastOrePos.z - digging.getBlockPosition().z));
             lastOrePos = digging.getBlockPosition();
 
             miningOresPos.add(digging.getBlockPosition());
@@ -116,9 +116,9 @@ public final class XRayHeuristic extends Check implements PacketCheck {
 
             double[] firstCenter = cluster.getCenter();
             double[] secondCenter = lastCluster.getCenter();
-            double distClusterSq = MathUtil.square(firstCenter[0] - secondCenter[0]) +
-                    MathUtil.square(firstCenter[1] - secondCenter[1]) +
-                    MathUtil.square(firstCenter[2] - secondCenter[2]);
+            double distClusterSq = Maths.square(firstCenter[0] - secondCenter[0]) +
+                    Maths.square(firstCenter[1] - secondCenter[1]) +
+                    Maths.square(firstCenter[2] - secondCenter[2]);
             if (distClusterSq > 60 * 60) return;
 
             double[] startPoint = lastCluster.getCenter();

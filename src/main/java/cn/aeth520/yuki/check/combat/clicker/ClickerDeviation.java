@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -55,11 +55,11 @@ public final class ClickerDeviation extends Check implements PacketCheck {
                     samples.add(flying);
                 }
                 if (this.samples.size() == 300) {
-                    int outliers = MathUtil.getOutliers(this.samples);
-                    double cps = 20.0 / MathUtil.getAverage(this.samples);
-                    double std = new StandardDeviation().evaluate(MathUtil.dequeTranslator(this.samples));
-                    double kur = new Kurtosis().evaluate(MathUtil.dequeTranslator(this.samples));
-                    double ske = new Skewness().evaluate(MathUtil.dequeTranslator(this.samples));
+                    int outliers = Maths.getOutliers(this.samples);
+                    double cps = 20.0 / Maths.getAverage(this.samples);
+                    double std = new StandardDeviation().evaluate(Maths.dequeTranslator(this.samples));
+                    double kur = new Kurtosis().evaluate(Maths.dequeTranslator(this.samples));
+                    double ske = new Skewness().evaluate(Maths.dequeTranslator(this.samples));
                     if (kur < 0.0 && ske < -0.5 && outliers <= 3) {
                         if (time() - lastFlag < 1000L) {
                             return;

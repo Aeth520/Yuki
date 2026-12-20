@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.combat.rotation.strategy;
 
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.check.util.rotation.StatisticalDetectionStrategy;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
@@ -37,8 +37,8 @@ public class CoordinationDetection implements StatisticalDetectionStrategy {
         double linearityScore = calculateLinearityDuringFastYaw();
         if (coordinationScore < -0.08 &&
                 linearityScore > 220 &&
-                MathUtil.getAverage(samples.stream().map(p -> p.deltaYaw).collect(Collectors.toList())) < 10 &&
-                MathUtil.getAverage(samples.stream().map(p -> p.deltaPitch).collect(Collectors.toList())) < 5
+                Maths.getAverage(samples.stream().map(p -> p.deltaYaw).collect(Collectors.toList())) < 10 &&
+                Maths.getAverage(samples.stream().map(p -> p.deltaPitch).collect(Collectors.toList())) < 5
         ) {
             if (buffer++ > 30) {
                 buffer -= 10;
@@ -75,7 +75,7 @@ public class CoordinationDetection implements StatisticalDetectionStrategy {
     }
 
     private double calculateCoordinationScore(double[] yawAccels, double[] pitchAccels) {
-        return MathUtil.pearsonCorrelation(yawAccels, pitchAccels);
+        return Maths.pearsonCorrelation(yawAccels, pitchAccels);
     }
 
     private double calculateLinearityDuringFastYaw() {
@@ -86,7 +86,7 @@ public class CoordinationDetection implements StatisticalDetectionStrategy {
                 pitchMovements.add(sampleArray[i].deltaPitch);
         if (pitchMovements.size() < 5) return 0;
 
-        return 1 - MathUtil.entropy(pitchMovements);
+        return 1 - Maths.entropy(pitchMovements);
     }
 
     @Override

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -83,7 +83,7 @@ public final class CheckMenu {
         MenuConfig cfg = menuConfig;
         MainHolder holder = new MainHolder();
         Inventory inventory = Bukkit.createInventory(holder, cfg.mainSize(),
-                ColorUtils.color(cfg.mainTitle()));
+                Colors.color(cfg.mainTitle()));
         holder.inventory = inventory;
 
         int fallbackSlot = 10;
@@ -96,16 +96,16 @@ public final class CheckMenu {
             ItemStack item = new ItemStack(material);
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
-                meta.setDisplayName(ColorUtils.color(cfg.categoryName(key, "&f" + entry.getValue())));
+                meta.setDisplayName(Colors.color(cfg.categoryName(key, "&f" + entry.getValue())));
                 List<String> lore = new ArrayList<>();
                 for (String line : cfg.categoryLore(key)) {
-                    lore.add(ColorUtils.color(line
+                    lore.add(Colors.color(line
                             .replace("%enabled%", String.valueOf(count))
                             .replace("%total%", String.valueOf(total))));
                 }
                 if (lore.isEmpty()) {
-                    lore.add(ColorUtils.color("&7启用 &a" + count + " &7/ &f" + total));
-                    lore.add(ColorUtils.color("&e点击查看"));
+                    lore.add(Colors.color("&7启用 &a" + count + " &7/ &f" + total));
+                    lore.add(Colors.color("&e点击查看"));
                 }
                 meta.setLore(lore);
                 item.setItemMeta(meta);
@@ -160,7 +160,7 @@ public final class CheckMenu {
                 .replace("%category%", CATEGORY_NAMES.getOrDefault(category, category))
                 .replace("%page%", String.valueOf(page + 1))
                 .replace("%pages%", String.valueOf(pages));
-        Inventory inventory = Bukkit.createInventory(holder, size, ColorUtils.color(title));
+        Inventory inventory = Bukkit.createInventory(holder, size, Colors.color(title));
         holder.inventory = inventory;
 
         int start = page * pageSize;
@@ -215,12 +215,12 @@ public final class CheckMenu {
         if (meta == null) return item;
 
         String name = (check.isEnabled() ? "&a" : "&c") + check.getConfigName();
-        meta.setDisplayName(ColorUtils.color(name));
+        meta.setDisplayName(Colors.color(name));
 
         String status = check.isEnabled() ? "&a已启用" : "&c已禁用";
         List<String> lore = new ArrayList<>();
         for (String line : cfg.checkLore()) {
-            lore.add(ColorUtils.color(line
+            lore.add(Colors.color(line
                     .replace("%config_name%", String.valueOf(check.getConfigName()))
                     .replace("%check_name%", String.valueOf(check.getCheckName()))
                     .replace("%type%", String.valueOf(check.getCheckType()))
@@ -330,10 +330,10 @@ public final class CheckMenu {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(ColorUtils.color(displayName));
+            meta.setDisplayName(Colors.color(displayName));
             if (lore != null && !lore.isEmpty()) {
                 List<String> colored = new ArrayList<>();
-                for (String line : lore) colored.add(ColorUtils.color(line));
+                for (String line : lore) colored.add(Colors.color(line));
                 meta.setLore(colored);
             }
             item.setItemMeta(meta);

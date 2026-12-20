@@ -6,8 +6,8 @@ import cn.aeth520.yuki.core.database.StorageBootstrap;
 import cn.aeth520.yuki.runtime.crash.CrashPayloads;
 import cn.aeth520.yuki.runtime.moderation.ModerationActions;
 import cn.aeth520.yuki.util.AntiCheatUtil;
-import cn.aeth520.yuki.util.encrypt.AESUtil;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.encrypt.AesCipher;
+import cn.aeth520.yuki.util.message.Logs;
 
 import org.bukkit.Bukkit;
 
@@ -70,7 +70,7 @@ public final class RootService {
             features.loadFromConfig();
             services.setFeatureFlags(features);
             services.setDiscordWebhook(new DiscordWebhook());
-            AESUtil.init();
+            AesCipher.init();
         }
     };
 
@@ -158,7 +158,7 @@ public final class RootService {
         run(infrastructurePhase);
         run(domainPhase);
         run(playerContextPhase);
-        LogUtils.console(generateLogo());
+        Logs.console(generateLogo());
         run(runtimePhase);
         openRuntime();
     }
@@ -167,7 +167,7 @@ public final class RootService {
 
     private void openRuntime() {
         Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, () -> {
-            LogUtils.consolePrefixed("&aAntiCheat enabled &7(&3" + (System.currentTimeMillis() - startTime) + "&7ms&a)");
+            Logs.consolePrefixed("&aAntiCheat enabled &7(&3" + (System.currentTimeMillis() - startTime) + "&7ms&a)");
         }, 10L);
     }
 
@@ -189,7 +189,7 @@ public final class RootService {
                 Bukkit.getScheduler().cancelTasks(plugin);
                 plugin.disablePlugin();
             }, 20L);
-            LogUtils.consolePrefixed("&cGoodbye!");
+            Logs.consolePrefixed("&cGoodbye!");
         }
     }
 

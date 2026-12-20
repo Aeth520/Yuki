@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.*;
@@ -254,9 +254,9 @@ public final class PlayerBaseTick {
     }
 
     private static void moveTowardsClosestSpaceLegacy(PlayerSession player, double x, double z) {
-        int floorX = MathUtil.floor(x);
-        int floorZ = MathUtil.floor(z);
-        int floorY = MathUtil.floor(player.lastY + 0.5);
+        int floorX = Maths.floor(x);
+        int floorZ = Maths.floor(z);
+        int floorY = Maths.floor(player.lastY + 0.5);
 
         double offsetX = x - floorX;
         double offsetZ = z - floorZ;
@@ -379,12 +379,12 @@ public final class PlayerBaseTick {
 
     private static boolean updateFluidHeightAndDoFluidPushingLegacy(PlayerSession player, FluidTag tag, double multiplier) {
         CuboidShape aABB = player.boundingBox.copy().expand(0, -0.4, 0).expand(-0.001);
-        int floorX = MathUtil.floor(aABB.minX);
-        int ceilX = MathUtil.ceil(aABB.maxX);
-        int floorY = MathUtil.floor(aABB.minY);
-        int ceilY = MathUtil.ceil(aABB.maxY);
-        int floorZ = MathUtil.floor(aABB.minZ);
-        int ceilZ = MathUtil.ceil(aABB.maxZ);
+        int floorX = Maths.floor(aABB.minX);
+        int ceilX = Maths.ceil(aABB.maxX);
+        int floorY = Maths.floor(aABB.minY);
+        int ceilY = Maths.ceil(aABB.maxY);
+        int floorZ = Maths.floor(aABB.minZ);
+        int ceilZ = Maths.ceil(aABB.maxZ);
         if (CheckIfChunksLoaded.isChunksUnloadedAt(player, floorX, floorY, floorZ, ceilX, ceilY, ceilZ)) {
             return false;
         }
@@ -428,12 +428,12 @@ public final class PlayerBaseTick {
     private static boolean updateFluidHeightAndDoFluidPushingModern(PlayerSession player, FluidTag tag, double multiplier) {
         CuboidShape aABB = player.boundingBox.copy().expand(-0.001);
 
-        int floorX = MathUtil.floor(aABB.minX);
-        int ceilX = MathUtil.ceil(aABB.maxX);
-        int floorY = MathUtil.floor(aABB.minY);
-        int ceilY = MathUtil.ceil(aABB.maxY);
-        int floorZ = MathUtil.floor(aABB.minZ);
-        int ceilZ = MathUtil.ceil(aABB.maxZ);
+        int floorX = Maths.floor(aABB.minX);
+        int ceilX = Maths.ceil(aABB.maxX);
+        int floorY = Maths.floor(aABB.minY);
+        int ceilY = Maths.ceil(aABB.maxY);
+        int floorZ = Maths.floor(aABB.minZ);
+        int ceilZ = Maths.ceil(aABB.maxZ);
         if (CheckIfChunksLoaded.isChunksUnloadedAt(player, floorX, floorY, floorZ, ceilX, ceilY, ceilZ)) {
             return false;
         }

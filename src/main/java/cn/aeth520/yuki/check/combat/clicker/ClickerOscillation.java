@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -50,11 +50,11 @@ public final class ClickerOscillation extends Check implements PacketCheck {
             }
 
             if (delays.size() == 50) {
-                int osc = (int) MathUtil.getOscillation(delays);
+                int osc = (int) Maths.getOscillation(delays);
                 oscillationDelays.add(osc);
                 if (oscillationDelays.size() == 8) {
-                    double std = MathUtil.getStandardDeviation(oscillationDelays);
-                    double cps = 20.0 / MathUtil.getAverage(delays);
+                    double std = Maths.getStandardDeviation(oscillationDelays);
+                    double cps = 20.0 / Maths.getAverage(delays);
                     if (cps > 6.5 && std < 0.3) {
                         if (time() - lastFlag < 500L) {
                             return;

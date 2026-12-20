@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.gc;
 
-public final class GCUtil {
-    private GCUtil() {
+public final class GcPauses {
+    private GcPauses() {
     }
 
     public static long getTotalGcPauseMillis() {

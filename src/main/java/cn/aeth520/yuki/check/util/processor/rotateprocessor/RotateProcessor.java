@@ -4,7 +4,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.state.util.Pair;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.lists.RunningMode;
@@ -215,13 +215,13 @@ public final class RotateProcessor extends Check implements RotationCheck {
         }
         // GCD sensitivity detection targets the smallest step between consecutive deltas, so it must
         // pair deltas, never absolute angles
-        divisorX = MathUtil.gcd(deltaYaw, lastDeltaYaw);
-        if (deltaYaw > 0 && deltaYaw < 5 && divisorX > MathUtil.MINIMUM_DIVISOR) {
+        divisorX = Maths.gcd(deltaYaw, lastDeltaYaw);
+        if (deltaYaw > 0 && deltaYaw < 5 && divisorX > Maths.MINIMUM_DIVISOR) {
             yawMode.add(divisorX);
         }
 
-        divisorY = MathUtil.gcd(deltaPitch, lastDeltaPitch);
-        if (deltaPitch > 0 && deltaPitch < 5 && divisorY > MathUtil.MINIMUM_DIVISOR) {
+        divisorY = Maths.gcd(deltaPitch, lastDeltaPitch);
+        if (deltaPitch > 0 && deltaPitch < 5 && divisorY > Maths.MINIMUM_DIVISOR) {
             pitchMode.add(divisorY);
         }
 
@@ -247,12 +247,12 @@ public final class RotateProcessor extends Check implements RotationCheck {
         sensitivityDiff = Math.abs(sensitivityX - sensitivityY);
         if (Math.abs(this.deltaPitch) < 0.31) {
             for (int i = 0; i < 200; i++) {
-                final double gcdValue = MathUtil.getGCDValue(SENSITIVITY_MCP_VALUES[i]);
+                final double gcdValue = Maths.getGCDValue(SENSITIVITY_MCP_VALUES[i]);
                 final double diff = Math.abs(gcdValue - Math.abs(this.deltaPitch));
                 if (diff < 1e-3) {
                     sensitivityStrictSamples.add(i);
                     if (sensitivityStrictSamples.size() >= 10) {
-                        final int finalSens = (int) MathUtil.getMin(sensitivityStrictSamples);
+                        final int finalSens = (int) Maths.getMin(sensitivityStrictSamples);
                         if (finalSens == lastStrictSensitivity) {
                             player.getSensitivity().clear();
                             for (int r = 0; r < 5; r++) player.getSensitivity().add(finalSens);
@@ -309,42 +309,42 @@ public final class RotateProcessor extends Check implements RotationCheck {
 
     public float getAvgYaw() {
         if (yawSamples.isFull()) {
-            return (float) MathUtil.getAverage(yawSamples);
+            return (float) Maths.getAverage(yawSamples);
         }
         return -1;
     }
 
     public float getMaxYaw() {
         if (yawSamples.isFull()) {
-            return (float) MathUtil.getMax(yawSamples);
+            return (float) Maths.getMax(yawSamples);
         }
         return -1;
     }
 
     public float getMinYaw() {
         if (yawSamples.isFull()) {
-            return (float) MathUtil.getMin(yawSamples);
+            return (float) Maths.getMin(yawSamples);
         }
         return -1;
     }
 
     public float getMaxPitch() {
         if (pitchSamples.isFull()) {
-            return (float) MathUtil.getMax(pitchSamples);
+            return (float) Maths.getMax(pitchSamples);
         }
         return -1;
     }
 
     public float getAvgPitch() {
         if (pitchSamples.isFull()) {
-            return (float) MathUtil.getAverage(pitchSamples);
+            return (float) Maths.getAverage(pitchSamples);
         }
         return -1;
     }
 
     public float getMinPitch() {
         if (pitchSamples.isFull()) {
-            return (float) MathUtil.getMin(pitchSamples);
+            return (float) Maths.getMin(pitchSamples);
         }
         return -1;
     }

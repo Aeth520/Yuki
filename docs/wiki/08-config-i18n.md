@@ -51,14 +51,14 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 
 1. `config.saveAllDefaults(false)`：把 jar 内缺失的键补写到磁盘。
 2. `config.loadAll()`：重新读入全部 YAML。
-3. `YamlUtil.updateConfig(file, "settings/<lang>.yml")` 等四次（`punishments` 受 `function.config-refresh.punishments` 控制）。
+3. `ConfigMigration.updateConfig(file, "settings/<lang>.yml")` 等四次（`punishments` 受 `function.config-refresh.punishments` 控制）。
 4. 校验并夹紧 `limit.transaction-timeout` 到 `[1, 180]`，越界时打印警告。
 5. 编译 `output.client-brand.ignores` 正则列表 `ignoredClientPatterns`。
 6. 读取布尔开关到字段（见下表）。
 
-### 配置更新器 YamlUtil
+### 配置更新器 ConfigMigration
 
-[YamlUtil.updateConfig](../../src/main/java/cn/aeth520/yuki/util/yaml/YamlUtil.java#L26-L102) 的行为：
+[ConfigMigration.updateConfig](../../src/main/java/cn/aeth520/yuki/util/yaml/ConfigMigration.java#L26-L102) 的行为：
 
 - 若用户文件 `config-version` 等于插件版本则直接返回。
 - 否则计算「jar 有、用户没有」的键集合，且父节点必须已存在才补写。

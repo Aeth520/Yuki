@@ -8,7 +8,7 @@ import cn.aeth520.yuki.command.sub.Mitigate;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.trace.AABB;
 import cn.aeth520.yuki.util.trace.RayTraceUtil;
 
@@ -114,7 +114,7 @@ public final class AttackInterceptor extends SessionEventBridge {
             double newDamage = calculateDamage(originalDamage, data);
             event.setDamage(newDamage);
 
-            LogUtils.mitigate("&b" + damager.getName() + " &7has been reduced damage " +
+            Logs.mitigate("&b" + damager.getName() + " &7has been reduced damage " +
                     String.format("%.2f", originalDamage) + " -> " +
                     String.format("%.2f", newDamage) + " &7(&b" +
                     event.getEntity().getName() + "&7)");
@@ -228,7 +228,7 @@ public final class AttackInterceptor extends SessionEventBridge {
         } catch (IllegalArgumentException e) {
             // Warn once per invalid name so repeated attacks cannot flood the console.
             if (warnedInvalid.add(typeName + ":" + name.toUpperCase())) {
-                LogUtils.console("&cInvalid " + typeName + " | " + name);
+                Logs.console("&cInvalid " + typeName + " | " + name);
             }
             return null;
         }

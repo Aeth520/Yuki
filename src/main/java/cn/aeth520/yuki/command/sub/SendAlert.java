@@ -2,8 +2,8 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.util.message.ColorUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Colors;
+import cn.aeth520.yuki.util.message.Logs;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -50,12 +50,12 @@ public final class SendAlert extends AbstractCommand {
         for (UUID uuid : PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts()) {
             final Player bukkitPlayer = Bukkit.getPlayer(uuid);
             if (bukkitPlayer != null && bukkitPlayer.isOnline()) {
-                bukkitPlayer.sendMessage(ColorUtils.color(message));
+                bukkitPlayer.sendMessage(Colors.color(message));
             }
         }
 
         if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.alerts.console", true)) {
-            LogUtils.console(message);
+            Logs.console(message);
         }
     }
 

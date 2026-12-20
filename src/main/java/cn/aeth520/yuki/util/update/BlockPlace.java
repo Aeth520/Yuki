@@ -16,7 +16,7 @@ import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -622,7 +622,7 @@ public class BlockPlace {
 
     public void set() {
         if (material == null) {
-            LogUtils.console("&cMaterial " + null + " &chas no placed type!");
+            Logs.console("&cMaterial " + null + " &chas no placed type!");
             return;
         }
         set(material);

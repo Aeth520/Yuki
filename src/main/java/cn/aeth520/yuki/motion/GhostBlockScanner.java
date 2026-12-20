@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 /**
@@ -41,7 +41,7 @@ public final class GhostBlockScanner extends Check implements PostPredictionChec
 
             predictionComplete.setOffset(0);
             player.getSetbackTeleportUtil().executeForceResync();
-            LogUtils.sync("&b" + player.getName() + "&7 ForceResync for ghost block");
+            Logs.sync("&b" + player.getName() + "&7 ForceResync for ghost block");
         }
     }
 }

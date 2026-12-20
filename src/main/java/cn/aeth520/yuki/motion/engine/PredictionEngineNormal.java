@@ -2,7 +2,7 @@ package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.movement.MovementFrame;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
@@ -96,8 +96,8 @@ public class PredictionEngineNormal extends PredictionEngine {
         if (player.isClimbing) {
             player.fallDistance = 0;
 
-            vector.setX(MathUtil.clamp(vector.getX(), -0.15F, 0.15F));
-            vector.setZ(MathUtil.clamp(vector.getZ(), -0.15F, 0.15F));
+            vector.setX(Maths.clamp(vector.getX(), -0.15F, 0.15F));
+            vector.setZ(Maths.clamp(vector.getZ(), -0.15F, 0.15F));
             vector.setY(Math.max(vector.getY(), -0.15F));
 
             if (vector.getY() < 0.0 && !(player.clientWorld.getBlockType(player.lastX, player.lastY, player.lastZ) == StateTypes.SCAFFOLDING) && player.isSneaking && !player.isFlying) {

@@ -5,9 +5,9 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.time.Watch;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -57,7 +57,7 @@ public final class VelocityJumpReset extends Check implements PostPredictionChec
                 }
                 if (flyingTime.hasTimeElapsed(150) && !player.isTeleporting() && !player.isWorldChange() && !player.isRespawn() && shouldModifyPackets()) {
                     player.getSetbackTeleportUtil().executeForceResync();
-                    LogUtils.sync("&b " + player.getName() + "&7 has been the velocity of the asynchronous server &7(&bVelocitySync t= " + flyingTime.getTime() + " &7)");
+                    Logs.sync("&b " + player.getName() + "&7 has been the velocity of the asynchronous server &7(&bVelocitySync t= " + flyingTime.getTime() + " &7)");
                 }
             });
         }
@@ -98,7 +98,7 @@ public final class VelocityJumpReset extends Check implements PostPredictionChec
                         while (jTicks.size() > 5) {
                             jTicks.remove(0);
                         }
-                        double stdDev = MathUtil.getStandardDeviation(jTicks);
+                        double stdDev = Maths.getStandardDeviation(jTicks);
                         if (stdDev < 1) {
                             reportViolation("(Jump#2)\nstd= " + stdDev);
                         }

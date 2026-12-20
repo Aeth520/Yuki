@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -48,10 +48,10 @@ public final class ClickerBadRandom extends Check implements PacketCheck {
                 }
 
                 if (delays.size() >= 60) {
-                    double skewness = new Skewness().evaluate(MathUtil.dequeTranslator(delays));
+                    double skewness = new Skewness().evaluate(Maths.dequeTranslator(delays));
                     if (samples.add(skewness) && samples.size() >= 30) {
-                        double avgSkewness = MathUtil.getAverage(samples);
-                        double stdSkewness = new StandardDeviation().evaluate(MathUtil.dequeTranslator(samples));
+                        double avgSkewness = Maths.getAverage(samples);
+                        double stdSkewness = new StandardDeviation().evaluate(Maths.dequeTranslator(samples));
                         double cps = player.getCps();
                         if (!(avgSkewness < 0.0) || !(stdSkewness < 2.0) || !(cps > 8.0)) {
                             decayBufferOrViolations();

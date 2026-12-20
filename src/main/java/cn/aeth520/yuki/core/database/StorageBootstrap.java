@@ -10,7 +10,7 @@ import cn.aeth520.yuki.core.database.interfaces.DatabaseLifecycle;
 import cn.aeth520.yuki.core.database.interfaces.ViolationTotals;
 import cn.aeth520.yuki.core.database.type.MongoBackend;
 import cn.aeth520.yuki.core.database.type.SqlBackend;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import lombok.Getter;
 
@@ -33,8 +33,8 @@ public final class StorageBootstrap {
     }
 
     public void start() {
-        LogUtils.consolePrefixed("&aDetects that &b" + dataManagerType + "&a is being used as the database schema.");
-        LogUtils.consolePrefixed("&aInitialising &b" + dataManagerType + "&a in database...");
+        Logs.consolePrefixed("&aDetects that &b" + dataManagerType + "&a is being used as the database schema.");
+        Logs.consolePrefixed("&aInitialising &b" + dataManagerType + "&a in database...");
 
         BackendRegistry registry = BackendRegistry.getInstance();
         registry.clear();
@@ -42,13 +42,13 @@ public final class StorageBootstrap {
         try {
             registry.register(new MongoBackend());
         } catch (NoClassDefFoundError e) {
-            LogUtils.consolePrefixed("&7MongoDB driver not bundled — rebuild with &b-PdbDrivers=mongodb &7to enable MongoDB support.");
+            Logs.consolePrefixed("&7MongoDB driver not bundled — rebuild with &b-PdbDrivers=mongodb &7to enable MongoDB support.");
         }
 
         String resolvedType = resolveType(dataManagerType);
         backend = registry.getOrDefault(resolvedType, "sqlite");
         if (backend == null) {
-            LogUtils.consolePrefixed("&cNo storage backend available, defaulting to SQLite.");
+            Logs.consolePrefixed("&cNo storage backend available, defaulting to SQLite.");
             backend = registry.get("sqlite");
         }
 
@@ -62,7 +62,7 @@ public final class StorageBootstrap {
             }
         }
 
-        LogUtils.consolePrefixed("&aDatabase Initialized!");
+        Logs.consolePrefixed("&aDatabase Initialized!");
     }
 
     private String resolveType(String type) {
@@ -70,7 +70,7 @@ public final class StorageBootstrap {
             case "mongodb" -> "mongodb";
             case "h2", "sqlite", "mysql", "mariadb" -> "sqlite";
             default -> {
-                LogUtils.consolePrefixed("&c" + type + " &cis unknown database type, default is SQLite.");
+                Logs.consolePrefixed("&c" + type + " &cis unknown database type, default is SQLite.");
                 yield "sqlite";
             }
         };

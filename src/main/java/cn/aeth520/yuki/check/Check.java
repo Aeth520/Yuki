@@ -14,8 +14,8 @@ import cn.aeth520.yuki.runtime.CheckNameMatcher;
 import cn.aeth520.yuki.runtime.PluginSettings;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
-import cn.aeth520.yuki.util.gc.GCUtil;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.gc.GcPauses;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
@@ -285,13 +285,13 @@ public class Check implements AbstractCheck {
                     .replace("%time%", PluginLoader.INSTANCE.getLagProbe().getLaggingTime(time()) + "")
                     .replace("%tick-gap%", PluginLoader.INSTANCE.getLagProbe().getTickGap() + "")
                     .replace("%time3%", PluginLoader.INSTANCE.getLagProbe().getGCPauseTime() + "")
-                    .replace("%sum%", GCUtil.getTotalGcPauseMillis() + "")
+                    .replace("%sum%", GcPauses.getTotalGcPauseMillis() + "")
                     .replace("%check_name%", getCheckName());
-            LogUtils.console(message);
+            Logs.console(message);
             if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.lag-track.print-stacktrace", false)) {
                 StackTraceElement[] stackTrace = Yuki.getInstance().getMainThread().getStackTrace();
                 for (StackTraceElement element : stackTrace) {
-                    LogUtils.console(element + "");
+                    Logs.console(element + "");
                 }
             }
             return false;
@@ -316,7 +316,7 @@ public class Check implements AbstractCheck {
             return;
         }
         NMSUtils.resetItemUsage(bukkitPlayer);
-        LogUtils.mitigate("&b" + player.getName() + "&7 has been reset useitem &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled") + "&7)");
+        Logs.mitigate("&b" + player.getName() + "&7 has been reset useitem &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled") + "&7)");
     }
 
     public void shuffleHotbar() {
@@ -347,7 +347,7 @@ public class Check implements AbstractCheck {
         resetPlayerUseItem(player.getBukkitPlayer());
         player.user.flushPackets();
 
-        LogUtils.debug("&b" + player.getName() + "&7 shuffled slot to " + randomSlot);
+        Logs.debug("&b" + player.getName() + "&7 shuffled slot to " + randomSlot);
     }
 
     public boolean applySetbackIfOverThreshold() {
@@ -399,7 +399,7 @@ public class Check implements AbstractCheck {
     }
 
     public void kickPlayer() {
-        LogUtils.consolePrefixed("&cKick by &b" + getConfigName() + " p= " + player.getName());
+        Logs.consolePrefixed("&cKick by &b" + getConfigName() + " p= " + player.getName());
         player.disconnect(Component.translatable(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.default")));
     }
 

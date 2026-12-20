@@ -1,17 +1,17 @@
 package cn.aeth520.yuki.check.util.rotation;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import java.util.List;
 
 public interface StatisticalDetectionStrategy extends RotationDetectionStrategy {
 
     default double calculateMean(List<Double> data) {
-        return MathUtil.mean(data);
+        return Maths.mean(data);
     }
 
     default double calculateStdDev(List<Double> data) {
-        return MathUtil.getStandardDeviation(data);
+        return Maths.getStandardDeviation(data);
 
     }
 

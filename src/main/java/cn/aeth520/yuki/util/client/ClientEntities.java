@@ -9,7 +9,7 @@ import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.pipeline.packets.dragon.PacketEntityEnderDragon;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
-import cn.aeth520.yuki.protocol.nms.WatchableIndexUtil;
+import cn.aeth520.yuki.protocol.nms.EntityDataIndex;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
@@ -241,7 +241,7 @@ public final class ClientEntities {
                 id = 16;
             }
 
-            EntityData<?> ageableObject = WatchableIndexUtil.getIndex(watchableObjects, id);
+            EntityData<?> ageableObject = EntityDataIndex.getIndex(watchableObjects, id);
             if (ageableObject != null) {
                 Object value = ageableObject.getValue();
 
@@ -269,7 +269,7 @@ public final class ClientEntities {
                 id = 16;
             }
 
-            EntityData<?> sizeObject = WatchableIndexUtil.getIndex(watchableObjects, id);
+            EntityData<?> sizeObject = EntityDataIndex.getIndex(watchableObjects, id);
             if (sizeObject != null) {
                 Object value = sizeObject.getValue();
                 if (value instanceof Integer) {
@@ -295,13 +295,13 @@ public final class ClientEntities {
                 id = 16;
             }
 
-            EntityData<?> shulkerAttached = WatchableIndexUtil.getIndex(watchableObjects, id);
+            EntityData<?> shulkerAttached = EntityDataIndex.getIndex(watchableObjects, id);
 
             if (shulkerAttached != null) {
                 shulker.facing = BlockFace.valueOf(shulkerAttached.getValue().toString().toUpperCase());
             }
 
-            EntityData<?> height = WatchableIndexUtil.getIndex(watchableObjects, id + 2);
+            EntityData<?> height = EntityDataIndex.getIndex(watchableObjects, id + 2);
             if (height != null) {
                 if ((byte) height.getValue() == 0) {
                     ShulkerState data = new ShulkerState(shulker, player.lastTransactionSent.get(), true);
@@ -319,7 +319,7 @@ public final class ClientEntities {
             int offset = 0;
             if (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                 if (entity.type == EntityTypes.PIG) {
-                    EntityData<?> pigSaddle = WatchableIndexUtil.getIndex(watchableObjects, 16);
+                    EntityData<?> pigSaddle = EntityDataIndex.getIndex(watchableObjects, 16);
                     if (pigSaddle != null) {
                         rideable.hasSaddle = ((byte) pigSaddle.getValue()) != 0;
                     }
@@ -338,29 +338,29 @@ public final class ClientEntities {
                 if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5))
                     offset = 1;
 
-                EntityData<?> pigSaddle = WatchableIndexUtil.getIndex(watchableObjects, 17 - offset);
+                EntityData<?> pigSaddle = EntityDataIndex.getIndex(watchableObjects, 17 - offset);
                 if (pigSaddle != null) {
                     rideable.hasSaddle = (boolean) pigSaddle.getValue();
                 }
 
-                EntityData<?> pigBoost = WatchableIndexUtil.getIndex(watchableObjects, 18 - offset);
+                EntityData<?> pigBoost = EntityDataIndex.getIndex(watchableObjects, 18 - offset);
                 if (pigBoost != null) {
                     rideable.boostTimeMax = (int) pigBoost.getValue();
                     rideable.currentBoostTime = 0;
                 }
             } else if (entity instanceof TrackedEntityStrider) {
-                EntityData<?> striderBoost = WatchableIndexUtil.getIndex(watchableObjects, 17 - offset);
+                EntityData<?> striderBoost = EntityDataIndex.getIndex(watchableObjects, 17 - offset);
                 if (striderBoost != null) {
                     rideable.boostTimeMax = (int) striderBoost.getValue();
                     rideable.currentBoostTime = 0;
                 }
 
-                EntityData<?> striderShaking = WatchableIndexUtil.getIndex(watchableObjects, 18 - offset);
+                EntityData<?> striderShaking = EntityDataIndex.getIndex(watchableObjects, 18 - offset);
                 if (striderShaking != null) {
                     ((TrackedEntityStrider) rideable).isShaking = (boolean) striderShaking.getValue();
                 }
 
-                EntityData<?> striderSaddle = WatchableIndexUtil.getIndex(watchableObjects, 19 - offset);
+                EntityData<?> striderSaddle = EntityDataIndex.getIndex(watchableObjects, 19 - offset);
                 if (striderSaddle != null) {
                     rideable.hasSaddle = (boolean) striderSaddle.getValue();
                 }
@@ -381,7 +381,7 @@ public final class ClientEntities {
                     offset = 1;
                 }
 
-                EntityData<?> horseByte = WatchableIndexUtil.getIndex(watchableObjects, 17 - offset);
+                EntityData<?> horseByte = EntityDataIndex.getIndex(watchableObjects, 17 - offset);
                 if (horseByte != null) {
                     byte info = (byte) horseByte.getValue();
 
@@ -392,7 +392,7 @@ public final class ClientEntities {
 
                 if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)) {
                     if (entity instanceof TrackedEntityCamel camel) {
-                        EntityData<?> entityData = WatchableIndexUtil.getIndex(watchableObjects, 18);
+                        EntityData<?> entityData = EntityDataIndex.getIndex(watchableObjects, 18);
                         if (entityData != null) {
                             camel.dashing = (boolean) entityData.getValue();
                         }
@@ -400,7 +400,7 @@ public final class ClientEntities {
                 }
 
             } else {
-                EntityData<?> horseByte = WatchableIndexUtil.getIndex(watchableObjects, 16);
+                EntityData<?> horseByte = EntityDataIndex.getIndex(watchableObjects, 16);
                 if (horseByte != null) {
                     int info = (int) horseByte.getValue();
 
@@ -414,7 +414,7 @@ public final class ClientEntities {
         }
 
         if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
-            EntityData<?> gravity = WatchableIndexUtil.getIndex(watchableObjects, 5);
+            EntityData<?> gravity = EntityDataIndex.getIndex(watchableObjects, 5);
 
             if (gravity != null) {
                 Object gravityObject = gravity.getValue();
@@ -434,7 +434,7 @@ public final class ClientEntities {
                 offset = 1;
             }
 
-            EntityData<?> fireworkWatchableObject = WatchableIndexUtil.getIndex(watchableObjects, 9 - offset);
+            EntityData<?> fireworkWatchableObject = EntityDataIndex.getIndex(watchableObjects, 9 - offset);
             if (fireworkWatchableObject == null) return;
 
             if (fireworkWatchableObject.getValue() instanceof Integer) {
@@ -463,7 +463,7 @@ public final class ClientEntities {
                 index = 8;
             }
 
-            EntityData<?> hookWatchableObject = WatchableIndexUtil.getIndex(watchableObjects, index);
+            EntityData<?> hookWatchableObject = EntityDataIndex.getIndex(watchableObjects, index);
             if (hookWatchableObject == null) return;
 
             Integer attachedEntityID = (Integer) hookWatchableObject.getValue();
@@ -484,7 +484,7 @@ public final class ClientEntities {
                 index = 15;
             }
 
-            EntityData<?> armorStandByte = WatchableIndexUtil.getIndex(watchableObjects, index);
+            EntityData<?> armorStandByte = EntityDataIndex.getIndex(watchableObjects, index);
             if (armorStandByte != null) {
                 byte info = (Byte) armorStandByte.getValue();
 
@@ -507,7 +507,7 @@ public final class ClientEntities {
                 isElderlyBitMask = 0x04;
             }
 
-            EntityData<?> guardianByte = WatchableIndexUtil.getIndex(watchableObjects, index);
+            EntityData<?> guardianByte = EntityDataIndex.getIndex(watchableObjects, index);
             if (guardianByte != null) {
                 int info = (Integer) guardianByte.getValue();
                 ((TrackedEntityGuardian) entity).isElder = (info & isElderlyBitMask) != 0;

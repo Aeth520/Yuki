@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2d;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
@@ -106,7 +106,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
         Vec2f delta = update.getDelta();
         rawRotations.add(delta);
 
-        double gcdValue = MathUtil.getGCDValue(0.5d) * 3;
+        double gcdValue = Maths.getGCDValue(0.5d) * 3;
         normalizedRotations.add(new Vec2i((int) (delta.getX() / gcdValue), (int) (delta.getY() / gcdValue)));
 
         if (normalizedRotations.size() >= 10) {
@@ -132,10 +132,10 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
 
         final int sens = player.calculateSensitivity();
         final int sensTemp = update.getProcessor().totalSensitivityClient;
-        final double avgYaw = MathUtil.getAverage(xList);
-        final int distinctX = MathUtil.getDistinct(xList);
-        final double shannonYaw = MathUtil.getShannonEntropy(xList);
-        final double shannonPitch = MathUtil.getShannonEntropy(yList);
+        final double avgYaw = Maths.getAverage(xList);
+        final int distinctX = Maths.getDistinct(xList);
+        final double shannonYaw = Maths.getShannonEntropy(xList);
+        final double shannonPitch = Maths.getShannonEntropy(yList);
         final boolean invalidSensitivity = sens < 50;
         final boolean validSensitivity = sens >= 60 && sens <= 150 && sensTemp >= 60 && sensTemp < 150;
         final double deltaYaw = Math.abs(shannonYaw - oldShannonYaw);
@@ -202,10 +202,10 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             }
         }
 
-        if (distinctX < 8 && Math.abs(MathUtil.getAverage(xList)) > 2.5) {
+        if (distinctX < 8 && Math.abs(Maths.getAverage(xList)) > 2.5) {
             bufferDistinct = modifyBuffer(bufferDistinct, 1.7);
             if (bufferDistinct >= 4.0) {
-                if (reportViolation("(Distinct)\ndistinct= " + distinctX + "\navg=" + MathUtil.getAverage(xList))) {
+                if (reportViolation("(Distinct)\ndistinct= " + distinctX + "\navg=" + Maths.getAverage(xList))) {
                     if (bufferDistinct >= 6) player.mitigateDamage();
                     bufferDistinct = modifyBuffer(bufferDistinct, -0.35);
                 }
@@ -231,13 +231,13 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             return;
         }
 
-        final Pair<List<Double>, List<Double>> yawOutliers = MathUtil.getOutliers(gcdYaw);
+        final Pair<List<Double>, List<Double>> yawOutliers = Maths.getOutliers(gcdYaw);
         final List<Double> yawOutY = yawOutliers.second();
 
-        double currentMax = Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
-        double currentMin = Math.min(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
+        double currentMax = Math.max(Math.abs(Maths.getMax(yawOutY)), Math.abs(Maths.getMin(yawOutY)));
+        double currentMin = Math.min(Math.abs(Maths.getMax(yawOutY)), Math.abs(Maths.getMin(yawOutY)));
 
-        Vec2d kireikoVec = new Vec2d(MathUtil.getKireikoGeneric(gcdYaw), MathUtil.getKireikoGeneric(gcdPitch));
+        Vec2d kireikoVec = new Vec2d(Maths.getKireikoGeneric(gcdYaw), Maths.getKireikoGeneric(gcdPitch));
         kireikoGeneric.add(kireikoVec);
         if (kireikoGeneric.size() >= 7) {
             List<Double> kireikoX = new ArrayList<>();
@@ -247,11 +247,11 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
                 kireikoY.add(vec.getY());
             }
 
-            double stdDevX = MathUtil.stdDev(kireikoX);
-            final double spikeMax = MathUtil.getMax(kireikoX);
+            double stdDevX = Maths.stdDev(kireikoX);
+            final double spikeMax = Maths.getMax(kireikoX);
 
             if (stdDevX > 5 && stdDevX < 22 && spikeMax < 50) {
-                bufferSpikesRule = modifyBuffer(bufferSpikesRule, MathUtil.getAverage(kireikoX) < 6.0 ? 0 : (stdDevX < 10 ? 1.5 : 1.0));
+                bufferSpikesRule = modifyBuffer(bufferSpikesRule, Maths.getAverage(kireikoX) < 6.0 ? 0 : (stdDevX < 10 ? 1.5 : 1.0));
                 if (bufferSpikesRule > 7.0) {
                     if (alert("(Spike Rule) \nstdDevX=" + (int) stdDevX)) {
                         player.mitigateDamage();
@@ -286,10 +286,10 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
 
         if (gcdYaw.size() > 8) {
             List<Double> recentEight = gcdYaw.stream().skip(gcdYaw.size() - 8).map(Integer::doubleValue).collect(Collectors.toList());
-            double microEntropy = MathUtil.getMicroChangeEntropy(recentEight);
-            double avgChange = MathUtil.getAverage(recentEight);
+            double microEntropy = Maths.getMicroChangeEntropy(recentEight);
+            double avgChange = Maths.getAverage(recentEight);
 
-            if (microEntropy < 0.8 && avgChange > 28 && currentMax < 45 && MathUtil.getMax(recentEight) - MathUtil.getMin(recentEight) > 60) {
+            if (microEntropy < 0.8 && avgChange > 28 && currentMax < 45 && Maths.getMax(recentEight) - Maths.getMin(recentEight) > 60) {
                 bufferMicroSpikes = modifyBuffer(bufferMicroSpikes, 1.8);
                 if (bufferMicroSpikes > 3.5) {
                     reportViolation("(Micro Spike)\nentropy=" + String.format("%.2f", microEntropy));
@@ -300,7 +300,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
         }
 
         if (gcdYaw.size() > 15 && stabilityCheckCounter++ % 3 == 0) {
-            double stability = MathUtil.getStabilityIndex(gcdYaw);
+            double stability = Maths.getStabilityIndex(gcdYaw);
             if (stability < 0.4 && currentMax > 45) {
                 bufferSpikesStability = modifyBuffer(bufferSpikesStability, 1.6);
                 if (bufferSpikesStability > 3.8) {
@@ -314,14 +314,14 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             }
         }
 
-        double varianceX = MathUtil.getVariance(gcdYaw);
-        double varianceY = MathUtil.getVariance(gcdPitch);
+        double varianceX = Maths.getVariance(gcdYaw);
+        double varianceY = Maths.getVariance(gcdPitch);
         double minVar = Math.min(varianceX, varianceY);
         double maxVar = Math.max(varianceX, varianceY);
-        if (minVar < 0.09 && maxVar > 35 && MathUtil.getMin(gcdPitch) != 0.0) {
+        if (minVar < 0.09 && maxVar > 35 && Maths.getMin(gcdPitch) != 0.0) {
             bufferSpikesVariance = modifyBuffer(bufferSpikesVariance, 1.0);
             if (bufferSpikesVariance > 2.5) {
-                if (reportViolation("(Variance)\nminVar= " + minVar + "\nmaxVar= " + maxVar + "\nminGcdPitch= " + MathUtil.getMin(gcdPitch))) {
+                if (reportViolation("(Variance)\nminVar= " + minVar + "\nmaxVar= " + maxVar + "\nminGcdPitch= " + Maths.getMin(gcdPitch))) {
                     decayBufferOrViolations();
                     player.mitigateDamage();
                 }
@@ -371,8 +371,8 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             }
 
             if (gcdYaw.size() > 10) {
-                double rollingStd = MathUtil.getRollingStdDev(gcdYaw, 5);
-                if (rollingStd > 45 && MathUtil.getAverage(gcdYaw) < 30) {
+                double rollingStd = Maths.getRollingStdDev(gcdYaw, 5);
+                if (rollingStd > 45 && Maths.getAverage(gcdYaw) < 30) {
                     bufferSpikesStd = modifyBuffer(bufferSpikesStd, 1.5);
                     if (bufferSpikesStd > 3.0) {
                         if (reportViolation("(Std Surge)\nstd= " + rollingStd)) {
@@ -386,8 +386,8 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
             }
 
             if (player.getRotateProcessor().getDeltaYaw() < 25) {
-                double outlierMax = Math.max(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
-                double outlierMin = Math.min(Math.abs(MathUtil.getMax(yawOutY)), Math.abs(MathUtil.getMin(yawOutY)));
+                double outlierMax = Math.max(Math.abs(Maths.getMax(yawOutY)), Math.abs(Maths.getMin(yawOutY)));
+                double outlierMin = Math.min(Math.abs(Maths.getMax(yawOutY)), Math.abs(Maths.getMin(yawOutY)));
 
                 // A single dominant outlier that dwarfs the opposite side, or a cluster whose spread
                 // collapses to one value: both shapes are produced by snapping to a fixed step

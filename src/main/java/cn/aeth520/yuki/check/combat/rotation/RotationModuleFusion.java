@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.combat.rotation.module.BasicModuleConfig;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2d;
 import cn.aeth520.yuki.util.trace.RayUtils;
@@ -133,17 +133,17 @@ public final class RotationModuleFusion extends Check implements RotationCheck {
             if (gcd > 2) {
                 handleCheck(CheckType.GCD, "(Patten)\ng= " + gcd, player::mitigateDamage);
             }
-            if (robotizedAmount >= 10 && Math.abs(MathUtil.getAverage(yaws)) > 2.5) {
+            if (robotizedAmount >= 10 && Math.abs(Maths.getAverage(yaws)) > 2.5) {
                 handleCheck(CheckType.SYNC, "(Sync)\nr= " + robotizedAmount + "\ns= " + sens, player::mitigateDamage);
             }
-            if (machineKnownMovement > 9 && Math.abs(MathUtil.getAverage(yaws)) > 3.0) {
+            if (machineKnownMovement > 9 && Math.abs(Maths.getAverage(yaws)) > 3.0) {
                 handleCheck(CheckType.MACHINE, "(Normal)\nm= " + machineKnownMovement + "\ns= " + sens, player::mitigateDamage);
             }
         } else if (sens < 65) {
             if (machineKnownMovement > 8) {
                 handleCheck(CheckType.OUTSENS_MACHINE, "(Machine)\nm= " + machineKnownMovement + "\ns= " + sens, player::mitigateDamage);
             }
-            if (infinitives > 1 && Math.abs(MathUtil.getAverage(yaws)) > 3.2) {
+            if (infinitives > 1 && Math.abs(Maths.getAverage(yaws)) > 3.2) {
                 handleCheck(CheckType.OUTSENS_INTERPOLATION, "(interpolation)\ni= " + infinitives + "\ns= " + sens, player::mitigateDamage);
             }
             decayBufferOrViolations();

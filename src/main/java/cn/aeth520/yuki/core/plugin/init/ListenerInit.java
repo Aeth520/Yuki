@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.pipeline.bukkit.*;
 import cn.aeth520.yuki.pipeline.bukkit.hooks.*;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import org.bukkit.Bukkit;
@@ -56,9 +56,9 @@ public final class ListenerInit implements Init {
 
         if (PluginLoader.INSTANCE.getPluginSettings().isHookWorldGuard()) {
             Bukkit.getPluginManager().registerEvents(new WorldGuardPlacePass(), plugin);
-            LogUtils.consolePrefixed("&c检查到您开启了World Guard的Hook,这可能会造成一些绕过!");
+            Logs.consolePrefixed("&c检查到您开启了World Guard的Hook,这可能会造成一些绕过!");
         }
 
-        LogUtils.consolePrefixed("&aBukkitListener Initialized!");
+        Logs.consolePrefixed("&aBukkitListener Initialized!");
     }
 }

@@ -26,6 +26,15 @@
   （如 `player.checkManager` → `player.checkIndex`、`getCheckManager()` → `getCheckIndex()`、
   `getPacketEventsManager()` → `getPacketEngine()`）。对外 API 契约不变：`api/AlertManager`
   接口名与 `PluginLoader.getAlertManager()` 保留，只改内部实现类名。
+- **工具层不再以 `Utils` / `Util` / `Factory` / `Helper` 后缀命名**：17 个公共基础类改为
+  描述职责的名词（`TimeUtils` → `Timestamps`、`ColorUtils` → `Colors`、`LogUtils` → `Logs`、
+  `YamlUtil` → `ConfigMigration`、`AESUtil` → `AesCipher`、`GCUtil` → `GcPauses`、
+  `FakeAntiCheatUtils` → `FakeBrands`、`EnchantmentHelper` → `EnchantmentLevels`、
+  `BlockFaceHelper` → `BlockFaces`、`WatchableIndexUtil` → `EntityDataIndex`、
+  `AxisUtil` → `AxisMerge`、`VecFactory` → `Vectors`、`VectorUtils` → `VectorBounds`、
+  `MathUtil` → `Maths`、`ShapeFactory` → `ShapeSource`、`BlockPlaceFactory` → `BlockPlaces`、
+  `InputTransformerFactory` → `InputTransforms`）。仅改名与引用替换，包路径、方法签名、
+  行为均未变动。
 - **包名统一为 `cn.aeth520.yuki`**（原 `cn.aetheris.yuki`），同步 `plugin.yml` 的 `main`。
   这是唯一会让插件彻底加载不上的变更，已在干净环境单独复验。
 - **检测类按机制重命名**：`AimA`/`AutoClickerB`/`SprintD` 这类「域名词 + 单字母后缀」的类名
@@ -45,7 +54,7 @@
 - **手写容器替换为 JDK 集合**：删除 `UnsafeLinkedList`（1030 行）、
   `ConcurrentReferenceHashMap`（1325 行）、`ClassLoadingMap`；`EvictingList`/`EvictingQueue`
   改为 `ArrayList` 子类的纯窗口实现，`RunningMode` 改用 `ArrayDeque` + `HashMap` 计数，
-  `Tuple` 并入已有的 `Pair` record。`MathUtil` 删除 38 个无调用点的方法。
+  `Tuple` 并入已有的 `Pair` record。`Maths` 删除 38 个无调用点的方法。
 - **删除无引用代码**：`util/item/LegacyItem`、`util/color/GradientParser`、`util/color/V1_16RGBText`、
   `math/stats/Histogram`、`data/block/PlayerPistonData`、`data/block/PistonTemplate`、
   `check/player/timer/TimerMitigation`，以及一个从未注册、与现有监听器重复的
@@ -66,7 +75,7 @@
   但未声明的子命令权限，以及 `stopspectating.here`、`nosetback`。
 - **`TimerMitigation.reload()`** 补上 `super.reload()`：原来只读 `mitigates.timer` 的阈值，
   继承来的 `clockDrift` 恒为 0，所有减去 `clockDrift` 的比较都会失真。
-- **`AESUtil`** 加解密固定 UTF-8，避免跨机器字符集不一致。
+- **`AesCipher`** 加解密固定 UTF-8，避免跨机器字符集不一致。
 - `checks/{zh,en}.yml` 删除自初始提交起就无人读取的 `AutoBlock` 孤儿段。
 
 ### 文档

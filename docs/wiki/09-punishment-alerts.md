@@ -136,8 +136,8 @@ Punishments:
 
 默认分支还会：
 
-- 用 `FakeAntiCheatUtils.getRandomName()` 生成伪反作弊名与主题色，替换 `%anticheat%` / `%anticheat_color%`。
-- `%special_random_string%` 用 `AESUtil.encrypt(random + "_" + configName)` 生成。
+- 用 `FakeBrands.getRandomName()` 生成伪反作弊名与主题色，替换 `%anticheat%` / `%anticheat_color%`。
+- `%special_random_string%` 用 `AesCipher.encrypt(random + "_" + configName)` 生成。
 - `%yuki_placeholder_<key>%` 展开可能是多行，按行逐条 dispatch。
 - `function.fix-duplicate-command-punish` 为真且玩家已被标记 `punish` 时，不再重复执行。
 - 命令含 `ban` / `banip` / `kick` 时，触发 `PunishEvent`（可取消）；`function.kick-broadcast` 为真时广播 `broadcast` 文案，`function.kick-strike-lightning-effect` 为真时落雷特效。

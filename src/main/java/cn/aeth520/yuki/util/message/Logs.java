@@ -12,7 +12,7 @@ import java.io.StringWriter;
 import java.util.Collection;
 import java.util.UUID;
 
-public final class LogUtils {
+public final class Logs {
     private static final String DEVELOP_ENABLE_KEY = "function.develop.enable";
     private static final String SEND_TYPE_KEY = "function.develop.send";
 
@@ -23,7 +23,7 @@ public final class LogUtils {
     private static final String SETBACK_PREFIX = "&dYuki &8» &fSetBack ";
 
     public static void console(String info) {
-        Bukkit.getConsoleSender().sendMessage(ColorUtils.color(info));
+        Bukkit.getConsoleSender().sendMessage(Colors.color(info));
     }
 
     public static void consolePrefixed(String info) {
@@ -95,7 +95,7 @@ public final class LogUtils {
     }
 
     private static void sendToPlayers(String originalInfo, Collection<UUID> players, String prefix) {
-        final String coloredMessage = ColorUtils.color(prefix + originalInfo);
+        final String coloredMessage = Colors.color(prefix + originalInfo);
         for (UUID uuid : players) {
             final Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
@@ -107,7 +107,7 @@ public final class LogUtils {
 
     private static void logPlayerInfoIfNeeded(Player player, String info, String prefix) {
         if (info.contains(player.getName())) {
-            info = ColorUtils.stripColor(info);
+            info = Colors.stripColor(info);
             String cleanInfo = info.replace("&7", "").replace("&b", "");
             String logType = parseLogTypeFromPrefix(prefix);
             LogFile.log(player.getName(), cleanInfo, logType);

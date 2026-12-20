@@ -4,9 +4,9 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.encrypt.AESUtil;
-import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.encrypt.AesCipher;
+import cn.aeth520.yuki.util.fake.FakeBrands;
+import cn.aeth520.yuki.util.message.Logs;
 
 import github.scarsz.configuralize.DynamicConfig;
 
@@ -45,7 +45,7 @@ public final class AlertCommandProcessor {
                 .replace("%add%", String.format("%.1f", Math.abs(check.lastViolations - check.violations)))
                 .replace("%verbose%", verbose)
                 .replace("%description%", check.getDescription())
-                .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()))
+                .replace("%special_random_string%", AesCipher.encrypt(FakeBrands.generateRandomString() + "_" + check.getConfigName()))
                 .replace("%exp%", check.getExperimental() ? experimentalSymbol : ""));
         return PluginLoader.INSTANCE.getExternalAPI().replaceVariables(player, result, true);
     }
@@ -55,7 +55,7 @@ public final class AlertCommandProcessor {
         String details = String.join("\n", info);
         line = line.replace("%description%", check.getDescription())
                 .replace("%check_name%", check.getCheckName())
-                .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()))
+                .replace("%special_random_string%", AesCipher.encrypt(FakeBrands.generateRandomString() + "_" + check.getConfigName()))
                 .replace("%info%", details.isEmpty() ? "None provided" : details)
                 .replace("%verbose%", formatVerbose(verbose));
         return PluginLoader.INSTANCE.getExternalAPI().replaceVariables(player, line, true);

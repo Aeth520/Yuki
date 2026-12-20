@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.scaffold;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
@@ -88,7 +88,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
         boolean yaw = player.rotateProcessor.getDeltaYaw() >= 0 && player.rotateProcessor.getDeltaYaw() < 4;
         boolean pitch = player.rotateProcessor.getDeltaPitch() > 0.2 && player.rotateProcessor.getDeltaPitch() < 4;
         boolean jittered = yaw && pitch;
-        float pYaw = MathUtil.wrapAngleTo180_float(player.rotateProcessor.yaw);
+        float pYaw = Maths.wrapAngleTo180_float(player.rotateProcessor.yaw);
         float offsetToNear45Deg = Math.abs(pYaw - ((float) (int) pYaw / 45) * 45f);
         if(offsetToNear45Deg < 1){
         }
@@ -110,14 +110,14 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             double YStd = 0;
             double ZStd = 0;
             for (Vec3d loc : hitLocations) {
-                XStd += MathUtil.square(loc.getBlockX() - XMean);
-                YStd += MathUtil.square(loc.getBlockY() - YMean);
-                ZStd += MathUtil.square(loc.getBlockZ() - ZMean);
+                XStd += Maths.square(loc.getBlockX() - XMean);
+                YStd += Maths.square(loc.getBlockY() - YMean);
+                ZStd += Maths.square(loc.getBlockZ() - ZMean);
             }
             XStd /= hitLocations.size();
             YStd /= hitLocations.size();
             ZStd /= hitLocations.size();
-            double combinedStd = MathUtil.square(
+            double combinedStd = Maths.square(
                     XStd * XStd +
                             YStd * YStd +
                             ZStd * ZStd
@@ -231,7 +231,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
                     sneakTimer.remove(0);
                 }
                 if (sneakTimer.size() == 10 && checkingScaffold) {
-                    double stdDev = MathUtil.getStandardDeviation(sneakTimer);
+                    double stdDev = Maths.getStandardDeviation(sneakTimer);
                     if (stdDev < 0.2) {
                         if (buffer++ > 3) {
                             if (reportViolation("(Change)\nstd= " + stdDev)) {
@@ -278,7 +278,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             }
             if (placeTimer.size() > 15) {
                 placeTimer.remove(0);
-                double score = MathUtil.getStandardDeviation(placeTimer) * MathUtil.getAverage(placeTimer);
+                double score = Maths.getStandardDeviation(placeTimer) * Maths.getAverage(placeTimer);
                 if (score < 1.2 && score > 0.7) {
 
                 } else {

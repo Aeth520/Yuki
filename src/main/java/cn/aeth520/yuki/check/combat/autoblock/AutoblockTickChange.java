@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
@@ -59,7 +59,7 @@ public final class AutoblockTickChange extends Check implements PacketCheck {
                 if (player.packetState.isSlowedByUsingItem()) {
                     sample.add(uses++);
                     if (sample.isFull()) {
-                        double std = MathUtil.stdDev(sample);
+                        double std = Maths.stdDev(sample);
                         if (std > 0.5) {
                             if (reportViolation("(Change#2)\nstd= " + std)) {
                                 player.mitigateDamage();

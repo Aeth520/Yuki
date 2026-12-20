@@ -7,7 +7,7 @@ import cn.aeth520.yuki.runtime.PerformanceMonitor;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 import cn.aeth520.yuki.util.lists.HookedListWrapper;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.util.reflection.Reflection;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
@@ -53,8 +53,8 @@ public final class TickInit implements Init, Listener {
             logUnsupportedCoreError();
         }
 
-        LogUtils.consolePrefixed("&aTickManager Initialized!");
-        LogUtils.consolePrefixed("&aAntiCheat Initialized!");
+        Logs.consolePrefixed("&aTickManager Initialized!");
+        Logs.consolePrefixed("&aAntiCheat Initialized!");
     }
 
     private void onEndOfTick(PlayerSession player) {
@@ -106,7 +106,7 @@ public final class TickInit implements Init, Listener {
 
     private void logUnsupportedCoreError() {
         for (int i = 0; i < 4; i++) {
-            LogUtils.consolePrefixed("&c检测到不支持的服务器核心！");
+            Logs.consolePrefixed("&c检测到不支持的服务器核心！");
         }
     }
 }

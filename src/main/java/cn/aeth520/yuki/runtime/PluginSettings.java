@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.runtime;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.util.yaml.YamlUtil;
+import cn.aeth520.yuki.math.Maths;
+import cn.aeth520.yuki.util.yaml.ConfigMigration;
 
 import github.scarsz.configuralize.DynamicConfig;
 import github.scarsz.configuralize.Language;
@@ -100,16 +100,16 @@ public final class PluginSettings {
         }
 
         String lang = getLanguageCode();
-        YamlUtil.updateConfig(getSettingsFile(), "settings/" + lang + ".yml");
-        YamlUtil.updateConfig(getMessagesFile(), "messages/" + lang + ".yml");
-        YamlUtil.updateConfig(getCheckConfigFile(), "checks/" + lang + ".yml");
-        YamlUtil.updateConfig(getDatabaseFile(), "databases/" + lang + ".yml");
+        ConfigMigration.updateConfig(getSettingsFile(), "settings/" + lang + ".yml");
+        ConfigMigration.updateConfig(getMessagesFile(), "messages/" + lang + ".yml");
+        ConfigMigration.updateConfig(getCheckConfigFile(), "checks/" + lang + ".yml");
+        ConfigMigration.updateConfig(getDatabaseFile(), "databases/" + lang + ".yml");
         if (getConfig().getBooleanElse("function.config-refresh.punishments", false)) {
-            YamlUtil.updateConfig(getPunishFile(), "punishments/" + lang + ".yml");
+            ConfigMigration.updateConfig(getPunishFile(), "punishments/" + lang + ".yml");
         }
 
         final int configuredMaxTransactionTime = config.getIntElse("function.limit.transaction-timeout", 60);
-        maxPingTransaction = MathUtil.clamp(configuredMaxTransactionTime, 1, 180);
+        maxPingTransaction = Maths.clamp(configuredMaxTransactionTime, 1, 180);
         if (maxPingTransaction != configuredMaxTransactionTime) {
             Yuki.getInstance().getLogger().warning("检测到无效的最大事务时间！该值已被限制在 1 到 180 之间以防止问题。"
                     + "更改: " + configuredMaxTransactionTime + " -> " + maxPingTransaction);

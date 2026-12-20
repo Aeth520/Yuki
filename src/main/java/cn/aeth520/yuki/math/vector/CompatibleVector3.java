@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.math.vector;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
@@ -85,16 +85,16 @@ public class CompatibleVector3 implements IVector, Cloneable, Serializable {
 
     public double distance(@NotNull IVector o) {
         return Math.sqrt(
-                MathUtil.square(this.x - o.getX()) +
-                        MathUtil.square(this.y - o.getY()) +
-                        MathUtil.square(this.z - o.getZ())
+                Maths.square(this.x - o.getX()) +
+                        Maths.square(this.y - o.getY()) +
+                        Maths.square(this.z - o.getZ())
         );
     }
 
     public double distanceSquared(@NotNull IVector o) {
-        return MathUtil.square(this.x - o.getX())
-                + MathUtil.square(this.y - o.getY())
-                + MathUtil.square(this.z - o.getZ());
+        return Maths.square(this.x - o.getX())
+                + Maths.square(this.y - o.getY())
+                + Maths.square(this.z - o.getZ());
     }
 
     public @NotNull IVector midpoint(@NotNull IVector other) {
@@ -183,7 +183,7 @@ public class CompatibleVector3 implements IVector, Cloneable, Serializable {
     }
 
     public boolean isInSphere(@NotNull IVector origin, double radius) {
-        return distanceSquared(origin) <= MathUtil.square(radius);
+        return distanceSquared(origin) <= Maths.square(radius);
     }
 
     public boolean isNormalized() {
@@ -229,15 +229,15 @@ public class CompatibleVector3 implements IVector, Cloneable, Serializable {
     }
 
     public int getBlockX() {
-        return MathUtil.mojangFloor(x);
+        return Maths.mojangFloor(x);
     }
 
     public int getBlockY() {
-        return MathUtil.mojangFloor(y);
+        return Maths.mojangFloor(y);
     }
 
     public int getBlockZ() {
-        return MathUtil.mojangFloor(z);
+        return Maths.mojangFloor(z);
     }
 
     @Override

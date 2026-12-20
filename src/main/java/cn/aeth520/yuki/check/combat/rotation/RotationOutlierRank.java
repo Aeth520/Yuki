@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.state.player.HeadAngle;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -95,7 +95,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
 
         final int sens = player.calculateSensitivity();
         final float gcdValue = (sens > 0)
-                ? MathUtil.getGCDValue(RotateProcessor.getSENSITIVITY_MCP_VALUES()[sens - 1])
+                ? Maths.getGCDValue(RotateProcessor.getSENSITIVITY_MCP_VALUES()[sens - 1])
                 : 0;
 
         for (Vec2f vec : rawRotations) {
@@ -128,13 +128,13 @@ public class RotationOutlierRank extends Check implements RotationCheck {
             for (float yaw : x) {
                 yawStack.add(yaw);
                 if (yawStack.size() >= SCORE_CHUNK_SIZE) {
-                    deviations.add(MathUtil.getStandardDeviation(MathUtil.getJiffDelta(yawStack, 5)));
-                    distinctCount += MathUtil.getDistinct(MathUtil.getJiffDelta(yawStack, 4));
+                    deviations.add(Maths.getStandardDeviation(Maths.getJiffDelta(yawStack, 5)));
+                    distinctCount += Maths.getDistinct(Maths.getJiffDelta(yawStack, 4));
                     yawStack.clear();
                 }
             }
 
-            List<Double> outliers = MathUtil.getZScoreOutliers(deviations, 0.5f);
+            List<Double> outliers = Maths.getZScoreOutliers(deviations, 0.5f);
             float distinctRank = (float) distinctCount / 60;
             if (outliers.isEmpty()) {
                 return;
@@ -156,7 +156,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
 
             final boolean valid = sens > 20 && sens < 140;
             if (distinctRank < 1.0 && distinctRank > 0.7
-                    && MathUtil.getAverage(yawChanges) > 1.8
+                    && Maths.getAverage(yawChanges) > 1.8
                     && valid) {
                 if (++scoreBuffer > 3) {
                     if (reportViolation("r= " + distinctRank)) {
@@ -186,7 +186,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
         for (float yaw : x) {
             yawStack.add(yaw);
             if (yawStack.size() >= 10) {
-                resultDistinct += MathUtil.getDistinct(MathUtil.getJiffDelta(yawStack, 4));
+                resultDistinct += Maths.getDistinct(Maths.getJiffDelta(yawStack, 4));
                 yawStack.clear();
             }
         }
@@ -195,7 +195,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
         longTermAnalysis.add(distinctRank);
 
         if (longTermAnalysis.size() >= 10) {
-            double avg = MathUtil.getAverage(longTermAnalysis);
+            double avg = Maths.getAverage(longTermAnalysis);
             long normalCount = longTermAnalysis.stream().filter(d -> d > 0.97).count();
 
             if (avg < 0.95 && normalCount < 4) {
@@ -216,12 +216,12 @@ public class RotationOutlierRank extends Check implements RotationCheck {
     }
 
     private void checkDistribution(List<Float> yawChanges, List<Float> pitchChanges) {
-        double distinctX = MathUtil.getDistinct(yawChanges);
-        double maxYawAbs = Math.abs(MathUtil.getMax(yawChanges));
-        double kurtosis = MathUtil.getKurtosis(yawChanges);
-        double pearson = MathUtil.getPearsonCorrelation(yawChanges, pitchChanges);
-        int spikeCount = MathUtil.getZScoreOutliers(yawChanges, 1.0f).size()
-                + MathUtil.getZScoreOutliers(pitchChanges, 1.0f).size();
+        double distinctX = Maths.getDistinct(yawChanges);
+        double maxYawAbs = Math.abs(Maths.getMax(yawChanges));
+        double kurtosis = Maths.getKurtosis(yawChanges);
+        double pearson = Maths.getPearsonCorrelation(yawChanges, pitchChanges);
+        int spikeCount = Maths.getZScoreOutliers(yawChanges, 1.0f).size()
+                + Maths.getZScoreOutliers(pitchChanges, 1.0f).size();
 
         if (maxYawAbs > 8 && pearson < 0.25
                 && distinctX < 85 && distinctX > 65

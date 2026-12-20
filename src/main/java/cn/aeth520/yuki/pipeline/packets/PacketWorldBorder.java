@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -28,7 +28,7 @@ public final class PacketWorldBorder extends Check implements PacketCheck {
 
     public double getCurrentDiameter() {
         double progress = (double) (System.currentTimeMillis() - startTime) / ((double) endTime - startTime);
-        return progress < 1.0D ? MathUtil.lerp(progress, oldDiameter, newDiameter) : newDiameter;
+        return progress < 1.0D ? Maths.lerp(progress, oldDiameter, newDiameter) : newDiameter;
     }
 
     @Override

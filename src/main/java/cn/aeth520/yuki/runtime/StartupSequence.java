@@ -21,7 +21,7 @@ import cn.aeth520.yuki.core.plugin.stop.DatabaseTerminate;
 import cn.aeth520.yuki.core.plugin.stop.FastInventoryTerminate;
 import cn.aeth520.yuki.core.plugin.stop.LagTrackTerminate;
 import cn.aeth520.yuki.util.AntiCheatUtil;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -117,7 +117,7 @@ public final class StartupSequence {
                 shutdownSteps.get(i).stop();
             } catch (Throwable t) {
                 // A failing teardown step must not strand the remaining ones.
-                LogUtils.consolePrefixed("&cShutdown step &f" + shutdownSteps.get(i).getClass().getSimpleName() + " &cfailed: " + t.getMessage());
+                Logs.consolePrefixed("&cShutdown step &f" + shutdownSteps.get(i).getClass().getSimpleName() + " &cfailed: " + t.getMessage());
             }
         }
     }

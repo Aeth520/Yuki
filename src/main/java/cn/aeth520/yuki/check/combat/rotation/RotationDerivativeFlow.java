@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.file.LogFile;
 import cn.aeth520.yuki.util.lists.EvictingList;
@@ -149,8 +149,8 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
     private double updateSmoothScore(double dY, double dP) {
         recentYaw.add(Math.abs(dY));
         recentPit.add(Math.abs(dP));
-        double sm = MathUtil.stdDev(recentYaw.getAllValuesAsDouble())
-                + MathUtil.stdDev(recentPit.getAllValuesAsDouble());
+        double sm = Maths.stdDev(recentYaw.getAllValuesAsDouble())
+                + Maths.stdDev(recentPit.getAllValuesAsDouble());
         longTermSmooth.add(Double.isFinite(sm) ? sm : 0);
         prevYawDiff = dY;
         prevPitchDiff = dP;
@@ -164,10 +164,10 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
         l.add(checkMaxMin(longYaw, longPit, LONG_WINDOW_SIZE) * 0.6);
         l.add(checkJitterAndSmallMove(dY, dP));
 
-        double yawStd = Math.max(MathUtil.stdDev(yawFirstDeriv.getAllValuesAsDouble()), MIN_STD);
-        double pitStd = Math.max(MathUtil.stdDev(pitchFirstDeriv.getAllValuesAsDouble()), MIN_STD);
-        double sus = 0.6 * (MathUtil.sigmoid(Math.min(yawSecond / yawStd, MAX_K) * 2.5)
-                + MathUtil.sigmoid(Math.min(pitchSecond / pitStd, MAX_K) * 2.5));
+        double yawStd = Math.max(Maths.stdDev(yawFirstDeriv.getAllValuesAsDouble()), MIN_STD);
+        double pitStd = Math.max(Maths.stdDev(pitchFirstDeriv.getAllValuesAsDouble()), MIN_STD);
+        double sus = 0.6 * (Maths.sigmoid(Math.min(yawSecond / yawStd, MAX_K) * 2.5)
+                + Maths.sigmoid(Math.min(pitchSecond / pitStd, MAX_K) * 2.5));
 
         suspicionSeries.add(sus);
         susHistory[frameIndex % SUS_HIST_SIZE] = sus;
@@ -177,7 +177,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
             double diff = sus - thr;
             l.add(diff > 0.15 ? 0.25 : diff > 0.07 ? 0.15 : 0.08);
         }
-        return MathUtil.combineIncrements(l);
+        return Maths.combineIncrements(l);
     }
 
     private double checkSmallPitchDominance() {
@@ -200,14 +200,14 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
     private double checkMechanicalSmoothing() {
         if (longTermSmooth.size() < MECH_SMOOTH_WINDOW) return 0;
         List<Double> sub = tail(longTermSmooth);
-        double max = Collections.max(sub), min = Collections.min(sub), avg = MathUtil.mean(sub);
+        double max = Collections.max(sub), min = Collections.min(sub), avg = Maths.mean(sub);
         return (max - min) < MECH_SMOOTH_MAX_DIFF && avg > MECH_SMOOTH_AVG_THRESHOLD ? 0.15 : 0;
     }
 
     private double checkMechanicalJitter() {
         if (shortYaw.size() < SHORT_WINDOW_SIZE || shortPit.size() < SHORT_WINDOW_SIZE) return 0;
-        double mY = MathUtil.mean(shortYaw.getAllValuesAsDouble()), mP = MathUtil.mean(shortPit.getAllValuesAsDouble());
-        double sY = MathUtil.stdDev(shortYaw.getAllValuesAsDouble()), sP = MathUtil.stdDev(shortPit.getAllValuesAsDouble());
+        double mY = Maths.mean(shortYaw.getAllValuesAsDouble()), mP = Maths.mean(shortPit.getAllValuesAsDouble());
+        double sY = Maths.stdDev(shortYaw.getAllValuesAsDouble()), sP = Maths.stdDev(shortPit.getAllValuesAsDouble());
         double cvY = sY / mY, cvP = sP / mP;
         double inc = 0;
         if (mY > MECH_JITTER_MEAN_THRESHOLD && cvY < MECH_JITTER_CV_THRESHOLD) inc += 0.15;
@@ -232,8 +232,8 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
         }
 
         if (lastYawForJitter != null && lastPitchForJitter != null) {
-            if (MathUtil.almostEqual(dY, lastYawForJitter, 1e-4)
-                    && MathUtil.almostEqual(dP, lastPitchForJitter, 1e-4)) {
+            if (Maths.almostEqual(dY, lastYawForJitter, 1e-4)
+                    && Maths.almostEqual(dP, lastPitchForJitter, 1e-4)) {
                 if (++sameDeltaFrameCount >= 4) {
                     inc += 0.25;
                     sameDeltaFrameCount = 0;
@@ -263,7 +263,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
         if (n < 2) return THR_MIN;
         List<Double> l = new ArrayList<>(n);
         for (int i = 0; i < n; i++) l.add(susHistory[i]);
-        double avg = MathUtil.mean(l), std = MathUtil.stdDev(l, avg);
+        double avg = Maths.mean(l), std = Maths.stdDev(l, avg);
         return Math.max(THR_MIN, Math.min(avg + thresholdStdMult * std, THR_MAX));
     }
 

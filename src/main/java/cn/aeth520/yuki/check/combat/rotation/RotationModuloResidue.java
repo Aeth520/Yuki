@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -52,7 +52,7 @@ public final class RotationModuloResidue extends Check implements RotationCheck 
         final long expandedPitch = (long) (GCD_MULTIPLIER * deltaPitch);
         final long expandedLastPitch = (long) (GCD_MULTIPLIER * lastDeltaPitch);
 
-        final long gcd = MathUtil.getGcd(expandedPitch, expandedLastPitch);
+        final long gcd = Maths.getGcd(expandedPitch, expandedLastPitch);
         final boolean validSensitivity = player.calculateSensitivity() > 5;
         final boolean validRotation = isValidRotation(deltaYaw, deltaPitch);
 
@@ -99,7 +99,7 @@ public final class RotationModuloResidue extends Check implements RotationCheck 
     private double calculateConstant(float current, float previous) {
         final long expandedCurrent = (long) (GCD_MULTIPLIER * current);
         final long expandedPrevious = (long) (GCD_MULTIPLIER * previous);
-        return MathUtil.getGcd(expandedCurrent, expandedPrevious) / GCD_MULTIPLIER;
+        return Maths.getGcd(expandedCurrent, expandedPrevious) / GCD_MULTIPLIER;
     }
 
     private double calculateModulo(float delta, double constant, float lastDelta) {

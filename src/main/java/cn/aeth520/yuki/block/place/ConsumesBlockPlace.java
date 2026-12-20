@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.place;
 
-import cn.aeth520.yuki.block.collision.AxisUtil;
+import cn.aeth520.yuki.block.collision.AxisMerge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -104,8 +104,8 @@ public class ConsumesBlockPlace {
 
     private static boolean isProperHit(@NotNull WrappedBlockState bell, @NotNull BlockFace direction, double player) {
         return direction != BlockFace.UP && direction != BlockFace.DOWN && !(player > (double) 0.8124F) && switch (bell.getAttachment()) {
-            case FLOOR -> AxisUtil.isSameAxis(bell.getFacing(), direction);
-            case SINGLE_WALL, DOUBLE_WALL -> !AxisUtil.isSameAxis(bell.getFacing(), direction);
+            case FLOOR -> AxisMerge.isSameAxis(bell.getFacing(), direction);
+            case SINGLE_WALL, DOUBLE_WALL -> !AxisMerge.isSameAxis(bell.getFacing(), direction);
             case CEILING -> true;
         };
     }

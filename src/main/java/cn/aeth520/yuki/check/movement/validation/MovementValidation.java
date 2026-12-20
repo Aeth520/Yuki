@@ -12,7 +12,7 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.location.PacketLocation;
-import cn.aeth520.yuki.util.time.TimeUtils;
+import cn.aeth520.yuki.util.time.Timestamps;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -60,7 +60,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             return;
         }
 
-        if (!TimeUtils.hasExpired(player.joinTime, joinWaitTime)) {
+        if (!Timestamps.hasExpired(player.joinTime, joinWaitTime)) {
             return;
         }
 

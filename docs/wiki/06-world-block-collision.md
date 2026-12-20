@@ -39,10 +39,10 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 
 ### 2.1 `BlockShapes`（核心枚举）
 
-[BlockShapes.java](../../src/main/java/cn/aeth520/yuki/block/collision/BlockShapes.java) 是 968 行的枚举，实现 `ShapeFactory`，为每种方块返回碰撞箱：
+[BlockShapes.java](../../src/main/java/cn/aeth520/yuki/block/collision/BlockShapes.java) 是 968 行的枚举，实现 `ShapeSource`，为每种方块返回碰撞箱：
 
 ```java
-public enum BlockShapes implements ShapeFactory {
+public enum BlockShapes implements ShapeSource {
     VINE((player, version, block, x, y, z) -> { ... }),
     ...
 }
@@ -65,7 +65,7 @@ public enum BlockShapes implements ShapeFactory {
 | `SixteenthShape` | 1/16 精度 |
 | `EmptyShape` | 空碰撞 |
 | `FloatBounds` / `VoxelShape` | 接口/基类 |
-| `ShapeFactory` / `HitboxResolver` | 工厂接口 |
+| `ShapeSource` / `HitboxResolver` | 工厂接口 |
 
 ### 2.3 动态方块处理
 
@@ -82,7 +82,7 @@ public enum BlockShapes implements ShapeFactory {
 
 ### 2.5 射线与轴辅助
 
-`RaycastShapes`、`AxisSelect`、`AxisUtil` 提供射线-包围盒求交与轴选择（用于 Reach / WorldRayTrace）。
+`RaycastShapes`、`AxisSelect`、`AxisMerge` 提供射线-包围盒求交与轴选择（用于 Reach / WorldRayTrace）。
 
 ## 3. 方块放置与破坏
 
@@ -92,7 +92,7 @@ public enum BlockShapes implements ShapeFactory {
 |----|------|
 | `BlockPlace`（[util/update](../../src/main/java/cn/aeth520/yuki/util/update/BlockPlace.java)，580 行） | 一次放置的完整描述：玩家、手、位置、面、物品、命中数据、sequence、是否替换点击、inside 标记 |
 | `BlockPlaceResult` | 放置结果（是否成功、实际放置状态、取消原因） |
-| `BlockPlaceFactory` | 按物品类型构造放置结果 |
+| `BlockPlaces` | 按物品类型构造放置结果 |
 | `ConsumesBlockPlace` | 标记「消耗放置事件」的检查接口 |
 | `PendingPlace`（[state/block](../../src/main/java/cn/aeth520/yuki/state/block/PendingPlace.java)） | 延迟重放快照（`handleQueuedPlaces` 使用） |
 
@@ -102,7 +102,7 @@ public enum BlockShapes implements ShapeFactory {
 客户端 PLACE 包
   → 记录 PendingPlace（无延迟时不排队）
   → ClientWorld.startPredicting()
-  → BlockPlaceFactory 计算放置结果
+  → BlockPlaces 计算放置结果
   → 更新背包/世界镜像
   → ClientWorld.stopPredicting()
   → checkIndex.onBlockPlace / onPostFlyingBlockPlace
@@ -151,7 +151,7 @@ public enum BlockShapes implements ShapeFactory {
 | `MainSupportingBlockPosFinder` | 主支撑方块 |
 | `NMSUtils` | NMS 反射调用（重置使用物品等） |
 | `PaperUtils` | Paper 专属 API（tick-end 事件） |
-| `ReflectionUtils` / `WatchableIndexUtil` / `CheckIfChunksLoaded` | 反射与版本差异 |
+| `ReflectionUtils` / `EntityDataIndex` / `CheckIfChunksLoaded` | 反射与版本差异 |
 | `Cluster` | 方块簇/标签辅助 |
 
 这些类不直接依赖 NMS 类名，而是用 PacketEvents + 反射在运行时选择实现。

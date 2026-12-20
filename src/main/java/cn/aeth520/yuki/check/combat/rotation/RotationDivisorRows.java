@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -54,10 +54,10 @@ public final class RotationDivisorRows extends Check implements RotationCheck {
                 return;
             }
 
-            invalidDivisorList.add(divisorY < MathUtil.MINIMUM_DIVISOR);
+            invalidDivisorList.add(divisorY < Maths.MINIMUM_DIVISOR);
             rotationList.add(deltaY);
             if (invalidDivisorList.size() >= sampleSize) {
-                double averageRot = MathUtil.getAverageDouble(rotationList);
+                double averageRot = Maths.getAverageDouble(rotationList);
                 if (getRowCount() > maxInvalidRows && averageRot > minAverageRot) {
                     if (buffer++ > maxBuffer) {
                         if (reportViolation(String.format("r= %d\na= %.2f", getRowCount(), averageRot))) {

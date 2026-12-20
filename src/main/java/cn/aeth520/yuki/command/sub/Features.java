@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.runtime.FeatureFlags;
-import cn.aeth520.yuki.util.message.ColorUtils;
+import cn.aeth520.yuki.util.message.Colors;
 
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -37,52 +37,52 @@ public class Features extends AbstractCommand {
             case "list" -> listFlags(sender, fm);
             case "enable", "on" -> {
                 if (args.length < 2) {
-                    sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_LABEL + "用法: /yuki features enable <flag>"));
+                    sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki &8» " + COLOR_LABEL + "用法: /yuki features enable <flag>"));
                     return;
                 }
                 toggleFlag(sender, fm, args[1], true);
             }
             case "disable", "off" -> {
                 if (args.length < 2) {
-                    sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_LABEL + "用法: /yuki features disable <flag>"));
+                    sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki &8» " + COLOR_LABEL + "用法: /yuki features disable <flag>"));
                     return;
                 }
                 toggleFlag(sender, fm, args[1], false);
             }
             case "reset" -> {
                 fm.resetAll();
-                sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_ON + "所有功能开关已重置为默认值"));
+                sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki &8» " + COLOR_ON + "所有功能开关已重置为默认值"));
             }
             case "reload" -> {
                 fm.loadFromConfig();
-                sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_ON + "功能开关已从配置重新加载"));
+                sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki &8» " + COLOR_ON + "功能开关已从配置重新加载"));
             }
-            default -> sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_LABEL + "未知子命令: " + COLOR_TEXT + sub));
+            default -> sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki &8» " + COLOR_LABEL + "未知子命令: " + COLOR_TEXT + sub));
         }
     }
 
     private void listFlags(CommandSender sender, FeatureFlags fm) {
-        sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "=== Yuki 功能开关 ==="));
+        sender.sendMessage(Colors.color(COLOR_ACCENT + "=== Yuki 功能开关 ==="));
         for (Map.Entry<String, Boolean> entry : fm.getAllFlags().entrySet()) {
             String key = entry.getKey();
             boolean enabled = entry.getValue();
             boolean isDefault = fm.getDefaults().get(key).equals(enabled);
             String status = enabled ? COLOR_ON + "启用" : COLOR_OFF + "禁用";
             String marker = isDefault ? "" : COLOR_LABEL + " *";
-            sender.sendMessage(ColorUtils.color(
+            sender.sendMessage(Colors.color(
                     COLOR_LABEL + "- " + COLOR_TEXT + key + " " + COLOR_LABEL + "-> " + status + marker));
         }
-        sender.sendMessage(ColorUtils.color(COLOR_LABEL + "* 表示与默认值不同"));
+        sender.sendMessage(Colors.color(COLOR_LABEL + "* 表示与默认值不同"));
     }
 
     private void toggleFlag(CommandSender sender, FeatureFlags fm, String key, boolean enable) {
         if (!fm.isRegistered(key)) {
-            sender.sendMessage(ColorUtils.color(COLOR_ACCENT + "Yuki &8» " + COLOR_OFF + "未知功能开关: " + key));
+            sender.sendMessage(Colors.color(COLOR_ACCENT + "Yuki &8» " + COLOR_OFF + "未知功能开关: " + key));
             return;
         }
         fm.setEnabled(key, enable);
         String status = enable ? COLOR_ON + "启用" : COLOR_OFF + "禁用";
-        sender.sendMessage(ColorUtils.color(
+        sender.sendMessage(Colors.color(
                 COLOR_ACCENT + "Yuki &8» " + COLOR_TEXT + key + COLOR_LABEL + " 已" + status));
     }
 

@@ -12,7 +12,7 @@ import cn.aeth520.yuki.entity.TrackedEntityHook;
 import cn.aeth520.yuki.entity.TrackedEntityTrackYaw;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -305,7 +305,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
                         handleMountVehicle(event, vehicleID, new int[]{attachID});
                     }
                 } else {
-                    LogUtils.consolePrefixed("&cServer sent invalid attach entity packet: " + vehicleID + " -> " + attachID);
+                    Logs.consolePrefixed("&cServer sent invalid attach entity packet: " + vehicleID + " -> " + attachID);
                 }
             }
         } else if (event.getPacketType() == PacketType.Play.Server.DESTROY_ENTITIES) {

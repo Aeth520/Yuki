@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
@@ -89,7 +89,7 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
             List<Long> longTermPings = player.getLongTermPingList();
             if (player.hasAttackedSince(1000L)) {
                 if (longTermPings.size() > 100 && inited) {
-                    long currentAvgPing = (long) MathUtil.getAverage(player.getPingList());
+                    long currentAvgPing = (long) Maths.getAverage(player.getPingList());
                     double maxOffsetPing = (5 + currentAvgPing / 7.0) * pingOffset;
 
                     long offset = currentAvgPing - avgPing;
@@ -126,10 +126,10 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
                             double distanceNow = target.getPossibleCollisionBoxes().distance(player.getBoundingBox());
                             double distancePrev = targetLastPos.distance(player.getBoundingBox());
                             if (distancePrev > distanceNow) {
-                                avgPingDistance = (long) MathUtil.getAverage(player.getPingList());
+                                avgPingDistance = (long) Maths.getAverage(player.getPingList());
                             } else {
                                 if (avgPingDistance != -1) {
-                                    long secondaryOffset = (long) (MathUtil.getAverage(player.getPingList()) - avgPing);
+                                    long secondaryOffset = (long) (Maths.getAverage(player.getPingList()) - avgPing);
 
                                     if (secondaryOffset > maxOffsetPing) {
                                         player.sendTransaction();
@@ -159,7 +159,7 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
 
             if (longTermPings.size() > 60) {
                 inited = true;
-                avgPing = (long) MathUtil.getAverage(longTermPings);
+                avgPing = (long) Maths.getAverage(longTermPings);
             }
         }
     }

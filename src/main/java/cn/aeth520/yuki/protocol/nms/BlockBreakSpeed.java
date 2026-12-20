@@ -5,7 +5,7 @@ import cn.aeth520.yuki.entity.tag.SyncedTag;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.enums.FluidTag;
-import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
+import cn.aeth520.yuki.util.inventory.EnchantmentLevels;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -240,7 +240,7 @@ public final class BlockBreakSpeed {
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
                 speedMultiplier *= (float) player.clientEntities.self.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
             } else {
-                if (EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.AQUA_AFFINITY, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) == 0) {
+                if (EnchantmentLevels.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.AQUA_AFFINITY, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion()) == 0) {
                     speedMultiplier /= 5;
                 }
             }

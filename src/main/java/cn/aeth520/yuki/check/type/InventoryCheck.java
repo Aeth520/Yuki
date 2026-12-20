@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -33,7 +33,7 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
                 event.setCancelled(true);
                 player.onPacketCancel();
                 player.getInventory().requiresRefresh = true;
-                LogUtils.debug("&b " + player.getName() + " has been closed inventory (&b"
+                Logs.debug("&b " + player.getName() + " has been closed inventory (&b"
                         + closeTransaction + "&7/&b" + NONE + "&7)");
             }
         } else if (packetType == PacketType.Play.Client.CLOSE_WINDOW) {

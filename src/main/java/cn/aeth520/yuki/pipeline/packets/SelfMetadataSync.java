@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.packets;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.WatchableIndexUtil;
+import cn.aeth520.yuki.protocol.nms.EntityDataIndex;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -47,7 +47,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                     event.markForReEncode(true);
                 }
 
-                EntityData<?> watchable = WatchableIndexUtil.getIndex(entityMetadata.getEntityMetadata(), 0);
+                EntityData<?> watchable = EntityDataIndex.getIndex(entityMetadata.getEntityMetadata(), 0);
 
                 if (watchable != null) {
                     Object zeroBitField = watchable.getValue();
@@ -74,7 +74,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                 }
 
                 if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                    EntityData gravity = WatchableIndexUtil.getIndex(entityMetadata.getEntityMetadata(), 5);
+                    EntityData gravity = EntityDataIndex.getIndex(entityMetadata.getEntityMetadata(), 5);
 
                     if (gravity != null) {
                         Object gravityObject = gravity.getValue();
@@ -92,7 +92,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                 }
 
                 if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                    EntityData<?> frozen = WatchableIndexUtil.getIndex(entityMetadata.getEntityMetadata(), 7);
+                    EntityData<?> frozen = EntityDataIndex.getIndex(entityMetadata.getEntityMetadata(), 7);
 
                     if (frozen != null) {
                         if (!hasSendTransaction) player.sendTransaction();
@@ -113,7 +113,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                         id = 14;
                     }
 
-                    EntityData<?> bedObject = WatchableIndexUtil.getIndex(entityMetadata.getEntityMetadata(), id);
+                    EntityData<?> bedObject = EntityDataIndex.getIndex(entityMetadata.getEntityMetadata(), id);
                     if (bedObject != null) {
                         if (!hasSendTransaction) player.sendTransaction();
                         hasSendTransaction = true;
@@ -133,7 +133,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
 
                 if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) &&
                         player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
-                    EntityData<?> riptide = WatchableIndexUtil.getIndex(entityMetadata.getEntityMetadata(), Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17) ? 8 : 7);
+                    EntityData<?> riptide = EntityDataIndex.getIndex(entityMetadata.getEntityMetadata(), Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17) ? 8 : 7);
 
                     if (riptide != null && riptide.getValue() instanceof Byte) {
                         boolean isRiptiding = (((byte) riptide.getValue()) & 0x04) == 0x04;

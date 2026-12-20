@@ -5,7 +5,7 @@ import cn.aeth520.yuki.pipeline.bukkit.LoginGate;
 import cn.aeth520.yuki.pipeline.bukkit.ViaPipelineHook;
 import cn.aeth520.yuki.platform.Platform;
 import cn.aeth520.yuki.platform.bukkit.BukkitPlatform;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -52,7 +52,7 @@ public final class Yuki extends JavaPlugin {
         packetEngine = new PacketEngine();
         packetEngine.load();
 
-        LogUtils.consolePrefixed("&aPacketEvent Initialized!");
+        Logs.consolePrefixed("&aPacketEvent Initialized!");
     }
 
     @Override
@@ -68,7 +68,7 @@ public final class Yuki extends JavaPlugin {
             packetEngine.init();
         } catch (Throwable throwable) {
             // Note: PacketEvents may already have disabled the plugin inside init(), which runs
-            // onDisable and clears the static instance, so this must use this.getLogger() and not LogUtils.
+            // onDisable and clears the static instance, so this must use this.getLogger() and not Logs.
             this.getLogger().severe("PacketEvents 初始化失败，Yuki 将禁用自身：" + throwable);
             throwable.printStackTrace();
             // The plugin may already be disabled by PacketEvents, so the scheduler must not be used

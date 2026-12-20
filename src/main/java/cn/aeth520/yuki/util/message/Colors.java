@@ -12,7 +12,7 @@ import java.awt.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public final class ColorUtils {
+public final class Colors {
     private static final LegacyComponentSerializer LEGACY_AMPERSAND = LegacyComponentSerializer.legacyAmpersand();
     private static final LegacyComponentSerializer LEGACY_SECTION = LegacyComponentSerializer.legacySection();
     private static final PlainTextComponentSerializer PLAIN_TEXT = PlainTextComponentSerializer.plainText();
@@ -28,7 +28,7 @@ public final class ColorUtils {
     }
 
     public static Color blend(Color first, Color second) {
-        return ColorUtils.blend(first, second, 0.5);
+        return Colors.blend(first, second, 0.5);
     }
 
     public static Color getRainbow(int speed, float sat, int alpha, int index) {

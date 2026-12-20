@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
@@ -39,7 +39,7 @@ public final class BreakReach extends Check implements BlockBreakCheck {
         for (double d : possibleEyeHeights) {
             CuboidShape box = new CuboidShape(blockBreak.position);
             Vec3d eyes = new Vec3d(player.x, player.y + d, player.z);
-            Vec3d best = VectorUtils.cutBoxToVector(eyes, box);
+            Vec3d best = VectorBounds.cutBoxToVector(eyes, box);
             min = Math.min(min, eyes.distanceSquared(best));
         }
 

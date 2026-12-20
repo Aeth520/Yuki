@@ -21,8 +21,8 @@ public class TrigMath {
     }
 
     public Vec3d getVanillaMathMovement(Vec3d wantedMovement, float divisor, float yaw) {
-        float sinYaw = VanillaMath.sin(MathUtil.radians(yaw));
-        float cosYaw = VanillaMath.cos(MathUtil.radians(yaw));
+        float sinYaw = VanillaMath.sin(Maths.radians(yaw));
+        float cosYaw = VanillaMath.cos(Maths.radians(yaw));
 
         float rotatedX = (float) (sinYaw * wantedMovement.getZ() + cosYaw * wantedMovement.getX()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
         float rotatedZ = (float) (-sinYaw * wantedMovement.getX() + cosYaw * wantedMovement.getZ()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
@@ -32,11 +32,11 @@ public class TrigMath {
 
     public Vec3d getFastMathMovement(Vec3d wantedMovement, float divisor, float yaw) {
         float sinYaw = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)
-                ? OptifineFastMath.sin(MathUtil.radians(yaw))
-                : LegacyFastMath.sin(MathUtil.radians(yaw));
+                ? OptifineFastMath.sin(Maths.radians(yaw))
+                : LegacyFastMath.sin(Maths.radians(yaw));
         float cosYaw = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)
-                ? OptifineFastMath.cos(MathUtil.radians(yaw))
-                : LegacyFastMath.cos(MathUtil.radians(yaw));
+                ? OptifineFastMath.cos(Maths.radians(yaw))
+                : LegacyFastMath.cos(Maths.radians(yaw));
 
         float rotatedX = (float) (sinYaw * wantedMovement.getZ() + cosYaw * wantedMovement.getX()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
         float rotatedZ = (float) (-sinYaw * wantedMovement.getX() + cosYaw * wantedMovement.getZ()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;

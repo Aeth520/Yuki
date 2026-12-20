@@ -10,9 +10,9 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.runtime.code.ExpressCommandInstance;
 import cn.aeth520.yuki.runtime.moderation.ModerationActions;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.encrypt.AESUtil;
-import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.encrypt.AesCipher;
+import cn.aeth520.yuki.util.fake.FakeBrands;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import github.scarsz.configuralize.DynamicConfig;
@@ -100,13 +100,13 @@ public final class Penalties {
 
                     newGroups.add(new ViolationTracker.PunishGroup(checksList, parsed, removeViolationsAfter));
                 } catch (Exception e) {
-                    LogUtils.consolePrefixed("&cPunishment.yml Error in a punishment group, skipped"
+                    Logs.consolePrefixed("&cPunishment.yml Error in a punishment group, skipped"
                             + "\n&c" + e.getClass().getSimpleName() + ": " + e.getMessage());
                 }
             }
             violationTracker.setGroups(newGroups);
         } catch (Exception e) {
-            LogUtils.consolePrefixed("&cPunishment.yml Error" + "\n&c" + e.getMessage());
+            Logs.consolePrefixed("&cPunishment.yml Error" + "\n&c" + e.getMessage());
         }
     }
 
@@ -120,7 +120,7 @@ public final class Penalties {
      */
     private ViolationTracker.ParsedCommand parseCommand(String command) {
         PunishmentCommandParser.ParsedCommand parsed = PunishmentCommandParser.parse(
-                command, message -> LogUtils.consolePrefixed("&cPunishment.yml: " + message));
+                command, message -> Logs.consolePrefixed("&cPunishment.yml: " + message));
         if (parsed == null) return null;
         return new ViolationTracker.ParsedCommand(parsed.threshold(), parsed.interval(), parsed.command());
     }
@@ -199,7 +199,7 @@ public final class Penalties {
                         }
                     }
                     if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.verbose.console", false)) {
-                        LogUtils.console(cmd);
+                        Logs.console(cmd);
                     }
                     ProxyBridge.forwardVerbose(player, cmd);
                 }
@@ -276,10 +276,10 @@ public final class Penalties {
             if (commandInstance.initScript(code)) {
                 commandInstance.run();
             } else {
-                LogUtils.console("你的punishment.yml存在不合理的[code]! 内容: " + command.getCommand());
+                Logs.console("你的punishment.yml存在不合理的[code]! 内容: " + command.getCommand());
             }
         } catch (Exception e) {
-            LogUtils.console("[code]运行错误：" + command.getCommand());
+            Logs.console("[code]运行错误：" + command.getCommand());
             Yuki.getInstance().getLogger().log(Level.SEVERE, "[code] script error", e);
         }
     }
@@ -306,7 +306,7 @@ public final class Penalties {
                             PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts().contains(onlinePlayer.getUniqueId())
                     ).forEach(onlinePlayer -> onlinePlayer.spigot().sendMessage(message));
                     if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.alerts.console", true)) {
-                        LogUtils.console(cmd);
+                        Logs.console(cmd);
                     }
                 });
                 ProxyBridge.forwardAlert(player, cmd);
@@ -323,23 +323,23 @@ public final class Penalties {
             case "[setback]" -> {
                 if (!player.isNoSetbackPermission()) {
                     player.getSetbackTeleportUtil().executeNonSimulatingSetback();
-                    LogUtils.setback("&b " + player.getName() + "&7 has been setback for [setback] (&bPunishment&7)");
+                    Logs.setback("&b " + player.getName() + "&7 has been setback for [setback] (&bPunishment&7)");
                 }
             }
             case "[shuffle]" -> {
                 check.shuffleHotbar();
-                LogUtils.setback("&b " + player.getName() + "&7 has been shuffled for [shuffle] (&bPunishment&7)");
+                Logs.setback("&b " + player.getName() + "&7 has been shuffled for [shuffle] (&bPunishment&7)");
             }
             case "[reset-use]" -> {
                 if (player.getBukkitPlayer() != null) {
                     check.resetPlayerUseItem(player.getBukkitPlayer());
-                    LogUtils.setback("&b " + player.getName() + "&7 has been reset-use for [reset-use] (&bPunishment&7)");
+                    Logs.setback("&b " + player.getName() + "&7 has been reset-use for [reset-use] (&bPunishment&7)");
                 }
             }
             case "[close-inventory]" -> {
                 if (player.getBukkitPlayer() != null) {
                     player.getUser().closeInventory();
-                    LogUtils.setback("&b " + player.getName() + "&7 has been close-inventory for [close-inventory] (&bPunishment&7)");
+                    Logs.setback("&b " + player.getName() + "&7 has been close-inventory for [close-inventory] (&bPunishment&7)");
                 }
             }
             default -> {
@@ -382,9 +382,9 @@ public final class Penalties {
             if (player.isPunish() && fixDuplicateCommand) {
                 return sentDebug;
             }
-            String randomKey = FakeAntiCheatUtils.getRandomName();
-            String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);
-            String antiCheatName = FakeAntiCheatUtils.getName(randomKey);
+            String randomKey = FakeBrands.getRandomName();
+            String colorCode = FakeBrands.getColorCode(randomKey);
+            String antiCheatName = FakeBrands.getName(randomKey);
             // A list value of %yuki_placeholder_<key>% expands to several lines; run them in order
             Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
                 String expanded = cmd
@@ -393,7 +393,7 @@ public final class Penalties {
                 for (String line : expanded.split("\n")) {
                     String finalCmd = line
                             .trim()
-                            .replace("%special_random_string%", AESUtil.encrypt(FakeAntiCheatUtils.generateRandomString() + "_" + check.getConfigName()));
+                            .replace("%special_random_string%", AesCipher.encrypt(FakeBrands.generateRandomString() + "_" + check.getConfigName()));
                     if (!finalCmd.isEmpty()) {
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);
                     }
@@ -426,7 +426,7 @@ public final class Penalties {
                         if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.kick-strike-lightning-effect", false)) {
                             player.getBukkitPlayer().getWorld().strikeLightningEffect(player.getBukkitPlayer().getLocation().clone());
                         }
-                        LogUtils.console(broadcast);
+                        Logs.console(broadcast);
                     });
                 }
             }

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.util.rotation;
 
 import cn.aeth520.yuki.check.combat.rotation.RotationStrategyChain;
 import cn.aeth520.yuki.check.util.rotation.entity.Rotation;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import lombok.Getter;
@@ -95,7 +95,7 @@ public class DetectionContext {
     }
 
     public long getGcd(long a, long b) {
-        return MathUtil.getGcd(a, b);
+        return Maths.getGcd(a, b);
     }
 
     public void updateTargetInfo(double distance) {

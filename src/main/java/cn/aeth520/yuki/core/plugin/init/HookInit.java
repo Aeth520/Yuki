@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.hooks.*;
 import cn.aeth520.yuki.core.plugin.interfaces.Hook;
 import cn.aeth520.yuki.runtime.AbstractHook;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import lombok.Getter;
 
@@ -40,7 +40,7 @@ public final class HookInit implements Hook {
             try {
                 h.hook();
             } catch (Exception ex) {
-                LogUtils.console("&cYuki &8» &4FATAL: Necessary hook &c" + h.getClass().getSimpleName() + " &4failed, disabling plugin.");
+                Logs.console("&cYuki &8» &4FATAL: Necessary hook &c" + h.getClass().getSimpleName() + " &4failed, disabling plugin.");
                 Yuki.getInstance().getLogger().log(Level.SEVERE, "Hook failure", ex);
                 Yuki.getInstance().disablePlugin();
                 return;
@@ -50,7 +50,7 @@ public final class HookInit implements Hook {
             try {
                 h.hook();
             } catch (Exception ex) {
-                LogUtils.console("&cYuki &8» &eOptional hook &c" + h.getClass().getSimpleName() + " &efailed, skipping.");
+                Logs.console("&cYuki &8» &eOptional hook &c" + h.getClass().getSimpleName() + " &efailed, skipping.");
                 Yuki.getInstance().getLogger().log(Level.WARNING, "Optional hook failure", ex);
             }
         }

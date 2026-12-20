@@ -3,7 +3,7 @@ package cn.aeth520.yuki.runtime;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -52,7 +52,7 @@ public final class ProxyBridge {
             messenger.registerOutgoingPluginChannel(Yuki.getInstance(), BUNGEE_CHANNEL);
             registered = true;
         } catch (Throwable throwable) {
-            LogUtils.console("&e[proxy-bridge] 无法注册 BungeeCord 通道: " + throwable.getMessage());
+            Logs.console("&e[proxy-bridge] 无法注册 BungeeCord 通道: " + throwable.getMessage());
         }
     }
 

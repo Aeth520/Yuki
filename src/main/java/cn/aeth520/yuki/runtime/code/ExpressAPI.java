@@ -3,7 +3,7 @@ package cn.aeth520.yuki.runtime.code;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
+import cn.aeth520.yuki.util.fake.FakeBrands;
 
 import lombok.AllArgsConstructor;
 import org.bukkit.Bukkit;
@@ -20,9 +20,9 @@ public class ExpressAPI {
     public void executeCommand(String command) {
         String cmd = playerSession.penalties.replaceAlertPlaceholders(command, vl, check, alertString, verbose);
 
-        String randomKey = FakeAntiCheatUtils.getRandomName();
-        String colorCode = FakeAntiCheatUtils.getColorCode(randomKey);
-        String antiCheatName = FakeAntiCheatUtils.getName(randomKey);
+        String randomKey = FakeBrands.getRandomName();
+        String colorCode = FakeBrands.getColorCode(randomKey);
+        String antiCheatName = FakeBrands.getName(randomKey);
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd
                 .replace("%anticheat_color%", colorCode)
                 .replace("%anticheat%", antiCheatName))

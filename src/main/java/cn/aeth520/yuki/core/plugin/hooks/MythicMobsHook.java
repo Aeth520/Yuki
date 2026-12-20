@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.runtime.AbstractHook;
 import cn.aeth520.yuki.util.hook.MythicMobsReflect;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
@@ -17,7 +17,7 @@ public final class MythicMobsHook extends AbstractHook {
             // No 5.x-only restriction: the reflective bridge handles both 4.x and 5.x, and a failed
             // resolve leaves the hook disabled
             if (!MythicMobsReflect.resolve()) {
-                LogUtils.consolePrefixed("&cMythicMobs的版本不受支持! (" + mythicMobs.getDescription().getVersion() + ")!");
+                Logs.consolePrefixed("&cMythicMobs的版本不受支持! (" + mythicMobs.getDescription().getVersion() + ")!");
                 return;
             }
             enabled = true;

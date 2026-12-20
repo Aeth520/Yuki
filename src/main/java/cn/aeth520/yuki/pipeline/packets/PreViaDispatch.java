@@ -7,14 +7,14 @@ import cn.aeth520.yuki.state.movement.VelocityUpdate;
 import cn.aeth520.yuki.state.player.HeadAngle;
 import cn.aeth520.yuki.state.player.AimSample;
 import cn.aeth520.yuki.pipeline.packets.patch.WorldResync;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockBreakSpeed;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.util.change.BlockModification;
 import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.*;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
@@ -65,7 +65,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
             WrapperPlayClientPlayerFlying flying = new WrapperPlayClientPlayerFlying(event);
 
-            Vector3d position = VectorUtils.clampVector(flying.getLocation().getPosition());
+            Vector3d position = VectorBounds.clampVector(flying.getLocation().getPosition());
 
             teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleportUtil().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptance();
             player.packetState.lastPacketWasTeleport = teleportSnapshot.isTeleport();
@@ -130,7 +130,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
             player.lastY = player.y;
             player.lastZ = player.z;
 
-            Vector3d clamp = VectorUtils.clampVector(position);
+            Vector3d clamp = VectorBounds.clampVector(position);
             player.x = clamp.getX();
             player.y = clamp.getY();
             player.z = clamp.getZ();
@@ -247,7 +247,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
             if (!canFeasiblyPointThree && !player.clientWorld.isNearHardEntity(player.boundingBox.copy().expand(4))
                     || player.clientVelocity.getY() > 0.06 && !player.uncertaintyWindow.wasAffectedByStuckSpeed()) {
                 player.getSetbackTeleportUtil().executeForceResync();
-                LogUtils.sync("&b" + player.getName() + "&7 ForceResync for ghost block &7(&b0.03&7)");
+                Logs.sync("&b" + player.getName() + "&7 ForceResync for ghost block &7(&b0.03&7)");
             } else {
                 player.lastOnGround = onGround;
                 player.clientClaimsLastOnGround = onGround;
@@ -272,7 +272,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
         if (hasPosition) {
             Vector3d position = new Vector3d(x, y, z);
-            Vector3d clampVector = VectorUtils.clampVector(position);
+            Vector3d clampVector = VectorBounds.clampVector(position);
             final PositionUpdate update = new PositionUpdate(new Vector3d(player.x, player.y, player.z), position, onGround, teleportSnapshot.getSetback(), teleportSnapshot.getTeleportSnapshot(), teleportSnapshot.isTeleport());
 
             if (!player.packetState.lastPacketWasOnePointSeventeenDuplicate) {

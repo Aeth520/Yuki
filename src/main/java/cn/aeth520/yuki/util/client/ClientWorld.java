@@ -11,7 +11,7 @@ import cn.aeth520.yuki.state.block.ShulkerState;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityShulker;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
@@ -605,7 +605,7 @@ public class ClientWorld {
     }
 
     public double getWaterFluidLevelAt(double x, double y, double z) {
-        return getWaterFluidLevelAt(MathUtil.floor(x), MathUtil.floor(y), MathUtil.floor(z));
+        return getWaterFluidLevelAt(Maths.floor(x), Maths.floor(y), Maths.floor(z));
     }
 
     public double getWaterFluidLevelAt(int x, int y, int z) {

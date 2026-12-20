@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
@@ -23,7 +23,7 @@ public final class PaperUtils {
     public static void register() {
         PAPER = detectPaper();
         TICK_END_EVENT = ReflectionUtils.hasClass("com.destroystokyo.paper.event.server.ServerTickEndEvent");
-        LogUtils.consolePrefixed("&7服务端类型检测：&e" + (PAPER ? "Paper 系（含 Paper/Purpur 等分支）" : "Spigot/CraftBukkit 系")
+        Logs.consolePrefixed("&7服务端类型检测：&e" + (PAPER ? "Paper 系（含 Paper/Purpur 等分支）" : "Spigot/CraftBukkit 系")
                 + "&7，TickEndEvent：&e" + (TICK_END_EVENT ? "可用" : "不可用"));
     }
 
@@ -62,7 +62,7 @@ public final class PaperUtils {
                         (l, event) -> runnable.run(), Yuki.getInstance());
                 return true;
             } catch (Exception e) {
-                LogUtils.exception("Failed to register tick end event", e);
+                Logs.exception("Failed to register tick end event", e);
             }
         }
         return false;

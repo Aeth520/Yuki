@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
@@ -41,7 +41,7 @@ public final class ClickerLowDeviation extends Check implements PacketCheck {
             }
             samples.add(delay);
             if (samples.isFull()) {
-                final double deviation = MathUtil.getSDeviation(this.samples);
+                final double deviation = Maths.getSDeviation(this.samples);
                 final double difference = Math.abs(deviation - this.lastDeviation);
                 final double average = Math.abs(deviation + this.lastDeviation) / 2.0;
                 if (difference < 3.0 && average < 150.0) {

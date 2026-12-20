@@ -2,7 +2,7 @@ package cn.aeth520.yuki.block.collision.behaviour;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
-import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
+import cn.aeth520.yuki.block.collision.shape.ShapeSource;
 import cn.aeth520.yuki.block.collision.shape.SixteenthShape;
 import cn.aeth520.yuki.player.PlayerSession;
 
@@ -12,7 +12,7 @@ import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Type;
 
-public final class DynamicChest implements ShapeFactory {
+public final class DynamicChest implements ShapeSource {
     public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState chest, int x, int y, int z) {
         if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
                 && version.isNewerThanOrEquals(ClientVersion.V_1_13)) {

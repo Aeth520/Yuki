@@ -4,7 +4,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -48,7 +48,7 @@ public final class AbilitySync extends Check implements PacketCheck {
                     player.runNettyTaskInMs(() -> {
                         if (player.lastTransactionReceived.get() < noFlying) {
                             player.getSetbackTeleportUtil().executeViolationSetback();
-                            LogUtils.setback("&b " + player.getName() + "&7 has been setback for high ping &7(&bOutFlying&7)");
+                            Logs.setback("&b " + player.getName() + "&7 has been setback for high ping &7(&bOutFlying&7)");
                         }
                     }, maxFlyingPing);
                 }

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.util.client;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import net.kyori.adventure.text.Component;
@@ -77,7 +77,7 @@ public class LatencyUtils implements ILatencyUtils {
     }
 
     private void handleRunnableError(Exception e) {
-        LogUtils.exception("An error has occurred when running transactions for player: " + player.user.getName(), e);
+        Logs.exception("An error has occurred when running transactions for player: " + player.user.getName(), e);
         if (!Boolean.getBoolean("yuki.disable-transaction-kick")) {
             player.disconnect(Component.translatable(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.timed-out")));
         }

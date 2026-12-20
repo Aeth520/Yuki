@@ -4,12 +4,12 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.state.player.InputSnapshot;
 import cn.aeth520.yuki.state.util.Pair;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.SneakingEstimator;
 import cn.aeth520.yuki.motion.tick.MovementTickerPlayer;
-import cn.aeth520.yuki.motion.engine.input.InputTransformerFactory;
+import cn.aeth520.yuki.motion.engine.input.InputTransforms;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.JumpPower;
@@ -27,11 +27,11 @@ public class PredictionEngine {
     }
 
     public static Vec3d transformInputsToVector(PlayerSession player, Vec3d theoreticalInput) {
-        return InputTransformerFactory.create(player).transform(player, theoreticalInput);
+        return InputTransforms.create(player).transform(player, theoreticalInput);
     }
 
     public static Vec2 modifyInput(PlayerSession player, Vec2 moveVector) {
-        return InputTransformerFactory.create(player).modifyInput(player, moveVector);
+        return InputTransforms.create(player).modifyInput(player, moveVector);
     }
 
     public void guessBestMovement(float speed, PlayerSession player) {
@@ -82,7 +82,7 @@ public class PredictionEngine {
         for (MovementFrame clientVelAfterInput : possibleVelocities) {
             Vec3d primaryPushMovement = handleStartingVelocityUncertainty(player, clientVelAfterInput, player.actualMovement);
 
-            Vec3d bestTheoreticalCollisionResult = VectorUtils.cutBoxToVector(player.actualMovement, new CuboidShape(0, Math.min(0, primaryPushMovement.getY()), 0, primaryPushMovement.getX(), Math.max(0.6, primaryPushMovement.getY()), primaryPushMovement.getZ()).sort());
+            Vec3d bestTheoreticalCollisionResult = VectorBounds.cutBoxToVector(player.actualMovement, new CuboidShape(0, Math.min(0, primaryPushMovement.getY()), 0, primaryPushMovement.getX(), Math.max(0.6, primaryPushMovement.getY()), primaryPushMovement.getZ()).sort());
 
             if (bestTheoreticalCollisionResult.distanceSquared(player.actualMovement) > bestInput && !clientVelAfterInput.isKnockback() && !clientVelAfterInput.isExplosion()) {
                 continue;
@@ -596,7 +596,7 @@ public class PredictionEngine {
             minVector.setZ(Math.min(minVector.getZ() - pistonZ, pistonZ));
             maxVector.setZ(Math.max(maxVector.getZ() + pistonZ, pistonZ));
         }
-        return VectorUtils.cutBoxToVector(targetVec, minVector, maxVector);
+        return VectorBounds.cutBoxToVector(targetVec, minVector, maxVector);
     }
 
     public void endOfTick(PlayerSession player, double d) {

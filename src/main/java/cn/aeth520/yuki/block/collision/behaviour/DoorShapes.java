@@ -2,7 +2,7 @@ package cn.aeth520.yuki.block.collision.behaviour;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
-import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
+import cn.aeth520.yuki.block.collision.shape.ShapeSource;
 import cn.aeth520.yuki.block.collision.shape.SixteenthShape;
 import cn.aeth520.yuki.block.collision.shape.EmptyShape;
 import cn.aeth520.yuki.player.PlayerSession;
@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 import com.github.retrooper.packetevents.protocol.world.states.enums.Half;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Hinge;
 
-public final class DoorShapes implements ShapeFactory {
+public final class DoorShapes implements ShapeSource {
     private static final VoxelShape SOUTH_AABB = new SixteenthShape(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 3.0D);
     private static final VoxelShape NORTH_AABB = new SixteenthShape(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape WEST_AABB = new SixteenthShape(13.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);

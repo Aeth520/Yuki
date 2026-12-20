@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory.menu;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.ClickAction;
 import cn.aeth520.yuki.util.inventory.Inventory;
@@ -73,7 +73,7 @@ public abstract class AbstractContainerMenu {
 
     public static void getQuickCraftSlotCount(Set<Slot> slots, int type, ItemStack stack, int amount) {
         switch (type) {
-            case 0 -> stack.setAmount(MathUtil.floor((float) stack.getAmount() / (float) slots.size()));
+            case 0 -> stack.setAmount(Maths.floor((float) stack.getAmount() / (float) slots.size()));
             case 1 -> stack.setAmount(1);
             case 2 -> stack.setAmount(stack.getType().getMaxAmount());
         }

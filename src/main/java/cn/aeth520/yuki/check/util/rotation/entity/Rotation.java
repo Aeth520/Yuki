@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.util.rotation.entity;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -12,19 +12,19 @@ public class Rotation {
     long timestamp;
 
     public Rotation(float yaw, float pitch) {
-        this.yaw = MathUtil.wrapAngleTo180_float(yaw);
+        this.yaw = Maths.wrapAngleTo180_float(yaw);
         this.pitch = Math.max(Math.min(pitch, 90), -90);
         this.timestamp = System.currentTimeMillis();
     }
 
     public Rotation(float[] rots) {
-        this.yaw = MathUtil.wrapAngleTo180_float(rots[0]);
+        this.yaw = Maths.wrapAngleTo180_float(rots[0]);
         this.pitch = Math.max(Math.min(rots[1], 90), -90);
         this.timestamp = System.currentTimeMillis();
     }
 
     public static float getAngleDifference(float a, float b) {
-        return MathUtil.wrapAngleTo180_float(MathUtil.wrapAngleTo180_float(a) - MathUtil.wrapAngleTo180_float(b));
+        return Maths.wrapAngleTo180_float(Maths.wrapAngleTo180_float(a) - Maths.wrapAngleTo180_float(b));
     }
 
     public static Rotation limitAngleChange(Rotation currentRotation, Rotation targetRotation, float turnSpeed) {
@@ -40,28 +40,28 @@ public class Rotation {
     public static float limitAngleChange(float current, float intended,
                                          float maxChange) {
         maxChange = Math.abs(maxChange);
-        float currentWrapped = MathUtil.wrapAngleTo180_float(current);
-        float intendedWrapped = MathUtil.wrapAngleTo180_float(intended);
+        float currentWrapped = Maths.wrapAngleTo180_float(current);
+        float intendedWrapped = Maths.wrapAngleTo180_float(intended);
 
-        float change = MathUtil.wrapAngleTo180_float(intendedWrapped - currentWrapped);
-        change = MathUtil.clamp(change, -maxChange, maxChange);
+        float change = Maths.wrapAngleTo180_float(intendedWrapped - currentWrapped);
+        change = Maths.clamp(change, -maxChange, maxChange);
 
-        return MathUtil.wrapAngleTo180_float(currentWrapped + change);
+        return Maths.wrapAngleTo180_float(currentWrapped + change);
     }
 
     public static Rotation wrapped(float yaw, float pitch) {
-        return new Rotation(MathUtil.wrapAngleTo180_float(yaw),
-                MathUtil.wrapAngleTo180_float(pitch));
+        return new Rotation(Maths.wrapAngleTo180_float(yaw),
+                Maths.wrapAngleTo180_float(pitch));
     }
 
     public double getAngleTo(Rotation other) {
-        float thisYaw = MathUtil.wrapAngleTo180_float(yaw);
-        float otherYaw = MathUtil.wrapAngleTo180_float(other.yaw);
-        float diffYaw = MathUtil.wrapAngleTo180_float(thisYaw - otherYaw);
+        float thisYaw = Maths.wrapAngleTo180_float(yaw);
+        float otherYaw = Maths.wrapAngleTo180_float(other.yaw);
+        float diffYaw = Maths.wrapAngleTo180_float(thisYaw - otherYaw);
 
-        float thisPitch = MathUtil.wrapAngleTo180_float(pitch);
-        float otherPitch = MathUtil.wrapAngleTo180_float(other.pitch);
-        float diffPitch = MathUtil.wrapAngleTo180_float(thisPitch - otherPitch);
+        float thisPitch = Maths.wrapAngleTo180_float(pitch);
+        float otherPitch = Maths.wrapAngleTo180_float(other.pitch);
+        float diffPitch = Maths.wrapAngleTo180_float(thisPitch - otherPitch);
 
         return Math.sqrt(diffYaw * diffYaw + diffPitch * diffPitch);
     }

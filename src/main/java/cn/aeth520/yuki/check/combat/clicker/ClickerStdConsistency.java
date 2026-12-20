@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -52,10 +52,10 @@ public final class ClickerStdConsistency extends Check implements PacketCheck {
             }
 
             if (samples.size() == 1000) {
-                int outliers = MathUtil.getOutliers(samples);
-                double std = new StandardDeviation().evaluate(MathUtil.dequeTranslator(samples));
+                int outliers = Maths.getOutliers(samples);
+                double std = new StandardDeviation().evaluate(Maths.dequeTranslator(samples));
                 double sdd = Math.abs(std - lastSTD);
-                double cps = 20.0 / MathUtil.getAverage(samples);
+                double cps = 20.0 / Maths.getAverage(samples);
                 if (std < 0.65 && sdd < 0.1) {
                     if (buffer++ > 3) {
                         reportViolation("std= " + std + " | " + sdd + "\no= " + outliers + "\nc= " + cps);
@@ -69,7 +69,7 @@ public final class ClickerStdConsistency extends Check implements PacketCheck {
             }
 
             if (!lastSet && samples.size() == 500) {
-                lastSTD = new StandardDeviation().evaluate(MathUtil.dequeTranslator(samples));
+                lastSTD = new StandardDeviation().evaluate(Maths.dequeTranslator(samples));
                 lastSet = true;
             }
 

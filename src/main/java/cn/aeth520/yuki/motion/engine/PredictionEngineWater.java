@@ -2,7 +2,7 @@ package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.movement.MovementFrame;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
@@ -57,7 +57,7 @@ public class PredictionEngineWater extends PredictionEngine {
     public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             if (player.couldSkipTick && vector.isZeroPointZeroThree()) {
-                double extraVelFromVertTickSkipUpwards = MathUtil.clamp(player.actualMovement.getY(), vector.vector.clone().getY(), vector.vector.clone().getY() + 0.05f);
+                double extraVelFromVertTickSkipUpwards = Maths.clamp(player.actualMovement.getY(), vector.vector.clone().getY(), vector.vector.clone().getY() + 0.05f);
                 existingVelocities.add(new MovementFrame(vector.vector.clone().setY(extraVelFromVertTickSkipUpwards), vector, MovementFrame.FrameKind.Jump));
             } else {
                 existingVelocities.add(new MovementFrame(vector.vector.clone().add(new Vec3d(0, 0.04f, 0)), vector, MovementFrame.FrameKind.Jump));

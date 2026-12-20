@@ -5,9 +5,9 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.BlockBreak;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -61,7 +61,7 @@ public final class BreakDelay extends Check implements BlockBreakCheck {
                 && ticks < minTicks
                 && PluginLoader.INSTANCE.getPluginSettings().isMitigateInvalidBreak()) {
             blockBreak.cancel();
-            LogUtils.mitigate("&b" + player.getName() + "&7 has been reset break (&b" + ticks + "&7)");
+            Logs.mitigate("&b" + player.getName() + "&7 has been reset break (&b" + ticks + "&7)");
         }
     }
 
@@ -87,6 +87,6 @@ public final class BreakDelay extends Check implements BlockBreakCheck {
     @Override
     public void reload() {
         super.reload();
-        minTicks = MathUtil.clamp(getConfig().getIntElse("mitigates.tick-break.min-delay", 3), 0, 6);
+        minTicks = Maths.clamp(getConfig().getIntElse("mitigates.tick-break.min-delay", 3), 0, 6);
     }
 }

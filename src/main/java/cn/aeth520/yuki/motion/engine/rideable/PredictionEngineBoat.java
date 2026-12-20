@@ -3,7 +3,7 @@ package cn.aeth520.yuki.motion.engine.rideable;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.movement.MovementFrame;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
@@ -59,12 +59,12 @@ public class PredictionEngineBoat extends PredictionEngine {
         CuboidShape boatBox = player.boundingBox;
         double waterTop = boatBox.maxY + 0.001D;
 
-        int xMin = MathUtil.floor(boatBox.minX);
-        int xMax = MathUtil.ceil(boatBox.maxX);
-        int yMin = MathUtil.floor(boatBox.maxY);
-        int yMax = MathUtil.ceil(waterTop);
-        int zMin = MathUtil.floor(boatBox.minZ);
-        int zMax = MathUtil.ceil(boatBox.maxZ);
+        int xMin = Maths.floor(boatBox.minX);
+        int xMax = Maths.ceil(boatBox.maxX);
+        int yMin = Maths.floor(boatBox.maxY);
+        int yMax = Maths.ceil(waterTop);
+        int zMin = Maths.floor(boatBox.minZ);
+        int zMax = Maths.ceil(boatBox.maxZ);
 
         boolean submerged = false;
 
@@ -88,12 +88,12 @@ public class PredictionEngineBoat extends PredictionEngine {
     private static boolean checkInWater(PlayerSession player) {
         CuboidShape boatBox = player.boundingBox;
 
-        int xMin = MathUtil.floor(boatBox.minX);
-        int xMax = MathUtil.ceil(boatBox.maxX);
-        int yMin = MathUtil.floor(boatBox.minY);
-        int yMax = MathUtil.ceil(boatBox.minY + 0.001D);
-        int zMin = MathUtil.floor(boatBox.minZ);
-        int zMax = MathUtil.ceil(boatBox.maxZ);
+        int xMin = Maths.floor(boatBox.minX);
+        int xMax = Maths.ceil(boatBox.maxX);
+        int yMin = Maths.floor(boatBox.minY);
+        int yMax = Maths.ceil(boatBox.minY + 0.001D);
+        int zMin = Maths.floor(boatBox.minZ);
+        int zMax = Maths.ceil(boatBox.maxZ);
 
         boolean touchesWater = false;
         player.vehicleFrame.waterLevel = -Double.MAX_VALUE;

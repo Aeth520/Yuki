@@ -6,7 +6,7 @@ import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.PlayerBaseTick;
@@ -103,8 +103,8 @@ public class MovementTicker {
         }
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2)) {
-            boolean xAxis = !MathUtil.equal(inputVel.getX(), collide.getX());
-            boolean zAxis = !MathUtil.equal(inputVel.getZ(), collide.getZ());
+            boolean xAxis = !Maths.equal(inputVel.getX(), collide.getX());
+            boolean zAxis = !Maths.equal(inputVel.getZ(), collide.getZ());
 
             if (xAxis) {
                 player.clientVelocity.setX(0);
@@ -349,7 +349,7 @@ public class MovementTicker {
 
         double lavaLevel = 0;
         if (canStandOnLava())
-            lavaLevel = player.clientWorld.getLavaFluidLevelAt(MathUtil.floor(player.lastX), MathUtil.floor(player.lastY), MathUtil.floor(player.lastZ));
+            lavaLevel = player.clientWorld.getLavaFluidLevelAt(Maths.floor(player.lastX), Maths.floor(player.lastY), Maths.floor(player.lastZ));
 
         if (player.wasTouchingWater && !player.isFlying) {
 

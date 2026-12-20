@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.time.Watch;
@@ -145,7 +145,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
     }
 
     private void checkEntropyPatterns(List<Float> yaws, List<Float> pitches, float avgYaw, float avgPitch) {
-        double yawEnt = MathUtil.calculateNEntropy(yaws), pitchEnt = MathUtil.calculateNEntropy(pitches);
+        double yawEnt = Maths.calculateNEntropy(yaws), pitchEnt = Maths.calculateNEntropy(pitches);
         double similarScore = Math.abs(yawEnt - pitchEnt);
 
         yawEntropyHist.add((float) yawEnt);
@@ -229,7 +229,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
     private double calculateFourthKurtosis(List<Float> samples) {
         if (samples.size() < 10) return 0;
 
-        double mean = MathUtil.getAverage(samples);
+        double mean = Maths.getAverage(samples);
         double stdDev = stdDev(samples);
         if (stdDev < 0.01) return 0;
 
@@ -481,7 +481,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
     }
 
     private List<Double> detectOutliers(List<Float> data) {
-        double mean = MathUtil.getAverage(data), std = stdDev(data);
+        double mean = Maths.getAverage(data), std = stdDev(data);
         List<Double> list = new ArrayList<>();
         for (Float v : data) {
             double z = (Math.abs(v) - mean) / std;
@@ -505,7 +505,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
     }
 
     private double kurtosis(List<Float> data) {
-        double mean = MathUtil.getAverage(data), std = stdDev(data);
+        double mean = Maths.getAverage(data), std = stdDev(data);
         if (std == 0) return 0;
         double sum = 0;
         long count = 0;
@@ -519,7 +519,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
 
     private double pearson(List<Float> x, List<Float> y) {
         if (x.size() != y.size() || x.size() < 2) return 0;
-        double meanX = MathUtil.getAverage(x), meanY = MathUtil.getAverage(y), cov = 0, varX = 0, varY = 0;
+        double meanX = Maths.getAverage(x), meanY = Maths.getAverage(y), cov = 0, varX = 0, varY = 0;
         // Deviations must be signed like the means they are subtracted from; pairing absolute
         // deviations with signed means corrupts the covariance
         for (int i = 0; i < x.size(); i++) {
@@ -532,7 +532,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
     }
 
     private double stdDev(List<Float> data) {
-        double mean = MathUtil.getAverage(data);
+        double mean = Maths.getAverage(data);
         double sum = 0;
         long count = 0;
         for (Float v : data) {

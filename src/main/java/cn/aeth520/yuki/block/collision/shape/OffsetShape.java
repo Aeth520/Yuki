@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.collision.shape;
 
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
@@ -51,15 +51,15 @@ public class OffsetShape extends CuboidShape {
             case NONE:
                 return super.offset(x, y, z);
             case XZ:
-                l = MathUtil.hashCode(x, 0, z);
-                offsetX = MathUtil.clamp(((double) ((float) (l & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
-                offsetZ = MathUtil.clamp(((double) ((float) (l >> 8 & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
+                l = Maths.hashCode(x, 0, z);
+                offsetX = Maths.clamp(((double) ((float) (l & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
+                offsetZ = Maths.clamp(((double) ((float) (l >> 8 & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
                 return super.offset(x + offsetX, y, z + offsetZ);
             case XYZ:
-                l = MathUtil.hashCode(x, 0, z);
+                l = Maths.hashCode(x, 0, z);
                 offsetY = ((double) ((float) (l >> 4 & 15L) / 15.0F) - 1.0) * (double) maxVerticalModelOffset;
-                offsetX = MathUtil.clamp(((double) ((float) (l & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
-                offsetZ = MathUtil.clamp(((double) ((float) (l >> 8 & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
+                offsetX = Maths.clamp(((double) ((float) (l & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
+                offsetZ = Maths.clamp(((double) ((float) (l >> 8 & 15L) / 15.0F) - 0.5) * 0.5, -maxHorizontalModelOffset, maxHorizontalModelOffset);
                 return super.offset(x + offsetX, offsetY, z + offsetZ);
         }
 

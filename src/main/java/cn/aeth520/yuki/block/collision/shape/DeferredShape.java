@@ -13,12 +13,12 @@ import java.util.List;
 @Setter
 public final class DeferredShape implements VoxelShape {
     private final PlayerSession player;
-    private final ShapeFactory box;
+    private final ShapeSource box;
     private ClientVersion version;
     private WrappedBlockState block;
     private int x, y, z;
 
-    public DeferredShape(PlayerSession player, ClientVersion version, ShapeFactory box, WrappedBlockState block) {
+    public DeferredShape(PlayerSession player, ClientVersion version, ShapeSource box, WrappedBlockState block) {
         this.player = player;
         this.version = version;
         this.box = box;

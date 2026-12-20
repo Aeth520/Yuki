@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -105,19 +105,19 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
             return;
         }
 
-        List<Double> yawDerivatives = MathUtil.computeDerivatives(yawAccelHistory);
-        List<Double> pitchDerivatives = MathUtil.computeDerivatives(pitchAccelHistory);
+        List<Double> yawDerivatives = Maths.computeDerivatives(yawAccelHistory);
+        List<Double> pitchDerivatives = Maths.computeDerivatives(pitchAccelHistory);
         if (yawDerivatives.isEmpty() || pitchDerivatives.isEmpty()) return;
 
-        double yawVar = MathUtil.getVariance(yawDerivatives);
-        double pitchVar = MathUtil.getVariance(pitchDerivatives);
+        double yawVar = Maths.getVariance(yawDerivatives);
+        double pitchVar = Maths.getVariance(pitchDerivatives);
         yawVarCache.add(yawVar);
         pitchVarCache.add(pitchVar);
 
-        double yawKurtosis = Math.abs(MathUtil.getKurtosis(yawAccelHistory));
-        double pitchKurtosis = Math.abs(MathUtil.getKurtosis(pitchAccelHistory));
-        double yawStd = Math.max(MathUtil.stdDev(yawAccelHistory), 0.001);
-        double pitchStd = Math.max(MathUtil.stdDev(pitchAccelHistory), 0.001);
+        double yawKurtosis = Math.abs(Maths.getKurtosis(yawAccelHistory));
+        double pitchKurtosis = Math.abs(Maths.getKurtosis(pitchAccelHistory));
+        double yawStd = Math.max(Maths.stdDev(yawAccelHistory), 0.001);
+        double pitchStd = Math.max(Maths.stdDev(pitchAccelHistory), 0.001);
 
         double kValue = (Math.pow(yawKurtosis, 1.5) * 0.6 + Math.pow(pitchKurtosis, 1.2) * 0.4)
                 * (1 / (Math.sqrt(yawStd) + 1e-6) + 1 / (Math.sqrt(pitchStd) + 1e-6));
@@ -125,10 +125,10 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
         historicalKValues.add(kValue);
         kHistory.add(kValue);
 
-        List<Double> kDerivatives = MathUtil.computeDerivatives(kHistory);
+        List<Double> kDerivatives = Maths.computeDerivatives(kHistory);
         double currentJerk = 0.0;
         if (kDerivatives.size() >= 2) {
-            List<Double> jerkValues = MathUtil.computeDerivatives(kDerivatives);
+            List<Double> jerkValues = Maths.computeDerivatives(kDerivatives);
             currentJerk = jerkValues.isEmpty() ? 0 : jerkValues.get(jerkValues.size() - 1);
             if (!jerkValues.isEmpty()) jerkHistory.add(currentJerk);
         }
@@ -137,7 +137,7 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
             kThreshold = computeThreshold(historicalKValues);
         }
         if (!jerkHistory.isEmpty()) {
-            jerkThreshold = MathUtil.computeJerkThreshold(jerkHistory);
+            jerkThreshold = Maths.computeJerkThreshold(jerkHistory);
         }
 
         boolean isSmoothCheat = checkPattern(kHistory, jerkHistory, yawVar, pitchVar);
@@ -183,13 +183,13 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
     private double computeThreshold(EvictingList<Double> history) {
         if (history.size() < 50) return 25.0;
         double emaMean = calculateEMA(history);
-        double stdDev = MathUtil.stdDev(history);
+        double stdDev = Maths.stdDev(history);
         return Math.max(emaMean + 3.5 * stdDev, 30.0);
     }
 
     private boolean checkPattern(List<Double> kHistory, List<Double> jerkHistory, double yawVar, double pitchVar) {
         if (kHistory.size() < 50 || jerkHistory.size() < 30) return false;
-        double kStd = MathUtil.stdDev(kHistory);
+        double kStd = Maths.stdDev(kHistory);
         double sum = 0;
         long count = 0;
         for (Double v : jerkHistory) {
@@ -211,9 +211,9 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
 
     private boolean checkRoboticPattern(List<Double> kDerivatives, List<Double> jerkHistory) {
         if (kDerivatives.size() < 20 || jerkHistory.size() < 20) return false;
-        double periodicity = MathUtil.calculatePeriodicity(kDerivatives);
-        double jerkKurtosis = Math.abs(MathUtil.getKurtosis(jerkHistory));
-        double autocorrelation = MathUtil.calculateAutocorrelation(kDerivatives, 3);
+        double periodicity = Maths.calculatePeriodicity(kDerivatives);
+        double jerkKurtosis = Math.abs(Maths.getKurtosis(jerkHistory));
+        double autocorrelation = Maths.calculateAutocorrelation(kDerivatives, 3);
         return (periodicity > 0.8 && jerkKurtosis < 2.0 && autocorrelation > 0.6);
     }
 

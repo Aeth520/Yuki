@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.api.storage;
 
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import java.util.Map;
 import java.util.Set;
@@ -21,7 +21,7 @@ public final class BackendRegistry {
     public void register(Backend backend) {
         String type = backend.getType().toLowerCase();
         backends.put(type, backend);
-        LogUtils.consolePrefixed("&7Registered storage backend: &b" + type);
+        Logs.consolePrefixed("&7Registered storage backend: &b" + type);
     }
 
     public void unregister(String type) {

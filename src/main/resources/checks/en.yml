@@ -554,7 +554,7 @@ ClickerKurtosis:
   # Default: 16
   min-cps: 16
   # min-cps: At what CPS peak detection starts
-  # MathUtil.getKurtosis(samples(25 samples)) / 1000.0
+  # Maths.getKurtosis(samples(25 samples)) / 1000.0
   # Default: 7.5
   max-kurtosis: 4
   # should-cancel: Whether to cancel abnormal click behavior (only cancels when vl > 4)

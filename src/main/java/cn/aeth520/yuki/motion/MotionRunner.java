@@ -12,8 +12,8 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.Maths;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.tick.*;
@@ -24,7 +24,7 @@ import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.Riptide;
 import cn.aeth520.yuki.util.enums.Pose;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -147,10 +147,10 @@ public class MotionRunner extends Check implements PositionCheck {
 
     private void handleEdgeStuckDetection() {
         if (!player.isFlying && player.isSneaking && Collisions.isAboveGround(player)) {
-            double posX = Math.max(0.05, MathUtil.clamp(player.actualMovement.getX(), -16, 16) + 0.05);
-            double posZ = Math.max(0.05, MathUtil.clamp(player.actualMovement.getZ(), -16, 16) + 0.05);
-            double negX = Math.min(-0.05, MathUtil.clamp(player.actualMovement.getX(), -16, 16) - 0.05);
-            double negZ = Math.min(-0.05, MathUtil.clamp(player.actualMovement.getZ(), -16, 16) - 0.05);
+            double posX = Math.max(0.05, Maths.clamp(player.actualMovement.getX(), -16, 16) + 0.05);
+            double posZ = Math.max(0.05, Maths.clamp(player.actualMovement.getZ(), -16, 16) + 0.05);
+            double negX = Math.min(-0.05, Maths.clamp(player.actualMovement.getX(), -16, 16) - 0.05);
+            double negZ = Math.min(-0.05, Maths.clamp(player.actualMovement.getZ(), -16, 16) - 0.05);
 
             Vec3d NE = Collisions.maybeBackOffFromEdge(new Vec3d(posX, 0, negZ), player, true);
             Vec3d NW = Collisions.maybeBackOffFromEdge(new Vec3d(negX, 0, negZ), player, true);
@@ -199,7 +199,7 @@ public class MotionRunner extends Check implements PositionCheck {
                 interTruePositions.expand(-width, 0, -width);
                 interTruePositions.expandMax(0, -height, 0);
 
-                Vec3d cutTo = VectorUtils.cutBoxToVector(pos, interTruePositions);
+                Vec3d cutTo = VectorBounds.cutBoxToVector(pos, interTruePositions);
 
                 player.lastX = cutTo.getX();
                 player.lastY = cutTo.getY();
@@ -505,7 +505,7 @@ public class MotionRunner extends Check implements PositionCheck {
 
         if (player.packetState.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getPluginSettings().isMitigateTridentRiptiding()) {
             player.getSetbackTeleportUtil().executeForceResync();
-            LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use riptide into invalid ground");
+            Logs.sync("&b" + player.getName() + "&7 ForceResync for use riptide into invalid ground");
         }
 
         if (player.getSetbackTeleportUtil().getRequiredSetBack() != null && player.getSetbackTeleportUtil().getRequiredSetBack().getTicksComplete() == 1) {
@@ -516,7 +516,7 @@ public class MotionRunner extends Check implements PositionCheck {
                     && ((setbackVel != null && setbackVel.getY() >= 0) || !Collisions.slowCouldPointThreeHitGround(player, player.lastX, player.lastY, player.lastZ))) {
                 if (PluginLoader.INSTANCE.getPluginSettings().isMitigateVelocityJump()) {
                     player.getSetbackTeleportUtil().executeForceResync();
-                    LogUtils.sync("&b" + player.getName() + "&7 ForceResync for invalid jump velocity motion");
+                    Logs.sync("&b" + player.getName() + "&7 ForceResync for invalid jump velocity motion");
                 }
             }
             if (PluginLoader.INSTANCE.getPluginSettings().isMitigateVelocityInvalid()) {
@@ -526,7 +526,7 @@ public class MotionRunner extends Check implements PositionCheck {
 
                 if (!player.predictedVelocity.isKnockback() && !exempt && !lavaBugFix && player.getSetbackTeleportUtil().getRequiredSetBack().getVelocity() != null) {
                     player.getSetbackTeleportUtil().executeForceResync();
-                    LogUtils.sync("&b" + player.getName() + "&7 ForceResync for invalid velocity motion");
+                    Logs.sync("&b" + player.getName() + "&7 ForceResync for invalid velocity motion");
                 }
             }
         }
@@ -551,7 +551,7 @@ public class MotionRunner extends Check implements PositionCheck {
             SetbackTeleportUtil.SetbackPosWithVector lastKnownGoodPosition = player.getSetbackTeleportUtil().lastKnownGoodPosition;
             lastKnownGoodPosition.setVector(lastKnownGoodPosition.getVector().multiply(new Vec3d(0.6 * 0.91, 1, 0.6 * 0.91)));
             player.getSetbackTeleportUtil().executeNonSimulatingSetback();
-            LogUtils.sync("&b" + player.getName() + "&7 ForceResync for invalid eltra motion");
+            Logs.sync("&b" + player.getName() + "&7 ForceResync for invalid eltra motion");
         }
     }
 

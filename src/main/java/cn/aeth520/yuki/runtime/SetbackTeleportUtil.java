@@ -17,8 +17,8 @@ import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.state.movement.VelocityUpdate;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.pipeline.packets.patch.WorldResync;
-import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.VectorUtils;
+import cn.aeth520.yuki.math.Maths;
+import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
@@ -29,7 +29,7 @@ import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 import cn.aeth520.yuki.util.location.PacketLocation;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.PacketEvents;
@@ -148,7 +148,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             return;
         }
         blockMovementsUntilResync(true, true);
-        LogUtils.setback("&b " + player.getName() + "&7 has been setback for player should resync &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        Logs.setback("&b " + player.getName() + "&7 has been setback for player should resync &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
     }
 
     public void executeNonSimulatingSetback() {
@@ -160,7 +160,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             return;
         }
         blockMovementsUntilResync(false, false);
-        LogUtils.setback("&b" + player.getName() + "&7 has been setback for normal setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        Logs.setback("&b" + player.getName() + "&7 has been setback for normal setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
     }
 
     public boolean executeViolationSetback() {
@@ -168,7 +168,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             return false;
         }
         blockMovementsUntilResync(true, false);
-        LogUtils.setback("&b " + player.getName() + "&7 has been setback for violation setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        Logs.setback("&b " + player.getName() + "&7 has been setback for violation setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
         return true;
     }
 
@@ -192,7 +192,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                             teleportId,
                             dismountVehicle));
         });
-        LogUtils.setback("&b " + player.getName() + "&7 has been setback for teleport back &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        Logs.setback("&b " + player.getName() + "&7 has been setback for teleport back &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
         return true;
     }
 
@@ -374,7 +374,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             double trueTeleportY = (teleportPos.isRelativeY() ? player.y : 0) + teleportPos.getLocation().getY();
             double trueTeleportZ = (teleportPos.isRelativeZ() ? player.z : 0) + teleportPos.getLocation().getZ();
 
-            Vector3d clamped = VectorUtils.clampVector(new Vector3d(trueTeleportX, trueTeleportY, trueTeleportZ));
+            Vector3d clamped = VectorBounds.clampVector(new Vector3d(trueTeleportX, trueTeleportY, trueTeleportZ));
             double threshold = teleportPos.isRelativePos() ? player.getMovementThreshold() : 0;
             boolean closeEnoughY = Math.abs(clamped.getY() - y) <= 1e-7 + threshold;
 
@@ -450,7 +450,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     }
 
     public boolean insideUnloadedChunk() {
-        Column column = player.clientWorld.getChunk(MathUtil.floor(player.x) >> 4, MathUtil.floor(player.z) >> 4);
+        Column column = player.clientWorld.getChunk(Maths.floor(player.x) >> 4, Maths.floor(player.z) >> 4);
         if (player.bypass) {
             return false;
         }

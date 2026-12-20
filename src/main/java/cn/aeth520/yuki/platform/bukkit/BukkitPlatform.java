@@ -3,8 +3,8 @@ package cn.aeth520.yuki.platform.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.platform.Platform;
-import cn.aeth520.yuki.util.message.ColorUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Colors;
+import cn.aeth520.yuki.util.message.Logs;
 
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
@@ -28,7 +28,7 @@ public final class BukkitPlatform implements Platform {
 
     @Override
     public void console(String message) {
-        Bukkit.getConsoleSender().sendMessage(ColorUtils.color(message));
+        Bukkit.getConsoleSender().sendMessage(Colors.color(message));
     }
 
     @Override
@@ -59,8 +59,8 @@ public final class BukkitPlatform implements Platform {
         // servers usually run Java 8/11/16 while 1.17+ servers run Java 17/21, so a runtime of
         // 17 or newer is exactly what is needed to load this plugin (class file version 61).
         if (majorVersion < 17) {
-            LogUtils.consolePrefixed("&cYou are using Java &e" + javaVersion + "&c. Yuki requires Java 17 or higher.");
-            LogUtils.consolePrefixed("&cThe plugin will disable in 3 seconds!");
+            Logs.consolePrefixed("&cYou are using Java &e" + javaVersion + "&c. Yuki requires Java 17 or higher.");
+            Logs.consolePrefixed("&cThe plugin will disable in 3 seconds!");
             return false;
         }
         return true;

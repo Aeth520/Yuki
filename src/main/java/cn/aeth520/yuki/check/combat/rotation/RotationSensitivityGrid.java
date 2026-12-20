@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -68,9 +68,9 @@ public final class RotationSensitivityGrid extends Check implements RotationChec
         final float deltaYaw = Math.abs(processor.deltaYaw % 360F);
 
         // One mouse-count rotation quantum for this sensitivity
-        final double step = MathUtil.getGCDValue(sensitivityMcp);
+        final double step = Maths.getGCDValue(sensitivityMcp);
         // Below one quantum the grid carries no information
-        final double minDelta = Math.max(step, MathUtil.MINIMUM_DIVISOR);
+        final double minDelta = Math.max(step, Maths.MINIMUM_DIVISOR);
         if (deltaPitch < minDelta && deltaYaw < minDelta) {
             return;
         }

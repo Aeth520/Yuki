@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -37,8 +37,8 @@ public final class RotationFarSnap extends Check implements RotationCheck {
             float lastYaw = rotationUpdate.getProcessor().getLastYaw();
             float lastOptimalYaw = rotationUpdate.getProcessor().getLastOptimalYaw();
 
-            float distOld = MathUtil.getAngleDifference(lastYaw, lastOptimalYaw);
-            float dist = MathUtil.getAngleDifference(rotationUpdate.getTo().getYaw(), optimalYaw);
+            float distOld = Maths.getAngleDifference(lastYaw, lastOptimalYaw);
+            float dist = Maths.getAngleDifference(rotationUpdate.getTo().getYaw(), optimalYaw);
 
             if (deltaYaw > 40 && distOld > 26 && dist < 15) {
                 if (buffer++ > 3) {

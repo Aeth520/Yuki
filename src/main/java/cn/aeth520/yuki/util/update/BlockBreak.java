@@ -4,7 +4,7 @@ import cn.aeth520.yuki.block.collision.BlockHitboxes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -38,7 +38,7 @@ public final class BlockBreak {
 
     public void cancel() {
         cancelled = true;
-        LogUtils.cancel("&b" + player.getName() + "&7 Canceled DIG_BLOCK packet");
+        Logs.cancel("&b" + player.getName() + "&7 Canceled DIG_BLOCK packet");
     }
 
     public CuboidShape getCombinedBox() {

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.player.inventory.InventoryAttack;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -90,7 +90,7 @@ public final class AutoTotemGuard extends SessionPacketBridge {
 
         if (delay < 150) {
             event.setCancelled(true);
-            LogUtils.mitigate("&b" + name + "&7 Mitigate for using auto totem? (&b" + delay + "&7ms)");
+            Logs.mitigate("&b" + name + "&7 Mitigate for using auto totem? (&b" + delay + "&7ms)");
             final PlayerSession data = getData(event.getUser());
             if (data == null) {
                 return;

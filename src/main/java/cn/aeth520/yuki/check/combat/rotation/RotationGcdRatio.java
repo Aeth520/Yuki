@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -56,7 +56,7 @@ public final class RotationGcdRatio extends Check implements RotationCheck {
 
         double rotationAngle = Math.sqrt(Math.pow(deltaX, 2) + Math.pow(rotationUpdate.getDeltaYRotABS(), 2));
 
-        double gcd = MathUtil.gcd(rotationAngle, maxRotationAngle);
+        double gcd = Maths.gcd(rotationAngle, maxRotationAngle);
         rotationAngle = rotationAngle / gcd;
 
         if (player.hasAttackedSince(150L)) {

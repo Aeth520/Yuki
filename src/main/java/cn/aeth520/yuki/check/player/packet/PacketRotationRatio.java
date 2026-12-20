@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -29,8 +29,8 @@ public final class PacketRotationRatio extends BlockPlaceCheck {
     @Override
     public void onBlockPlace(BlockPlace place) {
         if (isExempt(ExemptType.CLIENT_ANTICHEAT, ExemptType.TELEPORT)) return;
-        double diffYaw = MathUtil.getDistanceBetweenAngles(player.lastYaw, player.yaw);
-        double diffPitch = MathUtil.getDistanceBetweenAngles(player.lastPitch, player.pitch);
+        double diffYaw = Maths.getDistanceBetweenAngles(player.lastYaw, player.yaw);
+        double diffPitch = Maths.getDistanceBetweenAngles(player.lastPitch, player.pitch);
 
         if (diffPitch > 1.5 && diffYaw > 30.0) {
             if (Math.abs(player.getDeltaX()) > 0.15 || Math.abs(player.getDeltaZ()) > 0.2) {

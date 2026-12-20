@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -56,14 +56,14 @@ public final class RotationAngleStall extends Check implements RotationCheck {
         }
 
         Vec2f delta = rotationUpdate.getDelta();
-        double angle = MathUtil.getAngleInDegrees(delta) % 90;
+        double angle = Maths.getAngleInDegrees(delta) % 90;
 
         if ((deltaY > 1.5 && deltaX > 0.32) || deltaX > 1.5) {
             stack.add(angle);
         }
 
         if (stack.size() >= 20) {
-            List<Float> jiff = MathUtil.getJiffDelta(stack, 1);
+            List<Float> jiff = Maths.getJiffDelta(stack, 1);
             float prev = 999f;
             float prePrev = 999f;
 

@@ -33,7 +33,7 @@ import cn.aeth520.yuki.runtime.Penalties;
 import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
 import cn.aeth520.yuki.pipeline.bukkit.AttackInterceptor;
 import cn.aeth520.yuki.pipeline.packets.PacketDispatch;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.TrigMath;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.motion.MotionRunner;
@@ -51,9 +51,9 @@ import cn.aeth520.yuki.util.client.*;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.materials.Materials;
-import cn.aeth520.yuki.util.message.ColorUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
-import cn.aeth520.yuki.util.time.TimeUtils;
+import cn.aeth520.yuki.util.message.Colors;
+import cn.aeth520.yuki.util.message.Logs;
+import cn.aeth520.yuki.util.time.Timestamps;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.PacketEvents;
@@ -441,7 +441,7 @@ public class PlayerSession implements PlayerAPI {
 
     public void onPacketCancel() {
         if (spamThreshold != -1 && cancelledPackets.incrementAndGet() > spamThreshold && !isClientACUser()) {
-            LogUtils.console("&c踢出玩家 &f" + getName() + " &c因为其发送了大量的数据包! &7(&b" + cancelledPackets + "&7)");
+            Logs.console("&c踢出玩家 &f" + getName() + " &c因为其发送了大量的数据包! &7(&b" + cancelledPackets + "&7)");
             disconnect(Component.translatable(PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("kick.packet").replace("%pps%", cancelledPackets.incrementAndGet() + "")));
             cancelledPackets.set(0);
         }
@@ -506,7 +506,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public boolean addTransactionResponse(short id) {
-        if (!transactionsSent.isEmpty() && id > transactionsSent.peek().first() && !TimeUtils.hasExpired(joinTime, transactionJoinWaitTime)) {
+        if (!transactionsSent.isEmpty() && id > transactionsSent.peek().first() && !Timestamps.hasExpired(joinTime, transactionJoinWaitTime)) {
 
             if (transactionsSent.peek() != null) {
                 getCheckIndex().getCheck(PacketTransactionOrder.class).startFlag("sent= " + id + "\nactually= " + transactionsSent.peek().first(), transactionsSent.size());
@@ -527,7 +527,7 @@ public class PlayerSession implements PlayerAPI {
             if (viaPacketTracker != null)
                 viaPacketTracker.setIntervalPackets(viaPacketTracker.getIntervalPackets() - 1);
 
-            if (skipped > transactionSkip && !TimeUtils.hasExpired(joinTime, transactionJoinWaitTime))
+            if (skipped > transactionSkip && !Timestamps.hasExpired(joinTime, transactionJoinWaitTime))
 
                 getCheckIndex().getCheck(PacketTransactionOrder.class).startFlag("skipped= " + skipped, skipped);
 
@@ -568,7 +568,7 @@ public class PlayerSession implements PlayerAPI {
 
         final TransactionStrategy strategy;
 
-        if (!TimeUtils.hasExpired(joinTime, 5)) {
+        if (!Timestamps.hasExpired(joinTime, 5)) {
             strategy = TransactionStrategy.resolve(PluginLoader.INSTANCE.getPluginSettings()
                     .getConfig().getStringElse("function.transaction.type", TransactionStrategy.DEFAULT.id()));
         } else {
@@ -741,7 +741,7 @@ public class PlayerSession implements PlayerAPI {
         } else {
             textReason = LegacyComponentSerializer.legacySection().serialize(reason);
         }
-        LogUtils.console("Disconnecting " + user.getProfile().getName() + " for " + ColorUtils.stripColor(textReason));
+        Logs.console("Disconnecting " + user.getProfile().getName() + " for " + Colors.stripColor(textReason));
         try {
             user.sendPacket(new WrapperPlayServerDisconnect(reason));
         } catch (Exception ignored) {
@@ -824,7 +824,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public int getTransactionPing() {
-        return MathUtil.floor(transactionPing / 1e6);
+        return Maths.floor(transactionPing / 1e6);
     }
 
     public double[] getPossibleEyeHeights() {
@@ -850,7 +850,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public int getLastTransactionPing() {
-        return MathUtil.floor(lastTransactionPing / 1e6);
+        return Maths.floor(lastTransactionPing / 1e6);
     }
 
     @Override
@@ -1118,7 +1118,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public boolean isFlyingLagging() {
-        return exemptProcessor.isExempt(ExemptType.NFPGAY) ? !TimeUtils.elapsed(lastDelayedFlyingPacket, 250L) && !moving : !TimeUtils.elapsed(lastDelayedFlyingPacket, 250L);
+        return exemptProcessor.isExempt(ExemptType.NFPGAY) ? !Timestamps.elapsed(lastDelayedFlyingPacket, 250L) && !moving : !Timestamps.elapsed(lastDelayedFlyingPacket, 250L);
     }
 
     @Override
@@ -1181,7 +1181,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public int calculateSensitivity() {
-        if (MathUtil.getDistinct(getSensitivity()) != getSensitivity().size()) {
+        if (Maths.getDistinct(getSensitivity()) != getSensitivity().size()) {
             final Set<Integer> prev = new HashSet<>();
             for (int i : getSensitivity()) {
                 if (prev.contains(i / 5)) {

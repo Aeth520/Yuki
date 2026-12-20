@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -33,7 +33,7 @@ public final class ImpossibleGcd extends Check implements PacketCheck {
                 return;
             }
 
-            final double gcd = MathUtil.gcd_eac(player.y, player.lastY);
+            final double gcd = Maths.gcd_eac(player.y, player.lastY);
 
             if (String.valueOf(gcd).contains("E")) {
                 if (reportViolation("gcd= " + gcd)) {

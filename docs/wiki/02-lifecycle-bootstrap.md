@@ -36,7 +36,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 
 | 阶段 | 阶段对象 | 装配内容 |
 |------|----------|----------|
-| 1 配置/i18n | `configPhase` | `PluginSettings`、`Translations`、`FeatureFlags`（读取 features 段）、`DiscordWebhook`、`AESUtil.init()` |
+| 1 配置/i18n | `configPhase` | `PluginSettings`、`Translations`、`FeatureFlags`（读取 features 段）、`DiscordWebhook`、`AesCipher.init()` |
 | 2 基础设施/存储 | `infrastructurePhase` | `StorageBootstrap`、`AntiCheatUtil`（对外 API 实现） |
 | 3 领域服务 | `domainPhase` | `AlertPreferences`、`SpectateSessions`、`LagProbe`、`TickLoop`、`ModerationActions`、`ProxyBridge.init()` |
 | 4 玩家上下文 | `playerContextPhase` | `SessionRegistry`、`CheckMenu` |

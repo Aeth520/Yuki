@@ -2,7 +2,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import io.netty.channel.Channel;
@@ -38,7 +38,7 @@ public final class ViaPipelineEnforcer {
         for (Player player : Bukkit.getOnlinePlayers()) {
             enforce(player, true);
         }
-        LogUtils.consolePrefixed("&aEnforced ViaVersion pipeline order for all online players");
+        Logs.consolePrefixed("&aEnforced ViaVersion pipeline order for all online players");
     }
 
     public static void scheduleEnforce(Player player, long delayTicks) {
@@ -61,12 +61,12 @@ public final class ViaPipelineEnforcer {
 
             if (relocated) {
                 if (!silent) {
-                    LogUtils.consolePrefixed("&aViaVersion pipeline order corrected for &b" + playerName);
+                    Logs.consolePrefixed("&aViaVersion pipeline order corrected for &b" + playerName);
                 }
             }
         } catch (Exception e) {
             if (!silent) {
-                LogUtils.consolePrefixed("&cFailed to verify ViaVersion pipeline order for &b" + playerName + "&c: " + e.getMessage());
+                Logs.consolePrefixed("&cFailed to verify ViaVersion pipeline order for &b" + playerName + "&c: " + e.getMessage());
             }
         }
 
@@ -113,7 +113,7 @@ public final class ViaPipelineEnforcer {
         }
 
         if (!silent) {
-            LogUtils.consolePrefixed("&eViaVersion decoder is ahead of PacketEvents decoder for &b" + playerName + "&e, relocating...");
+            Logs.consolePrefixed("&eViaVersion decoder is ahead of PacketEvents decoder for &b" + playerName + "&e, relocating...");
         }
         ChannelHandler handler = pipeline.get(PacketEvents.DECODER_NAME);
         if (handler == null) return false;
@@ -135,7 +135,7 @@ public final class ViaPipelineEnforcer {
         }
 
         if (!silent) {
-            LogUtils.consolePrefixed("&eViaVersion encoder is ahead of PacketEvents encoder for &b" + playerName + "&e, relocating...");
+            Logs.consolePrefixed("&eViaVersion encoder is ahead of PacketEvents encoder for &b" + playerName + "&e, relocating...");
         }
         ChannelHandler handler = pipeline.get(PacketEvents.ENCODER_NAME);
         if (handler == null) return false;

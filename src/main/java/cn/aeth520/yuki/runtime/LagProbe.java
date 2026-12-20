@@ -37,7 +37,7 @@ public class LagProbe extends BukkitRunnable {
     }
 
     public long getGCPauseTime() {
-        return cn.aeth520.yuki.util.gc.GCUtil.getTotalGcPauseMillis();
+        return cn.aeth520.yuki.util.gc.GcPauses.getTotalGcPauseMillis();
     }
 
     @Override

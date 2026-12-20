@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -54,11 +54,11 @@ public final class RotationGcdShift extends Check implements RotationCheck {
         final float lastDeltaYaw = processor.getLastDeltaYaw() % 360F;
         final float lastDeltaPitch = processor.getLastDeltaPitch();
 
-        final double divisorYaw = MathUtil.getGcd((long) (deltaYaw * MathUtil.EXPANDER), (long) (lastDeltaYaw * MathUtil.EXPANDER));
-        final double divisorPitch = MathUtil.getGcd((long) (deltaPitch * MathUtil.EXPANDER), (long) (lastDeltaPitch * MathUtil.EXPANDER));
+        final double divisorYaw = Maths.getGcd((long) (deltaYaw * Maths.EXPANDER), (long) (lastDeltaYaw * Maths.EXPANDER));
+        final double divisorPitch = Maths.getGcd((long) (deltaPitch * Maths.EXPANDER), (long) (lastDeltaPitch * Maths.EXPANDER));
 
-        final double constantYaw = divisorYaw / MathUtil.EXPANDER;
-        final double constantPitch = divisorPitch / MathUtil.EXPANDER;
+        final double constantYaw = divisorYaw / Maths.EXPANDER;
+        final double constantPitch = divisorPitch / Maths.EXPANDER;
 
         final double currentX = deltaYaw / constantYaw;
         final double currentY = deltaPitch / constantPitch;

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.plugin.init;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.player.User;
@@ -21,7 +21,7 @@ public final class ExemptInit implements Init {
                 User user = PacketEvents.getAPI().getPlayerManager().getUser(player);
                 if (user != null) {
                     PluginLoader.INSTANCE.getSessionRegistry().exemptUsers.add(user);
-                    LogUtils.consolePrefixed("&f" + player.getName() + " exempt " + user.getName() + " &7(Online Player?)");
+                    Logs.consolePrefixed("&f" + player.getName() + " exempt " + user.getName() + " &7(Online Player?)");
                 }
             }
         });

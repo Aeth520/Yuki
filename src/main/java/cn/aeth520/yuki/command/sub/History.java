@@ -5,9 +5,9 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
 import cn.aeth520.yuki.core.database.interfaces.AlertLogStore;
-import cn.aeth520.yuki.util.message.ColorUtils;
-import cn.aeth520.yuki.util.message.LogUtils;
-import cn.aeth520.yuki.util.time.TimeUtils;
+import cn.aeth520.yuki.util.message.Colors;
+import cn.aeth520.yuki.util.message.Logs;
+import cn.aeth520.yuki.util.time.Timestamps;
 
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
@@ -84,7 +84,7 @@ public final class History extends AbstractCommand {
             for (int i = logs.size() - 1; i >= 0; i--) {
                 CheckInfo log = logs.get(i);
 
-                String hoverContent = ColorUtils.color(String.join("\n", PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringListElse("output.hover", List.of(
+                String hoverContent = Colors.color(String.join("\n", PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringListElse("output.hover", List.of(
                                 "&5延迟: &f%ping% &7(&fLag= &c%lagging% &7| &c%movelagging%&7)&f | &5卡顿程度: &f%tps% | &5玩家版本: &f%brand% %version%", "",
                                 "&5检查描述:", "&f%description%", "",
                                 "&5详细:", "&f%verbose%", "",
@@ -98,15 +98,15 @@ public final class History extends AbstractCommand {
                         .replace("%verbose%", log.getVerbose())
                         .replace("%player%", Objects.requireNonNull(target.getName())));
 
-                TextComponent checkNameComponent = new TextComponent(ColorUtils.color(log.getCheckName()));
+                TextComponent checkNameComponent = new TextComponent(Colors.color(log.getCheckName()));
                 checkNameComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hoverContent).create()));
                 checkNameComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, PluginLoader.INSTANCE.getPluginSettings().getConfig().getStringElse("hover-command", "/yuki spectate") + " " + target.getName()));
                 String[] splitMessage = PluginLoader.INSTANCE.getTranslations().i18n("commands.history.entry")
                         .replace("%player%", args[0])
                         .replace("%exp%", log.isExp() ? PluginLoader.INSTANCE.getTranslations().i18nWithoutPrefix("output.alerts.expsymbol") : "")
                         .replace("%vl%", String.valueOf(log.getVl()))
-                        .replace("%timeago%", TimeUtils.formatRelativeTime(log.getCreatedAt()))
-                        .replace("%server%", ColorUtils.color(log.getServer()))
+                        .replace("%timeago%", Timestamps.formatRelativeTime(log.getCreatedAt()))
+                        .replace("%server%", Colors.color(log.getServer()))
                         .split("%check_name%", 2);
 
                 TextComponent baseMessage = new TextComponent(splitMessage[0]);
@@ -119,7 +119,7 @@ public final class History extends AbstractCommand {
                 if (sender instanceof Player player) {
                     player.spigot().sendMessage(baseMessage);
                 } else {
-                    LogUtils.console(TextComponent.toLegacyText(baseMessage));
+                    Logs.console(TextComponent.toLegacyText(baseMessage));
                 }
             }
         });

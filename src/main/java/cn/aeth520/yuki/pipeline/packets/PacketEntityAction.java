@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.movement.elytra.ElytraGlideState;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.message.LogUtils;
+import cn.aeth520.yuki.util.message.Logs;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -46,7 +46,7 @@ public final class PacketEntityAction extends SessionPacketBridge {
 
                         event.setCancelled(PluginLoader.INSTANCE.getPluginSettings().isMitigateElytraOnGround());
                         player.onPacketCancel();
-                        LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use elytra but on ground");
+                        Logs.sync("&b" + player.getName() + "&7 ForceResync for use elytra but on ground");
                         break;
                     }
 
@@ -65,7 +65,7 @@ public final class PacketEntityAction extends SessionPacketBridge {
                         }
                         event.setCancelled(PluginLoader.INSTANCE.getPluginSettings().isMitigateGhostElytra());
                         player.onPacketCancel();
-                        LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use ghost elyra");
+                        Logs.sync("&b" + player.getName() + "&7 ForceResync for use ghost elyra");
                     }
                 }
                 case START_JUMPING_WITH_HORSE -> {

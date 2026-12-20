@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.inventory;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -104,7 +104,7 @@ public final class InventoryChestSteal extends InventoryCheck {
             swapTimestamps.addLast(now);
             cleanupDeque(swapTimestamps, now);
             if (swapTimestamps.size() >= 8) {
-                double std = MathUtil.calculateStandardDeviation(swapTimestamps);
+                double std = Maths.calculateStandardDeviation(swapTimestamps);
                 if (std < stdThreshold) {
                     if (reportViolation(String.format("std= %.2f", std))) {
                         swapTimestamps.clear();
@@ -122,7 +122,7 @@ public final class InventoryChestSteal extends InventoryCheck {
             quickMoveTimestamps.addLast(now);
             cleanupDeque(quickMoveTimestamps, now);
             if (quickMoveTimestamps.size() > quickMoveLimit) {
-                double acceleration = Math.abs(MathUtil.calculateAcceleration(quickMoveTimestamps));
+                double acceleration = Math.abs(Maths.calculateAcceleration(quickMoveTimestamps));
                 if (Double.isNaN(acceleration) || Double.isInfinite(acceleration)) {
                     quickMoveTimestamps.clear();
                     decayBufferOrViolations();
@@ -180,8 +180,8 @@ public final class InventoryChestSteal extends InventoryCheck {
                 }
             }
             if (throwTimestamps.size() >= 5) {
-                double mean = MathUtil.calculateMeanInterval(throwTimestamps);
-                double std = MathUtil.calculateStandardDeviation(throwTimestamps);
+                double mean = Maths.calculateMeanInterval(throwTimestamps);
+                double std = Maths.calculateStandardDeviation(throwTimestamps);
                 if (mean < 100 && std < throwStdThreshold) {
                     if (reportViolation(String.format("std= %.2f (%.1fms)", std, mean))) {
                         throwTimestamps.clear();

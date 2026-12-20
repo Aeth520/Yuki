@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.state.util.KeyedPair;
-import cn.aeth520.yuki.math.MathUtil;
+import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -37,7 +37,7 @@ public final class RotationVariancePolarity extends Check implements RotationChe
         if (player.hasAttackedSince(1200L)) {
             double deltaYaw = update.getProcessor().getDeltaYaw();
             double deltaPitch = update.getProcessor().getDeltaPitch();
-            double gcdValue = MathUtil.getGCDValueStatistic(0.5) * 3;
+            double gcdValue = Maths.getGCDValueStatistic(0.5) * 3;
             rotations.add(new KeyedPair<>(deltaYaw, deltaPitch));
             // The two components must stay distinct: feeding deltaYaw into both makes yG identical to
             // xG, equal variances, and a predicate that is never true.
@@ -54,8 +54,8 @@ public final class RotationVariancePolarity extends Check implements RotationChe
                     yG.add(rotationSample.getY());
                 }
 
-                double devX = MathUtil.getVariance(xG);
-                double devY = MathUtil.getVariance(yG);
+                double devX = Maths.getVariance(xG);
+                double devY = Maths.getVariance(yG);
                 double min = Math.min(devX, devY);
                 double max = Math.max(devX, devY);
                 if ((min < 0.09 && max > 35 && Collections.min(yG) != 0.0)) {

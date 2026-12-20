@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.util.exempts.types;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.util.time.TimeUtils;
+import cn.aeth520.yuki.util.time.Timestamps;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
@@ -16,7 +16,7 @@ import static com.github.retrooper.packetevents.protocol.player.ClientVersion.V_
 
 @Getter
 public enum ExemptType {
-    JOIN(player -> !TimeUtils.hasExpired(player.joinTime, 10)),
+    JOIN(player -> !Timestamps.hasExpired(player.joinTime, 10)),
     TELEPORT(player -> player.packetState.lastPacketWasTeleport || System.currentTimeMillis() - player.joinTime < 5000L),
     CLIENT_VERSION(player -> player.getClientVersion() == UNKNOWN || player.getClientVersion().isNewerThanOrEquals(V_1_9)),
     CLIENT_ANTICHEAT(PlayerSession::isClientACUser),
@@ -44,7 +44,7 @@ public enum ExemptType {
     ITEM(player -> player.packetState.isSlowedByUsingItem()),
 
     COMBAT(player -> player.hasAttackedSince(2000L)),
-    NOT_COMBAT(player -> TimeUtils.hasExpired(player.lastAttack, 3)),
+    NOT_COMBAT(player -> Timestamps.hasExpired(player.lastAttack, 3)),
     MYTHIC_ITEM_ATTACK(player -> player.getSinceMythicMobItemAttackTicks() < 20),
     MYTHIC_MOB(player -> player.getSinceMythicMobTicks() < 50),
 
