@@ -15,7 +15,7 @@ Yuki 是一款面向 Minecraft 服务端的反作弊插件，采用预测引擎�
 ## 特性
 
 - **预测引擎**：完整模拟客户端移动、物理、流体、载具等行为
-- **丰富检查**：覆盖移动、战斗、玩家、搭建、聊天、MultiActions 等六大类共 200+ 项检查
+- **丰富检查**：移动、战斗、玩家、杂项四大域共 247 项检查，含搭建、聊天、MultiActions 等子域
 - **多版本支持**：支持 1.8 - 最新版本服务端（内置 PacketEvents 2.14.0，覆盖 1.8.8 ~ 26.3），兼容 ViaVersion 协议转换
 - **多语言**：内置中文和英文两种语言包
 - **平台抽象**：平台无关的 API 层（AntiCheatUser、EventBus），便于扩展到 Velocity 等代理端
@@ -113,7 +113,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 
 ## 检查类别
 
-共 **248** 个检查，按检测域与子域分组。表里的名字是 `@CheckData(name=...)`，也就是配置文件键名与 `punishments` 里 `checks:` 的匹配名；除 `PacketOrder`（类 `PacketPostOrder`）外，其余都与类名一致。
+共 **247** 个检查，按检测域与子域分组。表里的名字是 `@CheckData(name=...)`，也就是配置文件键名与 `punishments` 里 `checks:` 的匹配名；除 `PacketOrder`（类 `PacketPostOrder`）外，其余都与类名一致。
 
 ### 移动 30 项
 
@@ -137,7 +137,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 | 攻击距离 | 5 | `ReachDistance`、`ReachEntity`、`ReachEntityRange`、`ReachMiss`、`ReachRaytrace` |
 | 击退 | 6 | `VelocityExplosion`、`VelocityHorizontal`、`VelocityIgnore`、`VelocityJumpReset`、`VelocityMotionDrift`、`VelocitySpoof` |
 
-### 玩家 128 项
+### 玩家 127 项
 
 | 分组 | 数量 | 检查 |
 |------|------|------|

@@ -15,7 +15,7 @@ Yuki is a Minecraft server-side anti-cheat plugin built around a prediction engi
 ## Features
 
 - **Prediction Engine**: Full simulation of client movement, physics, fluids, and vehicles
-- **Comprehensive Checks**: 200+ checks across Movement, Combat, Player, Scaffold, Chat, and MultiActions categories
+- **Comprehensive Checks**: 247 checks across four domains (Movement, Combat, Player, Misc), including Scaffold, Chat and MultiActions sub-domains
 - **Multi-Version Support**: Supports Minecraft 1.8 through the latest version (bundled PacketEvents 2.14.0, covering 1.8.8 ~ 26.3), compatible with ViaVersion protocol translation
 - **Multi-Language**: Built-in Chinese and English language packs
 - **Platform Abstraction**: Platform-agnostic API layer (AntiCheatUser, EventBus) for easy extension to Velocity and other proxies
@@ -113,7 +113,7 @@ Main command: `/yuki` (alias `/yk`)
 
 ## Check Categories
 
-**248** checks in total, grouped by detection domain and sub-domain. The names in backticks are `@CheckData(name=...)`, i.e. the config keys and the `checks:` match names in `punishments`; they match the class names except `PacketOrder` (class `PacketPostOrder`).
+**247** checks in total, grouped by detection domain and sub-domain. The names in backticks are `@CheckData(name=...)`, i.e. the config keys and the `checks:` match names in `punishments`; they match the class names except `PacketOrder` (class `PacketPostOrder`).
 
 ### Movement (30)
 
@@ -137,7 +137,7 @@ Main command: `/yuki` (alias `/yk`)
 | Reach | 5 | `ReachDistance`, `ReachEntity`, `ReachEntityRange`, `ReachMiss`, `ReachRaytrace` |
 | Knockback | 6 | `VelocityExplosion`, `VelocityHorizontal`, `VelocityIgnore`, `VelocityJumpReset`, `VelocityMotionDrift`, `VelocitySpoof` |
 
-### Player (128)
+### Player (127)
 
 | Group | Count | Checks |
 |-------|-------|--------|

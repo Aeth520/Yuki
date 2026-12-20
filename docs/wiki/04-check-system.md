@@ -172,7 +172,7 @@ flowchart TD
 | 杂项 | `CLIENT, SPAM, CHAT` |
 | 其它 | `NONE` |
 
-`check/` 下按域分层：combat 99、player 129、movement 30、misc 11、util 20、type 8、根 3（共 300 个类，含框架与工具类）。其中带 `@CheckData` 的类 257 个，去掉 9 个 `utilityClass` 后实际检测类 248 个，按域为 combat 84、player 128、movement 30、misc 6。
+`check/` 下按域分层：combat 99、player 128、movement 30、misc 11、util 20、type 8、根 3（共 299 个类，含框架与工具类）。其中带 `@CheckData` 的类 256 个，去掉 9 个 `utilityClass` 后实际检测类 247 个，按域为 combat 84、player 127、movement 30、misc 6。
 
 ## 7. 检查工具（`check/util`）
 
