@@ -73,11 +73,11 @@ playerDataManager, initManager, guiManager, disable
 ### 3.2 每玩家对象图
 
 ```
-PlayerData (implements PlayerAPI)
+PlayerSession (implements PlayerAPI)
 ├── user: PacketEvents User（通道、UUID、客户端版本）
 ├── checkManager: CheckManager（10 条管线的检查实例容器）
 ├── punishmentManager: PunishmentManager（VL→命令）
-├── movementCheckRunner: MovementCheckRunner（预测入口）
+├── movementCheckRunner: MotionRunner（预测入口）
 ├── clientWorld / clientEntities / clientInventory（延迟补偿镜像）
 ├── uncertaintyHandler / pointThreeEstimator（预测不确定性）
 ├── rotateProcessor / clickProcessor / packetActionProcessor（采样处理器）
@@ -87,17 +87,17 @@ PlayerData (implements PlayerAPI)
 └── 大量运行时状态字段（位置、速度、姿态、计时器……）
 ```
 
-`PlayerDataManager` 维护 `UUID → PlayerData` 并发映射，并在玩家退出时清理。
+`SessionRegistry` 维护 `UUID → PlayerSession` 并发映射，并在玩家退出时清理。
 
 ### 3.3 数据流（高层）
 
 ```mermaid
 flowchart LR
     C[客户端] -->|PacketReceive| PL[PacketEvents 监听器]
-    PL --> PD[PlayerData]
+    PL --> PD[PlayerSession]
     PD --> CM[CheckManager 分发]
     CM --> CHK[各检查 onPacketReceive]
-    PD --> MR[MovementCheckRunner]
+    PD --> MR[MotionRunner]
     MR --> PE[PredictionEngine 模拟]
     PE -->|偏移量| CHK2[PostPrediction 检查]
     CHK2 -->|flag| PM[PunishmentManager]
@@ -110,7 +110,7 @@ flowchart LR
 
 | 线程 | 运行内容 |
 |------|----------|
-| **Netty I/O（PacketEvents 事件线程）** | 所有 `PacketReceiveEvent`/`PacketSendEvent` 回调、检查采样、`flag` 判定。因此所有自定义事件构造使用 `super(true)`（异步），与 `PlayerData` 的初始化线程保持一致。 |
+| **Netty I/O（PacketEvents 事件线程）** | 所有 `PacketReceiveEvent`/`PacketSendEvent` 回调、检查采样、`flag` 判定。因此所有自定义事件构造使用 `super(true)`（异步），与 `PlayerSession` 的初始化线程保持一致。 |
 | **主线程（Bukkit Scheduler）** | 方块/背包同步、踢人、执行命令、注册权限等需要 Bukkit API 的操作，通常通过 `Bukkit.getScheduler().runTask(...)` 切回。 |
 | **异步调度线程** | 配置重载、权限刷新、Tick 统计、Discord Webhook 等。 |
 | **可选 Tick 钩子** | `TickInit` 通过反射替换服务端连接列表（`HookedListWrapper`）或 Paper 的 tick-end 事件，在每 tick 末触发 `PacketEntityReplication.onEndOfTickEvent()`；失败时打印「不支持的服务器核心」。 |
@@ -128,10 +128,10 @@ graph TD
     RS --> CFG[ConfigManager/LangManager/FeatureManager]
     RS --> DB[ViolationDatabaseManager]
     RS --> PM[PunishmentManager/AlertManager/Lag/Tick]
-    RS --> PDM[PlayerDataManager]
+    RS --> PDM[SessionRegistry]
     RS --> INIT[InitManager]
     INIT --> LST[listener 包]
-    PDM --> PD[PlayerData]
+    PDM --> PD[PlayerSession]
     PD --> CM[CheckManager]
     CM --> CR[CheckRegistry]
     CR --> CHK[check 检测域]

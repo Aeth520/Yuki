@@ -29,7 +29,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 
 | 方法 | 说明 |
 |------|------|
-| `getUser(Player)` | 取 `PlayerAPI`（即 `PlayerData`），未注册返回 `null` |
+| `getUser(Player)` | 取 `PlayerAPI`（即 `PlayerSession`），未注册返回 `null` |
 | `getServerName()` / `setServerName(String)` | 服务器标识（持久化到 `database.yml` 的 `database-manager.server-name`） |
 | `registerVariable(String, Function<PlayerAPI,String>)` | 注册动态占位符 |
 | `registerVariable(String, String)` | 注册静态占位符 |
@@ -66,7 +66,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 - `getBukkitWorldName()`
 - `getBukkitWorldUID()`
 
-> 设计意图：核心接口不依赖 Bukkit，便于将来扩展到 Velocity 等代理端。当前唯一实现是 [PlayerData](../../src/main/java/cn/aeth520/yuki/player/PlayerData.java#L108)，`PlayerData implements PlayerAPI`。
+> 设计意图：核心接口不依赖 Bukkit，便于将来扩展到 Velocity 等代理端。当前唯一实现是 [PlayerSession](../../src/main/java/cn/aeth520/yuki/player/PlayerSession.java#L108)，`PlayerSession implements PlayerAPI`。
 
 ---
 
@@ -192,7 +192,7 @@ public void onFlag(FlagEvent event) {
 
 ```java
 PluginLoader.INSTANCE.getExternalAPI()   // AntiCheatUtil
-PluginLoader.INSTANCE.getPlayerDataManager()
+PluginLoader.INSTANCE.getSessionRegistry()
 PluginLoader.INSTANCE.getAlertManager()
 ```
 

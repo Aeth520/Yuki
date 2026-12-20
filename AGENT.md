@@ -8,7 +8,7 @@
 - 服务器与客户端都是 **1.8 – 最新版本全范围**（ViaVersion/ViaBackwards 桥接客户端）。任意组合都可能出现在生产环境，混合版本人群是常态，**任何"服务器/客户端恒为某版本"的假设都不成立**。
 - `plugin.yml` 的 `api-version: 1.13` 是**跨版本正确写法，勿删**：1.8-1.12 服务器不认识该字段会直接忽略（实测可加载）；1.13+ 服务器据此走现代材质模式。只有声明值高于服务器版本（如 1.20 声明跑在 1.16 上）才会被拒绝。
 - 版本号见 `build.gradle.kts` 的 `version`；当前 `26.12.9`。
-- 无单元测试基础设施，**编译通过 = 构建验证**；行为验证靠服务器实测。
+- 有轻量单元测试（`src/test/java`，`./gradlew test`）：目前覆盖惩罚配置完整性、检查名匹配、注册表声明合法性、惩罚命令解析。**行为验证仍靠服务器实测**，单测只守住「配置与代码不脱节」这一层。
 
 ## 构建与部署
 
@@ -25,25 +25,34 @@
 
 ```
 src/main/java/cn/aeth520/yuki/
+├── Yuki.java / PluginLoader.java       # 插件入口与装配门面
 ├── check/
 │   ├── Check.java / CheckData.java     # 检查基类与注解
-│   ├── impl/
-│   │   ├── combat/{aim,analysis,killaura,reach,velocity,autoblock}
-│   │   ├── movement/{noslow,sprint,vehicle,elytra,groundspoof,movementvalidation}
-│   │   ├── player/{autoclicker,autototem,badpackets,scaffold,timer,blink,...}
-│   │   └── misc/{chat,client,packet,spam,ghostblock,visual}
+│   ├── combat/                         # aim、click、killaura、reach、velocity、autoblock
+│   ├── movement/                       # noslow、sprint、vehicle、elytra、groundspoof
+│   ├── player/                         # autoclicker、autototem、badpackets、scaffold、timer、blink
+│   ├── misc/                           # chat、client、packet、spam、ghostblock、visual
 │   ├── type/                           # PacketCheck/RotationCheck/PositionCheck/...
-│   └── util/processor/                 # RotateProcessor（灵敏度/GCD）、ClickProcessor
-├── predictionengine/                   # 移动预测引擎（物理/流体/载具复现）
-├── functionality/
+│   └── util/                           # RotateProcessor（灵敏度/GCD）、ClickProcessor
+├── motion/                             # 移动预测引擎
+│   ├── engine/                         # 物理/流体/载具复现（Normal、Water、Lava、Elytra、Rideable）
+│   └── tick/                           # 按实体类型分派的 MovementTicker
+├── runtime/                            # 管理器层
 │   ├── ServiceRegistry.java            # 长期服务的类型化容器（setter 仅包内可见）
 │   ├── RootService.java                # 组装根：按阶段表启动、逆序回滚
 │   ├── InitManager.java                # 启动/钩子/关闭三步的有序列表
 │   ├── CheckRegistry.java              # 检查声明表（增删检查只改这里）
 │   ├── CheckPhase.java                 # 处理阶段枚举，每阶段绑定必需接口
+│   ├── SessionRegistry.java            # UUID → PlayerSession
 │   ├── PunishmentManager.java          # 惩罚执行（假反作弊名/假时长等心理战）
 │   └── SetbackTeleportUtil.java        # 回退传送
-└── listener/packets|bukkit/            # 事件入口
+├── player/PlayerSession.java           # 每玩家上下文（检查、镜像、采样历史）
+├── pipeline/packets|bukkit/            # 事件入口
+├── protocol/                           # 版本常量、方块状态、包体编解码
+├── state/                              # 帧/快照/采样等值类型
+├── core/                               # 启动阶段、数据库、tick 注册
+├── block/ + math/ + entity/ + util/    # 碰撞形状、数学、实体追踪、通用能力
+└── api/ + config/ + command/ + gui/    # 对外契约、配置、命令、界面
 
 src/main/resources/
 ├── checks/{zh,en}.yml                  # 检查开关与阈值（中英双语同步改）
@@ -70,7 +79,7 @@ src/main/resources/
 ## 硬性代码约定（违反必出误判/崩溃）
 
 1. **攻击判定**：只能用 `INTERACT_ENTITY` 包且过滤 `InteractAction.ATTACK` 动作。`ANIMATION`（挥臂）只可用于点击频率统计，绝不可作为攻击依据（扔雪球/吃东西会误判）。
-2. **事件异步**：所有事件构造用 `super(true)`（Netty I/O 线程上下文）。同步事件与 PlayerData 初始化线程冲突。
+2. **事件异步**：所有事件构造用 `super(true)`（Netty I/O 线程上下文）。同步事件与 PlayerSession 初始化线程冲突。
 3. **时间差**：必须用与上次采样的真实差值，禁止用绝对墙钟时间做帧间差。
 4. **发包顺序**：顺序类检查必须符合 vanilla tick 顺序（动作包先于 ENTITY_ACTION），否则站着吃东西、边跑边吃会误判。
 5. **材质名配置必须新旧双写**：Bukkit `Material` 枚举随服务器版本变化（1.8-1.12 认 `FENCE`/`GATE`，1.13+ 认 `OAK_FENCE` 等扁平化名）。配置里的材质列表要同时包含两套名字，各版本服务器只解析自己认识的条目（不认识的警告一次跳过，无副作用）。ray-trace-blacklist 是范例。代码内部统一用 packetevents 的 `StateTypes`（跨版本抽象），不要直接依赖 Bukkit Material 做版本敏感判断。

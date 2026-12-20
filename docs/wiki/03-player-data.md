@@ -1,15 +1,15 @@
 # 03 · 玩家数据与运行时状态
 
-## 1. 为什么有 `PlayerData`
+## 1. 为什么有 `PlayerSession`
 
-反作弊需要「在任意数据包到达的瞬间」知道玩家的完整状态：位置、速度、姿态、世界方块、实体、背包、延迟、采样历史。Yuki 用 `PlayerData` 承载这些信息，它同时是：
+反作弊需要「在任意数据包到达的瞬间」知道玩家的完整状态：位置、速度、姿态、世界方块、实体、背包、延迟、采样历史。Yuki 用 `PlayerSession` 承载这些信息，它同时是：
 
-- 所有检查的构造参数（`Check(PlayerData player)`）；
+- 所有检查的构造参数（`Check(PlayerSession player)`）；
 - 对外 API `PlayerAPI`/`AntiCheatUser` 的实现；
 - 延迟补偿镜像（`Compensated*`）的持有者；
 - 检查线程与主线程交互的边界对象。
 
-源码：[PlayerData.java](../../src/main/java/cn/aeth520/yuki/player/PlayerData.java)（1105 行）
+源码：[PlayerSession.java](../../src/main/java/cn/aeth520/yuki/player/PlayerSession.java)（1105 行）
 
 ## 2. 身份与会话资源
 
@@ -18,12 +18,12 @@ public final UUID uuid;                       // 玩家 UUID
 public final User user;                       // PacketEvents User（通道/版本/连接状态）
 public final CheckManager checkManager;       // 全部检查实例
 public final PunishmentManager punishmentManager;
-public final MovementCheckRunner movementCheckRunner;
+public final MotionRunner movementCheckRunner;
 public final SyncedTags tagManager;
 public final PacketActionProcessor packetActionProcessor;
 public final RotateProcessor rotateProcessor;
 public final ClickProcessor clickProcessor;
-public final UncertaintyHandler uncertaintyHandler;
+public final UncertaintyWindow uncertaintyHandler;
 public final ClientWorld clientWorld;
 public final ClientEntities clientEntities;
 public final PointThreeEstimator pointThreeEstimator;
@@ -34,7 +34,7 @@ public ExemptProcessor exemptProcessor;
 
 ## 3. 运行时状态分组
 
-`PlayerData` 的公开字段非常多，按用途可分：
+`PlayerSession` 的公开字段非常多，按用途可分：
 
 | 分组 | 典型字段 | 用途 |
 |------|----------|------|
@@ -62,16 +62,16 @@ public ExemptProcessor exemptProcessor;
 | `getTPS()` | 当前服务器 TPS，供每检查 `max-tps` 阈值使用。 |
 | `mitigateDamage(name)` | 缓解伤害（配合惩罚策略）。 |
 
-## 5. `PlayerDataManager`
+## 5. `SessionRegistry`
 
-源码：[PlayerDataManager.java](../../src/main/java/cn/aeth520/yuki/functionality/PlayerDataManager.java)
+源码：[SessionRegistry.java](../../src/main/java/cn/aeth520/yuki/runtime/SessionRegistry.java)
 
 | 成员/方法 | 说明 |
 |-----------|------|
-| `playerDataMap: Map<UUID, PlayerData>` | 并发映射，所有在线被检查玩家 |
+| `sessionMap: Map<UUID, PlayerSession>` | 并发映射，所有在线被检查玩家 |
 | `exemptUsers: Set<User>` | 豁免用户（开服已在线的玩家、拥有 `yuki.exempt` 的玩家） |
 | `shouldCheck(User)` | 检查通道是否打开、是否在豁免集合、是否拥有 `yuki.exempt` |
-| `addUser(User)` | 通过判定后创建 `PlayerData` |
+| `addUser(User)` | 通过判定后创建 `PlayerSession` |
 | `getPlayer(User/OfflinePlayer/UUID)` | 多态查询；支持离线玩家构造临时 `User` |
 | `remove(User)` / `onDisconnect(User)` | 清理并通知 AlertManager/SpectateManager |
 | `createUser(OfflinePlayer)` | 从 Bukkit 玩家通道构造 PacketEvents `User` |
@@ -82,7 +82,7 @@ public ExemptProcessor exemptProcessor;
 | 类 | 职责 |
 |----|------|
 | `ClientWorld` | 由区块/方块数据包重建的世界：`Long2ObjectMap<Column> chunks`、激活活塞集合、打开的潜影盒集合；提供方块状态读取、放置/破坏预测、边界高度等。`blockVersion` 固定为服务端版本对应的客户端版本，跨版本一致。 |
-| `ClientEntities` | 客户端视角实体表（含自身 `PacketEntitySelf`、坐骑、目标、BossBar/Tracker 数据）。 |
+| `ClientEntities` | 客户端视角实体表（含自身 `TrackedEntitySelf`、坐骑、目标、BossBar/Tracker 数据）。 |
 | `ClientInventory` | 背包/容器镜像：槽位、手持物品、窗口状态、重同步标记（`markSlotAsResyncing` 等）。 |
 | `CooldownTimeline` | 攻击冷却/武器冷却补偿。 |
 | `FireworkTracker` | 烟花推进（鞘翅加速）状态。 |
@@ -93,50 +93,53 @@ public ExemptProcessor exemptProcessor;
 - 读取方块 `WrappedBlockState`；
 - `startPredicting()`/`stopPredicting()` 包放置预测的沙盒；
 - 活塞/潜影盒/流体刻度的 tick；
-- 与 `CollisionData` 协作产出碰撞箱。
+- 与 `BlockShapes` 协作产出碰撞箱。
 
-## 7. `data` 子包
+## 7. `state` 子包
 
-### 7.1 `data.player`
+值对象与采样记录都放在 `state/`，按「属于谁」分三个子包。它们都是不可变或短生命周期的纯数据，不含逻辑。
 
-| 类 | 说明 |
-|----|------|
-| `PacketStateData` | 数据包层状态：最近声称位置、是否传送包、1.17 重复包标记、手持槽位、是否因使用物品减速、`cancelDuplicatePacket` 等 |
-| `RotationData` / `HeadRotation` | 朝向采样与头部朝向 |
-| `HitData` | 射线命中结果（方块位置、面、距离） |
-| `KnownInput` | 客户端输入（前后左右/跳跃/潜行） |
-| `CooldownData` | 冷却计时 |
-| `FreezeData` | 冻结状态（管理员 freeze） |
-
-### 7.2 `data.movement`
+### 7.1 `state.player`
 
 | 类 | 说明 |
 |----|------|
-| `VectorData` | 速度向量 + 向量类型（普通/击退/爆炸/载具等），预测候选集合元素 |
-| `TrackerData` | 实体追踪（目标位置插值） |
-| `TrackedPosition` | 位置历史 |
-| `ReachInterpolationData` | 攻击距离插值计算 |
-| `SetBackData` | 回退目标状态快照 |
-| `TeleportData` / `TeleportAcceptData` | 服务端传送处理与接受确认 |
-| `VehicleData` / `VelocityData` | 载具运动与击退数据 |
+| `PacketState` | 数据包层状态：最近声称位置、是否传送包、1.17 重复包标记、手持槽位、是否因使用物品减速、`cancelDuplicatePacket` 等 |
+| `AimSample` / `HeadAngle` | 朝向采样与头部朝向 |
+| `BlockHit` | 射线命中结果（方块位置、面、距离） |
+| `InputSnapshot` | 客户端输入（前后左右/跳跃/潜行） |
+| `CooldownRecord` | 冷却计时 |
+| `FreezeRegistry` | 冻结状态（管理员 freeze） |
 
-### 7.3 `data.block`
+### 7.2 `state.movement`
 
 | 类 | 说明 |
 |----|------|
-| `BlockPlaceSnapshot` | 放置包的延迟重放快照（位置、朝向、潜行、包装器） |
-| `BlockPrediction` | 方块预测条目 |
-| `MainSupportingBlockData` | 主支撑方块（脚下平台）追踪 |
-| `PistonData` / `PistonTemplate` / `PlayerPistonData` | 活塞推动状态 |
-| `ShulkerData` | 潜影盒开合与碰撞 |
+| `VelocityUpdate` | 速度向量 + 向量类型（普通/击退/爆炸/载具等），预测候选集合元素 |
+| `MovementFrame` | 单个 tick 的移动帧（输入、位移、状态） |
+| `EntitySnapshot` | 实体追踪（目标位置插值） |
+| `PackedPosition` | 位置历史 |
+| `ReachInterpolation` | 攻击距离插值计算 |
+| `SetbackRecord` | 回退目标状态快照 |
+| `TeleportSnapshot` / `TeleportAcceptance` | 服务端传送处理与接受确认 |
+| `VehicleFrame` | 载具运动帧 |
 
-### 7.4 `data.util`
+### 7.3 `state.block`
 
-`Pair`、`Pair2`（二元组）、`LastInstance`（最近一次实例，用于跨检查共享）。
+| 类 | 说明 |
+|----|------|
+| `PendingPlace` | 放置包的延迟重放快照（位置、朝向、潜行、包装器） |
+| `PredictedBlock` | 方块预测条目 |
+| `SupportBlock` | 主支撑方块（脚下平台）追踪 |
+| `PistonState` | 活塞推动状态 |
+| `ShulkerState` | 潜影盒开合与碰撞 |
+
+### 7.4 `state.util`
+
+`Pair`、`KeyedPair`（二元组）、`InstanceStamp`（最近一次实例，用于跨检查共享）。
 
 ## 8. 与检查的关系
 
-- 检查构造时拿到 `PlayerData`，通过 `player.checkManager` 获取其它检查（如 `ClientInventory`、`VelocityIgnore`）。
+- 检查构造时拿到 `PlayerSession`，通过 `player.checkManager` 获取其它检查（如 `ClientInventory`、`VelocityIgnore`）。
 - 检查读取 `player.clientWorld` 判断方块，读取 `player.clientEntities` 判断实体，读取 `player.packetStateData` 判断包状态。
 - 检查写入 VL 后由 `player.punishmentManager.handleViolation(this)` 进入惩罚流程（见 [09](09-punishment-alerts.md)）。
 

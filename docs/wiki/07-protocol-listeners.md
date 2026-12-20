@@ -78,14 +78,14 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 
 ## 2. 主干：CheckManagerListener
 
-[CheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/listener/packets/CheckManagerListener.java) 是所有检查的统一入口。
+[CheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/CheckManagerListener.java) 是所有检查的统一入口。
 
 ### 接收路径
 
 ```
 onPacketReceive(event)
   ├─ 插件未完成启动 → return
-  ├─ PlayerDataManager.getPlayer(user) == null → return
+  ├─ SessionRegistry.getPlayer(user) == null → return
   ├─ checkManager.onPacketReceive(event)        // 分发给各管线
   ├─ PLAYER_BLOCK_PLACEMENT 特殊处理 → onBlockPlace(...)
   ├─ 包被取消 → cancelDuplicatePacket 标记
@@ -94,8 +94,8 @@ onPacketReceive(event)
 
 要点：
 
-- `Yuki.isEnablePlugin()` 是硬门控，`Main` 在启动后延迟 20 tick 才置为 `true`，避免早期包进入未装配完成的 PlayerData。
-- `PlayerData` 由 `PacketPlayerJoinQuit` 在登录时创建，退出时销毁；此处只做查表。
+- `Yuki.isEnablePlugin()` 是硬门控，`Main` 在启动后延迟 20 tick 才置为 `true`，避免早期包进入未装配完成的 PlayerSession。
+- `PlayerSession` 由 `PacketPlayerJoinQuit` 在登录时创建，退出时销毁；此处只做查表。
 - 放置/破坏事件可能来自两个来源（Bukkit 事件与数据包），代码用队列 + 去重避免重复计入。
 
 ### 发送路径
@@ -104,7 +104,7 @@ onPacketReceive(event)
 
 ### 分发目标
 
-[CheckManager](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) 提供以下转发方法，每一种对应一个 `CheckPhase`：
+[CheckManager](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java) 提供以下转发方法，每一种对应一个 `CheckPhase`：
 
 | 方法 | 管线 |
 |------|------|
@@ -123,7 +123,7 @@ onPacketReceive(event)
 
 ## 3. 前置修正：PreViaCheckManagerListener
 
-[PreViaCheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/listener/packets/PreViaCheckManagerListener.java) 在 ViaVersion 改写协议之前运行，负责把「客户端原始包」转换成预测引擎可用的状态。
+[PreViaCheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/PreViaCheckManagerListener.java) 在 ViaVersion 改写协议之前运行，负责把「客户端原始包」转换成预测引擎可用的状态。
 
 主要工作：
 
@@ -140,7 +140,7 @@ onPacketReceive(event)
 
 ## 4. PacketPlayerFlying：心跳与计时
 
-[PacketPlayerFlying.java](../../src/main/java/cn/aeth520/yuki/listener/packets/PacketPlayerFlying.java) 负责维护所有「距上次 X 多少 tick」的计数器，例如：
+[PacketPlayerFlying.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/PacketPlayerFlying.java) 负责维护所有「距上次 X 多少 tick」的计数器，例如：
 
 - `lastFlyingDelay`
 - 各类 `since...Ticks` 计时器（用于 Timer、AutoClicker、BadPackets 等检查的间隔判断）
@@ -156,13 +156,13 @@ onPacketReceive(event)
 
 | 类 | 适用版本 | 说明 |
 |----|----------|------|
-| [PacketWorldReaderEighteen.java](../../src/main/java/cn/aeth520/yuki/listener/packets/worldreader/PacketWorldReaderEighteen.java) | `>= 1.18` | 新版区块格式（含 biomes 段） |
-| [BasePacketWorldReader.java](../../src/main/java/cn/aeth520/yuki/listener/packets/worldreader/BasePacketWorldReader.java) | `1.9 – 1.17` | 通用调色板区块 |
-| [PacketWorldReaderEight.java](../../src/main/java/cn/aeth520/yuki/listener/packets/worldreader/PacketWorldReaderEight.java) | `<= 1.8.8` | 1.8 区块格式 |
+| [PacketWorldReaderEighteen.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/worldreader/PacketWorldReaderEighteen.java) | `>= 1.18` | 新版区块格式（含 biomes 段） |
+| [BasePacketWorldReader.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/worldreader/BasePacketWorldReader.java) | `1.9 – 1.17` | 通用调色板区块 |
+| [PacketWorldReaderEight.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/worldreader/PacketWorldReaderEight.java) | `<= 1.8.8` | 1.8 区块格式 |
 
 它们统一继承 `PacketListenerAbstract`，优先级 `HIGH`，处理 `CHUNK_DATA`、`BLOCK_CHANGE`、`MULTI_BLOCK_CHANGE` 等下行包，写入 `Column`（见 [06-world-block-collision.md](06-world-block-collision.md)）。
 
-`listener/packets/patch/ResyncWorldUtil.java` 用于在检测到镜像错位时强制重同步区块。
+`pipeline/packets/patch/ResyncWorldUtil.java` 用于在检测到镜像错位时强制重同步区块。
 
 ---
 
@@ -194,7 +194,7 @@ onPacketReceive(event)
 | MythicMobs Hook 启用 | `MythicMobListener` |
 | `hooks.world-guard: true` | `WorldGuardListener`（会打印绕过警告） |
 
-Bukkit 监听器位于 `listener/bukkit/`，抽象基类为 `listener/bukkit/abstracts/AbstractListener`；数据包侧的抽象基类为 `listener/packets/abstracts/AbstractPacketListener`。
+Bukkit 监听器位于 `pipeline/bukkit/`，抽象基类为 `pipeline/bukkit/abstracts/AbstractListener`；数据包侧的抽象基类为 `pipeline/packets/abstracts/AbstractPacketListener`。
 
 ---
 
@@ -225,7 +225,7 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 ```
 Netty I/O 线程
   ├─ PreViaCheckManagerListener
-  ├─ CheckManagerListener → CheckManager → 各检查 / MovementCheckRunner
+  ├─ CheckManagerListener → CheckManager → 各检查 / MotionRunner
   └─ 世界读取器 → ClientWorld
 
 主线程（Bukkit）

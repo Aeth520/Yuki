@@ -171,7 +171,7 @@ MongoDB driver not bundled — rebuild with -PdbDrivers=mongodb to enable MongoD
 
 | 触发点 | 写入内容 |
 |--------|----------|
-| 惩罚命令 `[save]` | `CheckInfoManager.logAlertSync(...)`，字段来自当前 `PlayerData` 与 `Check` |
+| 惩罚命令 `[save]` | `CheckInfoManager.logAlertSync(...)`，字段来自当前 `PlayerSession` 与 `Check` |
 | `/yuki history` | 读取 `getViolations` / `getViolationLogs` |
 | `/yuki log` | 按 flag ID 上传日志（见 `command/sub/Log.java`） |
 | 玩家退出（可选） | `function.save-violations-on-leave: true` 时保存 VL |

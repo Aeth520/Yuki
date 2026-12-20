@@ -9,9 +9,9 @@
 3. 对每个候选速度做完整物理模拟（碰撞、踩踏、液体、载具）；
 4. 取「最接近实际位移」的预测结果，偏移量交给 PostPrediction 检查判定。
 
-入口：[MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/motion/MovementCheckRunner.java)
+入口：[MotionRunner.java](../../src/main/java/cn/aeth520/yuki/motion/MotionRunner.java)
 
-## 2. `MovementCheckRunner`
+## 2. `MotionRunner`
 
 ### 2.1 入口方法
 
@@ -64,22 +64,33 @@ flowchart TD
 | `PredictionEngineWaterLegacy` | 旧版水中移动 |
 | `PredictionEngineLava` | 岩浆 |
 | `PredictionEngineElytra` | 鞘翅滑翔 |
-| `predictions.input.InputTransformerFactory` | 输入向量变换（不同客户端版本/输入法） |
+| `motion.engine.input.InputTransformerFactory` | 输入向量变换（不同客户端版本/输入法） |
 | `motion.engine.rideable.PredictionEngineBoat` | 船类载具 |
 
-`PredictionEngine` 的候选速度来源（`fetchPossibleStartTickVectors`）：
+`PredictionEngine` 的候选速度来源，分三步叠加：
 
-- 客户端速度 `clientVelocity`；
-- 输入变换后的理论速度；
-- 击退（`VelocityData`）；
-- 爆炸（`VelocityExplosion` 产生）；
-- 0.03 容差速度；
-- 活塞/流体推挤（`baseTickAddition`）；
-- 未知输入（`KnownInput` 置信度低的组合）。
+1. **起始速度**（`fetchPossibleStartTickVectors` → `player.getPossibleVelocities()`）
+   - `clientVelocity` 本身（`FrameKind.Normal`）；
+   - 游泳跳（`canSwimHop` 且不在地面时，Y 固定 0.3）；
+   - 激流旋转攻击（`riptideSpinAttackTicks` 且有实体被卷中时，速度乘 −0.2）；
+   - 攀爬（`lastWasClimbing`）；
+   - 击退（`firstBreadKB` / `likelyKB`，`FrameKind.Knockback`）；
+   - 爆炸（`likelyExplosions` / `firstBreadExplosion`，`FrameKind.Explosion`）；
+   - 再经 `addFluidPushingToStartingVectors`（`baseTickAddition`、`baseTickWaterPushing`）、
+     `addAttackSlowToPossibilities`（乘 0.6）、`addNonEffectiveAI`（载具 ×0.98）、
+     `applyMovementThreshold`（0.003，1.8 为 0.005）修正。
+2. **0.03 容差候选**（`addZeroPointThreeToPossibilities`，仅在 `couldSkipTick` 时）：零向量、
+   仅垂直分量、贴流体 0.3、贴可攀爬 0.2、跳跃、爆炸、激流。
+3. **输入枚举**（`loopVectors`）：按 `InputSnapshot`（1.21.2+）或「是否疾跑/游泳」推导
+   forward/strafe 的取值区间，逐组合生成 `FrameKind.InputResult`，再叠加潜行减速
+   （`isSlowMovement`）、使用物品减速（`isSlowedByUsingItem`）与卡墙速度
+   （`stuckSpeedMultiplier`）。
 
-排序后逐个模拟，记录 `bestInput` 与 `bestCollisionVel`，最终写入 `player.predictedVelocity`。
+候选按 `sortVectorData` 排序（爆炸/击退/0.03 降权，物品切换/一阶击退加权，落地朝上加权，
+同分时按与实际位移的距离平方），逐个做碰撞模拟，记录 `bestInput` 与 `bestCollisionVel`，
+最终写入 `player.predictedVelocity`。
 
-## 4. 移动类型分派（`movementtick`）
+## 4. 移动类型分派（`motion.tick`）
 
 | 类 | 适用实体 |
 |----|----------|
@@ -91,7 +102,7 @@ flowchart TD
 | `MovementTickerCamel` / `MovementTickerHappyGhast` / `MovementTickerNautilus` | 新版本/新实体 |
 | `PredictionEngineBoat`（`motion/engine/rideable`） | 船 |
 
-载具预测由 `VehiclePredictionHandler` / `VehicleCheck` 管线驱动。
+载具预测由 `VehiclePredictionDriver` / `VehicleCheck` 管线驱动。
 
 ## 5. 基础 tick：`PlayerBaseTick`
 
@@ -99,7 +110,7 @@ flowchart TD
 
 | 方法 | 作用 |
 |------|------|
-| `doBaseTick(PlayerData)` | 每 tick 的公共前置：飞行潜行下压、流体推动、入水/熔岩状态、眼内流体、游泳姿态、减速判定、卡墙修正、旧版玩家尺寸 |
+| `doBaseTick(PlayerSession)` | 每 tick 的公共前置：飞行潜行下压、流体推动、入水/熔岩状态、眼内流体、游泳姿态、减速判定、卡墙修正、旧版玩家尺寸 |
 | `canEnterPose(player, pose, x, y, z)` | 用缩放后的碰撞箱判断能否进入某姿态 |
 | `updateInWaterStateAndDoFluidPushing` | 水/熔岩推动与泡柱 |
 | `updateFluidOnEyes` | 眼内流体判定 |
@@ -109,9 +120,9 @@ flowchart TD
 
 ## 6. 不确定性建模
 
-### 6.1 `UncertaintyHandler`
+### 6.1 `UncertaintyWindow`
 
-[UncertaintyHandler.java](../../src/main/java/cn/aeth520/yuki/motion/UncertaintyHandler.java)
+[UncertaintyWindow.java](../../src/main/java/cn/aeth520/yuki/motion/UncertaintyWindow.java)
 
 维护「这 tick 有多少合法误差」：
 
@@ -136,15 +147,15 @@ flowchart TD
 
 - `determineCanSkipTick(speed, candidates)` 判断本 tick 是否可能被客户端跳过；
 - 识别靠近流体、传送门、可攀爬方块、气泡柱、悬浮（levitation）等会引入 0.03 的场景；
-- 结果影响 `PlayerData.couldSkipTick` 与候选速度集合。
+- 结果影响 `PlayerSession.couldSkipTick` 与候选速度集合。
 
 ### 6.3 `SneakingEstimator`
 
 [SneakingEstimator.java](../../src/main/java/cn/aeth520/yuki/motion/SneakingEstimator.java) 作为 `PostPredictionCheck`，保存候选速度并估计玩家是否在潜行，供后续 tick 使用。
 
-### 6.4 `GhostBlockDetector`
+### 6.4 `GhostBlockScanner`
 
-[GhostBlockDetector.java](../../src/main/java/cn/aeth520/yuki/motion/GhostBlockDetector.java) 检测「客户端认为存在、服务端已消失」的幽灵方块，触发 `GhostBlockEvent` 并影响 `ignore-ghost-block` 配置。
+[GhostBlockScanner.java](../../src/main/java/cn/aeth520/yuki/motion/GhostBlockScanner.java) 检测「客户端认为存在、服务端已消失」的幽灵方块，触发 `GhostBlockEvent` 并影响 `ignore-ghost-block` 配置。
 
 ## 7. 流体与方块效果
 
@@ -162,7 +173,7 @@ flowchart TD
 
 ## 8. 回退系统：`SetbackTeleportUtil`
 
-[SetbackTeleportUtil.java](../../src/main/java/cn/aeth520/yuki/functionality/SetbackTeleportUtil.java)（`@CheckData(utilityClass = true)`，作为 `PostPredictionCheck` 注册）
+[SetbackTeleportUtil.java](../../src/main/java/cn/aeth520/yuki/runtime/SetbackTeleportUtil.java)（`@CheckData(utilityClass = true)`，作为 `PostPredictionCheck` 注册）
 
 核心职责：
 
@@ -187,12 +198,12 @@ flowchart TD
 - 载具预测在 1.9 前后差异巨大（骑乘偏移、船实体 ID、鞍）；
 - 1.8 客户端经 ViaVersion 连入时包时序被翻译层改变，发包顺序类检查易误判；
 - `MovementTicker` 子类按实体类型选择，新增实体（骆驼、快乐恶魂、鹦鹉螺）都有独立实现；
-- `UncertaintyHandler` 的史莱姆/床/活塞逻辑必须覆盖多 tick，单 tick 判断会漏。
+- `UncertaintyWindow` 的史莱姆/床/活塞逻辑必须覆盖多 tick，单 tick 判断会漏。
 
 ## 10. 性能
 
 - 预测结果与偏移计算全部在 Netty 线程完成，**禁止阻塞**；
-- `MovementCheckRunner.predictionNanos` / `longPredictionNanos` 是滑动平均，供 `/yuki perf` 观察；
+- `MotionRunner.predictionNanos` / `longPredictionNanos` 是滑动平均，供 `/yuki perf` 观察；
 - 候选速度数量随状态增长（载具/流体/0.03/击退），必要时用 `PointThreeEstimator` 提前裁剪。
 
 ---

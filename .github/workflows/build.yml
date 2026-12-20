@@ -34,10 +34,14 @@ jobs:
         with:
           cache-read-only: false
 
-      # 项目没有单元测试，编译通过即构建验证（见 AGENT.md）。
+      # 先跑轻量单元测试（惩罚配置完整性、检查名匹配、注册表声明、命令解析），
+      # 再出 shadowJar。检测算法本身依赖真实服务端与网络包，不在单测范围内（见 AGENT.md）。
       # shadowJar 依赖 compileJava，产物即 plugins/ 可直接使用的自包含 jar。
+      - name: Test
+        run: ./gradlew test --no-daemon --console=plain
+
       - name: Build shadow jar
-        run: ./gradlew shadowJar --no-daemon --console=plain -x test
+        run: ./gradlew shadowJar --no-daemon --console=plain
 
       - name: Verify jar
         run: |
@@ -51,6 +55,14 @@ jobs:
           unzip -l "$JAR" | grep -q 'assets/mappings/'
           echo "jar size: $(stat -c %s "$JAR") bytes"
           echo "JAR_PATH=$JAR" >> "$GITHUB_ENV"
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/reports/tests/test
+          if-no-files-found: ignore
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

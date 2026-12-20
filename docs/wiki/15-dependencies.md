@@ -44,7 +44,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 
 | 依赖 | 版本 | 用途 | 使用位置 |
 |------|------|------|----------|
-| `packetevents-spigot` | 2.14.0（本地 jar） | 数据包收发框架，所有协议层监听的基础 | `functionality/PacketEventsManager`、`listener/packets/**` |
+| `packetevents-spigot` | 2.14.0（本地 jar） | 数据包收发框架，所有协议层监听的基础 | `runtime/PacketEventsManager`、`pipeline/packets/**` |
 | `fr.mrmicky:FastInv` | 3.1.1 | 轻量 GUI 菜单库 | `util/inventory/menu/**`、部分命令界面 |
 | `com.alibaba:QLExpress` | 3.3.4 | 表达式引擎，用于配置中的条件/数值表达式 | 惩罚与检查配置的条件求值 |
 | `net.kyori:adventure-api` | 4.23.0 | 文本组件模型 | 消息渲染 |
@@ -343,19 +343,23 @@ publishing.publications.create<MavenPublication>("maven") { artifact(tasks["shad
 
 ```
 cn.aeth520.yuki
-├── Yuki / Main / PluginLoader / RootService     ← 顶层装配
+├── Yuki / PluginLoader                         ← 顶层装配
 │      ↓
-├── functionality/                                ← 管理器层（配置、检查、惩罚、存储门面）
+├── core/ (plugin / database / tick)            ← 启动阶段表、生命周期、存储驱动
 │      ↓
-├── listener/ (packets / bukkit)                  ← 入口层，调用 functionality
+├── runtime/                                    ← 管理器层（配置、检查、惩罚、告警、存储门面）
 │      ↓
-├── player/ (PlayerData / manager)                ← 玩家上下文，聚合检查与镜像
+├── pipeline/ (packets / bukkit)                ← 入口层，把事件交给 runtime
 │      ↓
-├── check/ (base / impl)                          ← 检测逻辑，依赖 motion + util
+├── player/ (PlayerSession)                     ← 玩家上下文，聚合检查与镜像
 │      ↓
-├── motion/                             ← 预测引擎，依赖 util.client + math
+├── check/ (combat / movement / player / misc)  ← 检测逻辑，依赖 motion + util
 │      ↓
-├── util/ (latency / math / vector / lists / ...) ← 通用能力
+├── motion/ (engine / tick)                     ← 预测引擎，依赖 protocol + math
+│      ↓
+├── protocol/ (nms / payload)                   ← 版本相关常量与包体编解码
+│      ↓
+├── util/ (client / inventory / trace / ...)    ← 通用能力
 │      ↓
 ├── api/ (events / storage / enums)               ← 对外契约（被上面各层引用）
 └── platform/ / command/ / config/ / entity/      ← 横切支撑
@@ -366,7 +370,7 @@ cn.aeth520.yuki
 1. `api/` 只定义契约，不反向依赖 `check` 或 `functionality` 具体实现。
 2. `util/` 是叶子层，除 `api/` 枚举外不依赖上层；`util.client` 是特例，被 `motion` 与 `player` 同时使用。
 3. `check/*` 可以依赖 `motion`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
-4. `functionality/` 可依赖下层一切，但不被下层直接 new；下层通过 `PluginLoader.INSTANCE` 反查。
+4. `runtime/` 可依赖下层一切，但不被下层直接 new；下层通过 `PluginLoader.INSTANCE` 反查。
 5. `command/` 只依赖 `functionality` + `api`，不直接触碰 `check`。
 
 > 循环依赖风险点：`PluginLoader` 作为服务定位器被几乎所有层引用，它本身只持有字段。新增字段时应保持「只存不建」，构造逻辑放在 `RootService`。

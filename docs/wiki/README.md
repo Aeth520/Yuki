@@ -31,7 +31,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 |------|------|
 | [01-overview-architecture.md](01-overview-architecture.md) | 整体架构、分层、线程模型、模块依赖图 |
 | [02-lifecycle-bootstrap.md](02-lifecycle-bootstrap.md) | 启动/关闭生命周期：`Yuki` → `Main` → `PluginLoader` → `RootService` → `InitManager` |
-| [03-player-data.md](03-player-data.md) | 玩家上下文 `PlayerData`、`PlayerDataManager`、世界/实体/背包镜像 |
+| [03-player-data.md](03-player-data.md) | 玩家上下文 `PlayerSession`、`SessionRegistry`、世界/实体/背包镜像 |
 | [04-check-system.md](04-check-system.md) | 检查基类、`@CheckData`、检查类型、`CheckRegistry`/`CheckManager`、VL 与标记流程 |
 | [05-prediction-engine.md](05-prediction-engine.md) | 移动预测引擎、移动类型分派、不确定性、3 tick 估算、Setback |
 | [06-world-block-collision.md](06-world-block-collision.md) | 方块世界、区块、碰撞箱、放置/破坏快照、NMS 协议工具 |
@@ -73,12 +73,12 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | 概念 | 位置 | 说明 |
 |------|------|------|
 | `PluginLoader.INSTANCE` | [PluginLoader.java](../../src/main/java/cn/aeth520/yuki/PluginLoader.java) | 全局服务定位器，持有所有 Manager 单例 |
-| `RootService` | [RootService.java](../../src/main/java/cn/aeth520/yuki/functionality/RootService.java) | 组合根，按阶段装配与逆序销毁 |
-| `PlayerData` | [PlayerData.java](../../src/main/java/cn/aeth520/yuki/player/PlayerData.java) | 单个玩家的全部状态、检查实例与镜像世界 |
+| `RootService` | [RootService.java](../../src/main/java/cn/aeth520/yuki/runtime/RootService.java) | 组合根，按阶段装配与逆序销毁 |
+| `PlayerSession` | [PlayerSession.java](../../src/main/java/cn/aeth520/yuki/player/PlayerSession.java) | 单个玩家的全部状态、检查实例与镜像世界 |
 | `Check` | [Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) | 所有检查的基类，负责 VL、豁免、告警、Setback |
-| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类到处理阶段的单一声明表 |
-| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与事件分发器 |
-| `MovementCheckRunner` | [MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/motion/MovementCheckRunner.java) | 每个移动包触发的预测入口 |
+| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckRegistry.java) | 检查类到处理阶段的单一声明表 |
+| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java) | 每玩家检查实例容器与事件分发器 |
+| `MotionRunner` | [MotionRunner.java](../../src/main/java/cn/aeth520/yuki/motion/MotionRunner.java) | 每个移动包触发的预测入口 |
 | `ClientWorld` | [ClientWorld.java](../../src/main/java/cn/aeth520/yuki/util/client/ClientWorld.java) | 由服务端数据包重建的客户端世界镜像 |
 | `Reaction` | [Reaction.java](../../src/main/java/cn/aeth520/yuki/api/events/Reaction.java) | 事件三态：IGNORE / INTERRUPT / INTERRUPT_AND_REPORT |
 

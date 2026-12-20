@@ -12,8 +12,8 @@
 | [VanillaMath](../../src/main/java/cn/aeth520/yuki/math/VanillaMath.java) | 原版 `sin/cos` 查表实现 |
 | [OptifineFastMath](../../src/main/java/cn/aeth520/yuki/math/OptifineFastMath.java) | OptiFine 快速三角（会改变移动向量） |
 | [LegacyFastMath](../../src/main/java/cn/aeth520/yuki/math/LegacyFastMath.java) | 1.8 之前的快速三角 |
-| [TrigHandler](../../src/main/java/cn/aeth520/yuki/math/TrigHandler.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
-| [VectorUtils](../../src/main/java/cn/aeth520/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vector3d)` 限制到世界坐标范围 |
+| [TrigMath](../../src/main/java/cn/aeth520/yuki/math/TrigMath.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
+| [VectorUtils](../../src/main/java/cn/aeth520/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vec3d)` 限制到世界坐标范围 |
 | [GenerateBigRate](../../src/main/java/cn/aeth520/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
 
 ### 向量体系（`math/vector/`）
@@ -44,7 +44,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | [FireworkTracker](../../src/main/java/cn/aeth520/yuki/util/client/FireworkTracker.java) | 烟花推进补偿 |
 | `ILatencyUtils` / `LatencyUtils` | 延迟工具接口与实现 |
 
-这些对象每个玩家一份，挂在 `PlayerData` 上（见 [03-player-data.md](03-player-data.md)）。
+这些对象每个玩家一份，挂在 `PlayerSession` 上（见 [03-player-data.md](03-player-data.md)）。
 
 ---
 
@@ -68,11 +68,9 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 |----|------|
 | [EvictingList](../../src/main/java/cn/aeth520/yuki/util/lists/EvictingList.java) | 定量淘汰列表，同时维护 `lastAvg` / `lastVariance` |
 | `EvictingQueue` | 定量淘汰队列 |
-| `UnsafeLinkedList` | 无同步开销的链表基类 |
 | `ListWrapper` / `HookedListWrapper` | 列表包装/钩子 |
 | `CorrectingPlayerInventoryStorage` | 背包容器修正 |
 | `RunningMode` | 运行模式枚举 |
-| `Tuple` | 二元组 |
 
 检查中的「最近 N 次采样」几乎都用 `EvictingList`。
 
@@ -136,7 +134,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 |----|------|
 | `util/item/ItemBehaviour` | 物品行为抽象（使用时长、冷却、释放） |
 | `util/item/ItemBehaviourRegistry` | 注册表 |
-| `TridentItem` / `AlwaysUseItem` / `LegacyItem` / `UnsupportedItem` | 具体实现 |
+| `TridentItem` / `AlwaysUseItem` / `UnsupportedItem` | 具体实现 |
 
 这些类用于 NoSlow、AutoBlock、Trident 等检查判断「玩家是否真的在使用物品」。
 
@@ -158,7 +156,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 > 曾是自研的 Netty 通道注入层，用于在分叉服务端上替换 PacketEvents 的注入器。
 > 现已统一由 PacketEvents 自身的 `SpigotPacketEventsBuilder` 完成注入，这三个类全仓无引用，
 > 属于死代码，已在 26.12.2 中删除。需要自定义注入时请参考
-> [`functionality/PacketEventsManager`](../../src/main/java/cn/aeth520/yuki/functionality/PacketEventsManager.java)。
+> [`runtime/PacketEventsManager`](../../src/main/java/cn/aeth520/yuki/runtime/PacketEventsManager.java)。
 
 `BukkitPlatform.checkJavaVersion()` 在启动早期强制要求 Java 17+，不满足则拒绝加载。
 
@@ -168,7 +166,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 1. **不要重复实现已有工具**：颜色、日志、向量、碰撞箱、YAML 都已有实现。
 2. **数学走 `MathUtil`**：`clamp`、`radians`、`hypot` 等避免手写误差。
-3. **向量优先 `Vec3d`**：自动获得 SIMD 加速；与 PacketEvents 的 `Vector3d` 转换在边界处进行。
+3. **向量优先 `Vec3d`**：与 PacketEvents 的 `Vector3d` 转换只在包边界处进行。
 4. **历史采样用 `EvictingList`**：带均值/方差，适合统计类检查（Aim、AutoClicker）。
 5. **日志用 `LogUtils`**：统一前缀，方便 `/yuki dump` 与日志分析。
 6. **材质判断用 `Materials`**：内部已处理 1.8–1.21 的注册名差异。

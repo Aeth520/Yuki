@@ -6,7 +6,7 @@ Yuki 的配置体系建立在 **Configuralize（`github.scarsz.configuralize`）
 
 ## 1. 配置管理器
 
-[ConfigManager.java](../../src/main/java/cn/aeth520/yuki/functionality/ConfigManager.java) 是唯一配置入口，构造时完成「定位文件 → 探测语言 → 建源 → 首次加载」。
+[ConfigManager.java](../../src/main/java/cn/aeth520/yuki/runtime/ConfigManager.java) 是唯一配置入口，构造时完成「定位文件 → 探测语言 → 建源 → 首次加载」。
 
 ### 文件映射
 
@@ -47,7 +47,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 
 ## 2. reload 流程
 
-[ConfigManager.reload()](../../src/main/java/cn/aeth520/yuki/functionality/ConfigManager.java#L85-L170) 的顺序：
+[ConfigManager.reload()](../../src/main/java/cn/aeth520/yuki/runtime/ConfigManager.java#L85-L170) 的顺序：
 
 1. `config.saveAllDefaults(false)`：把 jar 内缺失的键补写到磁盘。
 2. `config.loadAll()`：重新读入全部 YAML。
@@ -136,7 +136,7 @@ MovementValidation:
 
 ## 5. 多语言与文本渲染
 
-[LangManager.java](../../src/main/java/cn/aeth520/yuki/functionality/LangManager.java) 负责所有文案的格式化：
+[LangManager.java](../../src/main/java/cn/aeth520/yuki/runtime/LangManager.java) 负责所有文案的格式化：
 
 | 方法 | 行为 |
 |------|------|
@@ -164,7 +164,7 @@ MovementValidation:
 
 ### 告警占位符
 
-[AlertCommandProcessor](../../src/main/java/cn/aeth520/yuki/functionality/AlertCommandProcessor.java) 在渲染时替换：
+[AlertCommandProcessor](../../src/main/java/cn/aeth520/yuki/runtime/AlertCommandProcessor.java) 在渲染时替换：
 
 | 占位符 | 含义 |
 |--------|------|
@@ -196,7 +196,7 @@ MovementValidation:
 
 ## 7. 功能开关（Feature Flags）
 
-[FeatureManager](../../src/main/java/cn/aeth520/yuki/functionality/FeatureManager.java) 是全局单例：
+[FeatureManager](../../src/main/java/cn/aeth520/yuki/runtime/FeatureManager.java) 是全局单例：
 
 | 默认 flag | 默认值 |
 |-----------|--------|

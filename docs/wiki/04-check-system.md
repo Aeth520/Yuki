@@ -8,9 +8,9 @@
 | `Check` | [Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) | 所有检查的基类，实现 VL、豁免、告警、Setback、缓解 |
 | `@CheckData` | [CheckData.java](../../src/main/java/cn/aeth520/yuki/check/CheckData.java) | 类级注解，声明名称、类型、衰减、回退阈值等 |
 | 类型接口 | `check/type/*.java` | 定义检查能接收的事件签名 |
-| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类 → 处理阶段的单一声明表 |
-| `CheckPhase` | [CheckPhase.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckPhase.java) | 处理阶段枚举，每个阶段绑定一个必须实现的接口 |
-| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与分发器 |
+| `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckRegistry.java) | 检查类 → 处理阶段的单一声明表 |
+| `CheckPhase` | [CheckPhase.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckPhase.java) | 处理阶段枚举，每个阶段绑定一个必须实现的接口 |
+| `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java) | 每玩家检查实例容器与分发器 |
 | `CheckStatistics` | [CheckStatistics.java](../../src/main/java/cn/aeth520/yuki/check/CheckStatistics.java) | 按检查聚合的全局统计（traffic/pass/fail/violation） |
 
 ## 2. 注解 `@CheckData`
@@ -181,7 +181,7 @@ flowchart TD
 | 类 | 作用 |
 |----|------|
 | `ExemptProcessor` | 每玩家统一豁免判定入口：`canProcess` / `canFlag` / `isExempt(ExemptType...)` |
-| `ExemptType` | 枚举式豁免条件，值是一个 `Function<PlayerData, Boolean>`（JOIN、TELEPORT、FLYING、VOID、HIGH_C00 等 60+ 项） |
+| `ExemptType` | 枚举式豁免条件，值是一个 `Function<PlayerSession, Boolean>`（JOIN、TELEPORT、FLYING、VOID、HIGH_C00 等 60+ 项） |
 | `ExemptConfig` / `ExemptCondition` / `ExemptRoutine` | 可配置的豁免规则（组合条件/流程） |
 
 ### 7.2 缓冲与统计
@@ -202,7 +202,7 @@ flowchart TD
 
 ### 7.4 其它 handler
 
-`AbilitiesHandler`（飞行/能力）、`CancelHandler`（取消包）、`PayloadHandler`（自定义载荷）、`PredictionHandler`（预测分发）、`VehiclePredictionHandler`、`PredictionDebugHandler`、`RotationDebugHandler`。
+都在 `check/util/handler/`：`AbilitySync`（飞行/能力同步）、`PacketCanceller`（取消包）、`PayloadValidator`（自定义载荷校验）、`PredictionDriver`（预测分发）、`VehiclePredictionDriver`（载具预测）、`PredictionDebugOverlay` 与 `RotationDebugOverlay`（调试渲染）。
 
 ## 8. 新增检查的步骤
 

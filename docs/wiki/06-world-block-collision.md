@@ -33,16 +33,16 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 | `BasePacketWorldReader` | 1.9 – 1.17 |
 | `PacketWorldReaderEighteen` | ≥ 1.18 |
 
-多方块变更（MultiBlockChange）另有三个处理器：`LegacyMultiBlockChangeHandler`、`V1160MultiBlockChangeRepackHandler`、`VersionedMultiBlockChangeHandler`。
+多方块变更（MultiBlockChange）另有三个处理器：`LegacyMultiBlockChangeHandler`、`V1160MultiBlockChangeBitRepackHandler`、`VersionedMultiBlockChangeHandler`。
 
 ## 2. 碰撞系统（`block.collision`）
 
-### 2.1 `CollisionData`（核心枚举）
+### 2.1 `BlockShapes`（核心枚举）
 
-[CollisionData.java](../../src/main/java/cn/aeth520/yuki/block/collision/CollisionData.java) 是 968 行的枚举，实现 `ShapeFactory`，为每种方块返回碰撞箱：
+[BlockShapes.java](../../src/main/java/cn/aeth520/yuki/block/collision/BlockShapes.java) 是 968 行的枚举，实现 `ShapeFactory`，为每种方块返回碰撞箱：
 
 ```java
-public enum CollisionData implements ShapeFactory {
+public enum BlockShapes implements ShapeFactory {
     VINE((player, version, block, x, y, z) -> { ... }),
     ...
 }
@@ -71,18 +71,18 @@ public enum CollisionData implements ShapeFactory {
 
 | 目录 | 类 |
 |------|----|
-| `blocks` | `DoorHandler`、`TrapDoorHandler`、`DynamicStair`、`DynamicChest`、`DynamicChorusPlant`、`PistonBaseCollision`、`PistonHeadCollision` |
-| `blocks.connecting` | `DynamicCollisionFence`、`DynamicCollisionPane`、`DynamicCollisionWall`（碰撞）与对应 `DynamicHitbox*`（命中箱） |
+| `behaviour` | `DoorShapes`、`TrapdoorShapes`、`DynamicStair`、`DynamicChest`、`DynamicChorusPlant`、`PistonBaseCollision`、`PistonHeadCollision` |
+| `behaviour.connecting` | `DynamicCollisionFence`、`DynamicCollisionPane`、`DynamicCollisionWall`（碰撞）与对应 `DynamicHitbox*`（命中箱） |
 
 连接类方块依赖邻居状态，必须在每次查询时按当前世界计算，不能缓存单一方块状态。
 
-### 2.4 `HitboxData`
+### 2.4 `BlockHitboxes`
 
-[HitboxData.java](../../src/main/java/cn/aeth520/yuki/block/collision/HitboxData.java)（614 行）负责「射线命中箱」——与碰撞箱不同，它决定玩家点击/破坏时是否命中（例如草、台阶、栅栏的连接形状）。
+[BlockHitboxes.java](../../src/main/java/cn/aeth520/yuki/block/collision/BlockHitboxes.java)（614 行）负责「射线命中箱」——与碰撞箱不同，它决定玩家点击/破坏时是否命中（例如草、台阶、栅栏的连接形状）。
 
 ### 2.5 射线与轴辅助
 
-`RaycastData`、`AxisSelect`、`AxisUtil` 提供射线-包围盒求交与轴选择（用于 Reach / WorldRayTrace）。
+`RaycastShapes`、`AxisSelect`、`AxisUtil` 提供射线-包围盒求交与轴选择（用于 Reach / WorldRayTrace）。
 
 ## 3. 方块放置与破坏
 
@@ -94,13 +94,13 @@ public enum CollisionData implements ShapeFactory {
 | `BlockPlaceResult` | 放置结果（是否成功、实际放置状态、取消原因） |
 | `BlockPlaceFactory` | 按物品类型构造放置结果 |
 | `ConsumesBlockPlace` | 标记「消耗放置事件」的检查接口 |
-| `BlockPlaceSnapshot` | 延迟重放快照（`handleQueuedPlaces` 使用） |
+| `PendingPlace`（[state/block](../../src/main/java/cn/aeth520/yuki/state/block/PendingPlace.java)） | 延迟重放快照（`handleQueuedPlaces` 使用） |
 
 放置流程（简化）：
 
 ```
 客户端 PLACE 包
-  → 记录 BlockPlaceSnapshot（无延迟时不排队）
+  → 记录 PendingPlace（无延迟时不排队）
   → ClientWorld.startPredicting()
   → BlockPlaceFactory 计算放置结果
   → 更新背包/世界镜像
@@ -158,20 +158,19 @@ public enum CollisionData implements ShapeFactory {
 
 ## 6. 实体镜像（`entity`）
 
-客户端看到的实体由 `ClientEntities` 维护，`PacketEntity` 家族负责尺寸、位置插值、骑乘：
+客户端看到的实体由 `ClientEntities` 维护，`TrackedEntity` 家族负责尺寸、位置插值、骑乘：
 
 | 类 | 说明 |
 |----|------|
-| `PacketEntity` | 基类：实体 ID、类型、位置、包围盒、骑乘、死亡、尺寸 |
-| `PacketEntitySelf` | 玩家自身（额外属性、姿态、食物、生命） |
-| `PacketEntityRideable` / `PacketEntityHorse` / `PacketEntityStrider` / `PacketEntityCamel` / `PacketEntityHappyGhast` | 载具 |
-| `PacketEntityShulker` / `PacketEntityGuardian` / `PacketEntityArmorStand` / `PacketEntityPainting` / `PacketEntityHook` | 特殊碰撞/尺寸 |
-| `PacketEntitySizeable` / `PacketEntityUnHittable` / `PacketEntityTrackYaw` | 尺寸/不可击中/追踪朝向 |
-| `TypedPacketEntity` | 类型包装 |
+| `TrackedEntity` | 基类：实体 ID、类型、位置、包围盒、骑乘、死亡、尺寸 |
+| `TrackedEntitySelf` | 玩家自身（额外属性、姿态、食物、生命） |
+| `TrackedEntityRideable` / `TrackedEntityHorse` / `TrackedEntityCamel` / `TrackedEntityHappyGhast` | 载具 |
+| `TrackedEntityShulker` / `TrackedEntityGuardian` / `TrackedEntityArmorStand` / `TrackedEntityPainting` / `TrackedEntityHook` | 特殊碰撞/尺寸 |
+| `TrackedEntitySizeable` | 尺寸可变实体的通用尺寸/属性封装 |
 | `entity.attribute.ValuedAttribute` | 属性（移速、缩放、重力等） |
 | `entity.tag.SyncedTag` / `SyncedTags` | 队伍/标签同步（用于队伍免伤判定） |
 
-末影龙是特例：`listener/packets/dragon/*` 把龙拆为 `PacketEntityEnderDragon` + 多个 `PacketEntityEnderDragonPart`，因为其命中箱由多个部件组成。
+末影龙是特例：`pipeline/packets/dragon/*` 把龙拆为 `PacketEntityEnderDragon` + 多个 `PacketEntityEnderDragonPart`，因为其命中箱由多个部件组成。
 
 ## 7. 更新事件对象（`util/update`）
 

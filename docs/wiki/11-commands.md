@@ -122,7 +122,7 @@ CommandInit.init()
 
 ### 检查豁免权限
 
-[CheckManager.init()](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java#L268-L293) 异步注册：
+[CheckManager.init()](../../src/main/java/cn/aeth520/yuki/runtime/CheckManager.java#L268-L293) 异步注册：
 
 ```
 yuki.exempt.<configName 小写>

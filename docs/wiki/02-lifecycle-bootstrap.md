@@ -39,7 +39,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 | 1 配置/i18n | `configPhase` | `ConfigManager`、`LangManager`、`FeatureManager`（读取 features 段）、`DiscordWebhookManager`、`AESUtil.init()` |
 | 2 基础设施/存储 | `infrastructurePhase` | `ViolationDatabaseManager`、`AntiCheatUtil`（对外 API 实现） |
 | 3 领域服务 | `domainPhase` | `AlertManagerImpl`、`SpectateManager`、`LagManager`、`TickManager`、`ModerationManager`、`ProxyBridge.init()` |
-| 4 玩家上下文 | `playerContextPhase` | `PlayerDataManager`、`GuiManager` |
+| 4 玩家上下文 | `playerContextPhase` | `SessionRegistry`、`GuiManager` |
 | 5 运行时 | `runtimePhase` | `InitManager` → `init()` 全部初始化器 → `hook()` 全部 Hook；其 `stop()` 负责 `unHook()` + `stop()` |
 
 阶段 4 与阶段 5 之间输出启动 logo，阶段 5 之后由 `openRuntime()` 异步延迟 10 tick 输出「AntiCheat enabled (xx ms)」。
@@ -50,7 +50,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 
 ## 3. InitManager：初始化器注册表
 
-`InitManager` 用三个有序 `List` 保存三类生命周期对象，执行顺序即注册顺序（不再用按类索引的 `ClassLoadingMap`，顺序因此是显式可读的）：
+`InitManager` 用三个有序 `List` 保存三类生命周期对象，执行顺序即注册顺序，因此先后依赖是显式可读的：
 
 | 阶段 | 接口 | 注册项（按插入顺序执行） |
 |------|------|--------------------------|
@@ -90,7 +90,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 |------|------|------|------|
 | `SyncInit` 注册的 `tickSync` | 每 tick | 异步 | `TickManager.currentTick++`；执行 `ResetTick`（`PacketEntityReplication.tickStartTick()`） |
 | `SyncInit` 注册的 `tickAsync` | 每 tick | 异步 | `BlockDataTick`、`DataTick`、`InventoryTick` |
-| `TickInit` | 每 tick 末 | 异步 | 遍历所有 `PlayerData`，调用 `PacketEntityReplication.onEndOfTickEvent()` 并记录耗时 |
+| `TickInit` | 每 tick 末 | 异步 | 遍历所有 `PlayerSession`，调用 `PacketEntityReplication.onEndOfTickEvent()` 并记录耗时 |
 | `LagManager` | 定时采样 | 异步 | TPS/MSPT/GC 暂停检测，供 `Check.canFlagOrAlert()` 使用 |
 | `PerformanceMonitor` | 采样 | 异步 | 检查耗时、tick 耗时统计，供 `/yuki perf` |
 
@@ -106,13 +106,13 @@ asyncTick: BlockDataTick, DataTick, InventoryTick
 加入（由 `PacketPlayerJoinQuit` 等监听触发）：
 
 1. PacketEvents 建立 `User`；
-2. `PlayerDataManager.addUser(user)` → `shouldCheck()` 判定（是否豁免、通道是否打开）；
-3. 构造 `PlayerData`，其中依次创建 `CheckManager`（实例化全部检查）与 `PunishmentManager`；
+2. `SessionRegistry.addUser(user)` → `shouldCheck()` 判定（是否豁免、通道是否打开）；
+3. 构造 `PlayerSession`，其中依次创建 `CheckManager`（实例化全部检查）与 `PunishmentManager`；
 4. 权限同步 `updatePermissions()`，注册 `yuki.exempt.<configName>` 等权限。
 
 退出：
 
-1. `PlayerDataManager.remove(user)`；
+1. `SessionRegistry.remove(user)`；
 2. `AlertManagerImpl.handlePlayerQuit(uuid)` 清理告警/verbose/debug 标记；
 3. `SpectateManager.onQuit(uuid)`；
 4. 移除 `RotationDerivativeFlow.DEBUG_PLAYERS` 条目。

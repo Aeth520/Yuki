@@ -24,7 +24,10 @@
 # 仓库根目录
 .\gradlew.bat build --console=plain
 
-# 或跳过测试（项目当前没有测试）
+# 只跑单元测试（惩罚配置完整性 / 检查名匹配 / 注册表声明 / 命令解析）
+.\gradlew.bat test --console=plain
+
+# 或跳过测试，只出 jar
 .\gradlew.bat build -x test
 ```
 
@@ -208,7 +211,11 @@ Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故
 
 `settings.gradle.kts` 只包含根项目 `Yuki`。仓库根目录的 `packetevents-spigot-2.14.0.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 是**必需的构建输入**（`files(...)` 引用），CI 必须一并获取。
 
-以下内容不入库（见 `.gitignore`）：`build/`、`.gradle/`、`.idea/`、`anticheat/`（第三方反作弊参考 jar/反编译源码）、`aes.key` 等本地敏感文件。
+以下内容不入库（见 `.gitignore`）：`build/`、`.gradle/`、`.idea/`、`anticheat/`（第三方反作弊参考 jar/反编译源码）、`aes.key` 等本地敏感文件，以及 `.smoke/`、`.tmp/`、`.tmp-build.log`、`.tmp-test.log` 这些本地测试与临时分析产物。
+
+### CI
+
+`.github/workflows/build.yml` 在 `master` 与 `rewrite/**` 的 push / PR 上跑：JDK 17 → `./gradlew test` → `./gradlew shadowJar` → 校验 jar 内含 `plugin.yml` 与 `assets/mappings/`（内置 PacketEvents 的方块状态映射，缺了运行期解析不出方块）→ 上传 `Yuki-jar`。测试失败时额外上传 `build/reports/tests/test` 报告。
 
 ---
 
