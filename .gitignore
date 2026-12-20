@@ -86,7 +86,7 @@ __pycache__/
 # 仓库根目录下的 jar 一律不入库，仅白名单中的构建输入例外（保持可复现构建）
 /*.jar
 !packetevents-spigot-2.15.1.jar
-!ViaVersion-5.10.1-SNAPSHOT.jar
+!ViaVersion-5.13.2.jar
 *.jar.part
 
 # build/test scratch logs

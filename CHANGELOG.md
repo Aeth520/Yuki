@@ -90,6 +90,14 @@
   `WrapperPlayServerUpdateScore` 在 1.8 ~ 1.20.2 的 objective 读取、`ClickWindowButton`
   的 windowId/buttonId 编码，以及一批 1.7.10 与 26.x 的写包字段顺序修正。仓库根目录的
   构建输入 jar 同步替换为 `packetevents-spigot-2.15.1.jar`。
+- **编译期 ViaVersion 由 `5.10.1-SNAPSHOT` 升级到 `5.13.2`**：上游 5.13.2 补上 26.4.1
+  客户端支持（协议 779，含 rc-4 之后的协议变更），并修了 26.4 客户端连 <1.15 服务器的
+  per-block biomes、26.4 客户端连 <26.3 服务器的实体插值、1.16→1.17 死亡烟雾粒子、
+  26.3→26.4 创造模式药水断连、旧服务器压缩顺序、1.21.2+ 客户端在 1.8 服务器骑乘发包过多
+  被踢等问题。仓库根目录的构建输入 jar 同步替换为 `ViaVersion-5.13.2.jar`。
+  `ViaPluginHook` / `PlayerSession` / `BlockShapes` / `MovementTicker` 用到的
+  `Via.getConfig()`、`ViaVersionConfig`、`UserConnection`、`ProtocolInfo`、`ProtocolManager`、
+  `ProtocolPathEntry`、`MappingData`、`PacketTracker` 签名逐个核对未变，无需改代码。
 
 ### 修复
 - **`PayloadHandler` 品牌解析顺序**：先解码 brand 再做 forge / 客户端黑名单判断，原先判断基于
