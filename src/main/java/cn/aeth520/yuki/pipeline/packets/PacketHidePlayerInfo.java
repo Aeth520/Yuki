@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-public final class PacketHidePlayerInfo extends AbstractPacketListener {
+public final class PacketHidePlayerInfo extends SessionPacketBridge {
     public PacketHidePlayerInfo() {
         super(PacketListenerPriority.HIGHEST);
     }

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.state.block.ShulkerState;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 
@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockAction;
 
-public final class PacketBlockAction extends AbstractPacketListener {
+public final class PacketBlockAction extends SessionPacketBridge {
     public PacketBlockAction() {
         super(PacketListenerPriority.HIGH);
     }

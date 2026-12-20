@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class AbstractListener implements Listener {
+public abstract class SessionEventBridge implements Listener {
     private final Map<UUID, PlayerSession> sessionMap = new ConcurrentHashMap<>();
 
     @EventHandler

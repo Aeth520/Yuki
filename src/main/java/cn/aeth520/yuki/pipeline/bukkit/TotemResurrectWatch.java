@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.bukkit;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.player.interaction.TotemSwapLimit;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class PlayerInventoryListener extends AbstractListener {
+public class TotemResurrectWatch extends SessionEventBridge {
     private final Map<UUID, PlayerTotemState> playerStates = new ConcurrentHashMap<>();
 
     @EventHandler(priority = EventPriority.MONITOR)

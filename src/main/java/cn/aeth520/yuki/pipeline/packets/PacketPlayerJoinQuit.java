@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.combat.rotation.RotationDerivativeFlow;
 import cn.aeth520.yuki.core.plugin.hooks.ViaPipelineEnforcer;
 import cn.aeth520.yuki.runtime.SessionRegistry;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
@@ -20,7 +20,7 @@ import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-public final class PacketPlayerJoinQuit extends AbstractPacketListener {
+public final class PacketPlayerJoinQuit extends SessionPacketBridge {
 
     @Override
     public void onPacketSend(PacketSendEvent event) {

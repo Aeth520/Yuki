@@ -2,14 +2,14 @@ package cn.aeth520.yuki.pipeline.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerAnimationEvent;
 
-public final class PlayerAnimationListener extends AbstractListener {
+public final class SwingSampler extends SessionEventBridge {
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onClick(PlayerAnimationEvent event) {

@@ -9,7 +9,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.server.PluginEnableEvent;
 
-public final class ViaVersionCompatListener implements Listener {
+public final class ViaPipelineHook implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         ViaPipelineEnforcer.scheduleEnforce(event.getPlayer(), 10L);

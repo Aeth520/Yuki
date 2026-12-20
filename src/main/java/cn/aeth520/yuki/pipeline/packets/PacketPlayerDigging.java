@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.movement.noslow.NoSlowBlocking;
 import cn.aeth520.yuki.check.movement.noslow.NoSlowUseItem;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.item.ItemBehaviour;
@@ -31,7 +31,7 @@ import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.wrapper.play.client.*;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 
-public final class PacketPlayerDigging extends AbstractPacketListener {
+public final class PacketPlayerDigging extends SessionPacketBridge {
     private static final boolean RELIABLE_COMPONENT_SYSTEM = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4);
 
     public PacketPlayerDigging() {
@@ -259,7 +259,7 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
             final PlayerSession player = getData(event.getUser());
             if (player == null) return;
 
-            CheckManagerListener.handleQueuedPlaces(player, false, 0, 0, System.currentTimeMillis());
+            PacketDispatch.handleQueuedPlaces(player, false, 0, 0, System.currentTimeMillis());
 
             if (player.packetState.lastSlotSelected != slot) {
                 if (PluginLoader.INSTANCE.getConfigManager().isMitigateNoSlowChangeSlot()) {

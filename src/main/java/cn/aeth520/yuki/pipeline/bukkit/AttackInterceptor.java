@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.combat.killaura.AttackProtocolOrder;
 import cn.aeth520.yuki.check.combat.reach.ReachRaytrace;
 import cn.aeth520.yuki.command.sub.Mitigate;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.trace.AABB;
@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class PlayerAttackListener extends AbstractListener {
+public final class AttackInterceptor extends SessionEventBridge {
     public static final Set<String> user = ConcurrentHashMap.newKeySet();
 
     private static volatile List<String> cachedBlacklistRaw = List.of();

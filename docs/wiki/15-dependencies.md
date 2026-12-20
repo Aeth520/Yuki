@@ -129,14 +129,14 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 
 | 依赖 | 版本 | 对应插件 | 代码侧接入 |
 |------|------|----------|------------|
-| `ViaVersion-5.10.1-SNAPSHOT.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaVersionCompatListener`、`PreViaCheckManagerListener` |
+| `ViaVersion-5.10.1-SNAPSHOT.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaPipelineHook`、`PreViaDispatch` |
 | `me.clip:placeholderapi` | 2.11.6 | PlaceholderAPI | 告警/消息变量 |
 | `io.lumine:Mythic-Dist` | 5.6.1 | MythicMobs | 实体来源判定 |
 | `MyPet`（无编译期依赖） | — | MyPet | 仅 `softdepend` 声明，运行时反射/存在性判断 |
 
 **本地 jar 说明**：`packetevents-spigot-2.14.0.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 必须放在仓库根目录，`files(...)` 直接从磁盘解析，CI 环境需一并提交或下载。详见 [14-build-run-deploy.md](14-build-run-deploy.md#1-环境要求)。
 
-**Via 管道优先级**：Via 存在时，数据包先经 `PreViaCheckManagerListener` 再进入主检查管线；Via 不存在时该监听器不会被注册，移动预测仍可工作，但跨版本协议差异检测会退化。
+**Via 管道优先级**：Via 存在时，数据包先经 `PreViaDispatch` 再进入主检查管线；Via 不存在时该监听器不会被注册，移动预测仍可工作，但跨版本协议差异检测会退化。
 
 ---
 
@@ -234,7 +234,7 @@ softdepend:
 
 | 插件 | 缺失时影响 | 存在时增强 |
 |------|------------|------------|
-| ViaVersion / ViaBackwards / ViaRewind | 跨版本客户端协议差异不校正，旧版本玩家检测精度下降 | 启用 `PreViaCheckManagerListener`，在 Via 转换前后分别采样 |
+| ViaVersion / ViaBackwards / ViaRewind | 跨版本客户端协议差异不校正，旧版本玩家检测精度下降 | 启用 `PreViaDispatch`，在 Via 转换前后分别采样 |
 | PlaceholderAPI | 告警/消息中的 `%placeholder%` 不被替换 | 变量系统扩展 |
 | MythicMobs | MythicMobs 实体按普通实体处理 | 按自定义实体属性调整判定 |
 | MyPet | 宠物实体按普通实体处理 | 宠物相关判定豁免/区分 |
@@ -387,7 +387,7 @@ cn.aeth520.yuki
 | 控制台 `SLF4J: No SLF4J providers were found` | jar 内混入第二份 SLF4J API | 确认 `exclude("org/slf4j/**")` 生效，清理构建缓存重打包 |
 | `UnsupportedClassVersionError` | 服务器 JRE < 17 | 升级到 Java 17+；插件已在 `checkJavaVersion()` 中给出提示 |
 | `NoSuchMethodError` 与 Paper API | `paper-api` 版本与服务器不匹配 | 对齐 `paper-api` 版本或改用 Spigot API 编译 |
-| Via 相关类加载失败 | 服务器无 ViaVersion，但代码直接引用 | 所有 Via 调用必须做存在性判断（参考 `ViaVersionCompatListener`） |
+| Via 相关类加载失败 | 服务器无 ViaVersion，但代码直接引用 | 所有 Via 调用必须做存在性判断（参考 `ViaPipelineHook`） |
 | Mongo 驱动 `NoClassDefFoundError: org/bson/...` | 未打包 mongodb 驱动或其传递依赖 | 使用 `-PdbDrivers=mongodb` 构建 |
 | 两个插件都打包了 PacketEvents 且未重定位 | 第三方插件未做重定位 | 本插件已重定位到 `cn.aeth520.libs.*`，冲突方需自行修复 |
 

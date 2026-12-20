@@ -3,14 +3,14 @@ package cn.aeth520.yuki.pipeline.bukkit;
 import cn.aeth520.yuki.api.PlayerAPI;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.events.FlagEvent;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerMoveEvent;
 
-public class PlayerMovementListener extends AbstractListener {
+public class MoveCancelWindow extends SessionEventBridge {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         final Player player = event.getPlayer();

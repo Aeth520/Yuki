@@ -187,7 +187,7 @@ Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故
 
 ### 1.17+ 重复包误判
 
-`mitigates.duplicate.ignore` 控制「只旋转的重复 flying 包是否忽略旋转」；`PreViaCheckManagerListener` 会标记 `lastPacketWasOnePointSeventeenDuplicate`。
+`mitigates.duplicate.ignore` 控制「只旋转的重复 flying 包是否忽略旋转」；`PreViaDispatch` 会标记 `lastPacketWasOnePointSeventeenDuplicate`。
 
 ### ViaVersion 管道顺序
 

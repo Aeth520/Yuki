@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -26,7 +26,7 @@ import java.util.Set;
  *
  * <p>Versions below 1.13 have no DECLARE_COMMANDS packet, so this listener never fires there.</p>
  */
-public final class PacketServerDeclareCommands extends AbstractPacketListener {
+public final class PacketServerDeclareCommands extends SessionPacketBridge {
     public PacketServerDeclareCommands() {
         super(PacketListenerPriority.LOWEST);
     }

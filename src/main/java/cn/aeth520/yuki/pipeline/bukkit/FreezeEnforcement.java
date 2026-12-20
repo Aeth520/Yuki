@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.state.player.FreezeRegistry;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
 import org.bukkit.Bukkit;
@@ -19,10 +19,10 @@ import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.*;
 
-public final class ServerFreezeListener extends AbstractListener {
+public final class FreezeEnforcement extends SessionEventBridge {
     final String message;
 
-    public ServerFreezeListener() {
+    public FreezeEnforcement() {
         this.message = PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("commands.freeze.target-side");
     }
 

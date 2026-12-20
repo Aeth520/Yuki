@@ -22,40 +22,40 @@ public final class ListenerInit implements Init {
         final ServerVersion serverVersion = plugin.getPacketEventsManager().getServerVersion();
 
         final List<Listener> listeners = Arrays.asList(
-                new PlayerAnimationListener(),
-                new PlayerCommandListener(),
-                new PlayerBlockPlaceListener(),
-                new PlayerMovementListener(),
-                new PlayerAttackListener(),
-                new PlayerJoinQuitListener(),
-                new ServerPistonListener(),
-                new PlayerChatListener(),
-                new PlayerConsumeListener(),
-                new PluginDisableListener(),
-                new ServerFreezeListener(),
-                new GuiListener()
+                new SwingSampler(),
+                new CommandMask(),
+                new PlaceCancelSync(),
+                new MoveCancelWindow(),
+                new AttackInterceptor(),
+                new SessionLifecycle(),
+                new PistonMirror(),
+                new ChatFloodGuard(),
+                new ItemConsumeMarker(),
+                new PluginDisableWatch(),
+                new FreezeEnforcement(),
+                new GuiClickRouter()
         );
 
         listeners.forEach(listener -> Bukkit.getPluginManager().registerEvents(listener, Yuki.getInstance()));
 
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            Bukkit.getPluginManager().registerEvents(new PlayerElytraListener(), plugin);
+            Bukkit.getPluginManager().registerEvents(new ElytraSpeedLimit(), plugin);
         }
         // EntityResurrectEvent and the dual-wield equipment API require 1.11+:
         // registering this listener on 1.9/1.10 throws NoClassDefFoundError during class loading.
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_11)) {
-            Bukkit.getPluginManager().registerEvents(new PlayerInventoryListener(), plugin);
+            Bukkit.getPluginManager().registerEvents(new TotemResurrectWatch(), plugin);
         }
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            Bukkit.getPluginManager().registerEvents(new PlayerUseTridentListener(), plugin);
+            Bukkit.getPluginManager().registerEvents(new TridentDupeGuard(), plugin);
         }
 
         if (HookInit.getMythicMobsHook().isEnabled()) {
-            Bukkit.getPluginManager().registerEvents(new MythicMobListener(), plugin);
+            Bukkit.getPluginManager().registerEvents(new MythicMobDamageWatch(), plugin);
         }
 
         if (PluginLoader.INSTANCE.getConfigManager().isHookWorldGuard()) {
-            Bukkit.getPluginManager().registerEvents(new WorldGuardListener(), plugin);
+            Bukkit.getPluginManager().registerEvents(new WorldGuardPlacePass(), plugin);
             LogUtils.consolePrefixed("&c检查到您开启了World Guard的Hook,这可能会造成一些绕过!");
         }
 

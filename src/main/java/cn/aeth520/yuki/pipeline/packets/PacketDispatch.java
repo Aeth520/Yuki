@@ -46,8 +46,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAc
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 
-public final class CheckManagerListener extends PacketListenerAbstract {
-    public CheckManagerListener() {
+public final class PacketDispatch extends PacketListenerAbstract {
+    public PacketDispatch() {
         super(PacketListenerPriority.LOWEST);
     }
 

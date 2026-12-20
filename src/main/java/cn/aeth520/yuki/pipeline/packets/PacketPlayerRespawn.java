@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.movement.elytra.ElytraFrequency;
 import cn.aeth520.yuki.state.movement.EntitySnapshot;
 import cn.aeth520.yuki.state.player.InputSnapshot;
 import cn.aeth520.yuki.entity.TrackedEntitySelf;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.enums.Pose;
@@ -24,7 +24,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 import java.util.List;
 import java.util.Objects;
 
-public class PacketPlayerRespawn extends AbstractPacketListener {
+public class PacketPlayerRespawn extends SessionPacketBridge {
     private static final byte KEEP_ATTRIBUTES = 1;
     private static final byte KEEP_TRACKED_DATA = 2;
     private static final byte KEEP_ALL = 3;

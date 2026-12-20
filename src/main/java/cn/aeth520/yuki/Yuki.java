@@ -1,8 +1,8 @@
 package cn.aeth520.yuki;
 
 import cn.aeth520.yuki.runtime.PacketEventsManager;
-import cn.aeth520.yuki.pipeline.bukkit.PluginLoadListener;
-import cn.aeth520.yuki.pipeline.bukkit.ViaVersionCompatListener;
+import cn.aeth520.yuki.pipeline.bukkit.LoginGate;
+import cn.aeth520.yuki.pipeline.bukkit.ViaPipelineHook;
 import cn.aeth520.yuki.platform.Platform;
 import cn.aeth520.yuki.platform.bukkit.BukkitPlatform;
 import cn.aeth520.yuki.util.message.LogUtils;
@@ -93,8 +93,8 @@ public final class Yuki extends JavaPlugin {
         }
 
         Main.start();
-        platform.registerListener(new PluginLoadListener());
-        platform.registerListener(new ViaVersionCompatListener());
+        platform.registerListener(new LoginGate());
+        platform.registerListener(new ViaPipelineHook());
     }
 
     public void disablePlugin() {

@@ -23,19 +23,19 @@ public final class PacketListenerInit implements Init {
         final ServerVersion serverVersion = plugin.getPacketEventsManager().getServerVersion();
 
         final List<PacketListenerCommon> listeners = Arrays.asList(
-                new PreViaCheckManagerListener(),
-                new PacketConfigurationListener(),
+                new PreViaDispatch(),
+                new ConfigurationBrandGuard(),
                 new PacketPlayerJoinQuit(),
-                new PacketPingListener(),
+                new TransactionPingWatch(),
                 new PacketPlayerDigging(),
                 new PacketPlayerAttack(),
                 new PacketEntityAction(),
                 new PacketBlockAction(),
-                new PacketSelfMetadataListener(),
+                new SelfMetadataSync(),
                 new PacketServerTeleport(),
                 new PacketPlayerCooldown(),
                 new PacketPlayerRespawn(),
-                new CheckManagerListener(),
+                new PacketDispatch(),
                 new PacketPlayerSteer(),
                 new PacketPlayerWindow(),
                 new PacketPlayerFlying(),
@@ -51,7 +51,7 @@ public final class PacketListenerInit implements Init {
             PacketEvents.getAPI().getEventManager().registerListener(new PacketServerTags());
         }
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            PacketEvents.getAPI().getEventManager().registerListener(new PacketPlayerUseTotemListener());
+            PacketEvents.getAPI().getEventManager().registerListener(new AutoTotemGuard());
         }
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)) {
             PacketEvents.getAPI().getEventManager().registerListener(new PacketWorldReaderEighteen());

@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>Events are intercepted only on containers {@link GuiManager} created itself; other containers
  * are untouched. An intercepted event is cancelled at once so panel items cannot be taken out.</p>
  */
-public final class GuiListener implements Listener {
+public final class GuiClickRouter implements Listener {
     private GuiManager guiManager;
 
     private GuiManager gui() {

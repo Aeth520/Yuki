@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.packets;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.state.player.AimSample;
 import cn.aeth520.yuki.state.util.Pair;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerVehicleMove;
 import org.bukkit.Location;
 
-public final class PacketServerTeleport extends AbstractPacketListener {
+public final class PacketServerTeleport extends SessionPacketBridge {
     private static final boolean STUPID_TELEPORT_SYSTEM = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2);
 
     public PacketServerTeleport() {

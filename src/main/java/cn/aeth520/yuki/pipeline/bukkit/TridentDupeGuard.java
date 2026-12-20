@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.player.exploit.ExploitDupeReset;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
@@ -25,7 +25,7 @@ import org.bukkit.projectiles.ProjectileSource;
 import java.util.HashSet;
 import java.util.Set;
 
-public class PlayerUseTridentListener extends AbstractListener {
+public class TridentDupeGuard extends SessionEventBridge {
     private final Set<String> useTridentSet = new HashSet<>();
 
     public static ItemStack getClickItem(InventoryClickEvent event) {

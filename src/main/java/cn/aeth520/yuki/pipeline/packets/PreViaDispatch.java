@@ -39,10 +39,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
-public class PreViaCheckManagerListener extends PacketListenerAbstract {
+public class PreViaDispatch extends PacketListenerAbstract {
     private static final Function<StateType, Boolean> BREAKABLE = type -> !type.isAir() && type.getHardness() != -1.0f && type != StateTypes.WATER && type != StateTypes.LAVA;
 
-    public PreViaCheckManagerListener() {
+    public PreViaDispatch() {
         super(PacketListenerPriority.LOWEST);
     }
 
@@ -234,8 +234,8 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
             player.lastPitch = player.pitch;
         }
 
-        CheckManagerListener.handleQueuedPlaces(player, hasLook, pitch, yaw, now);
-        CheckManagerListener.handleQueuedBreaks(player, hasLook, pitch, yaw, now);
+        PacketDispatch.handleQueuedPlaces(player, hasLook, pitch, yaw, now);
+        PacketDispatch.handleQueuedBreaks(player, hasLook, pitch, yaw, now);
 
         if (hasPosition) {
             player.packetState.lastClaimedPosition = new Vector3d(x, y, z);

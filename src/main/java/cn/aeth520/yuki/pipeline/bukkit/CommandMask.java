@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.bukkit;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -16,7 +16,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-public final class PlayerCommandListener extends AbstractListener {
+public final class CommandMask extends SessionEventBridge {
     @EventHandler()
     public void onCommand(PlayerCommandPreprocessEvent event) {
         final String command = event.getMessage().toLowerCase().replace("/", "");

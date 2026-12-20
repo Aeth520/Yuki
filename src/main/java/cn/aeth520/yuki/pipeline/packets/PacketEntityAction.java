@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.movement.elytra.ElytraGlideState;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
@@ -12,7 +12,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
 
-public final class PacketEntityAction extends AbstractPacketListener {
+public final class PacketEntityAction extends SessionPacketBridge {
     public PacketEntityAction() {
         super(PacketListenerPriority.LOWEST);
     }

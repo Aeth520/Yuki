@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
 import cn.aeth520.yuki.state.block.PistonState;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -22,12 +22,12 @@ import java.util.LinkedList;
 import java.util.List;
 
 @SuppressWarnings("ALL")
-public final class ServerPistonListener extends AbstractListener {
+public final class PistonMirror extends SessionEventBridge {
     private static final double MAX_HORIZONTAL_DISTANCE = 24.0;
     private static final double MAX_VERTICAL_DISTANCE = 64.0;
     private final Material SLIME_BLOCK;
     private final Material HONEY_BLOCK;
-    public ServerPistonListener() {
+    public PistonMirror() {
         SLIME_BLOCK = Material.getMaterial("SLIME_BLOCK");
         HONEY_BLOCK = Material.getMaterial("HONEY_BLOCK");
     }

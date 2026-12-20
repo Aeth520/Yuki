@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.packets.worldreader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
 import cn.aeth520.yuki.state.movement.TeleportSnapshot;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.pipeline.packets.multiblockchange.LegacyMultiBlockChangeHandler;
 import cn.aeth520.yuki.pipeline.packets.multiblockchange.V1160MultiBlockChangeBitRepackHandler;
 import cn.aeth520.yuki.pipeline.packets.multiblockchange.VersionedMultiBlockChangeHandler;
@@ -17,7 +17,7 @@ import com.github.retrooper.packetevents.protocol.world.chunk.BaseChunk;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 
-public class BasePacketWorldReader extends AbstractPacketListener {
+public class BasePacketWorldReader extends SessionPacketBridge {
     private final static VersionedMultiBlockChangeHandler versionedMultiBlockChangeHandler
             = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)
             ? new V1160MultiBlockChangeBitRepackHandler()

@@ -15,6 +15,10 @@
 - **收紧调试日志默认值**：`output.debug` 默认改为 `false`。
 
 ### 变更
+- **事件层监听器改按职责命名**：`pipeline/` 下 27 个 `*Listener` 不再以「玩家/服务端 + 事件名」
+  命名，改为描述其实际动作的独立类名（如 `PlayerAttackListener` → `AttackInterceptor`、
+  `CheckManagerListener` → `PacketDispatch`、`PlayerJoinQuitListener` → `SessionLifecycle`）。
+  仅重命名与引用替换，注册顺序、事件优先级、判定逻辑与配置键均未变动。
 - **包名统一为 `cn.aeth520.yuki`**（原 `cn.aetheris.yuki`），同步 `plugin.yml` 的 `main`。
   这是唯一会让插件彻底加载不上的变更，已在干净环境单独复验。
 - **检测类按机制重命名**：`AimA`/`AutoClickerB`/`SprintD` 这类「域名词 + 单字母后缀」的类名

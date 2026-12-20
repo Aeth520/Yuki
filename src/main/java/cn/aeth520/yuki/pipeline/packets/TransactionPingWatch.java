@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.player.packet.PacketKeepAliveEcho;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.state.util.Pair;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
@@ -22,10 +22,10 @@ import java.text.DecimalFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class PacketPingListener extends AbstractPacketListener {
+public final class TransactionPingWatch extends SessionPacketBridge {
     private static final Map<String, Long> playerPingExceededTime = new ConcurrentHashMap<>();
 
-    public PacketPingListener() {
+    public TransactionPingWatch() {
         super(PacketListenerPriority.LOWEST);
     }
 

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.check.util.handler.PayloadValidator;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -9,8 +9,8 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.configuration.client.WrapperConfigClientPluginMessage;
 
-public final class PacketConfigurationListener extends AbstractPacketListener {
-    public PacketConfigurationListener() {
+public final class ConfigurationBrandGuard extends SessionPacketBridge {
+    public ConfigurationBrandGuard() {
         super(PacketListenerPriority.LOWEST);
     }
 

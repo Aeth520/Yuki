@@ -31,8 +31,8 @@ import cn.aeth520.yuki.runtime.CheckManager;
 import cn.aeth520.yuki.runtime.LastInstanceManager;
 import cn.aeth520.yuki.runtime.PunishmentManager;
 import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
-import cn.aeth520.yuki.pipeline.bukkit.PlayerAttackListener;
-import cn.aeth520.yuki.pipeline.packets.CheckManagerListener;
+import cn.aeth520.yuki.pipeline.bukkit.AttackInterceptor;
+import cn.aeth520.yuki.pipeline.packets.PacketDispatch;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.TrigMath;
 import cn.aeth520.yuki.math.vector.Vec3d;
@@ -545,8 +545,8 @@ public class PlayerSession implements PlayerAPI {
             } while (data.first() != id);
 
             long now = System.currentTimeMillis();
-            CheckManagerListener.handleQueuedPlaces(this, false, 0, 0, now);
-            CheckManagerListener.handleQueuedBreaks(this, false, 0, 0, now);
+            PacketDispatch.handleQueuedPlaces(this, false, 0, 0, now);
+            PacketDispatch.handleQueuedBreaks(this, false, 0, 0, now);
             latencyUtils.handleNettySyncTransaction(lastTransactionReceived.get());
         }
 
@@ -1154,15 +1154,15 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public void mitigateDamage(String name) {
-        if (!PlayerAttackListener.user.contains(name) && PluginLoader.INSTANCE.getConfigManager().isMitigateReduceDamage()) {
-            PlayerAttackListener.user.add(name);
+        if (!AttackInterceptor.user.contains(name) && PluginLoader.INSTANCE.getConfigManager().isMitigateReduceDamage()) {
+            AttackInterceptor.user.add(name);
         }
     }
 
     public void mitigateDamage() {
         final String name = getName();
-        if (!PlayerAttackListener.user.contains(name) && PluginLoader.INSTANCE.getConfigManager().isMitigateReduceDamage()) {
-            PlayerAttackListener.user.add(name);
+        if (!AttackInterceptor.user.contains(name) && PluginLoader.INSTANCE.getConfigManager().isMitigateReduceDamage()) {
+            AttackInterceptor.user.add(name);
         }
     }
 

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
-import cn.aeth520.yuki.pipeline.packets.CheckManagerListener;
+import cn.aeth520.yuki.pipeline.packets.PacketDispatch;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.protocol.nms.Dripstone;
 import cn.aeth520.yuki.util.client.ClientWorld;
@@ -1021,7 +1021,7 @@ public enum BlockPlaceResult {
 
     POWDER_SNOW_BUCKET((player, place) -> {
         place.set();
-        CheckManagerListener.setPlayerItem(player, place.hand, ItemTypes.BUCKET);
+        PacketDispatch.setPlayerItem(player, place.hand, ItemTypes.BUCKET);
     }, ItemTypes.POWDER_SNOW_BUCKET),
 
     GAME_MASTER((player, place) -> {

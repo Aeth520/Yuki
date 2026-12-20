@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.player.packet.PacketEntityExistence;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.hook.MythicMobsReflect;
@@ -24,7 +24,7 @@ import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 
-public class PacketPlayerAttack extends AbstractPacketListener {
+public class PacketPlayerAttack extends SessionPacketBridge {
     public PacketPlayerAttack() {
         super(PacketListenerPriority.LOWEST);
     }

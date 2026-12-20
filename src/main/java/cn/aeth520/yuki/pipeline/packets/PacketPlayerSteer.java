@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.state.player.InputSnapshot;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerInput;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerVehicle;
 
-public final class PacketPlayerSteer extends AbstractPacketListener {
+public final class PacketPlayerSteer extends SessionPacketBridge {
     public PacketPlayerSteer() {
         super(PacketListenerPriority.LOWEST);
     }

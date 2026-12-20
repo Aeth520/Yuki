@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.combat.killaura.AttackProtocolOrder;
 import cn.aeth520.yuki.check.player.interaction.AirPlacement;
 import cn.aeth520.yuki.check.player.interaction.PlaceSpeed;
 import cn.aeth520.yuki.check.player.scaffold.ScaffoldRotation;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
@@ -14,7 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockPlaceEvent;
 
-public class PlayerBlockPlaceListener extends AbstractListener {
+public class PlaceCancelSync extends SessionEventBridge {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerBlockPlaceEvent(BlockPlaceEvent event) {

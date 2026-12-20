@@ -19,15 +19,15 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Getter
-public abstract class AbstractPacketListener extends PacketListenerAbstract {
+public abstract class SessionPacketBridge extends PacketListenerAbstract {
     private final PacketListenerPriority priority;
     private final Map<UUID, PlayerSession> sessionMap = new ConcurrentHashMap<>();
 
-    public AbstractPacketListener(@NotNull PacketListenerPriority priority) {
+    public SessionPacketBridge(@NotNull PacketListenerPriority priority) {
         this.priority = priority;
     }
 
-    public AbstractPacketListener() {
+    public SessionPacketBridge() {
         this.priority = PacketListenerPriority.NORMAL;
     }
 

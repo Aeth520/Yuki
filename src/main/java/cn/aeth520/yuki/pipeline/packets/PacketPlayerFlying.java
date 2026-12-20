@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.packets;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-public final class PacketPlayerFlying extends AbstractPacketListener {
+public final class PacketPlayerFlying extends SessionPacketBridge {
     public PacketPlayerFlying() {
         super(PacketListenerPriority.LOWEST);
     }

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.bukkit.hooks;
 
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.api.events.FlagEvent;
-import cn.aeth520.yuki.pipeline.bukkit.abstracts.AbstractListener;
+import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class WorldGuardListener extends AbstractListener {
+public class WorldGuardPlacePass extends SessionEventBridge {
     private final Map<UUID, Long> passMap = new HashMap<>();
 
     @EventHandler(priority = EventPriority.NORMAL)

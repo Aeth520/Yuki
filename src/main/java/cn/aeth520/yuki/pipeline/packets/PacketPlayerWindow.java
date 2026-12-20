@@ -3,7 +3,7 @@ package cn.aeth520.yuki.pipeline.packets;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.entity.TrackedEntitySelf;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.enums.InventoryDesyncStatus;
@@ -21,7 +21,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOp
 
 import static com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientClientStatus.Action;
 
-public final class PacketPlayerWindow extends AbstractPacketListener {
+public final class PacketPlayerWindow extends SessionPacketBridge {
     public PacketPlayerWindow() {
         super(PacketListenerPriority.NORMAL);
     }

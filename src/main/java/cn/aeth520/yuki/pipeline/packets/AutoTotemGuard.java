@@ -2,7 +2,7 @@ package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.player.inventory.InventoryAttack;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
@@ -20,10 +20,10 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class PacketPlayerUseTotemListener extends AbstractPacketListener {
+public final class AutoTotemGuard extends SessionPacketBridge {
     private final Map<UUID, Long> lastPickupMap = new ConcurrentHashMap<>();
 
-    public PacketPlayerUseTotemListener() {
+    public AutoTotemGuard() {
         super(PacketListenerPriority.LOW);
     }
 

@@ -16,19 +16,19 @@ Yuki 的所有检测都从「外部事件」开始。外部事件有两条完全
 [PacketListenerInit.init()](../../src/main/java/cn/aeth520/yuki/core/plugin/init/PacketListenerInit.java#L21-L64) 在 `RootService` 的装配阶段执行，固定注册 19 个监听器，再按服务端版本追加：
 
 ```
-PreViaCheckManagerListener      ← 传送/旋转/击退队列（Via 之前）
-PacketConfigurationListener
+PreViaDispatch      ← 传送/旋转/击退队列（Via 之前）
+ConfigurationBrandGuard
 PacketPlayerJoinQuit
-PacketPingListener
+TransactionPingWatch
 PacketPlayerDigging
 PacketPlayerAttack
 PacketEntityAction
 PacketBlockAction
-PacketSelfMetadataListener
+SelfMetadataSync
 PacketServerTeleport
 PacketPlayerCooldown
 PacketPlayerRespawn
-CheckManagerListener            ← 检查分发主干
+PacketDispatch            ← 检查分发主干
 PacketPlayerSteer
 PacketPlayerWindow
 PacketPlayerFlying
@@ -43,7 +43,7 @@ PacketHidePlayerInfo
 | 条件 | 追加监听器 |
 |------|-----------|
 | `>= 1.13` | `PacketServerTags` |
-| `>= 1.9` | `PacketPlayerUseTotemListener` |
+| `>= 1.9` | `AutoTotemGuard` |
 | `>= 1.18` | `PacketWorldReaderEighteen` |
 | `<= 1.8.8` | `PacketWorldReaderEight` |
 | 其他 | `BasePacketWorldReader` |
@@ -54,20 +54,20 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 
 | 监听器 | 优先级 | 职责 |
 |--------|--------|------|
-| `CheckManagerListener` | `LOWEST` | 主干分发：调用 `CheckManager` 的所有管线 |
-| `PreViaCheckManagerListener` | `LOWEST` | Via 转换前的状态修正，先于检查处理 |
+| `PacketDispatch` | `LOWEST` | 主干分发：调用 `CheckManager` 的所有管线 |
+| `PreViaDispatch` | `LOWEST` | Via 转换前的状态修正，先于检查处理 |
 | `PacketPlayerFlying` | `LOWEST` | flying 包计时器与位置/朝向提交 |
 | `PacketPlayerDigging` / `PacketPlayerAttack` | `LOWEST` | 破坏/攻击动作采样 |
 | `PacketPlayerSteer` / `PacketPlayerVehicleMovement` | `LOWEST` | 载具输入与移动 |
 | `PacketPlayerTabComplete` | `LOWEST` | Tab 补全响应过滤 |
 | `PacketServerDeclareCommands` | `LOWEST` | 从 `DECLARE_COMMANDS` 命令树摘除本插件命令节点（`function.command-blocker.hide-declare-commands`，默认开；`yuki.antiplugin`/`yuki.commands` 权限豁免；1.13 以下无此包） |
-| `PacketPingListener` | `LOWEST` | Ping / 延迟采样 |
+| `TransactionPingWatch` | `LOWEST` | Ping / 延迟采样 |
 | `PacketEntityAction` | `LOWEST` | 潜行、疾跑、开背包等实体动作 |
-| `PacketConfigurationListener` | `LOWEST` | 客户端配置阶段 |
+| `ConfigurationBrandGuard` | `LOWEST` | 客户端配置阶段 |
 | `PacketServerTeleport` | `LOW` | 服务端传送跟随 |
-| `PacketPlayerUseTotemListener` | `LOW` | 不死图腾使用 |
+| `AutoTotemGuard` | `LOW` | 不死图腾使用 |
 | `PacketPlayerWindow` | `NORMAL` | 窗口/容器事务 |
-| `PacketSelfMetadataListener` | `HIGH` | 自身元数据同步 |
+| `SelfMetadataSync` | `HIGH` | 自身元数据同步 |
 | `PacketBlockAction` | `HIGH` | 方块动作（音符盒、箱子等） |
 | `PacketPlayerCooldown` | `HIGH` | 物品冷却 |
 | `PacketPlayerRespawn` | `HIGH` | 重生状态重置 |
@@ -76,9 +76,9 @@ PacketEvents 的 `PacketListenerPriority` 决定同一事件内的执行顺序�
 
 ---
 
-## 2. 主干：CheckManagerListener
+## 2. 主干：PacketDispatch
 
-[CheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/CheckManagerListener.java) 是所有检查的统一入口。
+[PacketDispatch.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/PacketDispatch.java) 是所有检查的统一入口。
 
 ### 接收路径
 
@@ -121,9 +121,9 @@ onPacketReceive(event)
 
 ---
 
-## 3. 前置修正：PreViaCheckManagerListener
+## 3. 前置修正：PreViaDispatch
 
-[PreViaCheckManagerListener.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/PreViaCheckManagerListener.java) 在 ViaVersion 改写协议之前运行，负责把「客户端原始包」转换成预测引擎可用的状态。
+[PreViaDispatch.java](../../src/main/java/cn/aeth520/yuki/pipeline/packets/PreViaDispatch.java) 在 ViaVersion 改写协议之前运行，负责把「客户端原始包」转换成预测引擎可用的状态。
 
 主要工作：
 
@@ -173,28 +173,28 @@ onPacketReceive(event)
 | 监听器 | 职责 |
 |--------|------|
 | `PlayerAsyncChatListener` | 异步聊天（Paper 的 AsyncChatEvent） |
-| `PlayerAnimationListener` | 手臂动画（攻击/使用物品） |
-| `PlayerCommandListener` | 命令执行（反作弊命令探测、拦截） |
-| `PlayerBlockPlaceListener` | 方块放置（与数据包放置合并） |
-| `PlayerMovementListener` | 传送、载具等移动事件 |
-| `PlayerAttackListener` | 实体攻击 |
-| `PlayerJoinQuitListener` | 玩家登录/退出生命周期 |
-| `ServerPistonListener` | 活塞推动方块，更新镜像 |
-| `PlayerChatListener` | 同步聊天（旧版本） |
-| `PlayerConsumeListener` | 消耗物品（吃/喝） |
-| `PluginDisableListener` | 其他插件卸载时清理 hook |
-| `ServerFreezeListener` | 服务器冻结（Paper） |
+| `SwingSampler` | 手臂动画（攻击/使用物品） |
+| `CommandMask` | 命令执行（反作弊命令探测、拦截） |
+| `PlaceCancelSync` | 方块放置（与数据包放置合并） |
+| `MoveCancelWindow` | 传送、载具等移动事件 |
+| `AttackInterceptor` | 实体攻击 |
+| `SessionLifecycle` | 玩家登录/退出生命周期 |
+| `PistonMirror` | 活塞推动方块，更新镜像 |
+| `ChatFloodGuard` | 同步聊天（旧版本） |
+| `ItemConsumeMarker` | 消耗物品（吃/喝） |
+| `PluginDisableWatch` | 其他插件卸载时清理 hook |
+| `FreezeEnforcement` | 服务器冻结（Paper） |
 
 版本门控：
 
 | 条件 | 追加 |
 |------|------|
-| `>= 1.9` | `PlayerInventoryListener`、`PlayerElytraListener` |
-| `>= 1.13` | `PlayerUseTridentListener` |
-| MythicMobs Hook 启用 | `MythicMobListener` |
-| `hooks.world-guard: true` | `WorldGuardListener`（会打印绕过警告） |
+| `>= 1.9` | `TotemResurrectWatch`、`ElytraSpeedLimit` |
+| `>= 1.13` | `TridentDupeGuard` |
+| MythicMobs Hook 启用 | `MythicMobDamageWatch` |
+| `hooks.world-guard: true` | `WorldGuardPlacePass`（会打印绕过警告） |
 
-Bukkit 监听器位于 `pipeline/bukkit/`，抽象基类为 `pipeline/bukkit/abstracts/AbstractListener`；数据包侧的抽象基类为 `pipeline/packets/abstracts/AbstractPacketListener`。
+Bukkit 监听器位于 `pipeline/bukkit/`，抽象基类为 `pipeline/bukkit/abstracts/SessionEventBridge`；数据包侧的抽象基类为 `pipeline/packets/abstracts/SessionPacketBridge`。
 
 ---
 
@@ -215,8 +215,8 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 
 `Yuki.onEnable()` 另外注册：
 
-- `PluginLoadListener`：延迟处理后加载的插件依赖。
-- `ViaVersionCompatListener`：Via 加载完成后重新校准管道。
+- `LoginGate`：延迟处理后加载的插件依赖。
+- `ViaPipelineHook`：Via 加载完成后重新校准管道。
 
 ---
 
@@ -224,8 +224,8 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 
 ```
 Netty I/O 线程
-  ├─ PreViaCheckManagerListener
-  ├─ CheckManagerListener → CheckManager → 各检查 / MotionRunner
+  ├─ PreViaDispatch
+  ├─ PacketDispatch → CheckManager → 各检查 / MotionRunner
   └─ 世界读取器 → ClientWorld
 
 主线程（Bukkit）

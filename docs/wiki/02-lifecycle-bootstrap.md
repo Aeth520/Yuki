@@ -14,8 +14,8 @@ plugin.yml (main: cn.aeth520.yuki.Yuki)
       ├─ packetEventsManager.init()
       ├─ platform.checkJavaVersion()   // 低于 Java 17 → 60 tick 后禁用
       ├─ Main.start()                  // 切到主线程再装配
-      ├─ registerListener(PluginLoadListener)
-      └─ registerListener(ViaVersionCompatListener)
+      ├─ registerListener(LoginGate)
+      └─ registerListener(ViaPipelineHook)
 ```
 
 `onEnable` 中 `Main.start()` 实际把装配放到 Bukkit 下一个 tick：
@@ -28,7 +28,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 });
 ```
 
-所以「装配完成」与「`isEnablePlugin()` 为 true」之间有 20 tick 的缓冲，所有监听器在 `CheckManagerListener` 等入口都会检查 `Yuki.isEnablePlugin()`，避免装配期处理数据包。
+所以「装配完成」与「`isEnablePlugin()` 为 true」之间有 20 tick 的缓冲，所有监听器在 `PacketDispatch` 等入口都会检查 `Yuki.isEnablePlugin()`，避免装配期处理数据包。
 
 ## 2. 服务装配：RootService
 

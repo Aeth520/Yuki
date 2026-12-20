@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.WatchableIndexUtil;
 
@@ -22,8 +22,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUs
 import java.util.List;
 import java.util.Optional;
 
-public final class PacketSelfMetadataListener extends AbstractPacketListener {
-    public PacketSelfMetadataListener() {
+public final class SelfMetadataSync extends SessionPacketBridge {
+    public SelfMetadataSync() {
         super(PacketListenerPriority.HIGH);
     }
 

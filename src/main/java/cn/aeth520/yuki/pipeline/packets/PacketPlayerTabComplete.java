@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.pipeline.packets;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.pipeline.packets.abstracts.AbstractPacketListener;
+import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -22,7 +22,7 @@ import java.util.List;
  * the node from that tree stops the client from auto-completing plugin commands as soon as "/" is
  * typed.</p>
  */
-public final class PacketPlayerTabComplete extends AbstractPacketListener {
+public final class PacketPlayerTabComplete extends SessionPacketBridge {
     public PacketPlayerTabComplete() {
         super(PacketListenerPriority.LOWEST);
     }
