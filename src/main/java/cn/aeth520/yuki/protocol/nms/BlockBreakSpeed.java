@@ -105,7 +105,7 @@ public final class BlockBreakSpeed {
                     boolean isMatch;
 
                     if (tagKey != null) {
-                        SyncedTag<StateType> playerTag = player.tagManager.block(tagKey);
+                        SyncedTag<StateType> playerTag = player.tagIndex.block(tagKey);
                         isMatch = (playerTag != null && playerTag.contains(block.getType()))
                                 || BlockTags.getByName(tagKey.getKey()).contains(block.getType());
                     } else {
@@ -131,13 +131,13 @@ public final class BlockBreakSpeed {
             }
         } else {
             if (toolType.hasAttribute(ItemTypes.ItemAttribute.AXE)) {
-                isCorrectToolForDrop = player.tagManager.block(SyncedTags.MINEABLE_AXE).contains(block.getType());
+                isCorrectToolForDrop = player.tagIndex.block(SyncedTags.MINEABLE_AXE).contains(block.getType());
             } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.PICKAXE)) {
-                isCorrectToolForDrop = player.tagManager.block(SyncedTags.MINEABLE_PICKAXE).contains(block.getType());
+                isCorrectToolForDrop = player.tagIndex.block(SyncedTags.MINEABLE_PICKAXE).contains(block.getType());
             } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.SHOVEL)) {
-                isCorrectToolForDrop = player.tagManager.block(SyncedTags.MINEABLE_SHOVEL).contains(block.getType());
+                isCorrectToolForDrop = player.tagIndex.block(SyncedTags.MINEABLE_SHOVEL).contains(block.getType());
             } else if (toolType.hasAttribute(ItemTypes.ItemAttribute.HOE)) {
-                isCorrectToolForDrop = player.tagManager.block(SyncedTags.MINEABLE_HOE).contains(block.getType());
+                isCorrectToolForDrop = player.tagIndex.block(SyncedTags.MINEABLE_HOE).contains(block.getType());
             }
 
             if (isCorrectToolForDrop) {
@@ -160,11 +160,11 @@ public final class BlockBreakSpeed {
                     tier = 4;
                 }
 
-                if (tier < 3 && player.tagManager.block(SyncedTags.NEEDS_DIAMOND_TOOL).contains(block.getType())) {
+                if (tier < 3 && player.tagIndex.block(SyncedTags.NEEDS_DIAMOND_TOOL).contains(block.getType())) {
                     isCorrectToolForDrop = false;
-                } else if (tier < 2 && player.tagManager.block(SyncedTags.NEEDS_IRON_TOOL).contains(block.getType())) {
+                } else if (tier < 2 && player.tagIndex.block(SyncedTags.NEEDS_IRON_TOOL).contains(block.getType())) {
                     isCorrectToolForDrop = false;
-                } else if (tier < 1 && player.tagManager.block(SyncedTags.NEEDS_STONE_TOOL).contains(block.getType())) {
+                } else if (tier < 1 && player.tagIndex.block(SyncedTags.NEEDS_STONE_TOOL).contains(block.getType())) {
                     isCorrectToolForDrop = false;
                 }
             }
@@ -189,7 +189,7 @@ public final class BlockBreakSpeed {
             if (toolType.hasAttribute(ItemTypes.ItemAttribute.SWORD)) {
                 if (block.getType() == StateTypes.COBWEB) {
                     speedMultiplier = 15.0f;
-                } else if (player.tagManager.block(SyncedTags.SWORD_EFFICIENT).contains(block.getType())) {
+                } else if (player.tagIndex.block(SyncedTags.SWORD_EFFICIENT).contains(block.getType())) {
                     speedMultiplier = 1.5f;
                 }
 

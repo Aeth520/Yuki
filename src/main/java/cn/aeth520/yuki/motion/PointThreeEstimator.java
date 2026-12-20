@@ -96,14 +96,14 @@ public final class PointThreeEstimator {
 
             final VelocityUpdate oldFirstBreadKB = player.firstBreadKB;
             final VelocityUpdate oldLikelyKB = player.likelyKB;
-            player.firstBreadKB = player.checkIndex.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
-            player.likelyKB = player.checkIndex.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), true);
+            player.firstBreadKB = player.checkIndex.getKnockback().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
+            player.likelyKB = player.checkIndex.getKnockback().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), true);
 
             final VelocityUpdate oldFirstBreadEx = player.firstBreadExplosion;
             final VelocityUpdate oldLikelyEx = player.likelyExplosions;
 
-            player.firstBreadExplosion = player.checkIndex.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            player.likelyExplosions = player.checkIndex.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), true);
+            player.firstBreadExplosion = player.checkIndex.getExplosion().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            player.likelyExplosions = player.checkIndex.getExplosion().getPossibleExplosions(player.lastTransactionReceived.get(), true);
 
             player.updateVelocityMovementSkipping();
 
@@ -119,7 +119,7 @@ public final class PointThreeEstimator {
         }
 
         if (!player.inVehicle() && ((stateType == StateTypes.POWDER_SNOW && player.getInventory().getBoots().getType() == ItemTypes.LEATHER_BOOTS)
-                || player.tagManager.block(SyncedTags.CLIMBABLE).contains(stateType)) && pointThreeBox.isIntersected(new CuboidShape(x, y, z))) {
+                || player.tagIndex.block(SyncedTags.CLIMBABLE).contains(stateType)) && pointThreeBox.isIntersected(new CuboidShape(x, y, z))) {
             isNearClimbable = true;
         }
     }
@@ -140,7 +140,7 @@ public final class PointThreeEstimator {
 
     public boolean controlsVerticalMovement() {
         return isNearFluid || isNearClimbable || isNearHorizontalFlowingLiquid || isNearVerticalFlowingLiquid || isNearBubbleColumn || isGliding || player.uncertaintyWindow.influencedByBouncyBlock()
-                || player.checkIndex.getKnockbackHandler().isKnockbackPointThree() || player.checkIndex.getExplosionHandler().isExplosionPointThree();
+                || player.checkIndex.getKnockback().isKnockbackPointThree() || player.checkIndex.getExplosion().isExplosionPointThree();
     }
 
     public void updatePlayerPotions(PotionType potion, Integer level) {
@@ -195,7 +195,7 @@ public final class PointThreeEstimator {
         Collisions.hasMaterial(player, pointThreeBox, (pair) -> {
             WrappedBlockState state = pair.first();
             StateType stateType = state.getType();
-            if (player.tagManager.block(SyncedTags.CLIMBABLE).contains(stateType) || (stateType == StateTypes.POWDER_SNOW && !player.inVehicle() && player.getInventory().getBoots().getType() == ItemTypes.LEATHER_BOOTS)) {
+            if (player.tagIndex.block(SyncedTags.CLIMBABLE).contains(stateType) || (stateType == StateTypes.POWDER_SNOW && !player.inVehicle() && player.getInventory().getBoots().getType() == ItemTypes.LEATHER_BOOTS)) {
                 isNearClimbable = true;
             }
 

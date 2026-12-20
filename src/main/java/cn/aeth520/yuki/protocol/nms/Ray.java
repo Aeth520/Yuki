@@ -29,11 +29,11 @@ public final class Ray implements Cloneable {
     public static Vec3d calculateDirection(PlayerSession player, float xRot, float yRot) {
         float radX = (float) Math.toRadians(xRot);
         float radY = (float) Math.toRadians(yRot);
-        double cosY = player.trigHandler.cos(radY);
+        double cosY = player.trig.cos(radY);
         Vec3d vector = new Vec3d();
-        vector.setY(-player.trigHandler.sin(radY));
-        vector.setX(-cosY * player.trigHandler.sin(radX));
-        vector.setZ(cosY * player.trigHandler.cos(radX));
+        vector.setY(-player.trig.sin(radY));
+        vector.setX(-cosY * player.trig.sin(radX));
+        vector.setZ(cosY * player.trig.cos(radX));
         return vector;
     }
 

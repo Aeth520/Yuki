@@ -33,7 +33,7 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 | `BasePacketWorldReader` | 1.9 – 1.17 |
 | `PacketWorldReaderEighteen` | ≥ 1.18 |
 
-多方块变更（MultiBlockChange）另有三个处理器：`LegacyMultiBlockChange`、`BitRepackV1160`、`MultiBlockChangeHandler`。
+多方块变更（MultiBlockChange）另有三个处理器：`LegacyMultiBlockChange`、`BitRepackV1160`、`MultiBlockChange`。
 
 ## 2. 碰撞系统（`block.collision`）
 

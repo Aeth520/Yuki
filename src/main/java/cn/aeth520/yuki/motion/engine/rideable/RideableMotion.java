@@ -90,8 +90,8 @@ public final class RideableMotion {
 
         player.vehicleFrame.horseJumping = true;
 
-        float sinYaw = player.trigHandler.sin(player.yaw * ((float) Math.PI / 180F));
-        float cosYaw = player.trigHandler.cos(player.yaw * ((float) Math.PI / 180F));
+        float sinYaw = player.trig.sin(player.yaw * ((float) Math.PI / 180F));
+        float cosYaw = player.trig.cos(player.yaw * ((float) Math.PI / 180F));
 
         for (MovementFrame movementFrame : possibleVectors) {
             movementFrame.vector.setY(jumpVelocity);

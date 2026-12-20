@@ -1056,7 +1056,7 @@ public final class Collisions {
             return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17);
         }
 
-        if (player.tagManager.block(SyncedTags.CLIMBABLE).contains(blockMaterial)) {
+        if (player.tagIndex.block(SyncedTags.CLIMBABLE).contains(blockMaterial)) {
             return true;
         }
 

@@ -65,7 +65,7 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 pluginSettings, translations, discordWebhook, featureFlags,
 storageBootstrap, externalAPI(YukiApi), alertPreferences,
 spectateSessions, lagProbe, tickLoop, moderationActions,
-playerDataManager, startupSequence, checkMenu, disable
+sessionRegistry, startupSequence, checkMenu, disable
 ```
 
 任何检查/监听器通过 `PluginLoader.INSTANCE.getXxx()` 取服务，避免层层构造注入。`ServiceRegistry` 的 setter 是包内可见的，只有 `RootService` 能写；因此运行期没有任何代码可以替换掉正在使用的服务。
@@ -81,9 +81,9 @@ PlayerSession (implements PlayerAPI)
 ├── clientWorld / clientEntities / clientInventory（延迟补偿镜像）
 ├── uncertaintyHandler / pointThreeEstimator（预测不确定性）
 ├── rotationTracker / clickTracker / packetActions（采样处理器）
-├── tagManager: SyncedTags（队伍/标签同步）
+├── tagIndex: SyncedTags（队伍/标签同步）
 ├── exemptions: Exemptions（统一豁免判定）
-├── lastInstances / setbackTeleportUtil（回退与实例追踪）
+├── lastInstances / checkIndex.getSetbacks()（回退与实例追踪）
 └── 大量运行时状态字段（位置、速度、姿态、计时器……）
 ```
 

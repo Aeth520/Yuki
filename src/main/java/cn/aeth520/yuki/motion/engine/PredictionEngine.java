@@ -108,21 +108,21 @@ public class PredictionEngine {
                 // reduceOffset takes a linear quantity, so the squared distance must be rooted first.
                 // Subtracting on the squared distance would zero out every offset below ~0.1-0.17
                 // linear, which makes knockback cheats immune while the uncertainty source is near.
-                player.checkIndex.getKnockbackHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkIndex.getKnockback().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if (clientVelAfterInput.isExplosion()) {
-                player.checkIndex.getExplosionHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkIndex.getExplosion().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if ((clientVelAfterInput.isKnockback() || clientVelAfterInput.isExplosion()) && !clientVelAfterInput.isZeroPointZeroThree()) {
                 boolean wasVelocityPointThree = player.pointThreeEstimator.determineCanSkipTick(speed, new HashSet<>(Collections.singletonList(clientVelAfterInput)));
 
                 if (clientVelAfterInput.isKnockback()) {
-                    player.checkIndex.getKnockbackHandler().setPointThree(wasVelocityPointThree);
+                    player.checkIndex.getKnockback().setPointThree(wasVelocityPointThree);
                 }
                 if (clientVelAfterInput.isExplosion()) {
-                    player.checkIndex.getExplosionHandler().setPointThree(wasVelocityPointThree);
+                    player.checkIndex.getExplosion().setPointThree(wasVelocityPointThree);
                 }
             }
 
@@ -130,8 +130,8 @@ public class PredictionEngine {
                 player.checkIndex.getNoSlow().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
-            if (player.checkIndex.getKnockbackHandler().shouldIgnoreForPrediction(clientVelAfterInput) ||
-                    player.checkIndex.getExplosionHandler().shouldIgnoreForPrediction(clientVelAfterInput)) {
+            if (player.checkIndex.getKnockback().shouldIgnoreForPrediction(clientVelAfterInput) ||
+                    player.checkIndex.getExplosion().shouldIgnoreForPrediction(clientVelAfterInput)) {
                 continue;
             }
 
@@ -146,7 +146,7 @@ public class PredictionEngine {
                 bestInput = resultAccuracy;
             }
 
-            if (bestInput < 1e-5 * 1e-5 && !player.checkIndex.getKnockbackHandler().wouldFlag() && !player.checkIndex.getExplosionHandler().wouldFlag()) {
+            if (bestInput < 1e-5 * 1e-5 && !player.checkIndex.getKnockback().wouldFlag() && !player.checkIndex.getExplosion().wouldFlag()) {
                 break;
             }
         }
@@ -694,8 +694,8 @@ public class PredictionEngine {
     }
 
     public Vec3d getMovementResultFromInput(PlayerSession player, Vec3d inputVector, float speed, float yaw) {
-        float sinYaw = player.trigHandler.sin(yaw * 0.017453292f);
-        float cosYaw = player.trigHandler.cos(yaw * 0.017453292f);
+        float sinYaw = player.trig.sin(yaw * 0.017453292f);
+        float cosYaw = player.trig.cos(yaw * 0.017453292f);
 
         double xResult = inputVector.getX() * cosYaw - inputVector.getZ() * sinYaw;
         double zResult = inputVector.getZ() * cosYaw + inputVector.getX() * sinYaw;

@@ -48,8 +48,8 @@ public final class ConsoleDebug extends AbstractCommand {
         boolean isOutput = false;
 
         switch (debugType) {
-            case "prediction" -> isOutput = playerSession.getCheckIndex().getMotionDebugHandler().toggleConsoleOutput();
-            case "rotation" -> isOutput = playerSession.getCheckIndex().getRotationDebugHandler().toggleConsoleOutput();
+            case "prediction" -> isOutput = playerSession.getCheckIndex().getMotionDebug().toggleConsoleOutput();
+            case "rotation" -> isOutput = playerSession.getCheckIndex().getRotationDebug().toggleConsoleOutput();
             default -> {
                 sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n("commands.console-debug.usage"));
                 return;

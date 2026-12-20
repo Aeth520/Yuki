@@ -269,8 +269,8 @@ public class BlockPlace {
         } else if (BlockTags.DOORS.contains(blockMaterial)) {
             BlockShapes data = BlockShapes.getData(blockMaterial);
 
-            if (data.dynamic instanceof DoorShapes doorHandler) {
-                return doorHandler.fetchDirection(
+            if (data.dynamic instanceof DoorShapes doorShapes) {
+                return doorShapes.fetchDirection(
                         player, player.getClientVersion(), state,
                         position.x, position.y, position.z
                 ).getOppositeFace() == bukkitFace;
@@ -420,10 +420,10 @@ public class BlockPlace {
     private List<BlockFace> getNearestLookingDirections() {
         float pitchRadians = player.pitch * ((float) Math.PI / 180F);
         float yawRadians = -player.yaw * ((float) Math.PI / 180F);
-        float sinPitch = player.trigHandler.sin(pitchRadians);
-        float cosPitch = player.trigHandler.cos(pitchRadians);
-        float sinYaw = player.trigHandler.sin(yawRadians);
-        float cosYaw = player.trigHandler.cos(yawRadians);
+        float sinPitch = player.trig.sin(pitchRadians);
+        float cosPitch = player.trig.cos(pitchRadians);
+        float sinYaw = player.trig.sin(yawRadians);
+        float cosYaw = player.trig.cos(yawRadians);
 
         boolean eastward = sinYaw > 0.0F;
         boolean upward = sinPitch < 0.0F;

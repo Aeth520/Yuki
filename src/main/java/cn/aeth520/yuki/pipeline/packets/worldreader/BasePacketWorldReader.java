@@ -6,7 +6,7 @@ import cn.aeth520.yuki.state.movement.TeleportSnapshot;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.pipeline.packets.multiblockchange.LegacyMultiBlockChange;
 import cn.aeth520.yuki.pipeline.packets.multiblockchange.BitRepackV1160;
-import cn.aeth520.yuki.pipeline.packets.multiblockchange.MultiBlockChangeHandler;
+import cn.aeth520.yuki.pipeline.packets.multiblockchange.MultiBlockChange;
 import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.*;
 
 public class BasePacketWorldReader extends SessionPacketBridge {
-    private final static MultiBlockChangeHandler versionedMultiBlockChangeHandler
+    private final static MultiBlockChange multiBlockChange
             = Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_16)
             ? new BitRepackV1160()
             : new LegacyMultiBlockChange();
@@ -161,6 +161,6 @@ public class BasePacketWorldReader extends SessionPacketBridge {
     }
 
     public void handleMultiBlockChange(PlayerSession player, PacketSendEvent event) {
-        versionedMultiBlockChangeHandler.handleMultiBlockChange(player, event);
+        multiBlockChange.handleMultiBlockChange(player, event);
     }
 }

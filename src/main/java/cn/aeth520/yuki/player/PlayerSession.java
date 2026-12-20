@@ -114,7 +114,7 @@ public class PlayerSession implements PlayerAPI {
     public final CheckIndex checkIndex;
     public final Penalties penalties;
     public final MotionRunner motionRunner;
-    public final SyncedTags tagManager;
+    public final SyncedTags tagIndex;
     public final PacketActions packetActions;
     public final Set<Short> didWeSendThatTrans = ConcurrentHashMap.newKeySet();
     public final RotationTracker rotationTracker;
@@ -128,7 +128,7 @@ public class PlayerSession implements PlayerAPI {
     public final ClientEntities clientEntities;
     public final LatencyTransactionQueue latencyTransactions = new LatencyTransactionQueue(this);
     public final PointThreeEstimator pointThreeEstimator;
-    public final TrigMath trigHandler = new TrigMath(this);
+    public final TrigMath trig = new TrigMath(this);
     public final PacketState packetState = new PacketState();
     public final AtomicInteger cancelledPackets = new AtomicInteger(0);
 
@@ -406,7 +406,7 @@ public class PlayerSession implements PlayerAPI {
         rotationTracker = getCheckIndex().getRotationCheck(RotationTracker.class);
         penalties = new Penalties(this);
         motionRunner = new MotionRunner(this);
-        tagManager = new SyncedTags(this);
+        tagIndex = new SyncedTags(this);
 
         clientWorld = new ClientWorld(this);
         clientEntities = new ClientEntities(this);
@@ -764,7 +764,7 @@ public class PlayerSession implements PlayerAPI {
         if (likelyKB != null) knockback.add(new MovementFrame(likelyKB.vector, MovementFrame.FrameKind.Knockback));
 
         boolean kbPointThree = pointThreeEstimator.determineCanSkipTick(BlockProperties.getFrictionInfluencedSpeed((float) (speed * (isSprinting ? 1.3 : 1)), this), knockback);
-        checkIndex.getKnockbackHandler().setPointThree(kbPointThree);
+        checkIndex.getKnockback().setPointThree(kbPointThree);
 
         Set<MovementFrame> explosion = new HashSet<>();
         if (firstBreadExplosion != null)
@@ -773,7 +773,7 @@ public class PlayerSession implements PlayerAPI {
             explosion.add(new MovementFrame(likelyExplosions.vector, MovementFrame.FrameKind.Explosion));
 
         boolean explosionPointThree = pointThreeEstimator.determineCanSkipTick(BlockProperties.getFrictionInfluencedSpeed((float) (speed * (isSprinting ? 1.3 : 1)), this), explosion);
-        checkIndex.getExplosionHandler().setPointThree(explosionPointThree);
+        checkIndex.getExplosion().setPointThree(explosionPointThree);
 
         if (kbPointThree || explosionPointThree) {
             uncertaintyWindow.lastPointThree.reset();
@@ -895,7 +895,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public SetbackTeleports getSetbackTeleports() {
-        return checkIndex.getSetbackUtil();
+        return checkIndex.getSetbacks();
     }
 
     public void handleMountVehicle(int vehicleID) {
@@ -1069,7 +1069,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public boolean isVanillaMath() {
-        return trigHandler.isVanillaMath();
+        return trig.isVanillaMath();
     }
 
     @Override

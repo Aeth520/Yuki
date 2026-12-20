@@ -154,7 +154,7 @@ flowchart TD
 > `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
 > 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
-`CheckIndex` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCooldownTimeline()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
+`CheckIndex` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosion()`、`getKnockback()`、`getCooldownTimeline()`、`getSetbacks()`、`getMovementValidation()` 等）。
 
 ### 5.4 权限注册
 

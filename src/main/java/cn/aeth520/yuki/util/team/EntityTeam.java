@@ -27,53 +27,53 @@ public final class EntityTeam {
     public void update(WrapperPlayServerTeams teams) {
         teams.getTeamInfo().ifPresent(info -> this.collisionRule = info.getCollisionRule());
 
-        final TeamRegistry teamHandler = player.checkIndex.getCheck(TeamRegistry.class);
+        final TeamRegistry teamRegistry = player.checkIndex.getCheck(TeamRegistry.class);
         final WrapperPlayServerTeams.TeamMode mode = teams.getTeamMode();
         if (mode == WrapperPlayServerTeams.TeamMode.ADD_ENTITIES || mode == WrapperPlayServerTeams.TeamMode.CREATE) {
             label:
             for (String teamPlayer : teams.getPlayers()) {
                 if (teamPlayer.equals(player.user.getName())) {
-                    teamHandler.setPlayerTeam(this);
+                    teamRegistry.setPlayerTeam(this);
                     continue;
                 }
 
                 for (UserProfile profile : player.clientEntities.profiles.values()) {
                     if (profile.getName() != null && profile.getName().equals(teamPlayer)) {
-                        teamHandler.addEntityToTeam(profile.getUUID().toString(), this);
+                        teamRegistry.addEntityToTeam(profile.getUUID().toString(), this);
                         continue label;
                     }
                 }
-                teamHandler.addEntityToTeam(teamPlayer, this);
+                teamRegistry.addEntityToTeam(teamPlayer, this);
 
             }
         } else if (mode == WrapperPlayServerTeams.TeamMode.REMOVE_ENTITIES) {
             label:
             for (String teamPlayer : teams.getPlayers()) {
                 if (teamPlayer.equals(player.user.getName())) {
-                    teamHandler.setPlayerTeam(null);
+                    teamRegistry.setPlayerTeam(null);
                     continue;
                 }
                 for (UserProfile profile : player.clientEntities.profiles.values()) {
                     if (profile.getName() != null && profile.getName().equals(teamPlayer)) {
                         String uuid = profile.getUUID().toString();
                         entries.remove(uuid);
-                        teamHandler.removeEntityFromTeam(uuid);
+                        teamRegistry.removeEntityFromTeam(uuid);
                         continue label;
                     }
                 }
 
-                teamHandler.removeEntityFromTeam(teamPlayer);
+                teamRegistry.removeEntityFromTeam(teamPlayer);
                 entries.remove(teamPlayer);
             }
         } else if (mode == WrapperPlayServerTeams.TeamMode.REMOVE) {
-            EntityTeam playersTeam = teamHandler.getPlayerTeam();
+            EntityTeam playersTeam = teamRegistry.getPlayerTeam();
 
             if (playersTeam != null && playersTeam.name.equals(name)) {
-                teamHandler.setPlayerTeam(null);
+                teamRegistry.setPlayerTeam(null);
             }
 
             for (String entry : entries) {
-                teamHandler.removeEntityFromTeam(entry);
+                teamRegistry.removeEntityFromTeam(entry);
             }
             entries.clear();
         }

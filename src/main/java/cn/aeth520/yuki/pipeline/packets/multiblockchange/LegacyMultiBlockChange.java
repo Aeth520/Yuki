@@ -5,7 +5,7 @@ import cn.aeth520.yuki.player.PlayerSession;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 
-public class LegacyMultiBlockChange implements MultiBlockChangeHandler {
+public class LegacyMultiBlockChange implements MultiBlockChange {
 
     @Override
     public void handleMultiBlockChange(PlayerSession player, PacketSendEvent event) {

@@ -25,7 +25,7 @@ public final class JumpPower {
 
         if (player.isSprinting) {
             float radRotation = player.yaw * ((float) Math.PI / 180);
-            vector.add(new Vec3d(-player.trigHandler.sin(radRotation) * 0.2, 0.0, player.trigHandler.cos(radRotation) * 0.2));
+            vector.add(new Vec3d(-player.trig.sin(radRotation) * 0.2, 0.0, player.trig.cos(radRotation) * 0.2));
         }
     }
 

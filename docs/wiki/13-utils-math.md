@@ -55,7 +55,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | [Materials](../../src/main/java/cn/aeth520/yuki/util/materials/Materials.java) | 跨版本材质判断（水、岩浆、蛛网、可攀爬等），是版本差异的集中封装 |
 | `util/change/BlockModification` | 方块变更记录（放置/破坏/活塞） |
 | `util/change/PlayerBlockHistory` | 玩家方块操作历史，供 GhostBlock/FastBreak 使用 |
-| `util/ghostblock/GhostBlockUtil` | 幽灵方块判定工具 |
+| `util/ghostblock/GhostBlocks` | 幽灵方块判定工具 |
 | `util/update/*` | 检查管线投递对象：`PositionUpdate`、`RotationUpdate`、`VehiclePositionUpdate`、`BlockPlace`、`BlockBreak`、`PredictionComplete` |
 
 `util/update` 是 `CheckIndex` 分发方法的参数类型，新增管线时应复用这些对象而不是自定义结构。
@@ -85,8 +85,6 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | `util/trace/RayLine` | 射线线段表示 |
 | `util/location/PacketLocation` | 数据包坐标 → 世界坐标 |
 | `util/team/TeamRegistry` / `EntityTeam` / `EntityPredicates` | 队伍关系（同队免伤/免检测） |
-| `util/maps/ConcurrentReferenceHashMap` | 弱引用并发 Map |
-| `util/maps/ClassLoadingMap` | 类加载期映射 |
 
 ---
 
@@ -149,7 +147,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | `util/fake/FakeBrands` | 随机伪反作弊名/颜色/随机串 |
 | `util/encrypt/AesCipher` | `%special_random_string%` 加密 |
 | `util/time/Timestamps` / `Watch` | 计时与秒表 |
-| `util/graphing/GraphUtil` | 控制台图表 |
+| `util/graphing/GraphRenderer` | 控制台图表 |
 | `platform/*` | `Platform` 与 `BukkitPlatform`（Java 版本校验、调度抽象） |
 
 > `util/bukkit/*`（`Injector`、`CompatibleChannelInjector`、`ForkedSpigotPacketEventsAPI`）

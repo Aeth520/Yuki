@@ -116,18 +116,18 @@ public class ReachGeometry {
 
     public static Vec3d getLook(PlayerSession player, float yaw, float pitch) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
-            float cosYaw = player.trigHandler.cos(Maths.radians(-yaw) - (float) Math.PI);
-            float sinYaw = player.trigHandler.sin(Maths.radians(-yaw) - (float) Math.PI);
-            float negCosPitch = -player.trigHandler.cos(Maths.radians(-pitch));
-            float sinPitch = player.trigHandler.sin(Maths.radians(-pitch));
+            float cosYaw = player.trig.cos(Maths.radians(-yaw) - (float) Math.PI);
+            float sinYaw = player.trig.sin(Maths.radians(-yaw) - (float) Math.PI);
+            float negCosPitch = -player.trig.cos(Maths.radians(-pitch));
+            float sinPitch = player.trig.sin(Maths.radians(-pitch));
             return new Vec3d(sinYaw * negCosPitch, sinPitch, cosYaw * negCosPitch);
         } else {
             float pitchRadians = Maths.radians(pitch);
             float yawRadians = Maths.radians(-yaw);
-            float cosYaw = player.trigHandler.cos(yawRadians);
-            float sinYaw = player.trigHandler.sin(yawRadians);
-            float cosPitch = player.trigHandler.cos(pitchRadians);
-            float sinPitch = player.trigHandler.sin(pitchRadians);
+            float cosYaw = player.trig.cos(yawRadians);
+            float sinYaw = player.trig.sin(yawRadians);
+            float cosPitch = player.trig.cos(pitchRadians);
+            float sinPitch = player.trig.sin(pitchRadians);
             return new Vec3d(sinYaw * cosPitch, -sinPitch, (double) (cosYaw * cosPitch));
         }
     }

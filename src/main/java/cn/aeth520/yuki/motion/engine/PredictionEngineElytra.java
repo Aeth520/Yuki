@@ -19,7 +19,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
         double horizontalLength = vector.clone().setY(0).length();
         double length = lookVector.length();
 
-        double vertCosRotation = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2) ? Math.cos(yRotRadians) : player.trigHandler.cos(yRotRadians);
+        double vertCosRotation = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2) ? Math.cos(yRotRadians) : player.trig.cos(yRotRadians);
         vertCosRotation = (float) (vertCosRotation * vertCosRotation * Math.min(1.0D, length / 0.4D));
 
         double recalculatedGravity = player.clientEntities.self.getAttributeValue(Attributes.GRAVITY);
@@ -34,7 +34,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
         }
 
         if (yRotRadians < 0.0F && horizontalSqrt > 0.0D) {
-            double pitchThrust = horizontalLength * (double) (-player.trigHandler.sin(yRotRadians)) * 0.04D;
+            double pitchThrust = horizontalLength * (double) (-player.trig.sin(yRotRadians)) * 0.04D;
             vector.add(new Vec3d(-lookVector.getX() * pitchThrust / horizontalSqrt, pitchThrust * 3.2D, -lookVector.getZ() * pitchThrust / horizontalSqrt));
         }
 
@@ -49,7 +49,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
     public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         List<MovementFrame> results = new ArrayList<>();
 
-        for (int shitmath = 0; shitmath <= 1; shitmath++, player.trigHandler.toggleShitMath()) {
+        for (int shitmath = 0; shitmath <= 1; shitmath++, player.trig.toggleShitMath()) {
             Vec3d currentLook = ReachGeometry.getLook(player, player.yaw, player.pitch);
             for (int applyStuckSpeed = 1; applyStuckSpeed >= 0; applyStuckSpeed--) {
                 if (applyStuckSpeed == 0 && player.isForceStuckSpeed()) break;

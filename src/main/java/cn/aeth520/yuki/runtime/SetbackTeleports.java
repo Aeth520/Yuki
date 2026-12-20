@@ -261,8 +261,8 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
 
         Vec3d clientVel = lastKnownGoodPosition.vector.clone();
 
-        Pair<VelocityUpdate, Vec3d> futureKb = player.checkIndex.getKnockbackHandler().getFutureKnockback();
-        VelocityUpdate futureExplosion = player.checkIndex.getExplosionHandler().getFutureExplosion();
+        Pair<VelocityUpdate, Vec3d> futureKb = player.checkIndex.getKnockback().getFutureKnockback();
+        VelocityUpdate futureExplosion = player.checkIndex.getExplosion().getFutureExplosion();
 
         if (futureKb.first() != null) {
             clientVel = futureKb.second();

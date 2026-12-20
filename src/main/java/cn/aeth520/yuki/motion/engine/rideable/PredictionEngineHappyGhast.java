@@ -31,8 +31,8 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
 
     @Override
     public Vec3d getMovementResultFromInput(PlayerSession player, Vec3d inputVector, float flyingSpeed, float pitch) {
-        float sin = player.trigHandler.sin(pitch * 0.017453292f);
-        float cos = player.trigHandler.cos(pitch * 0.017453292f);
+        float sin = player.trig.sin(pitch * 0.017453292f);
+        float cos = player.trig.cos(pitch * 0.017453292f);
 
         double xResult = inputVector.getX() * cos - inputVector.getZ() * sin;
         double zResult = inputVector.getZ() * cos + inputVector.getX() * sin;

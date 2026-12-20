@@ -27,9 +27,9 @@ public final class Riptide {
         float yawRad = player.yaw * DEG_TO_RAD;
         float pitchRad = player.pitch * DEG_TO_RAD;
 
-        float xComponent = -player.trigHandler.sin(yawRad) * player.trigHandler.cos(pitchRad);
-        float yComponent = -player.trigHandler.sin(pitchRad);
-        float zComponent = player.trigHandler.cos(yawRad) * player.trigHandler.cos(pitchRad);
+        float xComponent = -player.trig.sin(yawRad) * player.trig.cos(pitchRad);
+        float yComponent = -player.trig.sin(pitchRad);
+        float zComponent = player.trig.cos(yawRad) * player.trig.cos(pitchRad);
 
         float vectorLength = (float) Math.sqrt(xComponent * xComponent + yComponent * yComponent + zComponent * zComponent);
 

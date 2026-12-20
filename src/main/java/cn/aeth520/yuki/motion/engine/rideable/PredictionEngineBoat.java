@@ -299,6 +299,6 @@ public class PredictionEngineBoat extends PredictionEngine {
         }
 
         float yawRadians = player.yaw * ((float) Math.PI / 180F);
-        vector.add(new Vec3d(player.trigHandler.sin(-yawRadians) * push, 0, (double) (player.trigHandler.cos(yawRadians) * push)));
+        vector.add(new Vec3d(player.trig.sin(-yawRadians) * push, 0, (double) (player.trig.cos(yawRadians) * push)));
     }
 }

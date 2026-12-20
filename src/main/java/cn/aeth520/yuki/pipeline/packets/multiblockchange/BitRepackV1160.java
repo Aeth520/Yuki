@@ -8,7 +8,7 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import io.netty.buffer.ByteBuf;
 
-public final class BitRepackV1160 implements MultiBlockChangeHandler {
+public final class BitRepackV1160 implements MultiBlockChange {
     static final int MASK_LOCAL = 0xFFF;
 
     private static final int SHIFT_STATE = 17;

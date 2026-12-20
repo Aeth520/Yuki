@@ -102,8 +102,8 @@ public final class PacketPlayerSteer extends SessionPacketBridge {
             player.vehicleFrame.lastDummy = true;
 
             int controllingEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
-            player.firstBreadKB = player.checkIndex.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
-            player.likelyKB = player.checkIndex.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), false);
+            player.firstBreadKB = player.checkIndex.getKnockback().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
+            player.likelyKB = player.checkIndex.getKnockback().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), false);
 
             if (player.firstBreadKB != null) {
                 player.clientVelocity = player.firstBreadKB.vector;
@@ -112,11 +112,11 @@ public final class PacketPlayerSteer extends SessionPacketBridge {
                 player.clientVelocity = player.likelyKB.vector;
             }
 
-            player.firstBreadExplosion = player.checkIndex.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            player.likelyExplosions = player.checkIndex.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
+            player.firstBreadExplosion = player.checkIndex.getExplosion().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            player.likelyExplosions = player.checkIndex.getExplosion().getPossibleExplosions(player.lastTransactionReceived.get(), false);
 
-            player.checkIndex.getExplosionHandler().forceExempt();
-            player.checkIndex.getKnockbackHandler().forceExempt();
+            player.checkIndex.getExplosion().forceExempt();
+            player.checkIndex.getKnockback().forceExempt();
 
             player.lastX = player.x;
             player.lastY = player.y;

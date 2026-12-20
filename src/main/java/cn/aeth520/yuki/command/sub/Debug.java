@@ -96,7 +96,7 @@ public final class Debug extends AbstractCommand {
         if (targetPlayer != null) {
             PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
             if (playerSession != null) {
-                playerSession.getCheckIndex().getMotionDebugHandler().toggleListener(sender);
+                playerSession.getCheckIndex().getMotionDebug().toggleListener(sender);
             }
         }
     }
@@ -110,7 +110,7 @@ public final class Debug extends AbstractCommand {
         if (targetPlayer != null) {
             PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
             if (playerSession != null) {
-                playerSession.getCheckIndex().getRotationDebugHandler().toggleListener(sender);
+                playerSession.getCheckIndex().getRotationDebug().toggleListener(sender);
             }
         }
     }

@@ -164,12 +164,12 @@ public final class BoundingBoxSize {
                 offset = yRot(Maths.radians(-entityYaw.interpYaw) - ((float) Math.PI / 2f), offset);
                 return new Vector3d(x + offset.x, y + (double) ridingOffset, z + offset.z);
             } else if (entity.getType() == EntityTypes.LLAMA) {
-                float cosYaw = player.trigHandler.cos(Maths.radians(entityYaw.interpYaw));
-                float sinYaw = player.trigHandler.sin(Maths.radians(entityYaw.interpYaw));
+                float cosYaw = player.trig.cos(Maths.radians(entityYaw.interpYaw));
+                float sinYaw = player.trig.sin(Maths.radians(entityYaw.interpYaw));
                 return new Vector3d(x + (double) (0.3f * sinYaw), y + getPassengerRidingOffset(player, entity) - 0.35f, z + (double) (0.3f * cosYaw));
             } else if (entity.getType() == EntityTypes.CHICKEN) {
-                float sinYaw = player.trigHandler.sin(Maths.radians(entityYaw.interpYaw));
-                float cosYaw = player.trigHandler.cos(Maths.radians(entityYaw.interpYaw));
+                float sinYaw = player.trig.sin(Maths.radians(entityYaw.interpYaw));
+                float cosYaw = player.trig.cos(Maths.radians(entityYaw.interpYaw));
                 y = y + (getHeight(player, entity) * 0.5f);
                 return new Vector3d(x + (double) (0.1f * sinYaw), y - 0.35f, z - (double) (0.1f * cosYaw));
             }

@@ -44,7 +44,7 @@
   `HistoryOrmLiteUtil` → `OrmLiteAlertLogs`、`ViolationOrmLiteUtil` → `OrmLiteViolationTotals`、
   `SetbackTeleportUtil` → `SetbackTeleports`、`AntiCheatUtil` → `YukiApi`、
   `TeamHandler` → `TeamRegistry`、三个 MultiBlockChange 处理器改为
-  `MultiBlockChangeHandler`/`LegacyMultiBlockChange`/`BitRepackV1160`、
+  `MultiBlockChange`/`LegacyMultiBlockChange`/`BitRepackV1160`、
   `PacketActionProcessor` → `PacketActions`、`ExemptProcessor` → `Exemptions`、
   `ClickProcessor`/`RotateProcessor` → `ClickTracker`/`RotationTracker`、
   `AlertCommandProcessor` → `AlertCommands`。同步改掉相应字段与访问器
@@ -53,6 +53,12 @@
   `latencyUtils` → `latencyTransactions`、`getSetbackTeleportUtil()` → `getSetbackTeleports()`、
   `RotationUpdate.getProcessor()` → `getTracker()`）。`api/AlertManager` 接口与其
   `getAlertManager()` 访问器按对外契约保留。
+- **第三批：残留后缀与访问器收口**：`MultiBlockChangeHandler` → `MultiBlockChange`；
+  `CheckIndex` 的 `getExplosionHandler()`/`getKnockbackHandler()`/`getSetbackUtil()`/
+  `getMotionDebugHandler()`/`getRotationDebugHandler()` 改为
+  `getExplosion()`/`getKnockback()`/`getSetbacks()`/`getMotionDebug()`/`getRotationDebug()`；
+  `PlayerSession` 的 `tagManager`/`trigHandler` 改为 `tagIndex`/`trig`，
+  `versionedMultiBlockChangeHandler` → `multiBlockChange`。仅改名，行为不变。
 - **包名统一为 `cn.aeth520.yuki`**（原 `cn.aetheris.yuki`），同步 `plugin.yml` 的 `main`。
   这是唯一会让插件彻底加载不上的变更，已在干净环境单独复验。
 - **检测类按机制重命名**：`AimA`/`AutoClickerB`/`SprintD` 这类「域名词 + 单字母后缀」的类名

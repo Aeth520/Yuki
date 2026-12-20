@@ -97,13 +97,13 @@ public class PreViaDispatch extends PacketListenerAbstract {
         if (player.inVehicle() ? event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE : WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
             int kbEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
 
-            VelocityUpdate calculatedFirstBreadKb = player.checkIndex.getKnockbackHandler().calculateFirstBreadKnockBack(kbEntityId, player.lastTransactionReceived.get());
-            VelocityUpdate calculatedRequireKb = player.checkIndex.getKnockbackHandler().calculateRequiredKB(kbEntityId, player.lastTransactionReceived.get(), false);
+            VelocityUpdate calculatedFirstBreadKb = player.checkIndex.getKnockback().calculateFirstBreadKnockBack(kbEntityId, player.lastTransactionReceived.get());
+            VelocityUpdate calculatedRequireKb = player.checkIndex.getKnockback().calculateRequiredKB(kbEntityId, player.lastTransactionReceived.get(), false);
             player.firstBreadKB = calculatedFirstBreadKb == null ? player.firstBreadKB : calculatedFirstBreadKb;
             player.likelyKB = calculatedRequireKb == null ? player.likelyKB : calculatedRequireKb;
 
-            VelocityUpdate calculateFirstBreadExplosion = player.checkIndex.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            VelocityUpdate calculateRequiredExplosion = player.checkIndex.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
+            VelocityUpdate calculateFirstBreadExplosion = player.checkIndex.getExplosion().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            VelocityUpdate calculateRequiredExplosion = player.checkIndex.getExplosion().getPossibleExplosions(player.lastTransactionReceived.get(), false);
             player.firstBreadExplosion = calculateFirstBreadExplosion == null ? player.firstBreadExplosion : calculateFirstBreadExplosion;
             player.likelyExplosions = calculateRequiredExplosion == null ? player.likelyExplosions : calculateRequiredExplosion;
         }

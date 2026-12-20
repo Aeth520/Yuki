@@ -51,8 +51,8 @@ public class MovementTicker {
             playerBox.encompass(GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f).expand(player.getMovementThreshold()));
             playerBox.expand(0.2);
 
-            final TeamRegistry teamHandler = player.checkIndex.getPacketCheck(TeamRegistry.class);
-            final EntityTeam playerTeam = teamHandler != null ? teamHandler.getPlayerTeam() : null;
+            final TeamRegistry teamRegistry = player.checkIndex.getPacketCheck(TeamRegistry.class);
+            final EntityTeam playerTeam = teamRegistry != null ? teamRegistry.getPlayerTeam() : null;
             for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
                 CuboidShape entityBox = entity.getPossibleCollisionBoxes();
                 if (!playerBox.isCollided(entityBox)) continue;
@@ -63,7 +63,7 @@ public class MovementTicker {
                     continue;
 
                 if (serverSupported) {
-                    final EntityTeam entityTeam = teamHandler != null ? teamHandler.getEntityTeam(entity) : null;
+                    final EntityTeam entityTeam = teamRegistry != null ? teamRegistry.getEntityTeam(entity) : null;
                     if (!EntityPredicates.canBePushedBy(entityTeam, playerTeam)) continue;
                 }
 
@@ -89,8 +89,8 @@ public class MovementTicker {
         float zza = (float) player.predictedVelocity.input.getZ();
 
         float yawInRadians = player.yaw * (float) (Math.PI / 180.0);
-        double sin = player.trigHandler.sin(yawInRadians);
-        double cos = player.trigHandler.cos(yawInRadians);
+        double sin = player.trig.sin(yawInRadians);
+        double cos = player.trig.cos(yawInRadians);
         double g = xxa * cos - zza * sin;
         double h = zza * cos + xxa * sin;
         double i = g * g + h * h;

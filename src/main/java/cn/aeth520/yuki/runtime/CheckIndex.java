@@ -149,11 +149,11 @@ public final class CheckIndex {
         return inventory;
     }
 
-    public VelocityExplosion getExplosionHandler() {
+    public VelocityExplosion getExplosion() {
         return getCheck(VelocityExplosion.class);
     }
 
-    public VelocityIgnore getKnockbackHandler() {
+    public VelocityIgnore getKnockback() {
         return getCheck(VelocityIgnore.class);
     }
 
@@ -165,15 +165,15 @@ public final class CheckIndex {
         return getCheck(NoSlowBlocking.class);
     }
 
-    public SetbackTeleports getSetbackUtil() {
+    public SetbackTeleports getSetbacks() {
         return getCheck(SetbackTeleports.class);
     }
 
-    public PredictionDebugOverlay getMotionDebugHandler() {
+    public PredictionDebugOverlay getMotionDebug() {
         return getCheck(PredictionDebugOverlay.class);
     }
 
-    public RotationDebugOverlay getRotationDebugHandler() {
+    public RotationDebugOverlay getRotationDebug() {
         return getRotationCheck(RotationDebugOverlay.class);
     }
 

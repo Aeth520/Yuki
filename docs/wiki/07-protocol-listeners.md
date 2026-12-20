@@ -127,10 +127,10 @@ onPacketReceive(event)
 
 主要工作：
 
-1. **载具传送队列**：`VEHICLE_MOVE` 时调用 `setbackTeleportUtil.checkVehicleTeleportQueue(...)`，把 `lastPacketWasTeleport` 写回 `packetStateData`。
+1. **载具传送队列**：`VEHICLE_MOVE` 时调用 `getSetbackTeleports().checkVehicleTeleportQueue(...)`，把 `lastPacketWasTeleport` 写回 `packetStateData`。
 2. **玩家传送队列**：flying 包同时含位置与朝向变化时，调用 `checkTeleportQueue(x, y, z)`；只含朝向时走 `pendingRotations` 匹配（按 transaction 对比 yaw/pitch）。
 3. **重复包识别**：`isMojangStupid(...)` 判定 1.17+ 的重复 flying 包，写入 `lastPacketWasOnePointSeventeenDuplicate`。
-4. **击退/爆炸预测**：调用 `KnockbackHandler.calculateFirstBreadKnockBack` / `calculateRequiredKB`、`ExplosionHandler.getFirstBreadAddedExplosion` / `getPossibleExplosions`，写入 `firstBreadKB`、`likelyKB`、`firstBreadExplosion`、`likelyExplosions`。
+4. **击退/爆炸预测**：调用 `VelocityIgnore.calculateFirstBreadKnockBack` / `calculateRequiredKB`、`VelocityExplosion.getFirstBreadAddedExplosion` / `getPossibleExplosions`，写入 `firstBreadKB`、`likelyKB`、`firstBreadExplosion`、`likelyExplosions`。
 5. **状态提交**：`handleFlying(...)` 提交位置/朝向；载具分支更新 `lastX/Y/Z`、`x/y/z`、`yaw/pitch` 并触发 `onVehiclePositionUpdate`。
 6. **挖掘处理**：`handleDigging(...)` 处理 `PLAYER_DIGGING`（开始/完成/取消）。
 7. **Tick 边界**：`CLIENT_TICK_END` 重置 `serverOpenedInventoryThisTick` 与移动标志位。
@@ -162,7 +162,7 @@ onPacketReceive(event)
 
 它们统一继承 `PacketListenerAbstract`，优先级 `HIGH`，处理 `CHUNK_DATA`、`BLOCK_CHANGE`、`MULTI_BLOCK_CHANGE` 等下行包，写入 `Column`（见 [06-world-block-collision.md](06-world-block-collision.md)）。
 
-`pipeline/packets/patch/ResyncWorldUtil.java` 用于在检测到镜像错位时强制重同步区块。
+`pipeline/packets/patch/WorldResync.java` 用于在检测到镜像错位时强制重同步区块。
 
 ---
 
@@ -172,7 +172,7 @@ onPacketReceive(event)
 
 | 监听器 | 职责 |
 |--------|------|
-| `PlayerAsyncChatListener` | 异步聊天（Paper 的 AsyncChatEvent） |
+| `ChatFloodGuard` | 异步聊天（Paper 的 AsyncChatEvent） |
 | `SwingSampler` | 手臂动画（攻击/使用物品） |
 | `CommandMask` | 命令执行（反作弊命令探测、拦截） |
 | `PlaceCancelSync` | 方块放置（与数据包放置合并） |

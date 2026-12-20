@@ -74,8 +74,8 @@ public enum RaycastShapes {
         if (data.box != null)
             return data.box.copy().offset(x, y, z);
 
-        HitboxResolver hitBoxFactory = data.dynamic;
-        VoxelShape collisionBox = hitBoxFactory.fetch(player, heldItem, version, block, false, x, y, z);
+        HitboxResolver hitboxResolver = data.dynamic;
+        VoxelShape collisionBox = hitboxResolver.fetch(player, heldItem, version, block, false, x, y, z);
         collisionBox.offset(x, y, z);
         return collisionBox;
     }

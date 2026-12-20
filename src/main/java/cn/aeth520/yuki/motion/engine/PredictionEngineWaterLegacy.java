@@ -32,8 +32,8 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
 
         inputVector.multiply(swimmingSpeed / inputLength);
 
-        float sinYaw = player.trigHandler.sin(player.yaw * 0.017453292F);
-        float cosYaw = player.trigHandler.cos(player.yaw * 0.017453292F);
+        float sinYaw = player.trig.sin(player.yaw * 0.017453292F);
+        float cosYaw = player.trig.cos(player.yaw * 0.017453292F);
 
         return new Vec3d(inputVector.getX() * cosYaw - inputVector.getZ() * sinYaw,
                 inputVector.getY(), inputVector.getZ() * cosYaw + inputVector.getX() * sinYaw);

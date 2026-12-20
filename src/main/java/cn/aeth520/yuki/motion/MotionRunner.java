@@ -101,8 +101,8 @@ public class MotionRunner extends Check implements PositionCheck {
 
         player.uncertaintyWindow.lastTeleportTicks.reset();
 
-        player.checkIndex.getExplosionHandler().forceExempt();
-        player.checkIndex.getKnockbackHandler().forceExempt();
+        player.checkIndex.getExplosion().forceExempt();
+        player.checkIndex.getKnockback().forceExempt();
 
         player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z);
 
@@ -234,7 +234,7 @@ public class MotionRunner extends Check implements PositionCheck {
         }
 
         if (player.inVehicle()) {
-            player.checkIndex.getExplosionHandler().forceExempt();
+            player.checkIndex.getExplosion().forceExempt();
 
             this.riding.setPositionRaw(player, new CuboidShape(player.x, player.y, player.z, player.x, player.y, player.z));
 
@@ -557,8 +557,8 @@ public class MotionRunner extends Check implements PositionCheck {
 
     private void handlePostPredictionCleanup() {
         if (!this.wasChecked) {
-            player.checkIndex.getExplosionHandler().forceExempt();
-            player.checkIndex.getKnockbackHandler().forceExempt();
+            player.checkIndex.getExplosion().forceExempt();
+            player.checkIndex.getKnockback().forceExempt();
         }
 
         player.lastOnGround = player.onGround;
@@ -611,7 +611,7 @@ public class MotionRunner extends Check implements PositionCheck {
         player.firstBreadExplosion = null;
         player.likelyExplosions = null;
 
-        player.trigHandler.setOffset(this.offset);
+        player.trig.setOffset(this.offset);
         player.pointThreeEstimator.endOfTickTick();
     }
 

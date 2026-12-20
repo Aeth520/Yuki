@@ -19,7 +19,7 @@ public final User user;                       // PacketEvents User（通道/版�
 public final CheckIndex checkIndex;           // 全部检查实例
 public final Penalties penalties;
 public final MotionRunner movementCheckRunner;
-public final SyncedTags tagManager;
+public final SyncedTags tagIndex;
 public final PacketActions packetActions;
 public final RotationTracker rotationTracker;
 public final ClickTracker clickTracker;
