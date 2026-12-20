@@ -149,7 +149,7 @@ Main command: `/yuki` (alias `/yk`)
 | Scaffold | 12 | `AnchorCharge`, `ScaffoldAnalysis`, `ScaffoldCursor`, `ScaffoldDirection`, `ScaffoldExpand`, `ScaffoldHitVector`, `ScaffoldMultiPlace`, `ScaffoldPitch`, `ScaffoldPlacement`, `ScaffoldRaytrace`, `ScaffoldReach`, `ScaffoldRotation` |
 | Impossible behaviour | 12 | `ImpossibleAbilities`, `ImpossibleDigFace`, `ImpossibleGcd`, `ImpossibleInteract`, `ImpossibleMotion`, `ImpossibleMoveId`, `ImpossiblePitch`, `ImpossibleSlot`, `ImpossibleSpectate`, `ImpossibleText`, `ImpossibleUseItem`, `ImpossibleVehicle` |
 | Exploit | 7 | `ExploitAnvilName`, `ExploitBookEdit`, `ExploitChatBypass`, `ExploitDupeReset`, `ExploitLog4j`, `ExploitPaperDupe`, `ExploitTabComplete` |
-| Timer | 7 | `TimerAverage`, `TimerBalance`, `TimerExploit`, `TimerMitigation`, `TimerNegative`, `TimerSlowdown`, `TimerVehicle` |
+| Timer | 6 | `TimerAverage`, `TimerBalance`, `TimerExploit`, `TimerNegative`, `TimerSlowdown`, `TimerVehicle` |
 | Ping spoof | 6 | `PingDelta`, `PingDiff`, `PingKeepAliveDuplicate`, `PingKeepAliveId`, `PingKeepAliveMagic`, `PingMagicValue` |
 | Pathfinding | 4 | `BaritonePitchPredict`, `BaritoneRotationDelta`, `BaritoneRotationDivisor`, `BaritoneSmallRotation` |
 | Blink sync | 1 | `BlinkSync` |

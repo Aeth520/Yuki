@@ -149,7 +149,7 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 | 自动搭桥 | 12 | `AnchorCharge`、`ScaffoldAnalysis`、`ScaffoldCursor`、`ScaffoldDirection`、`ScaffoldExpand`、`ScaffoldHitVector`、`ScaffoldMultiPlace`、`ScaffoldPitch`、`ScaffoldPlacement`、`ScaffoldRaytrace`、`ScaffoldReach`、`ScaffoldRotation` |
 | 不可能行为 | 12 | `ImpossibleAbilities`、`ImpossibleDigFace`、`ImpossibleGcd`、`ImpossibleInteract`、`ImpossibleMotion`、`ImpossibleMoveId`、`ImpossiblePitch`、`ImpossibleSlot`、`ImpossibleSpectate`、`ImpossibleText`、`ImpossibleUseItem`、`ImpossibleVehicle` |
 | 漏洞利用 | 7 | `ExploitAnvilName`、`ExploitBookEdit`、`ExploitChatBypass`、`ExploitDupeReset`、`ExploitLog4j`、`ExploitPaperDupe`、`ExploitTabComplete` |
-| 计时器 | 7 | `TimerAverage`、`TimerBalance`、`TimerExploit`、`TimerMitigation`、`TimerNegative`、`TimerSlowdown`、`TimerVehicle` |
+| 计时器 | 6 | `TimerAverage`、`TimerBalance`、`TimerExploit`、`TimerNegative`、`TimerSlowdown`、`TimerVehicle` |
 | 延迟欺骗 | 6 | `PingDelta`、`PingDiff`、`PingKeepAliveDuplicate`、`PingKeepAliveId`、`PingKeepAliveMagic`、`PingMagicValue` |
 | 路径寻找 | 4 | `BaritonePitchPredict`、`BaritoneRotationDelta`、`BaritoneRotationDivisor`、`BaritoneSmallRotation` |
 | 瞬移同步 | 1 | `BlinkSync` |
