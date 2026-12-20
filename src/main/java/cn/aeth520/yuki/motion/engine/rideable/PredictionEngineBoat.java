@@ -2,10 +2,10 @@ package cn.aeth520.yuki.motion.engine.rideable;
 
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.Collisions;
@@ -29,7 +29,7 @@ import java.util.Set;
  */
 public class PredictionEngineBoat extends PredictionEngine {
 
-    public PredictionEngineBoat(PlayerData player) {
+    public PredictionEngineBoat(PlayerSession player) {
         player.uncertaintyWindow.collidingEntities.add(0);
         player.vehicleFrame.midTickY = 0;
 
@@ -37,7 +37,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         player.vehicleFrame.status = classifyStatus(player);
     }
 
-    private static BoatEntityStatus classifyStatus(PlayerData player) {
+    private static BoatEntityStatus classifyStatus(PlayerSession player) {
         BoatEntityStatus status = findSubmergedStatus(player);
         if (status != null) {
             player.vehicleFrame.waterLevel = player.boundingBox.maxY;
@@ -55,7 +55,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         return BoatEntityStatus.IN_AIR;
     }
 
-    private static @Nullable BoatEntityStatus findSubmergedStatus(@NotNull PlayerData player) {
+    private static @Nullable BoatEntityStatus findSubmergedStatus(@NotNull PlayerSession player) {
         CuboidShape boatBox = player.boundingBox;
         double waterTop = boatBox.maxY + 0.001D;
 
@@ -85,7 +85,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         return submerged ? BoatEntityStatus.UNDER_WATER : null;
     }
 
-    private static boolean checkInWater(PlayerData player) {
+    private static boolean checkInWater(PlayerSession player) {
         CuboidShape boatBox = player.boundingBox;
 
         int xMin = MathUtil.floor(boatBox.minX);
@@ -114,7 +114,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         return touchesWater;
     }
 
-    public static float getGroundFriction(PlayerData player) {
+    public static float getGroundFriction(PlayerSession player) {
         CuboidShape boatBox = player.boundingBox;
         CuboidShape probe = new CuboidShape(boatBox.minX, boatBox.minY - 0.001D, boatBox.minZ,
                 boatBox.maxX, boatBox.minY, boatBox.maxZ, false);
@@ -156,7 +156,7 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     @Override
-    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         List<MovementFrame> vectors = new ArrayList<>();
 
         for (MovementFrame data : possibleVectors) {
@@ -182,7 +182,7 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     @Override
-    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerData player) {
+    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerSession player) {
         Set<MovementFrame> vectors = player.getPossibleVelocities();
         addFluidPushingToStartingVectors(player, vectors);
 
@@ -194,17 +194,17 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     @Override
-    public void endOfTick(PlayerData player, double d) {
+    public void endOfTick(PlayerSession player, double d) {
         super.endOfTick(player, d);
         Collisions.handleInsideBlocks(player);
     }
 
     @Override
-    public boolean canSwimHop(PlayerData player) {
+    public boolean canSwimHop(PlayerSession player) {
         return false;
     }
 
-    private void floatBoat(PlayerData player, Vec3d vector) {
+    private void floatBoat(PlayerSession player, Vec3d vector) {
         double gravity = player.hasGravity ? -0.04f : 0;
         double buoyancy = 0.0D;
         float friction = 0.05F;
@@ -252,7 +252,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         }
     }
 
-    public float getWaterLevelAbove(PlayerData player) {
+    public float getWaterLevelAbove(PlayerSession player) {
         CuboidShape boatBox = player.boundingBox;
 
         int xMin = (int) Math.floor(boatBox.minX);
@@ -284,7 +284,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         return (float) (yMax + 1);
     }
 
-    private void steer(PlayerData player, Vec3d vector, boolean intermediate) {
+    private void steer(PlayerSession player, Vec3d vector, boolean intermediate) {
         float push = 0.0F;
         if (player.vehicleFrame.vehicleHorizontal != 0 && (!intermediate && player.vehicleFrame.vehicleForward == 0)) {
             push += 0.005F;

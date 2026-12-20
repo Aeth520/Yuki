@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -31,7 +31,7 @@ import java.util.List;
 public class TotemSwapOrder extends InventoryCheck {
     private final List<Integer> switchSlots = new LinkedList<>();
 
-    public TotemSwapOrder(@NotNull PlayerData player) {
+    public TotemSwapOrder(@NotNull PlayerSession player) {
         super(player);
     }
 

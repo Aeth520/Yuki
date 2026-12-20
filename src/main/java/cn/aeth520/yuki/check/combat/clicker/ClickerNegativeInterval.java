@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.graphing.GraphRenderer;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -31,7 +31,7 @@ public final class ClickerNegativeInterval extends Check implements PacketCheck 
     int ticks;
     int vl;
 
-    public ClickerNegativeInterval(PlayerData player) {
+    public ClickerNegativeInterval(PlayerSession player) {
         super(player);
         cpsSamples = new ArrayList<>();
     }

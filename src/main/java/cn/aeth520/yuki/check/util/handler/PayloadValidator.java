@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.player.exploit.ExploitLog4j;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -37,7 +37,7 @@ public final class PayloadValidator extends Check implements PacketCheck {
     private String channel = "Vanilla";
     private boolean hasBrand = false;
 
-    public PayloadValidator(PlayerData player) {
+    public PayloadValidator(PlayerSession player) {
         super(player);
     }
 

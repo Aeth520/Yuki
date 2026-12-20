@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.HitboxResolver;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -23,7 +23,7 @@ public final class DynamicHitboxPane extends DynamicConnecting implements Hitbox
     private final VoxelShape[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
 
     @Override
-    public VoxelShape fetch(PlayerData player, StateType item, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, StateType item, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
         boolean east, north, south, west;
 
         if (isModernVersion(version)) {
@@ -100,7 +100,7 @@ public final class DynamicHitboxPane extends DynamicConnecting implements Hitbox
     }
 
     @Override
-    public boolean checkCanConnect(PlayerData player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
+    public boolean checkCanConnect(PlayerSession player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
         if (BlockTags.GLASS_PANES.contains(one) || one == StateTypes.IRON_BARS) {
             return true;
         } else {

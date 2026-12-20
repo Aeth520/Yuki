@@ -2,7 +2,7 @@ package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -19,7 +19,7 @@ public class TrackedEntityHorse extends TrackedEntityTrackYaw {
     public boolean hasSaddle = false;
     public boolean isTame = false;
 
-    public TrackedEntityHorse(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
+    public TrackedEntityHorse(PlayerSession player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z, xRot);
         this.trackEntityEquipment = true;
         setAttribute(Attributes.STEP_HEIGHT, 1.0f);

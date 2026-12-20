@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.JumpPower;
 
@@ -19,7 +19,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 public class PredictionEngineNormal extends PredictionEngine {
-    public static void staticVectorEndOfTick(PlayerData player, Vec3d vector) {
+    public static void staticVectorEndOfTick(PlayerSession player, Vec3d vector) {
         double adjustedY = vector.getY();
         final OptionalInt levitation = player.clientEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
         if (levitation.isPresent()) {
@@ -36,7 +36,7 @@ public class PredictionEngineNormal extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         if (player.supportsEndTickPreVia() && !player.packetState.inputSnapshot.jump()) {
             return;
         }
@@ -65,7 +65,7 @@ public class PredictionEngineNormal extends PredictionEngine {
     }
 
     @Override
-    public void endOfTick(PlayerData player, double delta) {
+    public void endOfTick(PlayerSession player, double delta) {
         super.endOfTick(player, delta);
 
         boolean walkingOnPowderSnow = false;
@@ -92,7 +92,7 @@ public class PredictionEngineNormal extends PredictionEngine {
     }
 
     @Override
-    public Vec3d handleOnClimbable(Vec3d vector, PlayerData player) {
+    public Vec3d handleOnClimbable(Vec3d vector, PlayerSession player) {
         if (player.isClimbing) {
             player.fallDistance = 0;
 

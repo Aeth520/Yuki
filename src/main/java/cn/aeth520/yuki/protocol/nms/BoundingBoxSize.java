@@ -3,7 +3,7 @@ package cn.aeth520.yuki.protocol.nms;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -18,12 +18,12 @@ import com.github.retrooper.packetevents.util.Vector3d;
  * (And even if they did they would likely be breaking my license...)
  */
 public final class BoundingBoxSize {
-    public static float getWidth(PlayerData player, TrackedEntity packetEntity) {
+    public static float getWidth(PlayerSession player, TrackedEntity packetEntity) {
         if (packetEntity.type == EntityTypes.TURTLE && packetEntity.isBaby) return 0.36f;
         return getWidthMinusBaby(player, packetEntity) * (packetEntity.isBaby ? 0.5f : 1f);
     }
 
-    private static float getWidthMinusBaby(PlayerData player, TrackedEntity packetEntity) {
+    private static float getWidthMinusBaby(PlayerSession player, TrackedEntity packetEntity) {
         final EntityType type = packetEntity.type;
         if (EntityTypes.AXOLOTL.equals(type)) {
             return 0.75f;
@@ -139,7 +139,7 @@ public final class BoundingBoxSize {
         return 0.6f;
     }
 
-    public static Vector3d getRidingOffsetFromVehicle(TrackedEntity entity, PlayerData player) {
+    public static Vector3d getRidingOffsetFromVehicle(TrackedEntity entity, PlayerSession player) {
         CuboidShape box = entity.getPossibleCollisionBoxes();
         double x = (box.maxX + box.minX) / 2d;
         double y = box.minY;
@@ -188,7 +188,7 @@ public final class BoundingBoxSize {
         );
     }
 
-    public static float getHeight(PlayerData player, TrackedEntity packetEntity) {
+    public static float getHeight(PlayerSession player, TrackedEntity packetEntity) {
         if (packetEntity.type == EntityTypes.TURTLE && packetEntity.isBaby) return 0.12f;
         return getHeightMinusBaby(player, packetEntity) * (packetEntity.isBaby ? 0.5f : 1f);
     }
@@ -214,7 +214,7 @@ public final class BoundingBoxSize {
         return 0;
     }
 
-    public static double getPassengerRidingOffset(PlayerData player, TrackedEntity packetEntity) {
+    public static double getPassengerRidingOffset(PlayerSession player, TrackedEntity packetEntity) {
         if (packetEntity instanceof TrackedEntityHorse)
             return (getHeight(player, packetEntity) * 0.75) - 0.25;
 
@@ -243,7 +243,7 @@ public final class BoundingBoxSize {
         return getHeight(player, packetEntity) * 0.75;
     }
 
-    private static float getHeightMinusBaby(PlayerData player, TrackedEntity packetEntity) {
+    private static float getHeightMinusBaby(PlayerSession player, TrackedEntity packetEntity) {
         final EntityType type = packetEntity.type;
         if (EntityTypes.ARMADILLO.equals(type)) {
             return 0.65f;

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -50,7 +50,7 @@ public final class TimerNegative extends Check implements PacketCheck, PostPredi
 
     private long lastFlag;
 
-    public TimerNegative(PlayerData player) {
+    public TimerNegative(PlayerSession player) {
         super(player);
         this.timerBalanceRealTime = System.nanoTime() + clockDrift;
     }

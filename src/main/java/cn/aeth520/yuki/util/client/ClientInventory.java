@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.EquipmentType;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.menu.AbstractContainerMenu;
@@ -58,11 +58,11 @@ public final class ClientInventory extends Check implements PacketCheck {
 
     private int packetSendingInventorySize = PLAYER_INVENTORY_CASE;
 
-    public ClientInventory(PlayerData playerData) {
-        super(playerData);
+    public ClientInventory(PlayerSession playerSession) {
+        super(playerSession);
 
         CorrectingPlayerInventoryStorage storage = new CorrectingPlayerInventoryStorage(player, 46);
-        inventory = new Inventory(playerData, storage);
+        inventory = new Inventory(playerSession, storage);
 
         menu = inventory;
     }

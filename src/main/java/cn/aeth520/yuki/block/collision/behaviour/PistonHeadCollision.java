@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.SixteenthShape;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 public final class PistonHeadCollision implements ShapeFactory {
 
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
 
         double longAmount = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isShort() ? 0 : 4;
 

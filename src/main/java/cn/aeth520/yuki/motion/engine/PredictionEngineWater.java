@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.FluidFallingAdjustedMovement;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
@@ -20,7 +20,7 @@ public class PredictionEngineWater extends PredictionEngine {
     private double playerGravity;
     private float swimmingFriction;
 
-    public static void staticVectorEndOfTick(PlayerData player, Vec3d vector, float swimmingFriction, double playerGravity, boolean isFalling) {
+    public static void staticVectorEndOfTick(PlayerSession player, Vec3d vector, float swimmingFriction, double playerGravity, boolean isFalling) {
         vector.multiply(new Vec3d(swimmingFriction, 0.8F, swimmingFriction));
         Vec3d fluidVector = FluidFallingAdjustedMovement.getFluidFallingAdjustedMovement(player, playerGravity, isFalling, vector);
         vector.setX(fluidVector.getX());
@@ -28,7 +28,7 @@ public class PredictionEngineWater extends PredictionEngine {
         vector.setZ(fluidVector.getZ());
     }
 
-    public static Set<MovementFrame> transformSwimmingVectors(PlayerData player, Set<MovementFrame> base) {
+    public static Set<MovementFrame> transformSwimmingVectors(PlayerSession player, Set<MovementFrame> base) {
         Set<MovementFrame> swimmingVelocities = new HashSet<>();
 
         if ((player.wasEyeInWater || player.fluidOnEyes == FluidTag.WATER || player.isSwimming || player.wasSwimming) && !player.inVehicle()) {
@@ -46,7 +46,7 @@ public class PredictionEngineWater extends PredictionEngine {
         return base;
     }
 
-    public void guessBestMovement(float swimmingSpeed, PlayerData player, boolean isFalling, double playerGravity, float swimmingFriction) {
+    public void guessBestMovement(float swimmingSpeed, PlayerSession player, boolean isFalling, double playerGravity, float swimmingFriction) {
         this.isFalling = isFalling;
         this.playerGravity = playerGravity;
         this.swimmingFriction = swimmingFriction;
@@ -54,7 +54,7 @@ public class PredictionEngineWater extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             if (player.couldSkipTick && vector.isZeroPointZeroThree()) {
                 double extraVelFromVertTickSkipUpwards = MathUtil.clamp(player.actualMovement.getY(), vector.vector.clone().getY(), vector.vector.clone().getY() + 0.05f);
@@ -72,7 +72,7 @@ public class PredictionEngineWater extends PredictionEngine {
     }
 
     @Override
-    public void endOfTick(PlayerData player, double playerGravity) {
+    public void endOfTick(PlayerSession player, double playerGravity) {
         super.endOfTick(player, playerGravity);
 
         for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
@@ -81,7 +81,7 @@ public class PredictionEngineWater extends PredictionEngine {
     }
 
     @Override
-    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerData player) {
+    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerSession player) {
         if (player.lastWasClimbing == 0 && player.pointThreeEstimator.isNearClimbable() && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) || !Collisions.isEmpty(player, player.boundingBox.copy().expand(
                 player.clientVelocity.getX(), 0, player.clientVelocity.getZ()).expand(0.5, -CuboidShape.COLLISION_EPSILON, 0.5)))) {
             player.lastWasClimbing = FluidFallingAdjustedMovement.getFluidFallingAdjustedMovement(player, playerGravity, isFalling, player.clientVelocity.clone().setY(0.2D * 0.8F)).getY();

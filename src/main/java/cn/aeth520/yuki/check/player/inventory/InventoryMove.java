@@ -4,9 +4,9 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.data.movement.VehicleFrame;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.VehicleFrame;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import java.util.StringJoiner;
@@ -22,7 +22,7 @@ import java.util.StringJoiner;
 public final class InventoryMove extends InventoryCheck {
     private long lastFlag;
 
-    public InventoryMove(PlayerData player) {
+    public InventoryMove(PlayerSession player) {
         super(player);
     }
 

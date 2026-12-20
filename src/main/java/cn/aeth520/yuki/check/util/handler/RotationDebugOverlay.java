@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -36,7 +36,7 @@ public class RotationDebugOverlay extends Check implements RotationCheck {
     private EvictingQueue<String> pitchHistory = new EvictingQueue<>(3);
     private EvictingQueue<String> divisorHistory = new EvictingQueue<>(3);
 
-    public RotationDebugOverlay(PlayerData player) {
+    public RotationDebugOverlay(PlayerSession player) {
         super(player);
     }
 

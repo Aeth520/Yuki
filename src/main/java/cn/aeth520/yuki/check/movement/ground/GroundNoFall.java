@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockUtils;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
@@ -35,7 +35,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
     public boolean flipPlayerGroundStatus = false;
     private boolean isIgnoreGhostBlock;
 
-    public GroundNoFall(PlayerData player) {
+    public GroundNoFall(PlayerSession player) {
         super(player);
     }
 

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
 import cn.aeth520.yuki.block.collision.shape.EmptyShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -12,7 +12,7 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.Half;
 
 public final class TrapdoorShapes implements ShapeFactory {
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         double trapHeight = 0.1875;
 
         if (block.isOpen()) {

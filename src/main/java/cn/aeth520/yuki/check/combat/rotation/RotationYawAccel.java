@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 /**
@@ -23,7 +23,7 @@ public final class RotationYawAccel extends Check implements RotationCheck {
     private int maxBuffer;
     private double minDeltaX, maxDeltaXAccel;
 
-    public RotationYawAccel(PlayerData player) {
+    public RotationYawAccel(PlayerSession player) {
         super(player);
     }
 

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.block.collision.behaviour;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.*;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -30,7 +30,7 @@ public final class DynamicStair implements ShapeFactory {
     private static final VoxelShape[] BOTTOM_SHAPES = makeShapes(BOTTOM_AABB, OCTET_NPN, OCTET_PPN, OCTET_NPP, OCTET_PPP);
     private static final int[] SHAPE_BY_STATE = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
 
-    public static EnumShape getStairsShape(PlayerData player, WrappedBlockState originalStairs, int x, int y, int z) {
+    public static EnumShape getStairsShape(PlayerSession player, WrappedBlockState originalStairs, int x, int y, int z) {
         BlockFace facing = originalStairs.getFacing();
         WrappedBlockState offsetOne = player.clientWorld.getBlock(x + facing.getModX(), y + facing.getModY(), z + facing.getModZ());
 
@@ -63,7 +63,7 @@ public final class DynamicStair implements ShapeFactory {
         return EnumShape.STRAIGHT;
     }
 
-    private static boolean canTakeShape(PlayerData player, WrappedBlockState stairOne, int x, int y, int z) {
+    private static boolean canTakeShape(PlayerSession player, WrappedBlockState stairOne, int x, int y, int z) {
         WrappedBlockState otherStair = player.clientWorld.getBlock(x, y, z);
         return !(BlockTags.STAIRS.contains(otherStair.getType())) ||
                 (stairOne.getFacing() != otherStair.getFacing() ||
@@ -109,7 +109,7 @@ public final class DynamicStair implements ShapeFactory {
     }
 
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         int shapeOrdinal;
 
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)

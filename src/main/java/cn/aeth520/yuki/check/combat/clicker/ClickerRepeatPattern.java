@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -27,7 +27,7 @@ public final class ClickerRepeatPattern extends Check implements PacketCheck {
     final CircularBuffer longTermBuffer = new CircularBuffer(20 * 70);
     int analysisTime = 70 * 1000;
 
-    public ClickerRepeatPattern(PlayerData player) {
+    public ClickerRepeatPattern(PlayerSession player) {
         super(player);
     }
 

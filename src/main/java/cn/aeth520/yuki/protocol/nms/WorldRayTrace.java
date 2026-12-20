@@ -4,11 +4,11 @@ import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.BlockHitboxes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.player.BlockHit;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.player.BlockHit;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 public class WorldRayTrace {
-    public static BlockHit getNearestBlockHitResult(PlayerData player, StateType heldItem, boolean sourcesHaveHitbox, boolean fluidPlacement, boolean itemUsePlacement) {
+    public static BlockHit getNearestBlockHitResult(PlayerSession player, StateType heldItem, boolean sourcesHaveHitbox, boolean fluidPlacement, boolean itemUsePlacement) {
         Vector3d startingPos = new Vector3d(player.x, player.y + player.getEyeHeight(), player.z);
         Vec3d startingVec = new Vec3d(startingPos.getX(), startingPos.getY(), startingPos.getZ());
         Ray trace = new Ray(player, startingPos.getX(), startingPos.getY(), startingPos.getZ(), player.yaw, player.pitch);
@@ -79,7 +79,7 @@ public class WorldRayTrace {
         });
     }
 
-    public static BlockHit traverseBlocks(PlayerData player, Vector3d start, Vector3d end, BiFunction<WrappedBlockState, Vector3i, BlockHit> predicate) {
+    public static BlockHit traverseBlocks(PlayerSession player, Vector3d start, Vector3d end, BiFunction<WrappedBlockState, Vector3i, BlockHit> predicate) {
         double endX = MathUtil.lerp(-1.0E-7D, end.x, start.x);
         double endY = MathUtil.lerp(-1.0E-7D, end.y, start.y);
         double endZ = MathUtil.lerp(-1.0E-7D, end.z, start.z);

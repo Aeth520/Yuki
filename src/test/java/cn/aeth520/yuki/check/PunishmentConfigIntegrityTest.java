@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check;
 
-import cn.aeth520.yuki.functionality.CheckNameMatcher;
+import cn.aeth520.yuki.runtime.CheckNameMatcher;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -203,7 +203,7 @@ class PunishmentConfigIntegrityTest {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> group = (Map<String, Object>) entry.getValue();
                 for (String command : stringList(group, "commands")) {
-                    if (cn.aeth520.yuki.functionality.PunishmentCommandParser.parse(command, null) == null) {
+                    if (cn.aeth520.yuki.runtime.PunishmentCommandParser.parse(command, null) == null) {
                         broken.add(language + " / " + entry.getKey() + ": " + command);
                     }
                 }

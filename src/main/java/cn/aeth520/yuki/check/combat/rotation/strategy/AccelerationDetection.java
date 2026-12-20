@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.combat.rotation.strategy;
 
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.check.util.rotation.StatisticalDetectionStrategy;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ public class AccelerationDetection implements StatisticalDetectionStrategy {
     private double zRatioBuffer = 0;
 
     @Override
-    public void detect(PlayerData profile, DetectionContext context) {
+    public void detect(PlayerSession profile, DetectionContext context) {
         double yawAccel = context.getYawAcceleration();
         double pitchAccel = context.getPitchAcceleration();
 

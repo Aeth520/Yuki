@@ -7,9 +7,9 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.listener.packets.dragon.PacketEntityEnderDragonPart;
+import cn.aeth520.yuki.pipeline.packets.dragon.PacketEntityEnderDragonPart;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -56,7 +56,7 @@ public final class ReachDistance extends Check implements PacketCheck {
     private double flagBufferDecay;
     private boolean ignoreEnderDragon;
 
-    public ReachDistance(PlayerData player) {
+    public ReachDistance(PlayerSession player) {
         super(player);
         playerAttackQueue = new Int2ObjectOpenHashMap<>();
     }

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -34,7 +34,7 @@ public final class ScaffoldMultiPlace extends BlockPlaceCheck {
     private Vector3f lastCursor;
     private Vector3i lastPos;
 
-    public ScaffoldMultiPlace(PlayerData player) {
+    public ScaffoldMultiPlace(PlayerSession player) {
         super(player);
     }
 

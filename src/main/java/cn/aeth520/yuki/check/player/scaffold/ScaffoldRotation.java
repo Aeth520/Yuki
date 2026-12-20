@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.scaffold;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -27,7 +27,7 @@ public class ScaffoldRotation extends BlockPlaceCheck {
 
     private boolean cancel;
 
-    public ScaffoldRotation(@NotNull PlayerData player) {
+    public ScaffoldRotation(@NotNull PlayerSession player) {
         super(player);
     }
 

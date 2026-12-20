@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import org.jetbrains.annotations.NotNull;
@@ -38,7 +38,7 @@ public final class RotationSensitivityGrid extends Check implements RotationChec
     private double gridBuffer;
     private double lastSensitivityMcp = -1;
 
-    public RotationSensitivityGrid(PlayerData player) {
+    public RotationSensitivityGrid(PlayerSession player) {
         super(player);
     }
 

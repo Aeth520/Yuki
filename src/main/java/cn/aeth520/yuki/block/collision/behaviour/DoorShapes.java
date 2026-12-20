@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
 import cn.aeth520.yuki.block.collision.shape.SixteenthShape;
 import cn.aeth520.yuki.block.collision.shape.EmptyShape;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -21,7 +21,7 @@ public final class DoorShapes implements ShapeFactory {
     private static final VoxelShape EAST_AABB = new SixteenthShape(0.0D, 0.0D, 0.0D, 3.0D, 16.0D, 16.0D);
 
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         return switch (fetchDirection(player, version, block, x, y, z)) {
             case NORTH -> NORTH_AABB.copy();
             case SOUTH -> SOUTH_AABB.copy();
@@ -32,7 +32,7 @@ public final class DoorShapes implements ShapeFactory {
 
     }
 
-    public BlockFace fetchDirection(PlayerData player, ClientVersion version, WrappedBlockState door, int x, int y, int z) {
+    public BlockFace fetchDirection(PlayerSession player, ClientVersion version, WrappedBlockState door, int x, int y, int z) {
         BlockFace facingDirection;
         boolean isClosed;
         boolean isRightHinge;

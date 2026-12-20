@@ -2,7 +2,7 @@ package cn.aeth520.yuki.math;
 
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.lists.EvictingList;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;

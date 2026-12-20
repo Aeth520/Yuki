@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.entity.attribute;
 
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.client.ClientEntities;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
@@ -49,7 +49,7 @@ public final class ValuedAttribute {
         return this;
     }
 
-    public ValuedAttribute requiredVersion(PlayerData player, ClientVersion requiredVersion) {
+    public ValuedAttribute requiredVersion(PlayerSession player, ClientVersion requiredVersion) {
         withSetRewriter((oldValue, newValue) -> {
             if (player.getClientVersion().isOlderThan(requiredVersion)) {
                 return oldValue;

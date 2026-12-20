@@ -1,9 +1,9 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import lombok.Getter;
 import lombok.ToString;
@@ -21,12 +21,12 @@ public final class Ray implements Cloneable {
         this.direction = direction;
     }
 
-    public Ray(PlayerData player, double x, double y, double z, float xRot, float yRot) {
+    public Ray(PlayerSession player, double x, double y, double z, float xRot, float yRot) {
         this.origin = new Vec3d(x, y, z);
         this.direction = calculateDirection(player, xRot, yRot);
     }
 
-    public static Vec3d calculateDirection(PlayerData player, float xRot, float yRot) {
+    public static Vec3d calculateDirection(PlayerSession player, float xRot, float yRot) {
         float radX = (float) Math.toRadians(xRot);
         float radY = (float) Math.toRadians(yRot);
         double cosY = player.trigHandler.cos(radY);

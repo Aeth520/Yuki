@@ -9,7 +9,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.time.TimeUtils;
@@ -50,7 +50,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
     private double advantageGained;
     private long lastReduce;
 
-    public MovementValidation(PlayerData player) {
+    public MovementValidation(PlayerSession player) {
         super(player);
     }
 

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -35,7 +35,7 @@ public final class CrashBook extends Check implements PacketCheck {
         book.add(ItemTypes.BOOK);
     }
 
-    public CrashBook(PlayerData player) {
+    public CrashBook(PlayerSession player) {
         super(player);
     }
 

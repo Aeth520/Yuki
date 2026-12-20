@@ -5,10 +5,10 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.data.movement.VelocityUpdate;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.VelocityUpdate;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -52,7 +52,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
     double offsetToFlag;
     double setbackThreshold;
 
-    public VelocityExplosion(PlayerData player) {
+    public VelocityExplosion(PlayerSession player) {
         super(player);
     }
 

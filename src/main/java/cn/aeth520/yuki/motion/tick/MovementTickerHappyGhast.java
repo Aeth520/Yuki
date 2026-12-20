@@ -2,13 +2,13 @@ package cn.aeth520.yuki.motion.tick;
 
 import cn.aeth520.yuki.entity.TrackedEntityHappyGhast;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.rideable.PredictionEngineHappyGhast;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
-    public MovementTickerHappyGhast(PlayerData player) {
+    public MovementTickerHappyGhast(PlayerSession player) {
         super(player);
 
         TrackedEntityHappyGhast happyGhastPacket = (TrackedEntityHappyGhast) player.clientEntities.self.getRiding();

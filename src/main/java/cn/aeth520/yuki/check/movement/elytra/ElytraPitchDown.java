@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -25,7 +25,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
         experimental = true
 )
 public final class ElytraPitchDown extends Check implements PostPredictionCheck {
-    public ElytraPitchDown(PlayerData player) {
+    public ElytraPitchDown(PlayerSession player) {
         super(player);
     }
 

@@ -3,11 +3,11 @@ package cn.aeth520.yuki.motion;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.data.movement.VelocityUpdate;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.VelocityUpdate;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.FluidTypeFlowing;
@@ -29,7 +29,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 public final class PointThreeEstimator {
-    private final PlayerData player;
+    private final PlayerSession player;
 
     public boolean isNearFluid = false;
     public boolean isNearNetherPortal = false;
@@ -57,7 +57,7 @@ public final class PointThreeEstimator {
     @Getter
     private boolean wasAlwaysCertain = true;
 
-    public PointThreeEstimator(PlayerData player) {
+    public PointThreeEstimator(PlayerSession player) {
         this.player = player;
     }
 
@@ -345,7 +345,7 @@ public final class PointThreeEstimator {
         return maxYTraveled;
     }
 
-    private double iterateGravity(PlayerData player, double y) {
+    private double iterateGravity(PlayerSession player, double y) {
         final OptionalInt levitation = player.clientEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
         if (levitation.isPresent()) {
             y += (0.05 * (levitation.getAsInt() + 1) - y * 0.2);

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.player.packet.processor;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -33,7 +33,7 @@ public final class PacketActionProcessor extends Check implements PacketCheck {
     private boolean startingToGlide;
     private boolean jumpingWithMount;
 
-    public PacketActionProcessor(PlayerData player) {
+    public PacketActionProcessor(PlayerSession player) {
         super(player);
     }
 

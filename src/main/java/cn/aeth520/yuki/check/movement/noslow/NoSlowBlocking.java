@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -37,7 +37,7 @@ public final class NoSlowBlocking extends Check implements PostPredictionCheck {
 
     private boolean switchSlotThisTick = false;
 
-    public NoSlowBlocking(PlayerData player) {
+    public NoSlowBlocking(PlayerSession player) {
         super(player);
     }
 

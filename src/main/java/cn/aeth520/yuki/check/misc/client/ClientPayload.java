@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -42,7 +42,7 @@ public final class ClientPayload extends Check implements PacketCheck {
     );
     private boolean shouldCheckMeteor;
 
-    public ClientPayload(PlayerData player) {
+    public ClientPayload(PlayerSession player) {
         super(player);
     }
 

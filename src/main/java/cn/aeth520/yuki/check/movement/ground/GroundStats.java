@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -30,7 +30,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
     boolean isIgnoreGhostBlock;
     int tick;
 
-    public GroundStats(PlayerData player) {
+    public GroundStats(PlayerSession player) {
         super(player);
     }
 

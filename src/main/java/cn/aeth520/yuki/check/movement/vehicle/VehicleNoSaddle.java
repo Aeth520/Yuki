@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -25,7 +25,7 @@ import org.bukkit.Bukkit;
         decay = 0.25
 )
 public final class VehicleNoSaddle extends Check implements PacketCheck {
-    public VehicleNoSaddle(PlayerData player) {
+    public VehicleNoSaddle(PlayerSession player) {
         super(player);
     }
 

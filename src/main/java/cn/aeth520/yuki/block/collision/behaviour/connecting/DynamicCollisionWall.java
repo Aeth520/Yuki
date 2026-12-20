@@ -3,7 +3,7 @@ package cn.aeth520.yuki.block.collision.behaviour.connecting;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.*;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -22,7 +22,7 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Sha
     private final boolean isNewServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
 
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         boolean isNewClient = version.isNewerThan(ClientVersion.V_1_12_2);
 
         if (isNewServer && isNewClient) {
@@ -83,7 +83,7 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Sha
     }
 
     @Override
-    public boolean checkCanConnect(PlayerData player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
+    public boolean checkCanConnect(PlayerSession player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
         return BlockTags.WALLS.contains(one) || BlockShapes.getData(one).getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0).isSideFullBlock(direction);
     }
 }

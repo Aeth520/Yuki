@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.team;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTeams;
@@ -15,11 +15,11 @@ public final class EntityTeam {
     private final String name;
     @Getter
     private final Set<String> entries = new HashSet<>();
-    private final PlayerData player;
+    private final PlayerSession player;
     @Getter
     private WrapperPlayServerTeams.CollisionRule collisionRule;
 
-    public EntityTeam(PlayerData player, String name) {
+    public EntityTeam(PlayerSession player, String name) {
         this.player = player;
         this.name = name;
     }

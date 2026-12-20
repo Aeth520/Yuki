@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.combat.killaura.HitAccuracy;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 
@@ -189,7 +189,7 @@ public final class Mitigate extends AbstractCommand {
             return;
         }
 
-        PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(target);
+        PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(target);
         if (data == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
             return;
@@ -213,6 +213,6 @@ public final class Mitigate extends AbstractCommand {
 
     @FunctionalInterface
     private interface MitigationType {
-        void execute(PlayerData data, CommandSender sender, Player target, String[] args);
+        void execute(PlayerSession data, CommandSender sender, Player target, String[] args);
     }
 }

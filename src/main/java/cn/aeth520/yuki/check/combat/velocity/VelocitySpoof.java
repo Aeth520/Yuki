@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -29,7 +29,7 @@ import org.jetbrains.annotations.NotNull;
 )
 public class VelocitySpoof extends Check implements PostPredictionCheck {
 
-    public VelocitySpoof(@NotNull PlayerData player) {
+    public VelocitySpoof(@NotNull PlayerSession player) {
         super(player);
     }
 

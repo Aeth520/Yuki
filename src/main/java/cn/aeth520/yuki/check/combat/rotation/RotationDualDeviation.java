@@ -5,8 +5,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import java.util.Deque;
@@ -32,7 +32,7 @@ public final class RotationDualDeviation extends Check implements RotationCheck 
 
     private double maxBuffer;
 
-    public RotationDualDeviation(PlayerData player) {
+    public RotationDualDeviation(PlayerSession player) {
         super(player);
         lastAverageYaw = 0;
         lastAveragePitch = 0;

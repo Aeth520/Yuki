@@ -2,12 +2,12 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public final class GetBoundingBox {
-    public static CuboidShape getCollisionBoxForPlayer(PlayerData player, double centerX, double centerY, double centerZ) {
+    public static CuboidShape getCollisionBoxForPlayer(PlayerSession player, double centerX, double centerY, double centerZ) {
         if (player.inVehicle()) {
             return getPacketEntityBoundingBox(player, centerX, centerY, centerZ, player.clientEntities.self.getRiding());
         }
@@ -15,19 +15,19 @@ public final class GetBoundingBox {
         return getPlayerBoundingBox(player, centerX, centerY, centerZ);
     }
 
-    public static CuboidShape getPacketEntityBoundingBox(PlayerData player, double centerX, double minY, double centerZ, TrackedEntity entity) {
+    public static CuboidShape getPacketEntityBoundingBox(PlayerSession player, double centerX, double minY, double centerZ, TrackedEntity entity) {
         float width = BoundingBoxSize.getWidth(player, entity);
         float height = BoundingBoxSize.getHeight(player, entity);
         return getBoundingBoxFromPosAndSize(entity, centerX, minY, centerZ, width, height);
     }
 
-    public static CuboidShape getPlayerBoundingBox(PlayerData player, double centerX, double minY, double centerZ) {
+    public static CuboidShape getPlayerBoundingBox(PlayerSession player, double centerX, double minY, double centerZ) {
         float width = player.pose.width;
         float height = player.pose.height;
         return getBoundingBoxFromPosAndSize(player, centerX, minY, centerZ, width, height);
     }
 
-    public static CuboidShape getBoundingBoxFromPosAndSize(PlayerData player, double centerX, double minY, double centerZ, float width, float height) {
+    public static CuboidShape getBoundingBoxFromPosAndSize(PlayerSession player, double centerX, double minY, double centerZ, float width, float height) {
         return getBoundingBoxFromPosAndSize(player.clientEntities.self, centerX, minY, centerZ, width, height);
     }
 
@@ -46,14 +46,14 @@ public final class GetBoundingBox {
         return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ, false);
     }
 
-    public static double[] getEntityDimensions(PlayerData player, TrackedEntity entity) {
+    public static double[] getEntityDimensions(PlayerSession player, TrackedEntity entity) {
         final float scale = (float) entity.getAttributeValue(Attributes.SCALE);
         final float width = BoundingBoxSize.getWidth(player, entity) * scale;
         final float height = BoundingBoxSize.getHeight(player, entity) * scale;
         return new double[]{width, height, width};
     }
 
-    public static void expandBoundingBoxByEntityDimensions(CuboidShape box, PlayerData player, TrackedEntity entity) {
+    public static void expandBoundingBoxByEntityDimensions(CuboidShape box, PlayerSession player, TrackedEntity entity) {
         double[] dimensions = getEntityDimensions(player, entity);
         double halfWidth = dimensions[0] / 2.0;
         double height = dimensions[1];

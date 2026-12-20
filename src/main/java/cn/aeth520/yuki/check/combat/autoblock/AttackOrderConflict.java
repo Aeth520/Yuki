@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -21,7 +21,7 @@ import com.github.retrooper.packetevents.protocol.player.InteractionHand;
         decay = 0.15
 )
 public final class AttackOrderConflict extends Check implements BlockBreakCheck {
-    public AttackOrderConflict(PlayerData player) {
+    public AttackOrderConflict(PlayerSession player) {
         super(player);
     }
 

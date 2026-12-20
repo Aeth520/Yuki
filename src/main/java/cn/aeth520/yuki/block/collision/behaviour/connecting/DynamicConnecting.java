@@ -2,7 +2,7 @@ package cn.aeth520.yuki.block.collision.behaviour.connecting;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.*;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -46,7 +46,7 @@ public class DynamicConnecting {
         return shapes;
     }
 
-    public boolean connectsTo(PlayerData player, ClientVersion v, int currX, int currY, int currZ, BlockFace direction) {
+    public boolean connectsTo(PlayerSession player, ClientVersion v, int currX, int currY, int currZ, BlockFace direction) {
         WrappedBlockState targetBlock = player.clientWorld.getBlock(currX + direction.getModX(), currY + direction.getModY(), currZ + direction.getModZ());
         WrappedBlockState currBlock = player.clientWorld.getBlock(currX, currY, currZ);
         StateType target = targetBlock.getType();
@@ -117,7 +117,7 @@ public class DynamicConnecting {
         return i;
     }
 
-    public boolean checkCanConnect(PlayerData player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
+    public boolean checkCanConnect(PlayerSession player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
         return false;
     }
 

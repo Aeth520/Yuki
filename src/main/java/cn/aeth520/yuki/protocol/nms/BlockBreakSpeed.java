@@ -3,7 +3,7 @@ package cn.aeth520.yuki.protocol.nms;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.entity.tag.SyncedTag;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -58,7 +58,7 @@ public final class BlockBreakSpeed {
     @Getter
     private static float speed = 1.0f;
 
-    public static double getBlockDamage(PlayerData player, WrappedBlockState block) {
+    public static double getBlockDamage(PlayerSession player, WrappedBlockState block) {
 
         ItemStack tool = player.getInventory().getHeldItem();
         ItemType toolType = tool.getType();

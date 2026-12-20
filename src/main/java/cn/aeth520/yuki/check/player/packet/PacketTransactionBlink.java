@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -38,7 +38,7 @@ public final class PacketTransactionBlink extends Check implements PostPredictio
     private long lastTransReceived = 0;
     private int ticksSinceMovement = 0;
 
-    public PacketTransactionBlink(PlayerData data) {
+    public PacketTransactionBlink(PlayerSession data) {
         super(data);
     }
 

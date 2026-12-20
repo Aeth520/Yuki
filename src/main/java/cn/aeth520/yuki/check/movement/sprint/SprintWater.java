@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -22,7 +22,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 public class SprintWater extends Check implements PostPredictionCheck {
     private boolean lastChecked;
 
-    public SprintWater(PlayerData player) {
+    public SprintWater(PlayerSession player) {
         super(player);
     }
 

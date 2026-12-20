@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.movement.noslow.NoSlowBlindness;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -23,17 +23,17 @@ import lombok.Setter;
 import java.util.ArrayList;
 
 public final class TrackedEntitySelf extends TrackedEntity {
-    private final PlayerData player;
+    private final PlayerSession player;
     @Getter
     @Setter
     public int opLevel;
 
-    public TrackedEntitySelf(PlayerData player) {
+    public TrackedEntitySelf(PlayerSession player) {
         super(player, EntityTypes.PLAYER);
         this.player = player;
     }
 
-    public TrackedEntitySelf(PlayerData player, TrackedEntitySelf old) {
+    public TrackedEntitySelf(PlayerSession player, TrackedEntitySelf old) {
         super(player, EntityTypes.PLAYER);
         this.player = player;
         this.opLevel = old.opLevel;
@@ -41,7 +41,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
     }
 
     @Override
-    protected void initAttributes(PlayerData player) {
+    protected void initAttributes(PlayerSession player) {
         super.initAttributes(player);
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_8)) {
             setAttribute(Attributes.STEP_HEIGHT, 0.5f);
@@ -154,7 +154,7 @@ public final class TrackedEntitySelf extends TrackedEntity {
     }
 
     @Override
-    public void onFirstTransaction(boolean relative, boolean hasPos, double relX, double relY, double relZ, PlayerData player) {
+    public void onFirstTransaction(boolean relative, boolean hasPos, double relX, double relY, double relZ, PlayerSession player) {
     }
 
     @Override

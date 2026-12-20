@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.entity.tag;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -27,10 +27,10 @@ public final class SyncedTags {
     public static final ResourceLocation SWORD_EFFICIENT = ResourceLocation.minecraft("sword_efficient");
     private static final ServerVersion VERSION = Yuki.getInstance().getPacketEventsManager().getServerVersion();
     private static final ResourceLocation BLOCK = VERSION.isNewerThanOrEquals(ServerVersion.V_1_21) ? ResourceLocation.minecraft("block") : ResourceLocation.minecraft("blocks");
-    private final PlayerData player;
+    private final PlayerSession player;
     private final Map<ResourceLocation, Map<ResourceLocation, SyncedTag<?>>> synced;
 
-    public SyncedTags(PlayerData player) {
+    public SyncedTags(PlayerSession player) {
         this.player = player;
         this.synced = new HashMap<>();
         ClientVersion version = player.getClientVersion();

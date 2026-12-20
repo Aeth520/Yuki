@@ -3,7 +3,7 @@ package cn.aeth520.yuki.util.client;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import java.util.HashSet;
@@ -21,7 +21,7 @@ public final class FireworkTracker extends Check implements PostPredictionCheck 
     private final Set<Integer> activeFireworks = new HashSet<>();
     private final Set<Integer> fireworksToRemoveNextTick = new HashSet<>();
 
-    public FireworkTracker(PlayerData player) {
+    public FireworkTracker(PlayerSession player) {
         super(player);
     }
 

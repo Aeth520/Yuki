@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.motion.engine.input;
 
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
 
 /**
@@ -13,7 +13,7 @@ import cn.aeth520.yuki.protocol.nms.vec.Vec2;
  */
 public class FloatInputTransformer implements InputTransformer {
     @Override
-    public Vec3d transform(PlayerData player, Vec3d theoreticalInput) {
+    public Vec3d transform(PlayerSession player, Vec3d theoreticalInput) {
         float bestPossibleX;
         float bestPossibleZ;
 
@@ -44,7 +44,7 @@ public class FloatInputTransformer implements InputTransformer {
     }
 
     @Override
-    public Vec2 modifyInput(PlayerData player, Vec2 input) {
+    public Vec2 modifyInput(PlayerSession player, Vec2 input) {
         // The float path does not use modifyInput internally. Delegate to the
         // shared modern logic so external callers receive consistent behaviour.
         return ModernInputTransformer.doModifyInput(player, input);

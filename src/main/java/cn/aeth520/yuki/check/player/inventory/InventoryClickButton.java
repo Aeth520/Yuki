@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.inventory;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -22,7 +22,7 @@ public final class InventoryClickButton extends InventoryCheck {
     private int containerType = -1;
     private int containerId = -1;
 
-    public InventoryClickButton(PlayerData player) {
+    public InventoryClickButton(PlayerSession player) {
         super(player);
     }
 

@@ -5,8 +5,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.listener.packets.patch.WorldResync;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.pipeline.packets.patch.WorldResync;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -30,7 +30,7 @@ public final class BreakNuker extends Check implements PacketCheck {
     int count;
     long lastPacketDelta;
 
-    public BreakNuker(PlayerData player) {
+    public BreakNuker(PlayerSession player) {
         super(player);
         buffer = 0.0;
     }

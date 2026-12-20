@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.motion.tick;
 
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -11,7 +11,7 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
     private static final float WATER_BUOYANCY = 0.05F;
     private static final float WATER_DRAG = 0.5F;
 
-    public MovementTickerNautilus(PlayerData player) {
+    public MovementTickerNautilus(PlayerSession player) {
         super(player);
 
         player.speed = (float) player.clientEntities.getSelf().getRiding().getAttributeValue(Attributes.MOVEMENT_SPEED);
@@ -27,7 +27,7 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
         if (movementInput.lengthSquared() > 1) movementInput.normalize();
     }
 
-    public static void floatNautilus(PlayerData player) {
+    public static void floatNautilus(PlayerSession player) {
         if (player.wasTouchingWater) {
             if (isAboveWaterSurface(player)) {
                 player.onGround = true;
@@ -37,7 +37,7 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
         }
     }
 
-    public static boolean isAboveWaterSurface(PlayerData player) {
+    public static boolean isAboveWaterSurface(PlayerSession player) {
         return player.y > Math.floor(player.y) + 0.5 - 1.0E-5F;
     }
 

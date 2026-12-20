@@ -8,7 +8,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2d;
 import cn.aeth520.yuki.util.trace.RayUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -33,7 +33,7 @@ public final class RotationModuleFusion extends Check implements RotationCheck {
     private final Map<CheckType, BasicModuleConfig> configs = new HashMap<>();
     private final Map<CheckType, Double> buffers = new HashMap<>();
 
-    public RotationModuleFusion(PlayerData player) {
+    public RotationModuleFusion(PlayerSession player) {
         super(player);
         loadModuleConfig(CheckType.GCD, "gcd", 3.0, 1.0);
         loadModuleConfig(CheckType.SYNC, "sync", 5.0, 1.0);

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;
@@ -11,7 +11,7 @@ import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 public final class Riptide {
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
 
-    public static Vec3d getRiptideVelocity(PlayerData player) {
+    public static Vec3d getRiptideVelocity(PlayerSession player) {
         ItemStack mainHandItem = player.getInventory().getHeldItem();
         ItemStack offHandItem = player.getInventory().getOffHand();
 

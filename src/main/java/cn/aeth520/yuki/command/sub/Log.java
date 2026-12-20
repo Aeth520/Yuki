@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.functionality.DebugManager;
+import cn.aeth520.yuki.runtime.DebugManager;
 
 import com.google.common.base.Charsets;
 import com.google.gson.Gson;

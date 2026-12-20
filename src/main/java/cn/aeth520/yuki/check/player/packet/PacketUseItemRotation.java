@@ -6,8 +6,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.player.HeadAngle;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.player.HeadAngle;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -32,7 +32,7 @@ import java.util.List;
 public final class PacketUseItemRotation extends Check implements PostPredictionCheck {
     private final List<HeadAngle> rotations = new LinkedList<>();
 
-    public PacketUseItemRotation(PlayerData player) {
+    public PacketUseItemRotation(PlayerSession player) {
         super(player);
     }
 

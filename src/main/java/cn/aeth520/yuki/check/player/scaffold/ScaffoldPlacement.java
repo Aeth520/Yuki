@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -23,7 +23,7 @@ import com.github.retrooper.packetevents.util.Vector3f;
 )
 
 public final class ScaffoldPlacement extends BlockPlaceCheck {
-    public ScaffoldPlacement(PlayerData player) {
+    public ScaffoldPlacement(PlayerSession player) {
         super(player);
     }
 

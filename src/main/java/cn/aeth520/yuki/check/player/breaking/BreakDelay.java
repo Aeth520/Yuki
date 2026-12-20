@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.BlockBreak;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -33,7 +33,7 @@ public final class BreakDelay extends Check implements BlockBreakCheck {
     private int minTicks;
     private int ticks;
 
-    public BreakDelay(PlayerData player) {
+    public BreakDelay(PlayerSession player) {
         super(player);
     }
 

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.block.collision;
 
 import cn.aeth520.yuki.block.collision.shape.*;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -63,7 +63,7 @@ public enum RaycastShapes {
     }
 
     @Nullable
-    public static VoxelShape getBlockHitbox(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public static VoxelShape getBlockHitbox(PlayerSession player, StateType heldItem, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         RaycastShapes data = getData(block.getType());
 
         if (data == null) {

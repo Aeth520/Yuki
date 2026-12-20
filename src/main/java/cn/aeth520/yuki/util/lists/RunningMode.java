@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.lists;
 
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 
 import java.util.ArrayDeque;
 import java.util.Deque;

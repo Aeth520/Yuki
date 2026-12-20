@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -22,7 +22,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
         decay = 0.75
 )
 public final class ScaffoldExpand extends BlockPlaceCheck {
-    public ScaffoldExpand(PlayerData player) {
+    public ScaffoldExpand(PlayerSession player) {
         super(player);
     }
 

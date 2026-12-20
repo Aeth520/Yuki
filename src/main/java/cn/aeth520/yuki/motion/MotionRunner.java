@@ -9,13 +9,13 @@ import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.movement.vehicle.VehicleSaddleState;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.entity.*;
-import cn.aeth520.yuki.functionality.SetbackTeleportUtil;
+import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.tick.*;
 import cn.aeth520.yuki.motion.engine.PredictionEngineNormal;
 import cn.aeth520.yuki.motion.engine.rideable.PredictionEngineBoat;
@@ -56,7 +56,7 @@ public class MotionRunner extends Check implements PositionCheck {
     private boolean oldSprinting;
     private boolean oldSneaking;
 
-    public MotionRunner(PlayerData player) {
+    public MotionRunner(PlayerSession player) {
         super(player);
     }
 

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import com.github.retrooper.packetevents.PacketEvents;
@@ -63,7 +63,7 @@ public final class NMSUtils {
             return;
         }
         if (player != null) {
-            final PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(PacketEvents.getAPI().getPlayerManager().getUser(player));
+            final PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(PacketEvents.getAPI().getPlayerManager().getUser(player));
             if (data == null) {
                 return;
             }

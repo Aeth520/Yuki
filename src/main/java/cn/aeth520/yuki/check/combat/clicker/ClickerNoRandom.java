@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -29,7 +29,7 @@ public final class ClickerNoRandom extends Check implements PacketCheck {
     private final Deque<Integer> delays = new ArrayDeque<>();
     private int delay = 0;
 
-    public ClickerNoRandom(PlayerData player) {
+    public ClickerNoRandom(PlayerSession player) {
         super(player);
     }
 

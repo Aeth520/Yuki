@@ -3,7 +3,7 @@ package cn.aeth520.yuki.motion.tick;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -20,12 +20,12 @@ public final class MovementTickerStrider extends MovementTickerRideable {
     private static final WrapperPlayServerUpdateAttributes.PropertyModifier SUFFOCATING_MODIFIER = new WrapperPlayServerUpdateAttributes.PropertyModifier(
             ResourceLocation.minecraft("suffocating"), -0.34F, WrapperPlayServerUpdateAttributes.PropertyModifier.Operation.MULTIPLY_BASE);
 
-    public MovementTickerStrider(PlayerData player) {
+    public MovementTickerStrider(PlayerSession player) {
         super(player);
         movementInput = new Vec3d(0, 0, 1);
     }
 
-    public static void floatStrider(PlayerData player) {
+    public static void floatStrider(PlayerSession player) {
         if (player.wasTouchingLava) {
             if (isAbove(player) && player.clientWorld.getLavaFluidLevelAt((int) Math.floor(player.x), (int) Math.floor(player.y + 1), (int) Math.floor(player.z)) == 0) {
                 player.onGround = true;
@@ -35,7 +35,7 @@ public final class MovementTickerStrider extends MovementTickerRideable {
         }
     }
 
-    public static boolean isAbove(PlayerData player) {
+    public static boolean isAbove(PlayerSession player) {
         return player.y > Math.floor(player.y) + 0.5 - 1.0E-5F;
     }
 

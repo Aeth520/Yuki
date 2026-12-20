@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -30,7 +30,7 @@ public class PingDiff extends Check implements PacketCheck {
     private long lastFlying = -1;
     private long lostTime = 0;
 
-    public PingDiff(@NotNull PlayerData player) {
+    public PingDiff(@NotNull PlayerSession player) {
         super(player);
     }
 

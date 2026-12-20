@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.TimeUtils;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -30,7 +30,7 @@ public final class ClickerSqrtFlow extends Check implements PacketCheck {
     double lastDeviation;
     double lastAverage;
 
-    public ClickerSqrtFlow(PlayerData player) {
+    public ClickerSqrtFlow(PlayerSession player) {
         super(player);
         clickSamples = new LinkedList<>();
     }

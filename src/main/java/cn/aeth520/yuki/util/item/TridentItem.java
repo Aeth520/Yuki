@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.item;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.client.ClientWorld;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -11,7 +11,7 @@ public class TridentItem extends ItemBehaviour {
     public static TridentItem INSTANCE = new TridentItem();
 
     @Override
-    public boolean canUse(ItemStack item, ClientWorld world, PlayerData player, InteractionHand hand) {
+    public boolean canUse(ItemStack item, ClientWorld world, PlayerSession player, InteractionHand hand) {
         if (this.nextDamageWillBreak(item)) {
             return false;
         }

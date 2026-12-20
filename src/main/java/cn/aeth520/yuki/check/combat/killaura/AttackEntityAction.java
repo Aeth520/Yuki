@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -26,7 +26,7 @@ public final class AttackEntityAction extends Check implements PacketCheck {
     private final boolean supportVersion;
     private boolean sent;
 
-    public AttackEntityAction(PlayerData player) {
+    public AttackEntityAction(PlayerSession player) {
         super(player);
         supportVersion = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2);
     }

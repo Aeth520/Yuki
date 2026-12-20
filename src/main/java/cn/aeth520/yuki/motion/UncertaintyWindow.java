@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.motion;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.data.util.InstanceStamp;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.util.InstanceStamp;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityRideable;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
@@ -21,7 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 
 public final class UncertaintyWindow {
-    private final PlayerData player;
+    private final PlayerSession player;
 
     public EvictingQueue<Double> pistonX = new EvictingQueue<>(5);
     public EvictingQueue<Double> pistonY = new EvictingQueue<>(5);
@@ -95,7 +95,7 @@ public final class UncertaintyWindow {
     public double lastHorizontalOffset = 0;
     public double lastVerticalOffset = 0;
 
-    public UncertaintyWindow(PlayerData player) {
+    public UncertaintyWindow(PlayerSession player) {
         this.player = player;
         this.lastFlyingTicks = new InstanceStamp(player);
         this.lastFlyingStatusChange = new InstanceStamp(player);

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Thickness;
@@ -8,7 +8,7 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.VerticalDir
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
 public final class Dripstone {
-    public static WrappedBlockState update(PlayerData player, WrappedBlockState toPlace, int x, int y, int z, boolean secondaryUse) {
+    public static WrappedBlockState update(PlayerSession player, WrappedBlockState toPlace, int x, int y, int z, boolean secondaryUse) {
         VerticalDirection currentDirection = toPlace.getVerticalDirection();
         VerticalDirection oppositeDirection = (currentDirection == VerticalDirection.UP) ? VerticalDirection.DOWN : VerticalDirection.UP;
 
@@ -31,7 +31,7 @@ public final class Dripstone {
         return Thickness.TIP_MERGE;
     }
 
-    private static void handleNonDripstoneCase(PlayerData player, WrappedBlockState toPlace, int x, int y, int z, VerticalDirection currentDirection, VerticalDirection oppositeDirection) {
+    private static void handleNonDripstoneCase(PlayerSession player, WrappedBlockState toPlace, int x, int y, int z, VerticalDirection currentDirection, VerticalDirection oppositeDirection) {
         WrappedBlockState blockBelow = player.clientWorld.getBlock(x, y + (oppositeDirection == VerticalDirection.UP ? 1 : -1), z);
         Thickness currentThickness = blockBelow.getThickness();
 

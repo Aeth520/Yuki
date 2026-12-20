@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -34,7 +34,7 @@ public final class InventoryMoveClick extends InventoryCheck {
     private final EvictingQueue<Velocity> velocityUpdate;
     private long lastFlag;
 
-    public InventoryMoveClick(PlayerData player) {
+    public InventoryMoveClick(PlayerSession player) {
         super(player);
         velocityUpdate = new EvictingQueue<>(100);
     }

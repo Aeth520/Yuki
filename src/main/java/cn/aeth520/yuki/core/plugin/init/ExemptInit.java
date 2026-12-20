@@ -20,7 +20,7 @@ public final class ExemptInit implements Init {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 User user = PacketEvents.getAPI().getPlayerManager().getUser(player);
                 if (user != null) {
-                    PluginLoader.INSTANCE.getPlayerDataManager().exemptUsers.add(user);
+                    PluginLoader.INSTANCE.getSessionRegistry().exemptUsers.add(user);
                     LogUtils.consolePrefixed("&f" + player.getName() + " exempt " + user.getName() + " &7(Online Player?)");
                 }
             }

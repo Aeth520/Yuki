@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -25,7 +25,7 @@ public final class MultiActionAttackInteract extends Check implements PacketChec
     private long lastAttackTick = -1;
     private long lastInteractTick = -1;
 
-    public MultiActionAttackInteract(PlayerData player) {
+    public MultiActionAttackInteract(PlayerSession player) {
         super(player);
     }
 

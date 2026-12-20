@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.ReachInterpolation;
-import cn.aeth520.yuki.data.movement.PackedPosition;
+import cn.aeth520.yuki.state.movement.ReachInterpolation;
+import cn.aeth520.yuki.state.movement.PackedPosition;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -39,14 +39,14 @@ public class TrackedEntity extends TypedTrackedEntity {
     protected Object2IntMap<PotionType> potionsMap = null;
     protected EnumMap<EquipmentSlot, ItemStack> equipment = null;
 
-    public TrackedEntity(PlayerData player, EntityType type) {
+    public TrackedEntity(PlayerSession player, EntityType type) {
         super(type);
         this.uuid = null;
         initAttributes(player);
         this.trackedServerPosition = new PackedPosition();
     }
 
-    public TrackedEntity(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
+    public TrackedEntity(PlayerSession player, UUID uuid, EntityType type, double x, double y, double z) {
         super(type);
         this.uuid = uuid;
         initAttributes(player);
@@ -66,7 +66,7 @@ public class TrackedEntity extends TypedTrackedEntity {
         attributeMap.put(valuedAttribute.attribute(), valuedAttribute);
     }
 
-    protected void initAttributes(PlayerData player) {
+    protected void initAttributes(PlayerSession player) {
         trackAttribute(ValuedAttribute.ranged(Attributes.SCALE, 1.0, 0.0625, 16)
                 .requiredVersion(player, ClientVersion.V_1_20_5));
         trackAttribute(ValuedAttribute.ranged(Attributes.STEP_HEIGHT, 0.6f, 0, 10)
@@ -100,7 +100,7 @@ public class TrackedEntity extends TypedTrackedEntity {
         attributeMap.values().forEach(ValuedAttribute::reset);
     }
 
-    public void onFirstTransaction(boolean relative, boolean hasPos, double relX, double relY, double relZ, PlayerData player) {
+    public void onFirstTransaction(boolean relative, boolean hasPos, double relX, double relY, double relZ, PlayerSession player) {
         if (hasPos) {
             if (relative) {
                 final double scale = trackedServerPosition.getScale();
@@ -169,7 +169,7 @@ public class TrackedEntity extends TypedTrackedEntity {
         this.riding = null;
     }
 
-    public void setPositionRaw(PlayerData player, CuboidShape box) {
+    public void setPositionRaw(PlayerSession player, CuboidShape box) {
 
         this.trackedServerPosition.setPos(new Vector3d((box.maxX - box.minX) / 2 + box.minX, box.minY, (box.maxZ - box.minZ) / 2 + box.minZ));
 

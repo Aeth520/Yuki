@@ -1,16 +1,16 @@
 package cn.aeth520.yuki.motion.engine;
 
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import java.util.HashSet;
 import java.util.Set;
 
 public class PredictionEngineLava extends PredictionEngine {
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             if (player.couldSkipTick && vector.isZeroPointZeroThree()) {
                 double extraVelFromVertTickSkipUpwards = MathUtil.clamp(player.actualMovement.getY(), vector.vector.clone().getY(), vector.vector.clone().getY() + 0.05f);

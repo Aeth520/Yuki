@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
@@ -36,7 +36,7 @@ public class TimerBalance extends Check implements PacketCheck {
 
     boolean hasGottenMovementAfterTransaction = false;
 
-    public TimerBalance(PlayerData player) {
+    public TimerBalance(PlayerSession player) {
         super(player);
     }
 

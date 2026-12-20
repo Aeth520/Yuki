@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -29,7 +29,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 public final class ScaffoldReach extends BlockPlaceCheck {
     private boolean onlyCrystal;
 
-    public ScaffoldReach(PlayerData player) {
+    public ScaffoldReach(PlayerSession player) {
         super(player);
     }
 

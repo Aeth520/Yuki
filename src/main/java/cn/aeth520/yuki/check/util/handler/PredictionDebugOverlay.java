@@ -4,9 +4,9 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.functionality.DebugManager;
+import cn.aeth520.yuki.runtime.DebugManager;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -43,7 +43,7 @@ public final class PredictionDebugOverlay extends Check implements PostPredictio
     private EvictingQueue<String> actually = new EvictingQueue<>(5);
     private EvictingQueue<String> offset = new EvictingQueue<>(5);
 
-    public PredictionDebugOverlay(PlayerData player) {
+    public PredictionDebugOverlay(PlayerSession player) {
         super(player);
     }
 

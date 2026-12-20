@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
         description = "Block placed against a face the client never looked at"
 )
 public final class ScaffoldDirection extends BlockPlaceCheck {
-    public ScaffoldDirection(PlayerData player) {
+    public ScaffoldDirection(PlayerSession player) {
         super(player);
     }
 

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.motion;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -18,7 +18,7 @@ import cn.aeth520.yuki.util.update.PredictionComplete;
 public final class GhostBlockScanner extends Check implements PostPredictionCheck {
     boolean ghostSync;
 
-    public GhostBlockScanner(PlayerData player) {
+    public GhostBlockScanner(PlayerSession player) {
         super(player);
     }
 

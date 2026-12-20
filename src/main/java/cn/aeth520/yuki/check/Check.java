@@ -10,9 +10,9 @@ import cn.aeth520.yuki.api.events.MitigateEvent;
 import cn.aeth520.yuki.api.events.Reaction;
 import cn.aeth520.yuki.api.events.SetbackEvent;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.functionality.CheckNameMatcher;
-import cn.aeth520.yuki.functionality.ConfigManager;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.runtime.CheckNameMatcher;
+import cn.aeth520.yuki.runtime.ConfigManager;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.util.gc.GCUtil;
 import cn.aeth520.yuki.util.message.LogUtils;
@@ -41,7 +41,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class Check implements AbstractCheck {
     @Getter
     @NotNull
-    protected final PlayerData player;
+    protected final PlayerSession player;
     @Getter
     public double lastViolations;
     public double violations;
@@ -81,7 +81,7 @@ public class Check implements AbstractCheck {
     @Getter
     private boolean exempted;
 
-    public Check(@NotNull PlayerData player) {
+    public Check(@NotNull PlayerSession player) {
         this.player = Objects.requireNonNull(player);
 
         final CheckData checkData = this.getClass().getAnnotation(CheckData.class);

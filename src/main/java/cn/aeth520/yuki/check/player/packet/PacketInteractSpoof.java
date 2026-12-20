@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 /**
  * Spoofed Interact (ViaForge).
@@ -17,7 +17,7 @@ import cn.aeth520.yuki.player.PlayerData;
         experimental = true
 )
 public final class PacketInteractSpoof extends Check implements PacketCheck {
-    public PacketInteractSpoof(PlayerData player) {
+    public PacketInteractSpoof(PlayerSession player) {
         super(player);
     }
 }

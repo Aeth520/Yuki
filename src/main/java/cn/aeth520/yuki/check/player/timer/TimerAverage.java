@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -31,7 +31,7 @@ public final class TimerAverage extends Check implements PacketCheck {
     private long lastFlagTime;
     private double currentThreshold;
 
-    public TimerAverage(PlayerData player) {
+    public TimerAverage(PlayerSession player) {
         super(player);
         sampleSize = 50;
         samples = new EvictingList<>(sampleSize);

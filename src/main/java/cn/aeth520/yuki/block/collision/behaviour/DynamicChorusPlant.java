@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -54,7 +54,7 @@ public final class DynamicChorusPlant implements ShapeFactory {
     }
 
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
             return new CuboidShape(0, 0, 0, 1, 1, 1, true);
 
@@ -79,7 +79,7 @@ public final class DynamicChorusPlant implements ShapeFactory {
         return modernShapes[getAABBIndex(directions)].copy();
     }
 
-    public VoxelShape getLegacyBoundingBox(PlayerData player, ClientVersion version, int x, int y, int z) {
+    public VoxelShape getLegacyBoundingBox(PlayerSession player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = getLegacyStates(player, version, x, y, z);
 
         float minX = faces.contains(BlockFace.WEST) ? 0.0F : 0.1875F;
@@ -92,7 +92,7 @@ public final class DynamicChorusPlant implements ShapeFactory {
         return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public Set<BlockFace> getLegacyStates(PlayerData player, ClientVersion version, int x, int y, int z) {
+    public Set<BlockFace> getLegacyStates(PlayerSession player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = new HashSet<>();
 
         StateType versionFlower = version.isOlderThanOrEquals(ClientVersion.V_1_12_2) ? StateTypes.CHORUS_FLOWER : null;

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.time.Watch;
 
@@ -28,7 +28,7 @@ public final class ClickerConsistency extends Check implements PacketCheck {
     private long lastFlag;
     private int dc = 0;
 
-    public ClickerConsistency(PlayerData player) {
+    public ClickerConsistency(PlayerSession player) {
         super(player);
         samples = new EvictingList<>(30);
     }

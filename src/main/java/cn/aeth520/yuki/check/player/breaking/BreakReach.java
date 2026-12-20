@@ -8,7 +8,7 @@ import cn.aeth520.yuki.check.type.BlockBreakCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -25,7 +25,7 @@ import com.github.retrooper.packetevents.protocol.player.DiggingAction;
         decay = 0.5
 )
 public final class BreakReach extends Check implements BlockBreakCheck {
-    public BreakReach(PlayerData player) {
+    public BreakReach(PlayerSession player) {
         super(player);
     }
 

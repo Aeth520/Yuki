@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -35,7 +35,7 @@ public final class ClickerAverageSpread extends Check implements PacketCheck {
     private boolean swing;
     private int ticks = 0;
 
-    public ClickerAverageSpread(PlayerData player) {
+    public ClickerAverageSpread(PlayerSession player) {
         super(player);
     }
 

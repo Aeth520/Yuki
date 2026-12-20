@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.util.exempts.types;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.TimeUtils;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -19,7 +19,7 @@ public enum ExemptType {
     JOIN(player -> !TimeUtils.hasExpired(player.joinTime, 10)),
     TELEPORT(player -> player.packetState.lastPacketWasTeleport || System.currentTimeMillis() - player.joinTime < 5000L),
     CLIENT_VERSION(player -> player.getClientVersion() == UNKNOWN || player.getClientVersion().isNewerThanOrEquals(V_1_9)),
-    CLIENT_ANTICHEAT(PlayerData::isClientACUser),
+    CLIENT_ANTICHEAT(PlayerSession::isClientACUser),
 
     BED(player -> player.isInBed || player.lastInBed),
     RIPTIDE(player -> player.getSinceRiptideSpinTick() < 60L),
@@ -64,14 +64,14 @@ public enum ExemptType {
 
     HIGH_C00(player -> player.getKeepAlivePing() > 250),
     HIGH_C0F(player -> player.getTransactionPing() > 160),
-    LAGGING(PlayerData::isFlyingLagging),
-    MOVE_LAGGING(PlayerData::isMoveLagging),
+    LAGGING(PlayerSession::isFlyingLagging),
+    MOVE_LAGGING(PlayerSession::isMoveLagging),
     INVALID_MOVEMENT(player -> player.bukkitPlayer != null && player.bukkitPlayer.getLocation().distanceSquared(player.bukkitPlayer.getLocation()) < 9.0E-4D),
 
     SERVER_VERSION(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)),
     NFPGAY(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_15_2)),
 
-    VEHICLE(PlayerData::inVehicle),
+    VEHICLE(PlayerSession::inVehicle),
     VEHICLE_SWITCH(player -> player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)),
     VEHICLE_DIED(player -> player.inVehicle() && player.clientEntities.getSelf().getRiding().isDead),
 
@@ -80,12 +80,12 @@ public enum ExemptType {
 
     VOID(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? (player.y < -70.0) : (player.y < 0.0) || player.isVoid()),
 
-    WEB(PlayerData::isInWeb),
+    WEB(PlayerSession::isInWeb),
     WEAPON_SHOOT(player -> player.getSinceWeaponShootTicks() < 5);
 
-    private final Function<PlayerData, Boolean> exception;
+    private final Function<PlayerSession, Boolean> exception;
 
-    ExemptType(Function<PlayerData, Boolean> exception) {
+    ExemptType(Function<PlayerSession, Boolean> exception) {
         this.exception = exception;
     }
 }

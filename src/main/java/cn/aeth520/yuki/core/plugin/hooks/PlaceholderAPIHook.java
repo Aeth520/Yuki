@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
-import cn.aeth520.yuki.functionality.AbstractHook;
+import cn.aeth520.yuki.runtime.AbstractHook;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.Bukkit;

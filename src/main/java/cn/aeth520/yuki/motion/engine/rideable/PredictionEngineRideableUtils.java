@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.motion.engine.rideable;
 
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.entity.TrackedEntityCamel;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.motion.engine.PredictionEngineNormal;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
@@ -23,7 +23,7 @@ import java.util.Set;
 
 @UtilityClass
 public final class PredictionEngineRideableUtils {
-    public static Set<MovementFrame> handleJumps(PlayerData player, Set<MovementFrame> possibleVectors) {
+    public static Set<MovementFrame> handleJumps(PlayerSession player, Set<MovementFrame> possibleVectors) {
         if (!(player.clientEntities.self.getRiding() instanceof TrackedEntityHorse horse))
             return possibleVectors;
 
@@ -41,7 +41,7 @@ public final class PredictionEngineRideableUtils {
         return possibleVectors;
     }
 
-    private static void handleCamelDash(PlayerData player, Set<MovementFrame> possibleVectors, TrackedEntityCamel camel) {
+    private static void handleCamelDash(PlayerSession player, Set<MovementFrame> possibleVectors, TrackedEntityCamel camel) {
         final boolean wantsToJump = player.vehicleFrame.horseJump > 0.0F && !player.vehicleFrame.horseJumping && player.lastOnGround;
         if (!wantsToJump) return;
 
@@ -67,7 +67,7 @@ public final class PredictionEngineRideableUtils {
         player.vehicleFrame.camelDashCooldown = 55;
     }
 
-    private static void handleHorseJumping(PlayerData player, Set<MovementFrame> possibleVectors, TrackedEntityHorse horse) {
+    private static void handleHorseJumping(PlayerSession player, Set<MovementFrame> possibleVectors, TrackedEntityHorse horse) {
 
         final boolean wantsToJump = player.vehicleFrame.horseJump > 0.0F && !player.vehicleFrame.horseJumping && player.lastOnGround;
         if (!wantsToJump) return;
@@ -103,11 +103,11 @@ public final class PredictionEngineRideableUtils {
         player.vehicleFrame.horseJump = 0.0F;
     }
 
-    public static List<MovementFrame> applyInputsToVelocityPossibilities(Vec3d movementVector, PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+    public static List<MovementFrame> applyInputsToVelocityPossibilities(Vec3d movementVector, PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         return applyInputsToVelocityPossibilities(new PredictionEngine(), movementVector, player, possibleVectors, speed);
     }
 
-    public static List<MovementFrame> applyInputsToVelocityPossibilities(PredictionEngine predictionEngine, Vec3d movementVector, PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+    public static List<MovementFrame> applyInputsToVelocityPossibilities(PredictionEngine predictionEngine, Vec3d movementVector, PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         List<MovementFrame> returnVectors = new ArrayList<>();
 
         for (MovementFrame possibleLastTickOutput : possibleVectors) {

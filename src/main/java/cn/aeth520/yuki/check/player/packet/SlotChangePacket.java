@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -29,7 +29,7 @@ public final class SlotChangePacket extends Check implements PostPredictionCheck
     private final ArrayDeque<String> flags = new ArrayDeque<>();
     private boolean setback;
 
-    public SlotChangePacket(PlayerData player) {
+    public SlotChangePacket(PlayerSession player) {
         super(player);
     }
 

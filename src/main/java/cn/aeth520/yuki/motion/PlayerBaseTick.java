@@ -6,7 +6,7 @@ import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.*;
 import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.util.enums.Pose;
@@ -25,11 +25,11 @@ import java.util.Optional;
 
 @UtilityClass
 public final class PlayerBaseTick {
-    public static boolean canEnterPose(PlayerData player, Pose pose, double x, double y, double z) {
+    public static boolean canEnterPose(PlayerSession player, Pose pose, double x, double y, double z) {
         return Collisions.isEmpty(player, getBoundingBoxForPose(player, pose, x, y, z).expand(-1.0E-7D));
     }
 
-    private static CuboidShape getBoundingBoxForPose(PlayerData player, Pose pose, double x, double y, double z) {
+    private static CuboidShape getBoundingBoxForPose(PlayerSession player, Pose pose, double x, double y, double z) {
         final float scale = (float) player.clientEntities.self.getAttributeValue(Attributes.SCALE);
         final float width = pose.width * scale;
         final float height = pose.height * scale;
@@ -37,7 +37,7 @@ public final class PlayerBaseTick {
         return new CuboidShape(x - radius, y, z - radius, x + radius, y + height, z + radius, false);
     }
 
-    public static void doBaseTick(PlayerData player) {
+    public static void doBaseTick(PlayerSession player) {
         player.baseTickAddition = new Vec3d();
         player.baseTickWaterPushing = new Vec3d();
 
@@ -90,7 +90,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    private static void updateFluidOnEyes(PlayerData player) {
+    private static void updateFluidOnEyes(PlayerSession player) {
         player.wasEyeInWater = player.isEyeInFluid(FluidTag.WATER);
         player.fluidOnEyes = null;
 
@@ -118,7 +118,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    private static void updateInWaterStateAndDoFluidPushing(PlayerData player) {
+    private static void updateInWaterStateAndDoFluidPushing(PlayerSession player) {
         updateInWaterStateAndDoWaterCurrentPushing(player);
         final double multiplier = player.dimensionType.isUltraWarm() ? 0.007 : 0.0023333333333333335;
 
@@ -131,7 +131,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    public static void updatePowderSnow(PlayerData player) {
+    public static void updatePowderSnow(PlayerSession player) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_4)) return;
 
         final ValuedAttribute playerSpeed = player.clientEntities.self.getAttribute(Attributes.MOVEMENT_SPEED).orElseThrow();
@@ -158,7 +158,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    public static void updatePlayerPose(PlayerData player) {
+    public static void updatePlayerPose(PlayerSession player) {
         if (canEnterPose(player, Pose.SWIMMING, player.x, player.y, player.z)) {
             Pose pose;
             if (player.isGliding) {
@@ -191,7 +191,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    private static void updatePlayerSize(PlayerData player) {
+    private static void updatePlayerSize(PlayerSession player) {
         Pose pose;
         if (player.isGliding) {
             pose = Pose.FALL_FLYING;
@@ -223,7 +223,7 @@ public final class PlayerBaseTick {
         player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
     }
 
-    private static void updateSwimming(PlayerData player) {
+    private static void updateSwimming(PlayerSession player) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             player.isSwimming = false;
         } else if (player.isFlying) {
@@ -242,7 +242,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    private static void moveTowardsClosestSpace(PlayerData player, double xPosition, double zPosition) {
+    private static void moveTowardsClosestSpace(PlayerSession player, double xPosition, double zPosition) {
         double movementThreshold = player.getMovementThreshold();
         player.boundingBox = player.boundingBox.expand(movementThreshold, 0, movementThreshold);
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)) {
@@ -253,7 +253,7 @@ public final class PlayerBaseTick {
         player.boundingBox = player.boundingBox.expand(-movementThreshold, 0, -movementThreshold);
     }
 
-    private static void moveTowardsClosestSpaceLegacy(PlayerData player, double x, double z) {
+    private static void moveTowardsClosestSpaceLegacy(PlayerSession player, double x, double z) {
         int floorX = MathUtil.floor(x);
         int floorZ = MathUtil.floor(z);
         int floorY = MathUtil.floor(player.lastY + 0.5);
@@ -320,7 +320,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    private static void moveTowardsClosestSpaceModern(PlayerData player, double xPosition, double zPosition) {
+    private static void moveTowardsClosestSpaceModern(PlayerSession player, double xPosition, double zPosition) {
         int blockX = (int) Math.floor(xPosition);
         int blockZ = (int) Math.floor(zPosition);
 
@@ -361,7 +361,7 @@ public final class PlayerBaseTick {
         }
     }
 
-    public static void updateInWaterStateAndDoWaterCurrentPushing(PlayerData player) {
+    public static void updateInWaterStateAndDoWaterCurrentPushing(PlayerSession player) {
         final TrackedEntity riding = player.clientEntities.self.getRiding();
         player.wasWasTouchingWater = player.wasTouchingWater;
         player.wasTouchingWater = updateFluidHeightAndDoFluidPushing(player, FluidTag.WATER, 0.014) && !(riding != null && riding.isBoat);
@@ -369,7 +369,7 @@ public final class PlayerBaseTick {
             player.fallDistance = 0;
     }
 
-    private static boolean updateFluidHeightAndDoFluidPushing(PlayerData player, FluidTag tag, double multiplier) {
+    private static boolean updateFluidHeightAndDoFluidPushing(PlayerSession player, FluidTag tag, double multiplier) {
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13)) {
             return updateFluidHeightAndDoFluidPushingModern(player, tag, multiplier);
         }
@@ -377,7 +377,7 @@ public final class PlayerBaseTick {
         return updateFluidHeightAndDoFluidPushingLegacy(player, tag, multiplier);
     }
 
-    private static boolean updateFluidHeightAndDoFluidPushingLegacy(PlayerData player, FluidTag tag, double multiplier) {
+    private static boolean updateFluidHeightAndDoFluidPushingLegacy(PlayerSession player, FluidTag tag, double multiplier) {
         CuboidShape aABB = player.boundingBox.copy().expand(0, -0.4, 0).expand(-0.001);
         int floorX = MathUtil.floor(aABB.minX);
         int ceilX = MathUtil.ceil(aABB.maxX);
@@ -425,7 +425,7 @@ public final class PlayerBaseTick {
         return hasPushed;
     }
 
-    private static boolean updateFluidHeightAndDoFluidPushingModern(PlayerData player, FluidTag tag, double multiplier) {
+    private static boolean updateFluidHeightAndDoFluidPushingModern(PlayerSession player, FluidTag tag, double multiplier) {
         CuboidShape aABB = player.boundingBox.copy().expand(-0.001);
 
         int floorX = MathUtil.floor(aABB.minX);
@@ -507,12 +507,12 @@ public final class PlayerBaseTick {
         return hasTouched;
     }
 
-    private static boolean suffocatesAt(PlayerData player, int x, int z) {
+    private static boolean suffocatesAt(PlayerSession player, int x, int z) {
         CuboidShape axisAlignedBB = new CuboidShape(x, player.boundingBox.minY, z, x + 1.0, player.boundingBox.maxY, z + 1.0, false).expand(-1.0E-7);
         return Collisions.suffocatesAt(player, axisAlignedBB);
     }
 
-    private static boolean clearAbove(PlayerData player, int x, int y, int z) {
+    private static boolean clearAbove(PlayerSession player, int x, int y, int z) {
         return !Collisions.doesBlockSuffocate(player, x, y, z) && !Collisions.doesBlockSuffocate(player, x, y + 1, z);
     }
 }

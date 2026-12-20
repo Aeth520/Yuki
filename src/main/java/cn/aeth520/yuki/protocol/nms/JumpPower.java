@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -11,7 +11,7 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import java.util.OptionalInt;
 
 public final class JumpPower {
-    public static void jumpFromGround(PlayerData player, Vec3d vector) {
+    public static void jumpFromGround(PlayerSession player, Vec3d vector) {
         float jumpPower = getJumpPower(player);
 
         final OptionalInt jumpBoost = player.clientEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
@@ -29,11 +29,11 @@ public final class JumpPower {
         }
     }
 
-    public static float getJumpPower(PlayerData player) {
+    public static float getJumpPower(PlayerSession player) {
         return (float) player.clientEntities.getSelf().getAttributeValue(Attributes.JUMP_STRENGTH) * getPlayerJumpFactor(player);
     }
 
-    public static float getPlayerJumpFactor(PlayerData player) {
+    public static float getPlayerJumpFactor(PlayerSession player) {
         return BlockProperties.onHoneyBlock(player, player.supportBlock, new Vector3d(player.lastX, player.lastY, player.lastZ)) ? 0.5f : 1f;
     }
 }

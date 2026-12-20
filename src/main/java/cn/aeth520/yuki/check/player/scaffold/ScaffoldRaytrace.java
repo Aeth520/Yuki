@@ -7,9 +7,9 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.hooks.PluginConflictRegistry;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Ray;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 import cn.aeth520.yuki.util.update.BlockPlace;
@@ -43,7 +43,7 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
     boolean ignorePost;
     boolean conflictWithOtherAc;
 
-    public ScaffoldRaytrace(PlayerData player) {
+    public ScaffoldRaytrace(PlayerSession player) {
         super(player);
         lastFlag = 0L;
         ignorePost = false;

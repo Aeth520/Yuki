@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory.slot;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -45,7 +45,7 @@ public class Slot {
         return true;
     }
 
-    public ItemStack safeTake(int amount, int maxAmount, PlayerData player) {
+    public ItemStack safeTake(int amount, int maxAmount, PlayerSession player) {
         Optional<ItemStack> optional = this.tryRemove(amount, maxAmount, player);
         optional.ifPresent((taken) -> {
             this.onTake(player, taken);
@@ -53,7 +53,7 @@ public class Slot {
         return optional.orElse(ItemStack.EMPTY);
     }
 
-    public Optional<ItemStack> tryRemove(int amount, int maxAmount, PlayerData player) {
+    public Optional<ItemStack> tryRemove(int amount, int maxAmount, PlayerSession player) {
         if (!this.mayPickup(player)) {
             return Optional.empty();
         } else if (!this.allowModification(player) && maxAmount < this.getItem().getAmount()) {
@@ -95,14 +95,14 @@ public class Slot {
         return this.container.removeItem(this.inventoryStorageSlot, amount);
     }
 
-    public void onTake(PlayerData player, ItemStack stack) {
+    public void onTake(PlayerSession player, ItemStack stack) {
     }
 
-    public boolean allowModification(PlayerData player) {
+    public boolean allowModification(PlayerSession player) {
         return this.mayPickup(player) && this.mayPlace(this.getItem());
     }
 
-    public boolean mayPickup(PlayerData player) {
+    public boolean mayPickup(PlayerSession player) {
         return true;
     }
 }

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import java.util.HashMap;
@@ -26,7 +26,7 @@ public class PlaceSpeed extends BlockPlaceCheck {
     private int limit;
     private long needTime;
 
-    public PlaceSpeed(PlayerData player) {
+    public PlaceSpeed(PlayerSession player) {
         super(player);
         placed = new HashMap<>();
     }

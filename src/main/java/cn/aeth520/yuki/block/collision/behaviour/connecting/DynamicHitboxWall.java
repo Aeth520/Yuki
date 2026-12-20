@@ -3,7 +3,7 @@ package cn.aeth520.yuki.block.collision.behaviour.connecting;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.*;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 
 public final class DynamicHitboxWall extends DynamicConnecting implements HitboxResolver {
     @Override
-    public VoxelShape fetch(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState state, boolean isTargetBlock, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, StateType heldItem, ClientVersion version, WrappedBlockState state, boolean isTargetBlock, int x, int y, int z) {
         int[] connections = getConnections(player, version, state, x, y, z);
         int north = connections[0], south = connections[1], west = connections[2], east = connections[3], up = connections[4];
 
@@ -29,7 +29,7 @@ public final class DynamicHitboxWall extends DynamicConnecting implements Hitbox
         }
     }
 
-    private int[] getConnections(PlayerData player, ClientVersion version, WrappedBlockState state, int x, int y, int z) {
+    private int[] getConnections(PlayerSession player, ClientVersion version, WrappedBlockState state, int x, int y, int z) {
         int north;
         int south;
         int west;
@@ -110,7 +110,7 @@ public final class DynamicHitboxWall extends DynamicConnecting implements Hitbox
     }
 
     @Override
-    public boolean checkCanConnect(PlayerData player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
+    public boolean checkCanConnect(PlayerSession player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
         return BlockTags.WALLS.contains(one) ||
                 BlockShapes.getData(one).getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0).isSideFullBlock(direction);
     }

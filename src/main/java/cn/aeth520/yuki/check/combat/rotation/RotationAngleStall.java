@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -29,7 +29,7 @@ import java.util.List;
 public final class RotationAngleStall extends Check implements RotationCheck {
     private final List<Double> stack = new LinkedList<>();
 
-    public RotationAngleStall(PlayerData player) {
+    public RotationAngleStall(PlayerSession player) {
         super(player);
     }
 

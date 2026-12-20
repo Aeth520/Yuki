@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.combat.rotation.strategy;
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.check.util.rotation.StatisticalDetectionStrategy;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
 import java.util.ArrayDeque;
@@ -18,7 +18,7 @@ public class CoordinationDetection implements StatisticalDetectionStrategy {
     private Watch checkTime = new Watch();
 
     @Override
-    public void detect(PlayerData profile, DetectionContext context) {
+    public void detect(PlayerSession profile, DetectionContext context) {
         double deltaYaw = context.getDeltaYaw();
         double deltaPitch = context.getDeltaPitch();
         long timestamp = System.currentTimeMillis();

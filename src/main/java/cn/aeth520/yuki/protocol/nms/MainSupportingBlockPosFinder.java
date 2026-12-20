@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.block.SupportBlock;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.block.SupportBlock;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class MainSupportingBlockPosFinder {
-    public static SupportBlock findMainSupportingBlockPos(PlayerData player, SupportBlock lastSupportingBlock, Vector3d lastMovement, CuboidShape maxPose, boolean isOnGround) {
+    public static SupportBlock findMainSupportingBlockPos(PlayerSession player, SupportBlock lastSupportingBlock, Vector3d lastMovement, CuboidShape maxPose, boolean isOnGround) {
         if (!isOnGround) {
             return new SupportBlock(null, false);
         }
@@ -33,7 +33,7 @@ public final class MainSupportingBlockPosFinder {
         return new SupportBlock(null, true);
     }
 
-    private static Optional<Vector3i> findSupportingBlock(PlayerData player, CuboidShape searchBox) {
+    private static Optional<Vector3i> findSupportingBlock(PlayerSession player, CuboidShape searchBox) {
         Vector3d playerPos = new Vector3d(player.x, player.y, player.z);
 
         AtomicReference<Vector3i> bestBlockPos = new AtomicReference<>();

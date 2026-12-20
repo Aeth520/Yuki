@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.update;
 
-import cn.aeth520.yuki.data.movement.SetbackRecord;
-import cn.aeth520.yuki.data.movement.TeleportSnapshot;
+import cn.aeth520.yuki.state.movement.SetbackRecord;
+import cn.aeth520.yuki.state.movement.TeleportSnapshot;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.AllArgsConstructor;

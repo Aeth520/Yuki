@@ -2,9 +2,9 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.functionality.PerformanceMonitor.CheckStats;
-import cn.aeth520.yuki.functionality.PerformanceMonitor.TickStats;
-import cn.aeth520.yuki.functionality.PerformanceMonitor;
+import cn.aeth520.yuki.runtime.PerformanceMonitor.CheckStats;
+import cn.aeth520.yuki.runtime.PerformanceMonitor.TickStats;
+import cn.aeth520.yuki.runtime.PerformanceMonitor;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
 import org.bukkit.Bukkit;

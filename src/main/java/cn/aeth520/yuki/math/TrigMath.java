@@ -1,18 +1,18 @@
 package cn.aeth520.yuki.math;
 
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import lombok.Getter;
 
 public class TrigMath {
-    private PlayerData player;
+    private PlayerSession player;
     private double buffer = 0;
     @Getter
     private boolean isVanillaMath = true;
 
-    public TrigMath(PlayerData player) {
+    public TrigMath(PlayerSession player) {
         this.player = player;
     }
 

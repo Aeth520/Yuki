@@ -7,7 +7,7 @@ import cn.aeth520.yuki.block.collision.RaycastShapes;
 import cn.aeth520.yuki.block.collision.shape.OffsetShape;
 import cn.aeth520.yuki.block.place.BlockPlaceResult;
 import cn.aeth520.yuki.check.misc.visual.MetaDataManager;
-import cn.aeth520.yuki.functionality.AbstractHook;
+import cn.aeth520.yuki.runtime.AbstractHook;
 import cn.aeth520.yuki.math.LegacyFastMath;
 import cn.aeth520.yuki.math.OptifineFastMath;
 import cn.aeth520.yuki.math.VanillaMath;

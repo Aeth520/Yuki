@@ -3,8 +3,8 @@ package cn.aeth520.yuki.core.plugin.init;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
-import cn.aeth520.yuki.functionality.PerformanceMonitor;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.runtime.PerformanceMonitor;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 import cn.aeth520.yuki.util.lists.HookedListWrapper;
 import cn.aeth520.yuki.util.message.LogUtils;
@@ -32,7 +32,7 @@ public final class TickInit implements Init, Listener {
 
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
             long startNanos = System.nanoTime();
-            for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
+            for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
                 if (!player.bypass) {
                     player.checkManager.getEntityReplication().onEndOfTickEvent();
                 }
@@ -57,7 +57,7 @@ public final class TickInit implements Init, Listener {
         LogUtils.consolePrefixed("&aAntiCheat Initialized!");
     }
 
-    private void onEndOfTick(PlayerData player) {
+    private void onEndOfTick(PlayerSession player) {
         player.checkManager.getEntityReplication().onEndOfTickEvent();
     }
 
@@ -65,7 +65,7 @@ public final class TickInit implements Init, Listener {
         Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(),
                 () -> {
                     long startNanos = System.nanoTime();
-                    for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
+                    for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
                         if (player.bypass) continue;
                         onEndOfTick(player);
                     }

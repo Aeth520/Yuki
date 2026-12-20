@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -28,7 +28,7 @@ import java.util.ArrayDeque;
 public final class PacketSprintAction extends Check implements PostPredictionCheck {
     private final ArrayDeque<String> flags = new ArrayDeque<>();
 
-    public PacketSprintAction(PlayerData player) {
+    public PacketSprintAction(PlayerSession player) {
         super(player);
     }
 

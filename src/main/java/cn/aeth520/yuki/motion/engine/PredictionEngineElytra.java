@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.motion.engine;
 
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 public final class PredictionEngineElytra extends PredictionEngine {
-    public static Vec3d getElytraMovement(PlayerData player, Vec3d vector, Vec3d lookVector) {
+    public static Vec3d getElytraMovement(PlayerSession player, Vec3d vector, Vec3d lookVector) {
         float yRotRadians = player.pitch * 0.017453292F;
         double horizontalSqrt = Math.sqrt(lookVector.getX() * lookVector.getX() + lookVector.getZ() * lookVector.getZ());
         double horizontalLength = vector.clone().setY(0).length();
@@ -46,7 +46,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
     }
 
     @Override
-    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         List<MovementFrame> results = new ArrayList<>();
 
         for (int shitmath = 0; shitmath <= 1; shitmath++, player.trigHandler.toggleShitMath()) {
@@ -68,7 +68,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         new PredictionEngineNormal().addJumpsToPossibilities(player, existingVelocities);
     }
 }

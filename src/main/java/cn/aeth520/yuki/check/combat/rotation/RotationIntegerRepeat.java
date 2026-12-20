@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 /**
@@ -19,7 +19,7 @@ import cn.aeth520.yuki.util.update.RotationUpdate;
         experimental = true
 )
 public final class RotationIntegerRepeat extends Check implements RotationCheck {
-    public RotationIntegerRepeat(PlayerData player) {
+    public RotationIntegerRepeat(PlayerSession player) {
         super(player);
     }
 

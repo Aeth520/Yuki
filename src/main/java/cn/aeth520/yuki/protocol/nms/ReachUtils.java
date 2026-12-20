@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -114,7 +114,7 @@ public class ReachUtils {
         return vec != null && vec.getX() >= self.minX && vec.getX() <= self.maxX && vec.getY() >= self.minY && vec.getY() <= self.maxY;
     }
 
-    public static Vec3d getLook(PlayerData player, float yaw, float pitch) {
+    public static Vec3d getLook(PlayerSession player, float yaw, float pitch) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             float cosYaw = player.trigHandler.cos(MathUtil.radians(-yaw) - (float) Math.PI);
             float sinYaw = player.trigHandler.sin(MathUtil.radians(-yaw) - (float) Math.PI);
@@ -141,7 +141,7 @@ public class ReachUtils {
                 && vec.getZ() < self.maxZ);
     }
 
-    public static double getMinReachToBox(PlayerData player, CuboidShape targetBox) {
+    public static double getMinReachToBox(PlayerSession player, CuboidShape targetBox) {
         boolean giveMovementThresholdLenience = !player.packetState.didLastMovementIncludePosition || player.canSkipTicks();
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8))
             targetBox.expand(0.1);

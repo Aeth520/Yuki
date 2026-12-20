@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -32,7 +32,7 @@ public final class BaritoneRotationDivisor extends Check implements RotationChec
     boolean waitForBreak;
     boolean canCheck;
 
-    public BaritoneRotationDivisor(PlayerData player) {
+    public BaritoneRotationDivisor(PlayerSession player) {
         super(player);
         canCheck = false;
     }

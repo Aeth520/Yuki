@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.inventory.slot;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.EquipmentType;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 
@@ -27,7 +27,7 @@ public final class EquipmentSlot extends Slot {
         return type == EquipmentType.getEquipmentSlotForItem(slot);
     }
 
-    public boolean mayPickup(PlayerData slot) {
+    public boolean mayPickup(PlayerSession slot) {
         ItemStack stack = this.getItem();
         return (stack.isEmpty() || slot.gamemode == GameMode.CREATIVE || stack.getEnchantmentLevel(EnchantmentTypes.BINDING_CURSE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) == 0) && super.mayPickup(slot);
     }

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.collision.shape;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -12,13 +12,13 @@ import java.util.List;
 @Getter
 @Setter
 public final class DeferredShape implements VoxelShape {
-    private final PlayerData player;
+    private final PlayerSession player;
     private final ShapeFactory box;
     private ClientVersion version;
     private WrappedBlockState block;
     private int x, y, z;
 
-    public DeferredShape(PlayerData player, ClientVersion version, ShapeFactory box, WrappedBlockState block) {
+    public DeferredShape(PlayerSession player, ClientVersion version, ShapeFactory box, WrappedBlockState block) {
         this.player = player;
         this.version = version;
         this.box = box;

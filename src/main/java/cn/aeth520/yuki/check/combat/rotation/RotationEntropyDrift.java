@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.time.Watch;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -49,7 +49,7 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
     private long lastCombatEndTime = 0;
     private long lastCombatTime = 0;
 
-    public RotationEntropyDrift(PlayerData player) {
+    public RotationEntropyDrift(PlayerSession player) {
         super(player);
     }
 

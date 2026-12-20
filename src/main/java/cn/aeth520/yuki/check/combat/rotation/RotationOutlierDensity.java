@@ -6,8 +6,8 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ public final class RotationOutlierDensity extends Check implements RotationCheck
     private final List<Float> samplesPitch = new ArrayList<>();
     private double outlierDensityBuffer;
 
-    public RotationOutlierDensity(PlayerData player) {
+    public RotationOutlierDensity(PlayerSession player) {
         super(player);
     }
 

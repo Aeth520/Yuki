@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 public final class CheckIfChunksLoaded {
 
-    public static boolean isChunksUnloadedAt(PlayerData player, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+    public static boolean isChunksUnloadedAt(PlayerSession player, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         if (maxY < player.clientWorld.getMinHeight() || minY >= player.clientWorld.getMaxHeight()) {
             return true;
         }

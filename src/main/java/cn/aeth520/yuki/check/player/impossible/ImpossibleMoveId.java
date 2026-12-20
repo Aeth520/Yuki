@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -26,7 +26,7 @@ import java.util.LinkedList;
 public final class ImpossibleMoveId extends Check implements PacketCheck {
     private final LinkedList<Long> keepalives = new LinkedList<>();
 
-    public ImpossibleMoveId(PlayerData player) {
+    public ImpossibleMoveId(PlayerSession player) {
         super(player);
     }
 

@@ -1,8 +1,8 @@
 package cn.aeth520.yuki;
 
-import cn.aeth520.yuki.functionality.PacketEventsManager;
-import cn.aeth520.yuki.listener.bukkit.PluginLoadListener;
-import cn.aeth520.yuki.listener.bukkit.ViaVersionCompatListener;
+import cn.aeth520.yuki.runtime.PacketEventsManager;
+import cn.aeth520.yuki.pipeline.bukkit.PluginLoadListener;
+import cn.aeth520.yuki.pipeline.bukkit.ViaVersionCompatListener;
 import cn.aeth520.yuki.platform.Platform;
 import cn.aeth520.yuki.platform.bukkit.BukkitPlatform;
 import cn.aeth520.yuki.util.message.LogUtils;

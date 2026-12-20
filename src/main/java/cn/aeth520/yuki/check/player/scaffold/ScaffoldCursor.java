@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.scaffold;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.util.Vector3f;
@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.util.Vector3f;
         setback = 1
 )
 public final class ScaffoldCursor extends BlockPlaceCheck {
-    public ScaffoldCursor(PlayerData player) {
+    public ScaffoldCursor(PlayerSession player) {
         super(player);
     }
 

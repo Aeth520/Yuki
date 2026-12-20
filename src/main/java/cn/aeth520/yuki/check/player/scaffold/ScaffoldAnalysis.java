@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -70,7 +70,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
     private double tooShortSneak = 0;
     private boolean ua = false;
 
-    public ScaffoldAnalysis(PlayerData player) {
+    public ScaffoldAnalysis(PlayerSession player) {
         super(player);
     }
 

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -25,7 +25,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEn
 public final class ElytraGlideState extends Check implements PostPredictionCheck {
     private boolean setback;
 
-    public ElytraGlideState(PlayerData player) {
+    public ElytraGlideState(PlayerSession player) {
         super(player);
     }
 

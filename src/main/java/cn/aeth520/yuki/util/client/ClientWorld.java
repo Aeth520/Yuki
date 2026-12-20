@@ -5,15 +5,15 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.block.PredictedBlock;
-import cn.aeth520.yuki.data.block.PistonState;
-import cn.aeth520.yuki.data.block.ShulkerState;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.block.PredictedBlock;
+import cn.aeth520.yuki.state.block.PistonState;
+import cn.aeth520.yuki.state.block.ShulkerState;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityShulker;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.util.change.BlockModification;
@@ -58,7 +58,7 @@ import java.util.*;
 public class ClientWorld {
     public static final ClientVersion blockVersion = Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
     private static final WrappedBlockState airData = WrappedBlockState.getByGlobalId(blockVersion, 0);
-    public final PlayerData player;
+    public final PlayerSession player;
     public final Long2ObjectMap<Column> chunks;
 
     public final Set<PistonState> activePistons = new HashSet<>();
@@ -78,7 +78,7 @@ public class ClientWorld {
     private final boolean noNegativeBlocks;
     public boolean isRaining = false;
 
-    public ClientWorld(PlayerData player) {
+    public ClientWorld(PlayerSession player) {
         this.player = player;
         chunks = new Long2ObjectOpenHashMap<>(81, 0.5f);
         noNegativeBlocks = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_4);

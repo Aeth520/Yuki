@@ -1,0 +1,172 @@
+/*
+ * 可达性插值部分源自 DefineOutside 以 GPL-3.0 发布的实现（Copyright (C) 2021 DefineOutside），
+ * 按 GPL-3.0 要求保留该署名；本仓库对该部分的修改同样以 GPL-3.0 授权。
+ *
+ * 完整许可证文本见仓库根目录的 LICENSE 文件。
+ */
+package cn.aeth520.yuki.state.movement;
+
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.EmptyShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
+
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.util.Vector3d;
+import lombok.ToString;
+
+/* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
+@ToString
+public final class ReachInterpolation {
+    private final CuboidShape targetLocation;
+    private final PlayerSession player;
+    private final TrackedEntity entity;
+    private CuboidShape startingLocation;
+    private int interpolationStepsLowBound = 0;
+    private int interpolationStepsHighBound = 0;
+    private int interpolationSteps = 1;
+    private boolean expandNonRelative = false;
+    private int cancelledLerpInterpolationStepsLowBound = Integer.MAX_VALUE;
+
+    public ReachInterpolation(PlayerSession player, CuboidShape startingLocation, PackedPosition position, TrackedEntity entity) {
+        final boolean isPointNine = !player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9);
+
+        this.startingLocation = startingLocation;
+        final Vector3d pos = position.getPos();
+        this.targetLocation = new CuboidShape(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false);
+        this.player = player;
+        this.entity = entity;
+
+        if (!isPointNine && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
+            targetLocation.expand(0.03125);
+        }
+
+        if (entity.isBoat) {
+            interpolationSteps = 10;
+        } else if (entity.isMinecart) {
+            interpolationSteps = 5;
+        } else if (entity.type == EntityTypes.SHULKER) {
+            interpolationSteps = 1;
+        } else if (entity.isLivingEntity) {
+            interpolationSteps = 3;
+        } else {
+            interpolationSteps = 1;
+        }
+
+        if (isPointNine) interpolationStepsHighBound = getInterpolationSteps();
+    }
+
+    public ReachInterpolation(PlayerSession player, CuboidShape finishedLoc, TrackedEntity entity) {
+        this.startingLocation = finishedLoc;
+        this.targetLocation = finishedLoc;
+        this.entity = entity;
+        this.player = player;
+    }
+
+    public static CuboidShape combineCollisionBox(CuboidShape one, CuboidShape two) {
+        double minX = Math.min(one.minX, two.minX);
+        double maxX = Math.max(one.maxX, two.maxX);
+        double minY = Math.min(one.minY, two.minY);
+        double maxY = Math.max(one.maxY, two.maxY);
+        double minZ = Math.min(one.minZ, two.minZ);
+        double maxZ = Math.max(one.maxZ, two.maxZ);
+
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    public static VoxelShape getOverlapHitbox(VoxelShape first, VoxelShape second) {
+        if (first == EmptyShape.INSTANCE || second == EmptyShape.INSTANCE) {
+            return EmptyShape.INSTANCE;
+        } else if (!(first instanceof CuboidShape) || !(second instanceof CuboidShape)) {
+            throw new IllegalArgumentException("Both hitboxes must be CuboidShape instances");
+        }
+
+        CuboidShape firstBox = (CuboidShape) first;
+        CuboidShape secondBox = (CuboidShape) second;
+
+        double overlapMinX = Math.max(firstBox.minX, secondBox.minX);
+        double overlapMaxX = Math.min(firstBox.maxX, secondBox.maxX);
+        double overlapMinY = Math.max(firstBox.minY, secondBox.minY);
+        double overlapMaxY = Math.min(firstBox.maxY, secondBox.maxY);
+        double overlapMinZ = Math.max(firstBox.minZ, secondBox.minZ);
+        double overlapMaxZ = Math.min(firstBox.maxZ, secondBox.maxZ);
+
+        if (overlapMinX > overlapMaxX || overlapMinY > overlapMaxY || overlapMinZ > overlapMaxZ) {
+            return EmptyShape.INSTANCE;
+        }
+
+        return new CuboidShape(overlapMinX, overlapMinY, overlapMinZ, overlapMaxX, overlapMaxY, overlapMaxZ);
+    }
+
+    private int getInterpolationSteps() {
+        return interpolationSteps;
+    }
+
+    public CuboidShape getPossibleLocationCombined() {
+        int interpSteps = getInterpolationSteps();
+
+        int interpolationStepsLowBound = Math.min(this.interpolationStepsLowBound, this.cancelledLerpInterpolationStepsLowBound);
+
+        double stepMinX = (targetLocation.minX - startingLocation.minX) / (double) interpSteps;
+        double stepMaxX = (targetLocation.maxX - startingLocation.maxX) / (double) interpSteps;
+        double stepMinY = (targetLocation.minY - startingLocation.minY) / (double) interpSteps;
+        double stepMaxY = (targetLocation.maxY - startingLocation.maxY) / (double) interpSteps;
+        double stepMinZ = (targetLocation.minZ - startingLocation.minZ) / (double) interpSteps;
+        double stepMaxZ = (targetLocation.maxZ - startingLocation.maxZ) / (double) interpSteps;
+
+        CuboidShape minimumInterpLocation = new CuboidShape(
+                startingLocation.minX + (interpolationStepsLowBound * stepMinX),
+                startingLocation.minY + (interpolationStepsLowBound * stepMinY),
+                startingLocation.minZ + (interpolationStepsLowBound * stepMinZ),
+                startingLocation.maxX + (interpolationStepsLowBound * stepMaxX),
+                startingLocation.maxY + (interpolationStepsLowBound * stepMaxY),
+                startingLocation.maxZ + (interpolationStepsLowBound * stepMaxZ));
+
+        for (int step = interpolationStepsLowBound + 1; step <= interpolationStepsHighBound; step++) {
+            minimumInterpLocation = combineCollisionBox(minimumInterpLocation, new CuboidShape(
+                    startingLocation.minX + (step * stepMinX),
+                    startingLocation.minY + (step * stepMinY),
+                    startingLocation.minZ + (step * stepMinZ),
+                    startingLocation.maxX + (step * stepMaxX),
+                    startingLocation.maxY + (step * stepMaxY),
+                    startingLocation.maxZ + (step * stepMaxZ)));
+        }
+
+        return minimumInterpLocation;
+    }
+
+    public CuboidShape getPossibleHitboxCombined() {
+        CuboidShape minimumInterpLocation = getPossibleLocationCombined();
+
+        if (expandNonRelative)
+            minimumInterpLocation.expand(0.03125D, 0.015625D, 0.03125D);
+
+        GetBoundingBox.expandBoundingBoxByEntityDimensions(minimumInterpLocation, player, entity);
+
+        return minimumInterpLocation;
+    }
+
+    public void updatePossibleStartingLocation(CuboidShape possibleLocationCombined) {
+        this.startingLocation = combineCollisionBox(startingLocation, possibleLocationCombined);
+    }
+
+    public void tickMovement(boolean incrementLowBound, boolean tickingReliably) {
+        if (!tickingReliably) this.interpolationStepsHighBound = getInterpolationSteps();
+        if (incrementLowBound)
+            this.interpolationStepsLowBound = Math.min(interpolationStepsLowBound + 1, getInterpolationSteps());
+        this.interpolationStepsHighBound = Math.min(interpolationStepsHighBound + 1, getInterpolationSteps());
+    }
+
+    public void expandNonRelative() {
+        expandNonRelative = true;
+    }
+
+    public void cancelLerp() {
+        cancelledLerpInterpolationStepsLowBound = interpolationStepsLowBound;
+    }
+}

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -32,7 +32,7 @@ public final class PingMagicValue extends Check implements PacketCheck {
     private double attackCounter = 0;
     private double fakeLagCounter = 0;
 
-    public PingMagicValue(PlayerData player) {
+    public PingMagicValue(PlayerSession player) {
         super(player);
     }
 

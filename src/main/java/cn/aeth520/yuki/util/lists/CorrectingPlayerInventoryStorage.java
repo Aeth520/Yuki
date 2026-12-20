@@ -3,7 +3,7 @@ package cn.aeth520.yuki.util.lists;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.ReflectionUtils;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
@@ -26,14 +26,14 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
             "ENDER_CHEST", "SHULKER_BOX", "BARREL", "CRAFTING", "CREATIVE"
     );
 
-    private final PlayerData player;
+    private final PlayerSession player;
     private final Map<Integer, Integer> serverPredictions = new ConcurrentHashMap<>();
     private final Map<Integer, Integer> pendingSlots = new ConcurrentHashMap<>();
     private Method getOpenInventoryMethod;
     private Method getTypeMethod;
     private Method typeToStringMethod;
 
-    public CorrectingPlayerInventoryStorage(PlayerData player, int size) {
+    public CorrectingPlayerInventoryStorage(PlayerSession player, int size) {
         super(size);
         this.player = player;
     }

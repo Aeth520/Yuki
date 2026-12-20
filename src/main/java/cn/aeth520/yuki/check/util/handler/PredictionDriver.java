@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.util.handler;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PositionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 
 /**
@@ -14,8 +14,8 @@ import cn.aeth520.yuki.util.update.PositionUpdate;
         description = "Runs the movement prediction pipeline for incoming packets"
 )
 public final class PredictionDriver extends Check implements PositionCheck {
-    public PredictionDriver(PlayerData playerData) {
-        super(playerData);
+    public PredictionDriver(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override

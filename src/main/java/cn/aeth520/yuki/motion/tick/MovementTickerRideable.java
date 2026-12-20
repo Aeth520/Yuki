@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.motion.tick;
 
 import cn.aeth520.yuki.entity.TrackedEntityRideable;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public class MovementTickerRideable extends MovementTickerLivingVehicle {
-    public MovementTickerRideable(PlayerData player) {
+    public MovementTickerRideable(PlayerSession player) {
         super(player);
 
         float f = getSteeringSpeed();

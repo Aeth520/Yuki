@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
@@ -22,7 +22,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 public final class CrashLocation extends Check implements PacketCheck {
     final double value = 2.9999999E7D;
 
-    public CrashLocation(PlayerData player) {
+    public CrashLocation(PlayerSession player) {
         super(player);
     }
 

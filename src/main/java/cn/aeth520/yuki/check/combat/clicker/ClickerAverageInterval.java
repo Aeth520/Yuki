@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -38,7 +38,7 @@ public final class ClickerAverageInterval extends Check implements PacketCheck {
 
     private Deque<Integer> samples = new ArrayDeque<>();
 
-    public ClickerAverageInterval(PlayerData player) {
+    public ClickerAverageInterval(PlayerSession player) {
         super(player);
     }
 

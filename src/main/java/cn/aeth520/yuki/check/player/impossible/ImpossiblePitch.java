@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -29,7 +29,7 @@ public final class ImpossiblePitch extends Check implements PacketCheck {
     private int sinceTeleportTick;
     private int leavingVehicleTick;
 
-    public ImpossiblePitch(PlayerData player) {
+    public ImpossiblePitch(PlayerSession player) {
         super(player);
     }
 

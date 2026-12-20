@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.menu.MenuType;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -29,8 +29,8 @@ public final class CrashWindowClick extends Check implements PacketCheck {
     private MenuType type;
     private int lecternId;
 
-    public CrashWindowClick(PlayerData playerData) {
-        super(playerData);
+    public CrashWindowClick(PlayerSession playerSession) {
+        super(playerSession);
         isSupportedVersion = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_14);
         lecternId = -1;
         type = MenuType.UNKNOWN;

@@ -8,7 +8,7 @@ import cn.aeth520.yuki.check.type.BlockBreakCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockBreakSpeed;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
@@ -44,8 +44,8 @@ public final class BreakSpeed extends Check implements BlockBreakCheck {
 
     private Vector3i targetBlockPosition = null;
 
-    public BreakSpeed(PlayerData playerData) {
-        super(playerData);
+    public BreakSpeed(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     long lastFinishBreak = 0;

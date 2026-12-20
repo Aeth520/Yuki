@@ -7,11 +7,11 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2d;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2i;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -63,7 +63,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
     private double bufferSpikesStability;
     private double bufferMicroSpikes;
 
-    public RotationEntropySpike(PlayerData player) {
+    public RotationEntropySpike(PlayerSession player) {
         super(player);
         this.rawRotations = new CopyOnWriteArrayList<>();
         this.normalizedRotations = new CopyOnWriteArrayList<>();

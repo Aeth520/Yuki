@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -26,7 +26,7 @@ public class InventoryClickRate extends InventoryCheck {
     private final Queue<Integer> clickSlots = new ArrayDeque<>(5);
     private long lastClickTime = 0L;
 
-    public InventoryClickRate(PlayerData player) {
+    public InventoryClickRate(PlayerSession player) {
         super(player);
     }
 

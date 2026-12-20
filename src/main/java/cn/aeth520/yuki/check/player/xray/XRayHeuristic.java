@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Cluster;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -40,7 +40,7 @@ public final class XRayHeuristic extends Check implements PacketCheck {
     private Cluster lastCluster = null;
     private List<String> checkBlocks = new LinkedList<>();
 
-    public XRayHeuristic(PlayerData player) {
+    public XRayHeuristic(PlayerSession player) {
         super(player);
     }
 

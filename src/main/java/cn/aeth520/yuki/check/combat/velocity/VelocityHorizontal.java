@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.OptifineFastMath;
 import cn.aeth520.yuki.math.VanillaMath;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -57,7 +57,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
     private boolean allowJumpReset;
     private double minVelocity;
 
-    public VelocityHorizontal(@NotNull PlayerData player) {
+    public VelocityHorizontal(@NotNull PlayerSession player) {
         super(player);
     }
 
@@ -75,7 +75,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
         return VanillaMath.cos(a);
     }
 
-    public float getAttributeSpeed(PlayerData data) {
+    public float getAttributeSpeed(PlayerSession data) {
         double attributeSpeed = data.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
         OptionalInt speed = data.getClientEntities().getPotionLevelForPlayer(PotionTypes.SPEED);
         if (speed.isPresent()) {

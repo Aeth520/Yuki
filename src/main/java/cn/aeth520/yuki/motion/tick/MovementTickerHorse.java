@@ -2,14 +2,14 @@ package cn.aeth520.yuki.motion.tick;
 
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public class MovementTickerHorse extends MovementTickerLivingVehicle {
-    public MovementTickerHorse(PlayerData player) {
+    public MovementTickerHorse(PlayerSession player) {
         super(player);
 
         TrackedEntityHorse horsePacket = (TrackedEntityHorse) player.clientEntities.getSelf().getRiding();

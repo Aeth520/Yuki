@@ -11,8 +11,8 @@ import cn.aeth520.yuki.config.ConfigurationSection;
 import cn.aeth520.yuki.config.file.YamlConfiguration;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
-import cn.aeth520.yuki.functionality.ProxyBridge;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.runtime.ProxyBridge;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.fake.FakeAntiCheatUtils;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
@@ -48,7 +48,7 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
     @Nullable
     @Override
     public PlayerAPI getUser(Player player) {
-        return PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(player);
+        return PluginLoader.INSTANCE.getSessionRegistry().getPlayer(player);
     }
 
     @Override
@@ -143,12 +143,12 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
         // Rescan function.placeholder after a config reload to sync the custom placeholders
         registerCustomPlaceholders();
         Check.clearMaxVLCache();
-        for (PlayerData playerData : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
-            ChannelHelper.runInEventLoop(playerData.user.getChannel(), () -> {
-                playerData.onReload();
-                playerData.updatePermissions();
-                playerData.punishmentManager.reload();
-                for (AbstractCheck abstractCheck : playerData.checkManager.allChecks.values()) {
+        for (PlayerSession playerSession : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
+            ChannelHelper.runInEventLoop(playerSession.user.getChannel(), () -> {
+                playerSession.onReload();
+                playerSession.updatePermissions();
+                playerSession.punishmentManager.reload();
+                for (AbstractCheck abstractCheck : playerSession.checkManager.allChecks.values()) {
                     abstractCheck.reload();
                 }
             });

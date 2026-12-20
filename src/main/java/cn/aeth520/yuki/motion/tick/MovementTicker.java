@@ -3,12 +3,12 @@ package cn.aeth520.yuki.motion.tick;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.PlayerBaseTick;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.motion.engine.PredictionEngineElytra;
@@ -30,13 +30,13 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import com.viaversion.viaversion.api.Via;
 
 public class MovementTicker {
-    public final PlayerData player;
+    public final PlayerSession player;
 
-    public MovementTicker(PlayerData player) {
+    public MovementTicker(PlayerSession player) {
         this.player = player;
     }
 
-    public static void handleEntityCollisions(PlayerData player) {
+    public static void handleEntityCollisions(PlayerSession player) {
         final boolean serverSupported = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9);
         boolean hasEntityPushing = !(player.getClientVersion().isOlderThan(ClientVersion.V_1_9)
 
@@ -199,7 +199,7 @@ public class MovementTicker {
             Vector3d from = new Vector3d(player.lastX, player.lastY, player.lastZ);
             Vector3d to = new Vector3d(player.x, player.y, player.z);
 
-            player.addMovementThisTick(new PlayerData.Movement(from, to, true));
+            player.addMovementThisTick(new PlayerSession.Movement(from, to, true));
         }
 
         player.predictedVelocity = new MovementFrame(collide.clone(), player.predictedVelocity.lastVector, player.predictedVelocity.frameKind);
@@ -439,15 +439,15 @@ public class MovementTicker {
 
             ClientVersion clientVersion = player.getClientVersion();
             if (clientVersion.isOlderThan(ClientVersion.V_1_21_5)) {
-                player.finalMovementsThisTick.add(new PlayerData.Movement(from, to, false));
+                player.finalMovementsThisTick.add(new PlayerSession.Movement(from, to, false));
             } else if (clientVersion.isNewerThanOrEquals(ClientVersion.V_1_21_5)) {
                 player.finalMovementsThisTick.addAll(player.movementThisTick);
                 player.movementThisTick.clear();
 
                 if (player.finalMovementsThisTick.isEmpty()) {
-                    player.finalMovementsThisTick.add(new PlayerData.Movement(from, to, false));
+                    player.finalMovementsThisTick.add(new PlayerSession.Movement(from, to, false));
                 } else if (player.finalMovementsThisTick.get(player.finalMovementsThisTick.size() - 1).to().distanceSquared(to) > 9.9999994E-11F) {
-                    player.finalMovementsThisTick.add(new PlayerData.Movement(player.finalMovementsThisTick.get(player.finalMovementsThisTick.size() - 1).to(), to, false));
+                    player.finalMovementsThisTick.add(new PlayerSession.Movement(player.finalMovementsThisTick.get(player.finalMovementsThisTick.size() - 1).to(), to, false));
                 }
             }
 

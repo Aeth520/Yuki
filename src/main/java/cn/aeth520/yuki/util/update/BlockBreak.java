@@ -3,7 +3,7 @@ package cn.aeth520.yuki.util.update;
 import cn.aeth520.yuki.block.collision.BlockHitboxes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
@@ -22,11 +22,11 @@ public final class BlockBreak {
     public final DiggingAction action;
     public final int sequence;
     public final WrappedBlockState block;
-    private final PlayerData player;
+    private final PlayerSession player;
     @Getter
     private boolean cancelled;
 
-    public BlockBreak(PlayerData player, Vector3i position, BlockFace face, int faceId, DiggingAction action, int sequence, WrappedBlockState block) {
+    public BlockBreak(PlayerSession player, Vector3i position, BlockFace face, int faceId, DiggingAction action, int sequence, WrappedBlockState block) {
         this.player = player;
         this.position = position;
         this.face = face;

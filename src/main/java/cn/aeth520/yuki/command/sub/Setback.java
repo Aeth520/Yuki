@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockUtils;
 
 import org.bukkit.Bukkit;
@@ -66,7 +66,7 @@ public final class Setback extends AbstractCommand {
             return;
         }
 
-        PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(target);
+        PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(target);
         if (data == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
             return;
@@ -80,18 +80,18 @@ public final class Setback extends AbstractCommand {
         }
     }
 
-    private void setBackSync(PlayerData data, Player target, String mode, CommandSender sender) {
+    private void setBackSync(PlayerSession data, Player target, String mode, CommandSender sender) {
         data.getSetbackTeleportUtil().executeForceResync();
         BlockUtils.refreshBlocksAroundPlayer(data, target.getLocation());
         sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }
 
-    private void setBackNormal(PlayerData data, Player target, String mode, CommandSender sender) {
+    private void setBackNormal(PlayerSession data, Player target, String mode, CommandSender sender) {
         data.getSetbackTeleportUtil().executeViolationSetback();
         sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }
 
-    private void setBackNonSimulating(PlayerData data, Player target, String mode, CommandSender sender) {
+    private void setBackNonSimulating(PlayerSession data, Player target, String mode, CommandSender sender) {
         data.getSetbackTeleportUtil().executeNonSimulatingSetback();
         sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }

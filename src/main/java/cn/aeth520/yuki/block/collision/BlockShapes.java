@@ -8,7 +8,7 @@ import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicCollisionWall
 import cn.aeth520.yuki.block.collision.shape.*;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.tick.MovementTickerStrider;
 import cn.aeth520.yuki.util.materials.Materials;
 
@@ -1119,19 +1119,19 @@ public enum BlockShapes implements ShapeFactory {
         }
     }
 
-    public VoxelShape getMovementCollisionBox(PlayerData player, ClientVersion version, WrappedBlockState block) {
+    public VoxelShape getMovementCollisionBox(PlayerSession player, ClientVersion version, WrappedBlockState block) {
         if (this.box != null)
             return this.box.copy();
 
         return new DeferredShape(player, version, dynamic, block);
     }
 
-    public VoxelShape getMovementCollisionBox(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape getMovementCollisionBox(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         return fetch(player, version, block, x, y, z).offset(x, y, z);
     }
 
     @Override
-    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         return box != null ? box.copy() : new DeferredShape(player, version, dynamic, block);
     }
 }

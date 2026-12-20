@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -32,7 +32,7 @@ public final class CrashSign extends Check implements PacketCheck {
     private final boolean isLegacyClient;
     private final boolean isLegacyServer;
 
-    public CrashSign(PlayerData player) {
+    public CrashSign(PlayerSession player) {
         super(player);
         this.isLegacyClient = player.getClientVersion().isOlderThan(ClientVersion.V_1_9);
         this.isLegacyServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9);

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -29,7 +29,7 @@ public final class PacketSneakState extends Check implements PostPredictionCheck
     private float invalid;
     private boolean sent;
 
-    public PacketSneakState(PlayerData player) {
+    public PacketSneakState(PlayerSession player) {
         super(player);
         unSupoort = player.getClientVersion().isNewerThan(ClientVersion.V_1_16_4);
         invalid = 0;

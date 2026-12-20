@@ -6,11 +6,11 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.data.movement.VelocityUpdate;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.VelocityUpdate;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -51,7 +51,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
 
     double threshold;
 
-    public VelocityIgnore(PlayerData player) {
+    public VelocityIgnore(PlayerSession player) {
         super(player);
     }
 
@@ -61,7 +61,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             WrapperPlayServerEntityVelocity velocity = new WrapperPlayServerEntityVelocity(event);
             int entityId = velocity.getEntityId();
 
-            PlayerData player = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(event.getUser());
+            PlayerSession player = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(event.getUser());
             if (player == null) return;
 
             if (player.clientEntities.serverPlayerVehicle != null && entityId != player.clientEntities.serverPlayerVehicle) {

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.menu.AbstractContainerMenu;
 import cn.aeth520.yuki.util.inventory.slot.EquipmentSlot;
 import cn.aeth520.yuki.util.inventory.slot.ResultSlot;
@@ -26,7 +26,7 @@ public final class Inventory extends AbstractContainerMenu {
     @Getter
     private CorrectingPlayerInventoryStorage inventoryStorage;
 
-    public Inventory(PlayerData player, CorrectingPlayerInventoryStorage inventoryStorage) {
+    public Inventory(PlayerSession player, CorrectingPlayerInventoryStorage inventoryStorage) {
         this.inventoryStorage = inventoryStorage;
 
         super.setPlayer(player);

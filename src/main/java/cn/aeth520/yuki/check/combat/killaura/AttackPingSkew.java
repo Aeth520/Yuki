@@ -5,8 +5,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.util.KeyedPair;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.util.KeyedPair;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -30,7 +30,7 @@ public final class AttackPingSkew extends Check implements PacketCheck {
     private double minCombatRatio;
     private double minInvalidSamples;
 
-    public AttackPingSkew(PlayerData player) {
+    public AttackPingSkew(PlayerSession player) {
         super(player);
     }
 

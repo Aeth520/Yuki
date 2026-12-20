@@ -2,12 +2,12 @@ package cn.aeth520.yuki.util.ghostblock;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public final class GhostBlocks {
-    public static boolean isGhostBlock(PlayerData player) {
+    public static boolean isGhostBlock(PlayerSession player) {
         if (player.uncertaintyWindow.isOrWasNearGlitchyBlock) {
             return true;
         }

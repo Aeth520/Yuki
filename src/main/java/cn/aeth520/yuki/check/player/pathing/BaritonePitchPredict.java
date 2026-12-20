@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.trace.RayLine;
 import cn.aeth520.yuki.util.trace.RayUtils;
@@ -33,8 +33,8 @@ public final class BaritonePitchPredict extends Check implements PacketCheck {
     private final List<PacketLocation> nowMoves = new LinkedList<>();
     private final List<PacketLocation> oldMoves = new LinkedList<>();
 
-    public BaritonePitchPredict(PlayerData playerData) {
-        super(playerData);
+    public BaritonePitchPredict(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override

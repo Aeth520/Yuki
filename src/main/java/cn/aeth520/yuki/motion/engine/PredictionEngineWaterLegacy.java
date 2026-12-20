@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.motion.engine;
 
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -11,14 +11,14 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
     private float swimmingSpeed;
     private float swimmingFriction;
 
-    public void guessBestMovement(float swimmingSpeed, PlayerData player, float swimmingFriction) {
+    public void guessBestMovement(float swimmingSpeed, PlayerSession player, float swimmingFriction) {
         this.swimmingSpeed = swimmingSpeed;
         this.swimmingFriction = swimmingFriction;
         super.guessBestMovement(swimmingSpeed, player);
     }
 
     @Override
-    public Vec3d getMovementResultFromInput(PlayerData player, Vec3d inputVector, float speed, float yaw) {
+    public Vec3d getMovementResultFromInput(PlayerSession player, Vec3d inputVector, float speed, float yaw) {
         float inputLength = (float) inputVector.lengthSquared();
 
         if (inputLength < 1.0E-4F) {
@@ -40,7 +40,7 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             existingVelocities.add(new MovementFrame(vector.vector.clone().add(new Vec3d(0, 0.04f, 0)), vector, MovementFrame.FrameKind.Jump));
 
@@ -51,7 +51,7 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
     }
 
     @Override
-    public void endOfTick(PlayerData player, double playerGravity) {
+    public void endOfTick(PlayerSession player, double playerGravity) {
         super.endOfTick(player, playerGravity);
 
         for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {

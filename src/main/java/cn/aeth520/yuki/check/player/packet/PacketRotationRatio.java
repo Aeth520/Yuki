@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 /**
@@ -22,7 +22,7 @@ public final class PacketRotationRatio extends BlockPlaceCheck {
     private double lastDiffYaw;
     private double lastLastDiffYaw;
 
-    public PacketRotationRatio(PlayerData player) {
+    public PacketRotationRatio(PlayerSession player) {
         super(player);
     }
 

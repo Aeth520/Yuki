@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.functionality.AbstractHook;
+import cn.aeth520.yuki.runtime.AbstractHook;
 import cn.aeth520.yuki.util.hook.MythicMobsReflect;
 import cn.aeth520.yuki.util.message.LogUtils;
 

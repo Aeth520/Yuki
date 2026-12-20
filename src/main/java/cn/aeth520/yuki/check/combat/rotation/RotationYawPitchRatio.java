@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import java.util.LinkedList;
@@ -31,7 +31,7 @@ public final class RotationYawPitchRatio extends Check implements RotationCheck 
     private double lastYaw, lastPitch;
     private long lastTick;
 
-    public RotationYawPitchRatio(PlayerData player) {
+    public RotationYawPitchRatio(PlayerSession player) {
         super(player);
         lastTick = -1;
     }

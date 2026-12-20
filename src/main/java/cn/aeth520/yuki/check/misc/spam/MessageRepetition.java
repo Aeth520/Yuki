@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import java.util.LinkedList;
 import java.util.Queue;
@@ -28,7 +28,7 @@ public final class MessageRepetition extends Check implements PacketCheck {
     public int fastThreshold;
     public double similarityThreshold;
 
-    public MessageRepetition(PlayerData player) {
+    public MessageRepetition(PlayerSession player) {
         super(player);
     }
 

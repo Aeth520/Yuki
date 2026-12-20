@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
@@ -31,7 +31,7 @@ import java.util.OptionalInt;
 public final class VehicleFlyDrift extends Check implements PacketCheck {
     private int leavingVehicleTick;
 
-    public VehicleFlyDrift(PlayerData player) {
+    public VehicleFlyDrift(PlayerSession player) {
         super(player);
     }
 

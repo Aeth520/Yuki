@@ -4,9 +4,9 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.data.player.HeadAngle;
+import cn.aeth520.yuki.state.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.graphing.GraphRenderer;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -28,7 +28,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
     private int cinematicTicks;
     private int tick;
 
-    public Cinematic(PlayerData player) {
+    public Cinematic(PlayerSession player) {
         super(player);
     }
 

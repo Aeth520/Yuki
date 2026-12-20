@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.functionality.FeatureManager;
+import cn.aeth520.yuki.runtime.FeatureManager;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
 import org.bukkit.command.CommandSender;

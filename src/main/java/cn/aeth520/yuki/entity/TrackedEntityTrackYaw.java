@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.entity;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 
@@ -11,7 +11,7 @@ public class TrackedEntityTrackYaw extends TrackedEntity {
     public float interpYaw;
     public int steps = 0;
 
-    public TrackedEntityTrackYaw(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
+    public TrackedEntityTrackYaw(PlayerSession player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z);
         this.packetYaw = xRot;
         this.interpYaw = xRot;

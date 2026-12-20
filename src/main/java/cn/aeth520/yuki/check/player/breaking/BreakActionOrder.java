@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -26,7 +26,7 @@ import java.util.Collections;
         experimental = true
 )
 public final class BreakActionOrder extends Check implements BlockBreakCheck {
-    public BreakActionOrder(PlayerData player) {
+    public BreakActionOrder(PlayerSession player) {
         super(player);
     }
 

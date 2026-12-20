@@ -3,7 +3,7 @@ package cn.aeth520.yuki.protocol.nms;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.behaviour.DoorShapes;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
 public final class FluidTypeFlowing {
-    public static Vec3d getFlow(PlayerData player, int originalX, int originalY, int originalZ) {
+    public static Vec3d getFlow(PlayerSession player, int originalX, int originalY, int originalZ) {
         float fluidLevel = (float) Math.min(player.clientWorld.getFluidLevelAt(originalX, originalY, originalZ), 8 / 9D);
         final ClientVersion version = player.getClientVersion();
 
@@ -64,11 +64,11 @@ public final class FluidTypeFlowing {
         return normalizeVectorWithoutNaN(vec3d);
     }
 
-    private static boolean affectsFlow(PlayerData player, int originalX, int originalY, int originalZ, int x, int y, int z) {
+    private static boolean affectsFlow(PlayerSession player, int originalX, int originalY, int originalZ, int x, int y, int z) {
         return isEmpty(player, x, y, z) || isSame(player, originalX, originalY, originalZ, x, y, z);
     }
 
-    private static boolean isSolidFace(PlayerData player, int originalX, int y, int originalZ, BlockFace direction) {
+    private static boolean isSolidFace(PlayerSession player, int originalX, int y, int originalZ, BlockFace direction) {
         int x = originalX + direction.getModX();
         int z = originalZ + direction.getModZ();
 
@@ -138,11 +138,11 @@ public final class FluidTypeFlowing {
         return length < 1.0E-4 ? new Vec3d() : vector.multiply(1 / length);
     }
 
-    public static boolean isEmpty(PlayerData player, int x, int y, int z) {
+    public static boolean isEmpty(PlayerSession player, int x, int y, int z) {
         return player.clientWorld.getFluidLevelAt(x, y, z) == 0;
     }
 
-    public static boolean isSame(PlayerData player, int firstX, int firstY, int firstZ, int secondX, int secondY, int secondZ) {
+    public static boolean isSame(PlayerSession player, int firstX, int firstY, int firstZ, int secondX, int secondY, int secondZ) {
         return player.clientWorld.getWaterFluidLevelAt(firstX, firstY, firstZ) > 0 &&
                 player.clientWorld.getWaterFluidLevelAt(secondX, secondY, secondZ) > 0 ||
                 player.clientWorld.getLavaFluidLevelAt(firstX, firstY, firstZ) > 0 &&

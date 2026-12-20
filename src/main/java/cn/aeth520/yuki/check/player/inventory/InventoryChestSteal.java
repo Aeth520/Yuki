@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -41,7 +41,7 @@ public final class InventoryChestSteal extends InventoryCheck {
     private boolean mitigate;
     private boolean shouldMitigate;
 
-    public InventoryChestSteal(PlayerData player) {
+    public InventoryChestSteal(PlayerSession player) {
         super(player);
         mitigate = false;
         lastQuickMove = 1L;

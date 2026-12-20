@@ -8,7 +8,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.time.Watch;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -47,7 +47,7 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
     private long lastFlag;
     private long lastOffsetFlag;
 
-    public AttackLatencyPattern(PlayerData player) {
+    public AttackLatencyPattern(PlayerSession player) {
         super(player);
     }
 

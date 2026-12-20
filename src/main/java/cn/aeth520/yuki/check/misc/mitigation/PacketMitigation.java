@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.misc.mitigation;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.time.Watch;
 
@@ -34,7 +34,7 @@ public final class PacketMitigation extends Check implements PacketCheck {
     private boolean fakeLagMitigate;
     private boolean delayInteractMitigate;
 
-    public PacketMitigation(PlayerData player) {
+    public PacketMitigation(PlayerSession player) {
         super(player);
     }
 

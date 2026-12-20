@@ -4,14 +4,14 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 
-import static cn.aeth520.yuki.listener.packets.patch.WorldResync.resyncPosition;
+import static cn.aeth520.yuki.pipeline.packets.patch.WorldResync.resyncPosition;
 
 /**
  * Invalid Dig Action.
@@ -27,7 +27,7 @@ public final class InteractDigAction extends Check implements BlockBreakCheck {
     double maxBuffer;
     long lastFlag;
 
-    public InteractDigAction(PlayerData player) {
+    public InteractDigAction(PlayerSession player) {
         super(player);
     }
 

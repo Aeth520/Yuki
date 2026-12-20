@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.time.Watch;
 
@@ -38,7 +38,7 @@ public final class VelocityJumpReset extends Check implements PostPredictionChec
     private int jVBuffer = 0;
     private boolean jump = false;
 
-    public VelocityJumpReset(@NotNull PlayerData player) {
+    public VelocityJumpReset(@NotNull PlayerSession player) {
         super(player);
     }
 

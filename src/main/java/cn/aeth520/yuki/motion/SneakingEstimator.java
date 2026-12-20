@@ -4,8 +4,8 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import lombok.Getter;
@@ -25,7 +25,7 @@ public final class SneakingEstimator extends Check implements PostPredictionChec
     private CuboidShape sneakingPotentialHiddenVelocity = new CuboidShape();
     private List<MovementFrame> possible = new LinkedList<>();
 
-    public SneakingEstimator(PlayerData player) {
+    public SneakingEstimator(PlayerSession player) {
         super(player);
     }
 

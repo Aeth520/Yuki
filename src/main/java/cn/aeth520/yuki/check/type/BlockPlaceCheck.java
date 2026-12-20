@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
@@ -43,7 +43,7 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
     private final CuboidShape[] boxes = new CuboidShape[CompositeShape.DEFAULT_MAX_SHAPES];
     protected int cancelVL;
 
-    public BlockPlaceCheck(PlayerData player) {
+    public BlockPlaceCheck(PlayerSession player) {
         super(player);
     }
 

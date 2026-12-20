@@ -7,10 +7,10 @@ import cn.aeth520.yuki.block.collision.behaviour.DoorShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.player.BlockHit;
+import cn.aeth520.yuki.state.player.BlockHit;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
@@ -54,7 +54,7 @@ public class BlockPlace {
     public final int sequence;
 
     private final CuboidShape[] collisions = new CuboidShape[CompositeShape.DEFAULT_MAX_SHAPES];
-    private final PlayerData player;
+    private final PlayerSession player;
     public Vector3i position;
     public boolean replaceClicked;
     public boolean isInside;
@@ -66,7 +66,7 @@ public class BlockPlace {
     @Getter
     private BlockFace face;
 
-    public BlockPlace(PlayerData player, InteractionHand hand, Vector3i position, int faceId, BlockFace face, ItemStack itemStack, @Nullable BlockHit blockHit, int sequence) {
+    public BlockPlace(PlayerSession player, InteractionHand hand, Vector3i position, int faceId, BlockFace face, ItemStack itemStack, @Nullable BlockHit blockHit, int sequence) {
         this.player = player;
         this.hand = hand;
         this.position = position;

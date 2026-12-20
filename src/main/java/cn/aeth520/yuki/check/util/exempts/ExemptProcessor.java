@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.util.exempts;
 
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 
@@ -14,9 +14,9 @@ import java.util.function.Function;
  * into a single evaluation chain.
  */
 public final class ExemptProcessor {
-    final PlayerData data;
+    final PlayerSession data;
 
-    public ExemptProcessor(PlayerData data) {
+    public ExemptProcessor(PlayerSession data) {
         this.data = data;
     }
 
@@ -71,7 +71,7 @@ public final class ExemptProcessor {
         return false;
     }
 
-    public boolean isExempt(Function<PlayerData, Boolean> exception) {
+    public boolean isExempt(Function<PlayerSession, Boolean> exception) {
         if (exception == null) {
             throw new IllegalArgumentException("Exception function cannot be null");
         }

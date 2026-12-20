@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -27,8 +27,8 @@ public final class BreakNoSwing extends Check implements BlockBreakCheck {
     private boolean sentAnimation;
     private boolean sentBreak;
 
-    public BreakNoSwing(PlayerData playerData) {
-        super(playerData);
+    public BreakNoSwing(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override

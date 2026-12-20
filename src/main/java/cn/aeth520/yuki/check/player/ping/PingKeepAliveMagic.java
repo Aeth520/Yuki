@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -34,7 +34,7 @@ public final class PingKeepAliveMagic extends Check implements PacketCheck {
     final Deque<Long> ids = new LinkedList<>();
     private Long next;
 
-    public PingKeepAliveMagic(PlayerData player) {
+    public PingKeepAliveMagic(PlayerSession player) {
         super(player);
     }
 

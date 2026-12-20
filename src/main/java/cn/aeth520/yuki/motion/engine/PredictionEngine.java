@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.data.player.InputSnapshot;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.player.InputSnapshot;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.SneakingEstimator;
 import cn.aeth520.yuki.motion.tick.MovementTickerPlayer;
 import cn.aeth520.yuki.motion.engine.input.InputTransformerFactory;
@@ -26,15 +26,15 @@ public class PredictionEngine {
         return outputVel;
     }
 
-    public static Vec3d transformInputsToVector(PlayerData player, Vec3d theoreticalInput) {
+    public static Vec3d transformInputsToVector(PlayerSession player, Vec3d theoreticalInput) {
         return InputTransformerFactory.create(player).transform(player, theoreticalInput);
     }
 
-    public static Vec2 modifyInput(PlayerData player, Vec2 moveVector) {
+    public static Vec2 modifyInput(PlayerSession player, Vec2 moveVector) {
         return InputTransformerFactory.create(player).modifyInput(player, moveVector);
     }
 
-    public void guessBestMovement(float speed, PlayerData player) {
+    public void guessBestMovement(float speed, PlayerSession player) {
         Set<MovementFrame> init = fetchPossibleStartTickVectors(player);
 
         if (player.uncertaintyWindow.influencedByBouncyBlock()) {
@@ -60,7 +60,7 @@ public class PredictionEngine {
         endOfTick(player, player.gravity);
     }
 
-    private void doPredictions(PlayerData player, List<MovementFrame> possibleVelocities, float speed) {
+    private void doPredictions(PlayerSession player, List<MovementFrame> possibleVelocities, float speed) {
         possibleVelocities.sort((a, b) -> sortVectorData(a, b, player));
 
         player.checkManager.getPostPredictionCheck(SneakingEstimator.class).storePossibleVelocities(possibleVelocities);
@@ -162,7 +162,7 @@ public class PredictionEngine {
         }
     }
 
-    private Pair<Vec3d, Vec3d> doSeekingWallCollisions(PlayerData player, Vec3d primaryPushMovement, Vec3d originalClientVel, MovementFrame clientVelAfterInput) {
+    private Pair<Vec3d, Vec3d> doSeekingWallCollisions(PlayerSession player, Vec3d primaryPushMovement, Vec3d originalClientVel, MovementFrame clientVelAfterInput) {
         boolean vehicleKB = player.inVehicle() && clientVelAfterInput.isKnockback() && clientVelAfterInput.vector.getY() == 0;
 
         double xAdditional = Math.signum(primaryPushMovement.getX()) * CuboidShape.COLLISION_EPSILON;
@@ -195,7 +195,7 @@ public class PredictionEngine {
         return new Pair<>(primaryPushMovement, outputVel);
     }
 
-    private void addZeroPointThreeToPossibilities(float speed, PlayerData player, List<MovementFrame> possibleVelocities) {
+    private void addZeroPointThreeToPossibilities(float speed, PlayerSession player, List<MovementFrame> possibleVelocities) {
         Set<MovementFrame> pointThreePossibilities = new HashSet<>();
 
         Vec3d pointThreeVector = new Vec3d();
@@ -236,13 +236,13 @@ public class PredictionEngine {
         possibleVelocities.addAll(applyInputsToVelocityPossibilities(player, pointThreePossibilities, speed));
     }
 
-    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         List<MovementFrame> returnVectors = new ArrayList<>();
         loopVectors(player, possibleVectors, speed, returnVectors);
         return returnVectors;
     }
 
-    public void addFluidPushingToStartingVectors(PlayerData player, Set<MovementFrame> data) {
+    public void addFluidPushingToStartingVectors(PlayerSession player, Set<MovementFrame> data) {
         for (MovementFrame movementFrame : data) {
             if (movementFrame.isKnockback() && player.baseTickAddition.lengthSquared() != 0) {
                 movementFrame.vector = movementFrame.vector.add(player.baseTickAddition);
@@ -263,7 +263,7 @@ public class PredictionEngine {
         }
     }
 
-    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerData player) {
+    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerSession player) {
         Set<MovementFrame> velocities = player.getPossibleVelocities();
 
         addExplosionToPossibilities(player, velocities);
@@ -286,7 +286,7 @@ public class PredictionEngine {
         return velocities;
     }
 
-    private void addNonEffectiveAI(PlayerData player, Set<MovementFrame> data) {
+    private void addNonEffectiveAI(PlayerSession player, Set<MovementFrame> data) {
         if (!player.inVehicle() || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5)) return;
 
         for (MovementFrame movementFrame : data) {
@@ -294,7 +294,7 @@ public class PredictionEngine {
         }
     }
 
-    private void addAttackSlowToPossibilities(PlayerData player, Set<MovementFrame> velocities) {
+    private void addAttackSlowToPossibilities(PlayerSession player, Set<MovementFrame> velocities) {
         for (int x = 1; x <= Math.min(player.maxAttackSlow, 5); x++) {
             for (MovementFrame data : new HashSet<>(velocities)) {
                 if (player.minAttackSlow > 0) {
@@ -312,10 +312,10 @@ public class PredictionEngine {
         }
     }
 
-    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
     }
 
-    public void applyMovementThreshold(PlayerData player, Set<MovementFrame> velocities) {
+    public void applyMovementThreshold(PlayerSession player, Set<MovementFrame> velocities) {
         double minimumMovement = 0.003D;
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
             minimumMovement = 0.005D;
@@ -343,7 +343,7 @@ public class PredictionEngine {
         }
     }
 
-    public void addExplosionToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+    public void addExplosionToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
         for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             if (player.likelyExplosions != null) {
                 existingVelocities.add(new MovementFrame(vector.vector.clone().add(player.likelyExplosions.vector), vector, MovementFrame.FrameKind.Explosion));
@@ -356,7 +356,7 @@ public class PredictionEngine {
         }
     }
 
-    public int sortVectorData(MovementFrame a, MovementFrame b, PlayerData player) {
+    public int sortVectorData(MovementFrame a, MovementFrame b, PlayerSession player) {
         int aScore = 0;
         int bScore = 0;
 
@@ -415,8 +415,8 @@ public class PredictionEngine {
      * entities is widened by this factor. With performance mode off, or the entity count below the
      * threshold, the factor stays at 1.0, which keeps the behaviour identical to the default.</p>
      */
-    private static double entityUncertaintyFactor(PlayerData player) {
-        final cn.aeth520.yuki.functionality.ConfigManager configManager =
+    private static double entityUncertaintyFactor(PlayerSession player) {
+        final cn.aeth520.yuki.runtime.ConfigManager configManager =
                 cn.aeth520.yuki.PluginLoader.INSTANCE.getConfigManager();
         if (configManager == null || !configManager.isPerformanceMode()) {
             return 1.0;
@@ -432,7 +432,7 @@ public class PredictionEngine {
         return Math.max(1.0, configManager.getPerformanceTolerance());
     }
 
-    public Vec3d handleStartingVelocityUncertainty(PlayerData player, MovementFrame vector, Vec3d targetVec) {
+    public Vec3d handleStartingVelocityUncertainty(PlayerSession player, MovementFrame vector, Vec3d targetVec) {
         double avgColliding = Collections.max(player.uncertaintyWindow.collidingEntities);
 
         double additionHorizontal = player.uncertaintyWindow.getOffsetHorizontal(vector);
@@ -599,12 +599,12 @@ public class PredictionEngine {
         return VectorUtils.cutBoxToVector(targetVec, minVector, maxVector);
     }
 
-    public void endOfTick(PlayerData player, double d) {
+    public void endOfTick(PlayerSession player, double d) {
         player.canSwimHop = canSwimHop(player);
         player.lastWasClimbing = 0;
     }
 
-    private void loopVectors(PlayerData player, Set<MovementFrame> possibleVectors, float speed, List<MovementFrame> returnVectors) {
+    private void loopVectors(PlayerSession player, Set<MovementFrame> possibleVectors, float speed, List<MovementFrame> returnVectors) {
 
         int forwardMin = player.isSprinting && !player.isSwimming ? 1 : -1;
         int forwardMax = 1;
@@ -672,7 +672,7 @@ public class PredictionEngine {
         }
     }
 
-    public boolean canSwimHop(PlayerData player) {
+    public boolean canSwimHop(PlayerSession player) {
         if (player.inVehicle() && player.clientEntities.self.getRiding().isBoat)
             return false;
 
@@ -693,7 +693,7 @@ public class PredictionEngine {
         return player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3) || !Collisions.isEmpty(player, newBox.expand(player.clientVelocity.getX(), -1 * pointThreeToGround, player.clientVelocity.getZ()).expand(0.5, 0.03, 0.5));
     }
 
-    public Vec3d getMovementResultFromInput(PlayerData player, Vec3d inputVector, float speed, float yaw) {
+    public Vec3d getMovementResultFromInput(PlayerSession player, Vec3d inputVector, float speed, float yaw) {
         float sinYaw = player.trigHandler.sin(yaw * 0.017453292f);
         float cosYaw = player.trigHandler.cos(yaw * 0.017453292f);
 
@@ -703,11 +703,11 @@ public class PredictionEngine {
         return new Vec3d(xResult * speed, 0, zResult * speed);
     }
 
-    public Vec3d handleOnClimbable(Vec3d vector, PlayerData player) {
+    public Vec3d handleOnClimbable(Vec3d vector, PlayerSession player) {
         return vector;
     }
 
-    public void doJump(PlayerData player, Vec3d vector) {
+    public void doJump(PlayerSession player, Vec3d vector) {
         if (!player.lastOnGround || player.onGround)
             return;
 

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.combat.rotation.RotationDerivativeFlow;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -94,9 +94,9 @@ public final class Debug extends AbstractCommand {
         }
         Player targetPlayer = getTargetPlayer(sender, args[1]);
         if (targetPlayer != null) {
-            PlayerData playerData = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(targetPlayer);
-            if (playerData != null) {
-                playerData.getCheckManager().getMotionDebugHandler().toggleListener(sender);
+            PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
+            if (playerSession != null) {
+                playerSession.getCheckManager().getMotionDebugHandler().toggleListener(sender);
             }
         }
     }
@@ -108,9 +108,9 @@ public final class Debug extends AbstractCommand {
         }
         Player targetPlayer = getTargetPlayer(sender, args[1]);
         if (targetPlayer != null) {
-            PlayerData playerData = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(targetPlayer);
-            if (playerData != null) {
-                playerData.getCheckManager().getRotationDebugHandler().toggleListener(sender);
+            PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
+            if (playerSession != null) {
+                playerSession.getCheckManager().getRotationDebugHandler().toggleListener(sender);
             }
         }
     }

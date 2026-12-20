@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -41,7 +41,7 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
     private double lastSensitivityX, lastSensitivityY;
     private double jerkThreshold;
 
-    public RotationJerkProfile(PlayerData player) {
+    public RotationJerkProfile(PlayerSession player) {
         super(player);
         lastTick = -1;
         violationLevel = 0;

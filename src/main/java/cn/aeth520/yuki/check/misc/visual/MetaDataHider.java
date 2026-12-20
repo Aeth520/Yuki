@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.entity.TrackedEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
@@ -25,7 +25,7 @@ public final class MetaDataHider extends Check implements PacketCheck {
     private boolean absorptionHider;
     private boolean onlyForPlayers;
 
-    public MetaDataHider(PlayerData player) {
+    public MetaDataHider(PlayerSession player) {
         super(player);
     }
 

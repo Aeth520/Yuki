@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -24,8 +24,8 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 public final class BaritoneRotationDelta extends Check implements PacketCheck {
     float lastDeltaPitch;
 
-    public BaritoneRotationDelta(PlayerData playerData) {
-        super(playerData);
+    public BaritoneRotationDelta(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override

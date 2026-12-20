@@ -4,8 +4,8 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PositionCheck;
-import cn.aeth520.yuki.data.player.CooldownRecord;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.player.CooldownRecord;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -29,8 +29,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class CooldownTimeline extends Check implements PositionCheck {
     private final ConcurrentHashMap<ResourceLocation, CooldownRecord> itemCooldownMap = new ConcurrentHashMap<>();
 
-    public CooldownTimeline(PlayerData playerData) {
-        super(playerData);
+    public CooldownTimeline(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override

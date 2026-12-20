@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.client;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
@@ -14,10 +14,10 @@ import java.util.Objects;
 
 public class LatencyUtils implements ILatencyUtils {
     private final List<TransactionTask> transactionMap = new LinkedList<>();
-    private final PlayerData player;
+    private final PlayerSession player;
     private final List<Runnable> tasksToRun = new LinkedList<>();
 
-    public LatencyUtils(PlayerData player) {
+    public LatencyUtils(PlayerSession player) {
         this.player = player;
     }
 

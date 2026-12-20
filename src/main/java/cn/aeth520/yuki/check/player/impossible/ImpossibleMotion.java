@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -23,7 +23,7 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
         experimental = true
 )
 public final class ImpossibleMotion extends Check implements PacketCheck {
-    public ImpossibleMotion(PlayerData player) {
+    public ImpossibleMotion(PlayerSession player) {
         super(player);
     }
 

@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.motion.engine.rideable;
 
-import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.engine.PredictionEngineNormal;
 
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
     private final double multiplier;
 
     @Override
-    public void endOfTick(PlayerData player, double delta) {
+    public void endOfTick(PlayerSession player, double delta) {
         for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
             vector.vector.setX(vector.vector.getX() * multiplier);
             vector.vector.setY(vector.vector.getY() * multiplier);
@@ -25,12 +25,12 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
     }
 
     @Override
-    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
         return PredictionEngineRideableUtils.applyInputsToVelocityPossibilities(this, movementVector, player, possibleVectors, speed);
     }
 
     @Override
-    public Vec3d getMovementResultFromInput(PlayerData player, Vec3d inputVector, float flyingSpeed, float pitch) {
+    public Vec3d getMovementResultFromInput(PlayerSession player, Vec3d inputVector, float flyingSpeed, float pitch) {
         float sin = player.trigHandler.sin(pitch * 0.017453292f);
         float cos = player.trigHandler.cos(pitch * 0.017453292f);
 

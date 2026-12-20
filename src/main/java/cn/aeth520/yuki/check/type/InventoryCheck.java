@@ -2,8 +2,8 @@ package cn.aeth520.yuki.check.type;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.movement.MovementFrame;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import com.github.retrooper.packetevents.PacketEvents;
@@ -20,7 +20,7 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
     protected long closeTransaction = NONE;
     protected int closePacketsToSkip;
 
-    public InventoryCheck(PlayerData player) {
+    public InventoryCheck(PlayerSession player) {
         super(player);
     }
 

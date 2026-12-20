@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.motion.tick;
 
 import cn.aeth520.yuki.entity.TrackedEntityCamel;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 public final class MovementTickerCamel extends MovementTickerHorse {
-    public MovementTickerCamel(PlayerData player) {
+    public MovementTickerCamel(PlayerSession player) {
         super(player);
     }
 

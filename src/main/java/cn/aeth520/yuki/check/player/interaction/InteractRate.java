@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
@@ -31,7 +31,7 @@ import java.util.List;
         experimental = true
 )
 public final class InteractRate extends Check implements BlockBreakCheck {
-    public InteractRate(PlayerData player) {
+    public InteractRate(PlayerSession player) {
         super(player);
     }
 

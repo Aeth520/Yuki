@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -33,9 +33,9 @@ public final class PacketCanceller extends Check implements PacketCheck {
     private boolean enableMovementDiedBukkit;
     private boolean enableMovementDiedPacket;
 
-    public PacketCanceller(PlayerData playerData) {
-        super(playerData);
-        hasPrem = playerData.getBukkitPlayer() != null && playerData.getBukkitPlayer().hasPermission("yuki.exempt.cancel");
+    public PacketCanceller(PlayerSession playerSession) {
+        super(playerSession);
+        hasPrem = playerSession.getBukkitPlayer() != null && playerSession.getBukkitPlayer().hasPermission("yuki.exempt.cancel");
     }
 
     public void onPacketReceive(PacketReceiveEvent event) {

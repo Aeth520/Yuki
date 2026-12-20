@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -57,7 +57,7 @@ public final class BlinkSync extends Check implements PacketCheck {
     private int maxTrackingBuffer;
     private int maxMove2Buffer;
 
-    public BlinkSync(PlayerData player) {
+    public BlinkSync(PlayerSession player) {
         super(player);
     }
 

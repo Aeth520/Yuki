@@ -5,7 +5,7 @@ import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxFence;
 import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxPane;
 import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxWall;
 import cn.aeth520.yuki.block.collision.shape.*;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -643,7 +643,7 @@ public enum BlockHitboxes implements HitboxResolver {
         return lookup.get(material);
     }
 
-    public static VoxelShape getBlockHitbox(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
+    public static VoxelShape getBlockHitbox(PlayerSession player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
         BlockHitboxes data = getData(block.getType());
 
         if (data == null) {
@@ -699,7 +699,7 @@ public enum BlockHitboxes implements HitboxResolver {
     }
 
     @Override
-    public VoxelShape fetch(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
+    public VoxelShape fetch(PlayerSession player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
         return box != null ? box.copy() : dynamic.fetch(player, heldItem, version, block, isTargetBlock, x, y, z);
     }
 

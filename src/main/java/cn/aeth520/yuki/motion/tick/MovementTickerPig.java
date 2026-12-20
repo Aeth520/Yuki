@@ -2,12 +2,12 @@ package cn.aeth520.yuki.motion.tick;
 
 import cn.aeth520.yuki.entity.TrackedEntityRideable;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public final class MovementTickerPig extends MovementTickerRideable {
-    public MovementTickerPig(PlayerData player) {
+    public MovementTickerPig(PlayerSession player) {
         super(player);
         movementInput = new Vec3d(0, 0, 1);
     }

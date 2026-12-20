@@ -10,7 +10,7 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 
@@ -61,7 +61,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
 
     private double preMotionY = 0.0D;
 
-    public NoSlowWeb(@NotNull PlayerData player) {
+    public NoSlowWeb(@NotNull PlayerSession player) {
         super(player);
     }
 
