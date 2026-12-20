@@ -2,7 +2,7 @@
 
 ## 1. 世界镜像：`ClientWorld`
 
-源码：[ClientWorld.java](../../src/main/java/cn/aeth520/yuki/util/latency/ClientWorld.java)（589 行）
+源码：[ClientWorld.java](../../src/main/java/cn/aeth520/yuki/util/client/ClientWorld.java)（589 行）
 
 Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服务端发给客户端的数据包**重建世界：
 
@@ -54,7 +54,7 @@ public enum CollisionData implements ShapeFactory {
 - 处理连接状态（栅栏/墙/玻璃板）、朝向（门/楼梯/活板门）、含水（waterlogged）；
 - 兼容旧版（1.8 的 `FENCE`/`GATE` 与现代扁平化方块名），配合 `Materials` 双写。
 
-### 2.2 碰撞箱数据类型（`block.collision.datatypes`）
+### 2.2 碰撞箱数据类型（`block.collision.shape`）
 
 | 类 | 说明 |
 |----|------|

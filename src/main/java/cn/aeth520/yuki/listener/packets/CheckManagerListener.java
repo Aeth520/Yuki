@@ -12,7 +12,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.WorldRayTrace;
 import cn.aeth520.yuki.util.inventory.Inventory;
-import cn.aeth520.yuki.util.latency.ClientWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockBreak;
 import cn.aeth520.yuki.util.update.BlockPlace;

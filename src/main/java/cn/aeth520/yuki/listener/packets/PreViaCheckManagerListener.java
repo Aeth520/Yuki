@@ -12,7 +12,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockBreakSpeed;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.util.change.BlockModification;
-import cn.aeth520.yuki.util.latency.ClientWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.*;

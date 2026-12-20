@@ -7,9 +7,9 @@
 package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
-import cn.aeth520.yuki.block.collision.datatypes.EmptyShape;
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.EmptyShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;

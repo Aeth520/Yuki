@@ -2,7 +2,7 @@ package cn.aeth520.yuki.entity.attribute;
 
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.ClientEntities;
+import cn.aeth520.yuki.util.client.ClientEntities;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;

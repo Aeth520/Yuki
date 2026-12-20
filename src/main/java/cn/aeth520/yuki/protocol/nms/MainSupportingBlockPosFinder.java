@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.block.MainSupportingBlockData;
 import cn.aeth520.yuki.player.PlayerData;
 

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.math;
 
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.math.vector.Vec3d;
 
 import com.github.retrooper.packetevents.util.Vector3d;

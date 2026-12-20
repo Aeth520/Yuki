@@ -8,7 +8,7 @@ import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.lists.RunningMode;
-import cn.aeth520.yuki.util.ray.RayUtils;
+import cn.aeth520.yuki.util.trace.RayUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import lombok.Getter;

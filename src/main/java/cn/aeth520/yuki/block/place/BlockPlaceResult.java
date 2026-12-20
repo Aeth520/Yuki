@@ -2,12 +2,12 @@ package cn.aeth520.yuki.block.place;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
 import cn.aeth520.yuki.listener.packets.CheckManagerListener;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.protocol.nms.Dripstone;
-import cn.aeth520.yuki.util.latency.ClientWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 

@@ -1,15 +1,15 @@
 package cn.aeth520.yuki.block.collision;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.blocks.*;
-import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicCollisionFence;
-import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicCollisionPane;
-import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicCollisionWall;
-import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.block.collision.behaviour.*;
+import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicCollisionFence;
+import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicCollisionPane;
+import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicCollisionWall;
+import cn.aeth520.yuki.block.collision.shape.*;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.entity.PacketEntityStrider;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.movementtick.MovementTickerStrider;
+import cn.aeth520.yuki.motion.tick.MovementTickerStrider;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;

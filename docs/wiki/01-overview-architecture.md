@@ -26,8 +26,8 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 │               CheckManager / CheckRegistry / SetbackTeleportUtil         │
 │               ViolationDatabaseManager / DiscordWebhook / Performance     │
 ├──────────────────────────────────────────────────────────────────────────┤
-│ 领域层        check(检查) / predictionengine(预测) / block(方块与碰撞)     │
-│               entity(实体镜像) / data(玩家数据) / util.latency(延迟补偿)     │
+│ 领域层        check(检查) / motion(预测) / block(方块与碰撞)     │
+│               entity(实体镜像) / data(玩家数据) / util.client(延迟补偿)     │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 基础层        protocol.nms(协议工具) / math(SIMD 向量与统计) / util(工具)   │
 │               config(YAML 实现) / api(对外接口与事件)                     │
@@ -43,11 +43,11 @@ Yuki 是一个 **服务端侧、数据包驱动** 的 Minecraft 反作弊插件�
 | `api` | 对外 API、事件、存储接口、枚举 |
 | `functionality` | 管理器层（配置、语言、检查、惩罚、告警、存储、诊断） |
 | `check` | 检查基类/注解/类型接口/`impl` 具体检查/`util` 处理器与豁免 |
-| `predictionengine` | 移动预测、不确定性、流体与方块效果 |
+| `motion` | 移动预测、不确定性、流体与方块效果 |
 | `block` | 区块列、碰撞数据、碰撞箱、方块放置结果 |
 | `entity` | 数据包实体镜像（玩家自身、船、马、骆驼、恶魂等） |
 | `data` | 玩家运行时状态：移动、传送、速度、方块快照、工具类 |
-| `util.latency` | 延迟补偿：世界/实体/背包/冷却/烟花 |
+| `util.client` | 延迟补偿：世界/实体/背包/冷却/烟花 |
 | `listener` | `packets`（PacketEvents）与 `bukkit`（Bukkit 事件）入口 |
 | `protocol` | `nms` 协议兼容工具与 `payload` 自定义载荷 |
 | `math` | 数学工具、三角函数近似、SIMD 向量、直方图统计 |
@@ -135,9 +135,9 @@ graph TD
     PD --> CM[CheckManager]
     CM --> CR[CheckRegistry]
     CR --> CHK[check 检测域]
-    CHK --> PRED[predictionengine]
+    CHK --> PRED[motion]
     CHK --> BLK[block/protocol.nms]
-    CHK --> CW[util.latency 镜像]
+    CHK --> CW[util.client 镜像]
     PRED --> CW
     PRED --> BLK
     PM --> VDB[core.database]

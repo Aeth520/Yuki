@@ -51,9 +51,9 @@ import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.functionality.*;
 import cn.aeth520.yuki.listener.packets.*;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.GhostBlockDetector;
-import cn.aeth520.yuki.predictionengine.SneakingEstimator;
-import cn.aeth520.yuki.util.latency.*;
+import cn.aeth520.yuki.motion.GhostBlockDetector;
+import cn.aeth520.yuki.motion.SneakingEstimator;
+import cn.aeth520.yuki.util.client.*;
 import cn.aeth520.yuki.util.team.TeamHandler;
 
 import java.util.*;

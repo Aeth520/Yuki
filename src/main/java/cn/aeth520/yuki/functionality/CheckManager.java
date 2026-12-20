@@ -10,8 +10,8 @@ import cn.aeth520.yuki.check.type.*;
 import cn.aeth520.yuki.check.util.handler.*;
 import cn.aeth520.yuki.listener.packets.PacketEntityReplication;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.CooldownTimeline;
-import cn.aeth520.yuki.util.latency.ClientInventory;
+import cn.aeth520.yuki.util.client.CooldownTimeline;
+import cn.aeth520.yuki.util.client.ClientInventory;
 import cn.aeth520.yuki.util.update.*;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;

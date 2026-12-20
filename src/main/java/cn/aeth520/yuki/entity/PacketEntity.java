@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.entity;
 
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.movement.ReachInterpolationData;
 import cn.aeth520.yuki.data.movement.TrackedPosition;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;

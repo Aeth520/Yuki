@@ -351,9 +351,9 @@ cn.aeth520.yuki
 │      ↓
 ├── player/ (PlayerData / manager)                ← 玩家上下文，聚合检查与镜像
 │      ↓
-├── check/ (base / impl)                          ← 检测逻辑，依赖 predictionengine + util
+├── check/ (base / impl)                          ← 检测逻辑，依赖 motion + util
 │      ↓
-├── predictionengine/                             ← 预测引擎，依赖 util.latency + math
+├── motion/                             ← 预测引擎，依赖 util.client + math
 │      ↓
 ├── util/ (latency / math / vector / lists / ...) ← 通用能力
 │      ↓
@@ -364,8 +364,8 @@ cn.aeth520.yuki
 关键约束：
 
 1. `api/` 只定义契约，不反向依赖 `check` 或 `functionality` 具体实现。
-2. `util/` 是叶子层，除 `api/` 枚举外不依赖上层；`util.latency` 是特例，被 `predictionengine` 与 `player` 同时使用。
-3. `check/*` 可以依赖 `predictionengine`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
+2. `util/` 是叶子层，除 `api/` 枚举外不依赖上层；`util.client` 是特例，被 `motion` 与 `player` 同时使用。
+3. `check/*` 可以依赖 `motion`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
 4. `functionality/` 可依赖下层一切，但不被下层直接 new；下层通过 `PluginLoader.INSTANCE` 反查。
 5. `command/` 只依赖 `functionality` + `api`，不直接触碰 `check`。
 

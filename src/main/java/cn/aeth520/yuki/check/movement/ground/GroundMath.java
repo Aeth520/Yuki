@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.movement.ground;
 
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;

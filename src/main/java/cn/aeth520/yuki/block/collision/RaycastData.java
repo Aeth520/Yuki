@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.collision;
 
-import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.block.collision.shape.*;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;

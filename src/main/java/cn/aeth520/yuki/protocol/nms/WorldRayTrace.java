@@ -2,8 +2,8 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.HitboxData;
-import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.player.HitData;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.math.MathUtil;

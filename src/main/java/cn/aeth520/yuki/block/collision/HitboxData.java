@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.block.collision;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicHitboxFence;
-import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicHitboxPane;
-import cn.aeth520.yuki.block.collision.blocks.connecting.DynamicHitboxWall;
-import cn.aeth520.yuki.block.collision.datatypes.*;
+import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxFence;
+import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxPane;
+import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxWall;
+import cn.aeth520.yuki.block.collision.shape.*;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.materials.Materials;
 

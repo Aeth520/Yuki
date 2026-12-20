@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.item;
 
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.ClientWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;

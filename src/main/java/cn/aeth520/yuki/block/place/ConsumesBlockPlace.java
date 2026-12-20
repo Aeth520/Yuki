@@ -2,7 +2,7 @@ package cn.aeth520.yuki.block.place;
 
 import cn.aeth520.yuki.block.collision.AxisUtil;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.ClientWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 

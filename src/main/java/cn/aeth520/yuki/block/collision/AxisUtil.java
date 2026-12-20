@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.collision;
 
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import lombok.experimental.UtilityClass;

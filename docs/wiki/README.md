@@ -78,8 +78,8 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | `Check` | [Check.java](../../src/main/java/cn/aeth520/yuki/check/Check.java) | 所有检查的基类，负责 VL、豁免、告警、Setback |
 | `CheckRegistry` | [CheckRegistry.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckRegistry.java) | 检查类到处理阶段的单一声明表 |
 | `CheckManager` | [CheckManager.java](../../src/main/java/cn/aeth520/yuki/functionality/CheckManager.java) | 每玩家检查实例容器与事件分发器 |
-| `MovementCheckRunner` | [MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/predictionengine/MovementCheckRunner.java) | 每个移动包触发的预测入口 |
-| `ClientWorld` | [ClientWorld.java](../../src/main/java/cn/aeth520/yuki/util/latency/ClientWorld.java) | 由服务端数据包重建的客户端世界镜像 |
+| `MovementCheckRunner` | [MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/motion/MovementCheckRunner.java) | 每个移动包触发的预测入口 |
+| `ClientWorld` | [ClientWorld.java](../../src/main/java/cn/aeth520/yuki/util/client/ClientWorld.java) | 由服务端数据包重建的客户端世界镜像 |
 | `Reaction` | [Reaction.java](../../src/main/java/cn/aeth520/yuki/api/events/Reaction.java) | 事件三态：IGNORE / INTERRUPT / INTERRUPT_AND_REPORT |
 
 ---

@@ -15,7 +15,6 @@
 | [TrigHandler](../../src/main/java/cn/aeth520/yuki/math/TrigHandler.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
 | [VectorUtils](../../src/main/java/cn/aeth520/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vector3d)` 限制到世界坐标范围 |
 | [GenerateBigRate](../../src/main/java/cn/aeth520/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
-| [Histogram](../../src/main/java/cn/aeth520/yuki/math/stats/Histogram.java) | 自减半直方图：样本超限时所有桶减半，近似滑动窗口 |
 
 ### 向量体系（`math/vector/`）
 
@@ -34,15 +33,15 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 ---
 
-## 2. 延迟补偿镜像（`util/latency/`）
+## 2. 延迟补偿镜像（`util/client/`）
 
 | 类 | 作用 |
 |----|------|
-| [ClientWorld](../../src/main/java/cn/aeth520/yuki/util/latency/ClientWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
-| [ClientEntities](../../src/main/java/cn/aeth520/yuki/util/latency/ClientEntities.java) | 实体镜像（位置、尺寸、载具、self） |
-| [ClientInventory](../../src/main/java/cn/aeth520/yuki/util/latency/ClientInventory.java) | 背包镜像（物品、附魔、槽位） |
-| [CooldownTimeline](../../src/main/java/cn/aeth520/yuki/util/latency/CooldownTimeline.java) | 物品冷却补偿 |
-| [FireworkTracker](../../src/main/java/cn/aeth520/yuki/util/latency/FireworkTracker.java) | 烟花推进补偿 |
+| [ClientWorld](../../src/main/java/cn/aeth520/yuki/util/client/ClientWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
+| [ClientEntities](../../src/main/java/cn/aeth520/yuki/util/client/ClientEntities.java) | 实体镜像（位置、尺寸、载具、self） |
+| [ClientInventory](../../src/main/java/cn/aeth520/yuki/util/client/ClientInventory.java) | 背包镜像（物品、附魔、槽位） |
+| [CooldownTimeline](../../src/main/java/cn/aeth520/yuki/util/client/CooldownTimeline.java) | 物品冷却补偿 |
+| [FireworkTracker](../../src/main/java/cn/aeth520/yuki/util/client/FireworkTracker.java) | 烟花推进补偿 |
 | `ILatencyUtils` / `LatencyUtils` | 延迟工具接口与实现 |
 
 这些对象每个玩家一份，挂在 `PlayerData` 上（见 [03-player-data.md](03-player-data.md)）。
@@ -83,9 +82,9 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| `util/ray/RayTraceUtil` | 射线与碰撞箱求交（Reach / 视线检查） |
-| `util/ray/RayUtils` | 射线构造工具 |
-| `util/ray/RayLine` | 射线线段表示 |
+| `util/trace/RayTraceUtil` | 射线与碰撞箱求交（Reach / 视线检查） |
+| `util/trace/RayUtils` | 射线构造工具 |
+| `util/trace/RayLine` | 射线线段表示 |
 | `util/location/PacketLocation` | 数据包坐标 → 世界坐标 |
 | `util/team/TeamHandler` / `EntityTeam` / `EntityPredicates` | 队伍关系（同队免伤/免检测） |
 | `util/maps/ConcurrentReferenceHashMap` | 弱引用并发 Map |

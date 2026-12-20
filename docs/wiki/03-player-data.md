@@ -77,7 +77,7 @@ public ExemptProcessor exemptProcessor;
 | `createUser(OfflinePlayer)` | 从 Bukkit 玩家通道构造 PacketEvents `User` |
 | `getEntries()` / `size()` | 遍历所有在线数据 |
 
-## 6. 延迟补偿镜像（`util.latency`）
+## 6. 延迟补偿镜像（`util.client`）
 
 | 类 | 职责 |
 |----|------|

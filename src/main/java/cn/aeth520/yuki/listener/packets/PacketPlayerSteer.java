@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.player.KnownInput;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityHorse;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
+import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;

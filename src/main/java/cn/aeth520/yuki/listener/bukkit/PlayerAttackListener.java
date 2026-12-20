@@ -9,8 +9,8 @@ import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
-import cn.aeth520.yuki.util.ray.AABB;
-import cn.aeth520.yuki.util.ray.RayTraceUtil;
+import cn.aeth520.yuki.util.trace.AABB;
+import cn.aeth520.yuki.util.trace.RayTraceUtil;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;

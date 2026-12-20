@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.item;
 
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.ClientWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.FoodProperties;

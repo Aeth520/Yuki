@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory;
 
-import cn.aeth520.yuki.util.latency.ClientInventory;
+import cn.aeth520.yuki.util.client.ClientInventory;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;

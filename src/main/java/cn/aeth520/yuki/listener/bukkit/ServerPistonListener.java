@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.listener.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
 import cn.aeth520.yuki.data.block.PistonData;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;

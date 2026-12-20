@@ -6,8 +6,8 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.location.PacketLocation;
-import cn.aeth520.yuki.util.ray.RayLine;
-import cn.aeth520.yuki.util.ray.RayUtils;
+import cn.aeth520.yuki.util.trace.RayLine;
+import cn.aeth520.yuki.util.trace.RayUtils;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;

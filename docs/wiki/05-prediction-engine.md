@@ -9,7 +9,7 @@
 3. 对每个候选速度做完整物理模拟（碰撞、踩踏、液体、载具）；
 4. 取「最接近实际位移」的预测结果，偏移量交给 PostPrediction 检查判定。
 
-入口：[MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/predictionengine/MovementCheckRunner.java)
+入口：[MovementCheckRunner.java](../../src/main/java/cn/aeth520/yuki/motion/MovementCheckRunner.java)
 
 ## 2. `MovementCheckRunner`
 
@@ -54,7 +54,7 @@ flowchart TD
   （`player.couldSkipTick && predictedVelocity.isKnockback() && !predictedVelocity.isSetbackKb(player)`）。
   否则 1.9–1.21.1 的玩家在击退落地前一 tick 往回走时会被 Post 误判。
 
-## 3. 预测管线（`predictionengine.predictions`）
+## 3. 预测管线（`motion.engine`）
 
 | 类 | 场景 |
 |----|------|
@@ -65,7 +65,7 @@ flowchart TD
 | `PredictionEngineLava` | 岩浆 |
 | `PredictionEngineElytra` | 鞘翅滑翔 |
 | `predictions.input.InputTransformerFactory` | 输入向量变换（不同客户端版本/输入法） |
-| `predictions.rideable.PredictionEngineBoat` | 船类载具 |
+| `motion.engine.rideable.PredictionEngineBoat` | 船类载具 |
 
 `PredictionEngine` 的候选速度来源（`fetchPossibleStartTickVectors`）：
 
@@ -89,13 +89,13 @@ flowchart TD
 | `MovementTickerLivingVehicle` | 生物载具（马、猪、炽足兽等） |
 | `MovementTickerHorse` / `MovementTickerPig` / `MovementTickerStrider` | 具体生物载具 |
 | `MovementTickerCamel` / `MovementTickerHappyGhast` / `MovementTickerNautilus` | 新版本/新实体 |
-| `PredictionEngineBoat`（`predictions/rideable`） | 船 |
+| `PredictionEngineBoat`（`motion/engine/rideable`） | 船 |
 
 载具预测由 `VehiclePredictionHandler` / `VehicleCheck` 管线驱动。
 
 ## 5. 基础 tick：`PlayerBaseTick`
 
-[PlayerBaseTick.java](../../src/main/java/cn/aeth520/yuki/predictionengine/PlayerBaseTick.java)
+[PlayerBaseTick.java](../../src/main/java/cn/aeth520/yuki/motion/PlayerBaseTick.java)
 
 | 方法 | 作用 |
 |------|------|
@@ -111,7 +111,7 @@ flowchart TD
 
 ### 6.1 `UncertaintyHandler`
 
-[UncertaintyHandler.java](../../src/main/java/cn/aeth520/yuki/predictionengine/UncertaintyHandler.java)
+[UncertaintyHandler.java](../../src/main/java/cn/aeth520/yuki/motion/UncertaintyHandler.java)
 
 维护「这 tick 有多少合法误差」：
 
@@ -130,7 +130,7 @@ flowchart TD
 
 ### 6.2 `PointThreeEstimator`
 
-[PointThreeEstimator.java](../../src/main/java/cn/aeth520/yuki/predictionengine/PointThreeEstimator.java)
+[PointThreeEstimator.java](../../src/main/java/cn/aeth520/yuki/motion/PointThreeEstimator.java)
 
 处理「0.03 客户端容差」与「能否跳过 tick」：
 
@@ -140,20 +140,20 @@ flowchart TD
 
 ### 6.3 `SneakingEstimator`
 
-[SneakingEstimator.java](../../src/main/java/cn/aeth520/yuki/predictionengine/SneakingEstimator.java) 作为 `PostPredictionCheck`，保存候选速度并估计玩家是否在潜行，供后续 tick 使用。
+[SneakingEstimator.java](../../src/main/java/cn/aeth520/yuki/motion/SneakingEstimator.java) 作为 `PostPredictionCheck`，保存候选速度并估计玩家是否在潜行，供后续 tick 使用。
 
 ### 6.4 `GhostBlockDetector`
 
-[GhostBlockDetector.java](../../src/main/java/cn/aeth520/yuki/predictionengine/GhostBlockDetector.java) 检测「客户端认为存在、服务端已消失」的幽灵方块，触发 `GhostBlockEvent` 并影响 `ignore-ghost-block` 配置。
+[GhostBlockDetector.java](../../src/main/java/cn/aeth520/yuki/motion/GhostBlockDetector.java) 检测「客户端认为存在、服务端已消失」的幽灵方块，触发 `GhostBlockEvent` 并影响 `ignore-ghost-block` 配置。
 
 ## 7. 流体与方块效果
 
-> 早期版本这里曾有 `predictionengine.fluid.*` 与 `predictionengine.blockeffects.*` 两套抽象，
+> 早期版本这里曾有 `motion.fluid.*` 与 `motion.blockeffects.*` 两套抽象，
 > 但它们从未被接入预测主流程，属于死代码，已在 26.12.2 中删除。**当前的真实实现是内联的**：
 
 | 位置 | 作用 |
 |------|------|
-| [`PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing`](../../src/main/java/cn/aeth520/yuki/predictionengine/PlayerBaseTick.java) | 水中/岩浆状态与流体推动（`>= V_1_13` 走 Modern，否则 Legacy） |
+| [`PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing`](../../src/main/java/cn/aeth520/yuki/motion/PlayerBaseTick.java) | 水中/岩浆状态与流体推动（`>= V_1_13` 走 Modern，否则 Legacy） |
 | [`Collisions.onInsideBlock`](../../src/main/java/cn/aeth520/yuki/protocol/nms/Collisions.java) | 方块内效果内联实现：蛛网、甜浆果、粉雪、灵魂沙、岩浆、气泡柱、蜂蜜块等 |
 | `block/physics/*`（在 `protocol.nms` 侧） | 具体物理参数 |
 
