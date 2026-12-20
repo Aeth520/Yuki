@@ -3,6 +3,65 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
+## [Unreleased]
+
+自 `26.12.9` 起的重写批次。对外行为契约（配置键、权限节点、命令、事件）保持兼容，
+变化集中在包名、类名、内部结构与依赖构成。
+
+### 安全
+- **移除 Bedrock 检测路径**：删除 `GeyserManager`、`FloodgateHook`、bedrock 插件通道、
+  `PlayerData` 上的平台标记与 `BEDROCK` 检查类型；`BedrockFly` 一并删除（空壳实现）。
+  软依赖列表不再提及 Geyser / Floodgate，未安装它们的服务端启动路径不变。
+- **收紧调试日志默认值**：`output.debug` 默认改为 `false`。
+
+### 变更
+- **包名统一为 `cn.aeth520.yuki`**（原 `cn.aetheris.yuki`），同步 `plugin.yml` 的 `main`。
+  这是唯一会让插件彻底加载不上的变更，已在干净环境单独复验。
+- **检测类按机制重命名**：`AimA`/`AutoClickerB`/`SprintD` 这类「域名词 + 单字母后缀」的类名
+  全部改为描述检测机制的独立命名（如 `RotationGcdRatio`、`ClickerKurtosis`、`ReachDistance`），
+  `check/impl` 的平铺结构改为按检测域分层（`combat/`、`movement/`、`player/`、`misc/`）。
+  `configName`、权限节点与 `punishments` 配置键同步迁移并保留旧键兼容。
+- **检查注册表改为单一声明表**：`CheckRegistry` 的 10 个手写数组与反射实例化换成一张
+  `DECLARATIONS` 表（`CheckPhase` 枚举 + 工厂方法），阶段与接口不匹配、同阶段重复声明
+  都在静态初始化时抛错而非静默失效；删除无读取点的 `CheckPipeline` 枚举。
+  顺带修掉 `NoSlowWeb` 被同时登记到两个阶段导致的空跑。
+- **启动层改为显式阶段表**：新增 `ServiceRegistry` 作为服务容器，`PluginLoader` 收敛为
+  纯委托门面（13 个 public 字段改私有），`RootService` 改为有序 Phase 列表且 start/stop 对称；
+  `InitManager` 去掉四个 `ClassLoadingMap`，修复 `HookInit` 被实例化两次的缺陷。
+- **惩罚配置精简**：抽出 `CheckNameMatcher` 与 `PunishmentCommandParser`，
+  `PunishmentManager` 改为基于解析器的规则匹配，`punishments/{zh,en}.yml` 移除重复条目
+  （约 1650 行）。
+- **手写容器替换为 JDK 集合**：删除 `UnsafeLinkedList`（1030 行）、
+  `ConcurrentReferenceHashMap`（1325 行）、`ClassLoadingMap`；`EvictingList`/`EvictingQueue`
+  改为 `ArrayList` 子类的纯窗口实现，`RunningMode` 改用 `ArrayDeque` + `HashMap` 计数，
+  `Tuple` 并入已有的 `Pair` record。`MathUtil` 删除 38 个无调用点的方法。
+- **删除无引用代码**：`util/item/LegacyItem`、`util/color/GradientParser`、`util/color/V1_16RGBText`、
+  `math/stats/Histogram`、`data/block/PlayerPistonData`、`data/block/PistonTemplate`、
+  `check/player/timer/TimerMitigation`，以及一个从未注册、与现有监听器重复的
+  `PlayerWindowClickListener`。`api/events` 下 5 个零引用事件类是对外 API 预留，保留。
+- **事务 ID 策略按机制命名**，插件伪装与冲突提示去掉第三方名；源码注释、`settings` 配置注释
+  中的第三方反作弊引用清除。
+
+### 修复
+- **`PayloadHandler` 品牌解析顺序**：先解码 brand 再做 forge / 客户端黑名单判断，原先判断基于
+  占位值 `"Vanilla"` 永远不会命中；`parseBrand` 显式按 UTF-8 解码。
+- **`ClientPayload` 误报**：关闭 `check-for-meteor` 时不再对每个「原版」品牌玩家告警。
+- **`plugin.yml` 权限声明**：`yuki.commands.alert` 改为实际使用的 `alerts`，补齐 13 个已使用
+  但未声明的子命令权限，以及 `stopspectating.here`、`nosetback`。
+- **`TimerMitigation.reload()`** 补上 `super.reload()`：原来只读 `mitigates.timer` 的阈值，
+  继承来的 `clockDrift` 恒为 0，所有减去 `clockDrift` 的比较都会失真。
+- **`AESUtil`** 加解密固定 UTF-8，避免跨机器字符集不一致。
+- `checks/{zh,en}.yml` 删除自初始提交起就无人读取的 `AutoBlock` 孤儿段。
+
+### 文档
+- 新增 `docs/重写说明.md`（重写范围、逐项改动与复验日志）与 `docs/云服务器实测清单.md`
+  （面向实际部署的自测清单）。
+- `docs/wiki` 16 篇架构文档按新包名、新启动结构、注册表实现同步改写。
+
+### 兼容性
+- 已在 PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 /
+  1.21.8 / 1.21.11 / 26.3 实测启停通过。
+
 ## [26.12.9] - 2026-12-11
 
 ### 安全
