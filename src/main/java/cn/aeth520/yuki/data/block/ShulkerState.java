@@ -8,7 +8,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 
 import java.util.Objects;
 
-public final class ShulkerData {
+public final class ShulkerState {
     public final int lastTransactionSent;
     public final boolean isClosing;
 
@@ -17,13 +17,13 @@ public final class ShulkerData {
 
     private int ticksOfOpeningClosing = 0;
 
-    public ShulkerData(Vector3i position, int lastTransactionSent, boolean isClosing) {
+    public ShulkerState(Vector3i position, int lastTransactionSent, boolean isClosing) {
         this.lastTransactionSent = lastTransactionSent;
         this.isClosing = isClosing;
         this.blockPos = position;
     }
 
-    public ShulkerData(TrackedEntityShulker entity, int lastTransactionSent, boolean isClosing) {
+    public ShulkerState(TrackedEntityShulker entity, int lastTransactionSent, boolean isClosing) {
         this.lastTransactionSent = lastTransactionSent;
         this.isClosing = isClosing;
         this.entity = entity;
@@ -44,7 +44,7 @@ public final class ShulkerData {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ShulkerData that = (ShulkerData) o;
+        ShulkerState that = (ShulkerState) o;
         return Objects.equals(entity, that.entity) && Objects.equals(blockPos, that.blockPos);
     }
 

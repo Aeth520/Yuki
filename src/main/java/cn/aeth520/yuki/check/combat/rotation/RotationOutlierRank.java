@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.data.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
@@ -74,8 +74,8 @@ public class RotationOutlierRank extends Check implements RotationCheck {
             return;
         }
 
-        final HeadRotation now = update.getTo();
-        final HeadRotation last = update.getFrom();
+        final HeadAngle now = update.getTo();
+        final HeadAngle last = update.getFrom();
         Vec2f delta = new Vec2f(now.getYaw() - last.getYaw(), now.getPitch() - last.getPitch());
         rawRotations.add(delta);
 

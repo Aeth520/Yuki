@@ -11,7 +11,7 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
-public class BlockPrediction {
+public class PredictedBlock {
     private List<Vector3i> forBlockUpdate;
     private Vector3i blockPosition;
     int originalBlockId;

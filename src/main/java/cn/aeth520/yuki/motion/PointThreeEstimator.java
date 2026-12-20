@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.motion;
 
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.movement.VelocityData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.data.movement.VelocityUpdate;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -63,7 +63,7 @@ public final class PointThreeEstimator {
 
     public void handleChangeBlock(int x, int y, int z, WrappedBlockState state) {
         final StateType stateType = state.getType();
-        VoxelShape data = CollisionData.getData(stateType).getMovementCollisionBox(player, player.getClientVersion(), state, x, y, z);
+        VoxelShape data = BlockShapes.getData(stateType).getMovementCollisionBox(player, player.getClientVersion(), state, x, y, z);
         CuboidShape normalBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f);
 
         final double movementThreshold = player.getMovementThreshold();
@@ -94,13 +94,13 @@ public final class PointThreeEstimator {
         if (pointThreeBox.isIntersected(new CuboidShape(x, y, z))) {
             int controllingEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
 
-            final VelocityData oldFirstBreadKB = player.firstBreadKB;
-            final VelocityData oldLikelyKB = player.likelyKB;
+            final VelocityUpdate oldFirstBreadKB = player.firstBreadKB;
+            final VelocityUpdate oldLikelyKB = player.likelyKB;
             player.firstBreadKB = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());
             player.likelyKB = player.checkManager.getKnockbackHandler().calculateRequiredKB(controllingEntityId, player.lastTransactionReceived.get(), true);
 
-            final VelocityData oldFirstBreadEx = player.firstBreadExplosion;
-            final VelocityData oldLikelyEx = player.likelyExplosions;
+            final VelocityUpdate oldFirstBreadEx = player.firstBreadExplosion;
+            final VelocityUpdate oldLikelyEx = player.likelyExplosions;
 
             player.firstBreadExplosion = player.checkManager.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
             player.likelyExplosions = player.checkManager.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), true);
@@ -219,7 +219,7 @@ public final class PointThreeEstimator {
         });
     }
 
-    public boolean closeEnoughToGroundToStepWithPointThree(VectorData data, double originalY) {
+    public boolean closeEnoughToGroundToStepWithPointThree(MovementFrame data, double originalY) {
         if (player.inVehicle()) return false;
         if (!player.isPointThree()) return false;
 
@@ -241,7 +241,7 @@ public final class PointThreeEstimator {
         return collisionResult.getY() != searchDistance;
     }
 
-    public boolean determineCanSkipTick(float speed, Set<VectorData> init) {
+    public boolean determineCanSkipTick(float speed, Set<MovementFrame> init) {
 
         if (!player.canSkipTicks() && player.packetState.didLastMovementIncludePosition && !player.uncertaintyWindow.isSteppingOnSlime) {
             return false;
@@ -263,7 +263,7 @@ public final class PointThreeEstimator {
 
         boolean couldStep = player.isPointThree() && checkForGround(player.clientVelocity.getY());
 
-        for (VectorData data : init) {
+        for (MovementFrame data : init) {
             Vec3d toZeroVec = new PredictionEngine().handleStartingVelocityUncertainty(player, data, new Vec3d());
 
             Vec3d collisionResult = Collisions.collide(player, toZeroVec.getX(), toZeroVec.getY(), toZeroVec.getZ(), Integer.MIN_VALUE, null);
@@ -284,21 +284,21 @@ public final class PointThreeEstimator {
         return minimum < player.getMovementThreshold();
     }
 
-    public double getHorizontalFluidPushingUncertainty(VectorData vector) {
+    public double getHorizontalFluidPushingUncertainty(MovementFrame vector) {
 
         return isNearHorizontalFlowingLiquid && vector.isZeroPointZeroThree() ? 0.014 * 2 : 0;
     }
 
-    public double getVerticalFluidPushingUncertainty(VectorData vector) {
+    public double getVerticalFluidPushingUncertainty(MovementFrame vector) {
 
         return (isNearBubbleColumn || isNearVerticalFlowingLiquid) && vector.isZeroPointZeroThree() ? 0.014 * 2 : 0;
     }
 
-    public double getVerticalBubbleUncertainty(VectorData vectorData) {
-        return isNearBubbleColumn && vectorData.isZeroPointZeroThree() ? 0.35 : 0;
+    public double getVerticalBubbleUncertainty(MovementFrame movementFrame) {
+        return isNearBubbleColumn && movementFrame.isZeroPointZeroThree() ? 0.35 : 0;
     }
 
-    public double getAdditionalVerticalUncertainty(VectorData vector) {
+    public double getAdditionalVerticalUncertainty(MovementFrame vector) {
         double fluidAddition = vector.isZeroPointZeroThree() ? 0.014 : 0;
 
         if (player.inVehicle()) return 0;

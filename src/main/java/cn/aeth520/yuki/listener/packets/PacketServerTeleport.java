@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.player.RotationData;
+import cn.aeth520.yuki.data.player.AimSample;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
@@ -141,7 +141,7 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             player.sendTransaction();
             // Normalise pitch per client version: from 1.21.9 the server clamps before setXRot, so pitch
             // must no longer be reduced modulo 360.
-            player.pendingRotations.add(RotationData.fromServer(player.getClientVersion(), packet.getYaw(),
+            player.pendingRotations.add(AimSample.fromServer(player.getClientVersion(), packet.getYaw(),
                     packet.getPitch(), packet.isRelativePitch(), player.getLastTransactionSent()));
             event.getTasksAfterSend().add(player::sendTransaction);
         }
@@ -161,7 +161,7 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             Vector3d finalPos = vehicleMove.getPosition();
 
             event.getTasksAfterSend().add(player::sendTransaction);
-            player.vehicleData.vehicleTeleports.add(new Pair<>(lastTransactionSent, finalPos));
+            player.vehicleFrame.vehicleTeleports.add(new Pair<>(lastTransactionSent, finalPos));
         }
     }
 }

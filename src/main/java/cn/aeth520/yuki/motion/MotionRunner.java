@@ -9,7 +9,7 @@ import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.movement.vehicle.VehicleSaddleState;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.functionality.SetbackTeleportUtil;
 import cn.aeth520.yuki.math.MathUtil;
@@ -88,14 +88,14 @@ public class MotionRunner extends Check implements PositionCheck {
         player.lastZ = player.z;
 
         if (!player.inVehicle()) {
-            if (update.getTeleportData() == null) {
+            if (update.getTeleportSnapshot() == null) {
                 player.clientVelocity.setX(0);
                 player.clientVelocity.setY(0);
                 player.clientVelocity.setZ(0);
                 player.lastWasClimbing = 0;
                 player.canSwimHop = false;
             } else {
-                update.getTeleportData().modifyVector(player, player.clientVelocity);
+                update.getTeleportSnapshot().modifyVector(player, player.clientVelocity);
             }
         }
 
@@ -174,20 +174,20 @@ public class MotionRunner extends Check implements PositionCheck {
     }
 
     private boolean handleVehicleSwitch(PositionUpdate update) {
-        if (player.vehicleData.wasVehicleSwitch || player.vehicleData.lastDummy) {
+        if (player.vehicleFrame.wasVehicleSwitch || player.vehicleFrame.lastDummy) {
             player.uncertaintyWindow.lastVehicleSwitch.reset();
         }
 
-        if (player.vehicleData.lastDummy) {
+        if (player.vehicleFrame.lastDummy) {
             player.clientVelocity.multiply(0.98);
         }
 
         this.riding = player.clientEntities.self.getRiding();
-        if (player.vehicleData.wasVehicleSwitch || player.vehicleData.lastDummy) {
+        if (player.vehicleFrame.wasVehicleSwitch || player.vehicleFrame.lastDummy) {
             update.setTeleport(true);
 
-            player.vehicleData.lastDummy = false;
-            player.vehicleData.wasVehicleSwitch = false;
+            player.vehicleFrame.lastDummy = false;
+            player.vehicleFrame.wasVehicleSwitch = false;
 
             if (this.riding != null) {
                 Vec3d pos = new Vec3d(player.x, player.y, player.z);
@@ -305,7 +305,7 @@ public class MotionRunner extends Check implements PositionCheck {
         }
 
         player.lastJumping = player.isJumping;
-        player.isJumping = player.packetState.knownInput.jump();
+        player.isJumping = player.packetState.inputSnapshot.jump();
 
         this.oldFlying = player.isFlying;
         this.oldGliding = player.isGliding;
@@ -425,11 +425,11 @@ public class MotionRunner extends Check implements PositionCheck {
         this.wasChecked = false;
 
         if (player.clientEntities.self.isDead || (this.riding != null && this.riding.isDead)) {
-            player.predictedVelocity = new VectorData(new Vec3d(), VectorData.VectorType.Dead);
+            player.predictedVelocity = new MovementFrame(new Vec3d(), MovementFrame.FrameKind.Dead);
             player.clientVelocity = new Vec3d();
 
         } else if (player.bypass || (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR) || player.isFlying) {
-            player.predictedVelocity = new VectorData(player.actualMovement, VectorData.VectorType.Spectator);
+            player.predictedVelocity = new MovementFrame(player.actualMovement, MovementFrame.FrameKind.Spectator);
             player.clientVelocity = player.actualMovement.clone();
             player.gravity = 0;
             player.friction = 0.91f;
@@ -594,14 +594,14 @@ public class MotionRunner extends Check implements PositionCheck {
         player.uncertaintyWindow.lastPacketWasGroundPacket = player.uncertaintyWindow.onGroundUncertain;
         player.uncertaintyWindow.onGroundUncertain = false;
 
-        player.vehicleData.vehicleForward = (float) Math.min(0.98, Math.max(-0.98, player.vehicleData.nextVehicleForward));
-        player.vehicleData.vehicleHorizontal = (float) Math.min(0.98, Math.max(-0.98, player.vehicleData.nextVehicleHorizontal));
+        player.vehicleFrame.vehicleForward = (float) Math.min(0.98, Math.max(-0.98, player.vehicleFrame.nextVehicleForward));
+        player.vehicleFrame.vehicleHorizontal = (float) Math.min(0.98, Math.max(-0.98, player.vehicleFrame.nextVehicleHorizontal));
         if (player.onGround) {
-            player.vehicleData.horseJump = player.vehicleData.nextHorseJump;
-            player.vehicleData.nextHorseJump = 0;
+            player.vehicleFrame.horseJump = player.vehicleFrame.nextHorseJump;
+            player.vehicleFrame.nextHorseJump = 0;
         }
 
-        player.vehicleData.camelDashCooldown = Math.max(0, player.vehicleData.camelDashCooldown - 1);
+        player.vehicleFrame.camelDashCooldown = Math.max(0, player.vehicleFrame.camelDashCooldown - 1);
 
         player.minAttackSlow = 0;
         player.maxAttackSlow = 0;

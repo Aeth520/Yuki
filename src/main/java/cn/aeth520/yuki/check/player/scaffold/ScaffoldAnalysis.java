@@ -80,8 +80,8 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             return;
         }
         Vec3d blockPos;
-        if (place.getHitData() != null) {
-            blockPos = player.getLocationData().toVector().subtract(place.getHitData().getBlockHitLocation());
+        if (place.getBlockHit() != null) {
+            blockPos = player.getLocationData().toVector().subtract(place.getBlockHit().getBlockHitLocation());
         } else {
             return;
         }

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.listener.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.player.FreezeData;
+import cn.aeth520.yuki.data.player.FreezeRegistry;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.util.message.ColorUtils;
 
@@ -29,7 +29,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             player.eject();
             event.setCancelled(true);
             player.sendMessage(message);
@@ -39,7 +39,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -48,7 +48,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerBreakBlock(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -57,7 +57,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerPlaceBlock(BlockPlaceEvent event) {
         Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -66,7 +66,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -75,7 +75,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerTeleport(PlayerTeleportEvent event) {
         Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -84,7 +84,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         if (event.getWhoClicked() instanceof Player player) {
-            if (FreezeData.isFrozen(player)) {
+            if (FreezeRegistry.isFrozen(player)) {
                 event.setCancelled(true);
                 player.sendMessage(message);
             }
@@ -94,7 +94,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerFish(PlayerFishEvent event) {
         final Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -103,7 +103,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
         final Player player = event.getPlayer();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -112,7 +112,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerCraftItem(CraftItemEvent event) {
         if (event.getWhoClicked() instanceof Player player) {
-            if (FreezeData.isFrozen(player)) {
+            if (FreezeRegistry.isFrozen(player)) {
                 event.setCancelled(true);
                 player.sendMessage(message);
             }
@@ -122,7 +122,7 @@ public final class ServerFreezeListener extends AbstractListener {
     @EventHandler
     public void onPlayerCraftItem(EnchantItemEvent event) {
         final Player player = event.getEnchanter();
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
             player.sendMessage(message);
         }
@@ -135,7 +135,7 @@ public final class ServerFreezeListener extends AbstractListener {
             return;
         }
 
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
         }
     }
@@ -147,7 +147,7 @@ public final class ServerFreezeListener extends AbstractListener {
             return;
         }
 
-        if (FreezeData.isFrozen(player)) {
+        if (FreezeRegistry.isFrozen(player)) {
             event.setCancelled(true);
         }
     }
@@ -158,8 +158,8 @@ public final class ServerFreezeListener extends AbstractListener {
         boolean enable = PluginLoader.INSTANCE.getConfigManager().getConfig().getBoolean("function.freeze.punish.enable");
         String command = PluginLoader.INSTANCE.getConfigManager().getConfig().getString(ColorUtils.color("function.freeze.punish.command")
         );
-        if (FreezeData.isFrozen(player)) {
-            FreezeData.setFrozen(player, false);
+        if (FreezeRegistry.isFrozen(player)) {
+            FreezeRegistry.setFrozen(player, false);
             if (enable) {
                 Bukkit.getScheduler().runTask(Yuki.getInstance(), () ->
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", player.getName())));

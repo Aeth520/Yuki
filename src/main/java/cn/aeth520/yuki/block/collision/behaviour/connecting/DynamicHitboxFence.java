@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.block.collision.behaviour.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.HitboxResolver;
@@ -82,6 +82,6 @@ public final class DynamicHitboxFence extends DynamicConnecting implements Hitbo
         if (BlockTags.FENCES.contains(one))
             return !(one == StateTypes.NETHER_BRICK_FENCE) && !(two == StateTypes.NETHER_BRICK_FENCE);
         else
-            return BlockTags.FENCES.contains(one) || CollisionData.getData(one).getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0).isSideFullBlock(direction);
+            return BlockTags.FENCES.contains(one) || BlockShapes.getData(one).getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0).isSideFullBlock(direction);
     }
 }

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -36,12 +36,12 @@ public class PredictionEngineNormal extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
-        if (player.supportsEndTickPreVia() && !player.packetState.knownInput.jump()) {
+    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+        if (player.supportsEndTickPreVia() && !player.packetState.inputSnapshot.jump()) {
             return;
         }
 
-        for (VectorData vector : new HashSet<>(existingVelocities)) {
+        for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             Vec3d jump = vector.vector.clone();
 
             if (!player.isFlying) {
@@ -56,11 +56,11 @@ public class PredictionEngineNormal extends PredictionEngine {
                 if (!player.wasFlying) {
                     Vec3d edgeCaseJump = jump.clone();
                     JumpPower.jumpFromGround(player, edgeCaseJump);
-                    existingVelocities.add(vector.returnNewModified(edgeCaseJump, VectorData.VectorType.Jump));
+                    existingVelocities.add(vector.returnNewModified(edgeCaseJump, MovementFrame.FrameKind.Jump));
                 }
             }
 
-            existingVelocities.add(vector.returnNewModified(jump, VectorData.VectorType.Jump));
+            existingVelocities.add(vector.returnNewModified(jump, MovementFrame.FrameKind.Jump));
         }
     }
 
@@ -86,7 +86,7 @@ public class PredictionEngineNormal extends PredictionEngine {
             player.lastWasClimbing = ladderVelocity.getY();
         }
 
-        for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+        for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
             staticVectorEndOfTick(player, vector.vector);
         }
     }

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.data.movement.TrackerData;
+import cn.aeth520.yuki.data.movement.EntitySnapshot;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHook;
 import cn.aeth520.yuki.entity.TrackedEntityTrackYaw;
@@ -60,7 +60,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
         TrackedEntity playerVehicle = player.clientEntities.self.getRiding();
         for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
-            if (entity == playerVehicle && !player.vehicleData.lastDummy) {
+            if (entity == playerVehicle && !player.vehicleFrame.lastDummy) {
 
                 entity.setPositionRaw(player, entity.getPossibleLocationBoxes());
             } else {
@@ -293,15 +293,15 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             if (!attach.isLeash()) {
                 int vehicleID = attach.getHoldingId();
                 int attachID = attach.getAttachedId();
-                TrackerData trackerData = player.clientEntities.getTrackedEntity(attachID);
+                EntitySnapshot entitySnapshot = player.clientEntities.getTrackedEntity(attachID);
 
-                if (trackerData != null) {
+                if (entitySnapshot != null) {
 
                     if (vehicleID == -1) {
-                        vehicleID = trackerData.getLegacyPointEightMountedUpon();
+                        vehicleID = entitySnapshot.getLegacyPointEightMountedUpon();
                         handleMountVehicle(event, vehicleID, new int[]{});
                     } else {
-                        trackerData.setLegacyPointEightMountedUpon(vehicleID);
+                        entitySnapshot.setLegacyPointEightMountedUpon(vehicleID);
                         handleMountVehicle(event, vehicleID, new int[]{attachID});
                     }
                 } else {
@@ -383,7 +383,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
     }
 
     private void handleMoveEntity(PacketSendEvent event, int entityId, double deltaX, double deltaY, double deltaZ, Float yaw, Float pitch, boolean isRelative, boolean hasPos) {
-        TrackerData data = player.clientEntities.getTrackedEntity(entityId);
+        EntitySnapshot data = player.clientEntities.getTrackedEntity(entityId);
 
         final boolean didNotSendPreWave = hasSentPreWavePacket.compareAndSet(false, true);
         if (didNotSendPreWave) player.sendTransaction();
@@ -448,7 +448,7 @@ public class PacketEntityReplication extends Check implements PacketCheck {
             player.sendTransaction();
         }
 
-        player.clientEntities.serverPositionsMap.put(entityID, new TrackerData(position.getX(), position.getY(), position.getZ(), xRot, yRot, type, player.lastTransactionSent.get()));
+        player.clientEntities.serverPositionsMap.put(entityID, new EntitySnapshot(position.getX(), position.getY(), position.getZ(), xRot, yRot, type, player.lastTransactionSent.get()));
 
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             player.clientEntities.addEntity(entityID, uuid, type, position, xRot, extraData);

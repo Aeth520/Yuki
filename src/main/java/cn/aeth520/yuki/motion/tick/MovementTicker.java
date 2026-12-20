@@ -3,7 +3,7 @@ package cn.aeth520.yuki.motion.tick;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.MathUtil;
@@ -157,15 +157,15 @@ public class MovementTicker {
             player.fallDistance = 0;
         } else if (collide.getY() < 0) {
             player.fallDistance = (player.fallDistance) - collide.getY();
-            player.vehicleData.lastYd = collide.getY();
+            player.vehicleFrame.lastYd = collide.getY();
         }
 
         if (riding instanceof TrackedEntityStrider) {
             Collisions.handleInsideBlocks(player);
         }
 
-        player.mainSupportingBlockData = MainSupportingBlockPosFinder.findMainSupportingBlockPos(player, player.mainSupportingBlockData, new Vector3d(collide.getX(), collide.getY(), collide.getZ()), player.boundingBox, player.onGround);
-        StateType onBlock = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
+        player.supportBlock = MainSupportingBlockPosFinder.findMainSupportingBlockPos(player, player.supportBlock, new Vector3d(collide.getX(), collide.getY(), collide.getZ()), player.boundingBox, player.onGround);
+        StateType onBlock = BlockProperties.getOnPos(player, player.supportBlock, new Vector3d(player.x, player.y, player.z));
 
         if (inputVel.getY() != collide.getY()) {
 
@@ -202,9 +202,9 @@ public class MovementTicker {
             player.addMovementThisTick(new PlayerData.Movement(from, to, true));
         }
 
-        player.predictedVelocity = new VectorData(collide.clone(), player.predictedVelocity.lastVector, player.predictedVelocity.vectorType);
+        player.predictedVelocity = new MovementFrame(collide.clone(), player.predictedVelocity.lastVector, player.predictedVelocity.frameKind);
 
-        float f = BlockProperties.getBlockSpeedFactor(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
+        float f = BlockProperties.getBlockSpeedFactor(player, player.supportBlock, new Vector3d(player.x, player.y, player.z));
         player.clientVelocity.multiply(new Vec3d(f, 1, f));
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)) {
@@ -402,7 +402,7 @@ public class MovementTicker {
 
             } else if (player.isGliding) {
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5) && Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ)) {
-                    float blockFriction = BlockProperties.getFriction(player, player.mainSupportingBlockData, new Vector3d(player.lastX, player.lastY, player.lastZ));
+                    float blockFriction = BlockProperties.getFriction(player, player.supportBlock, new Vector3d(player.lastX, player.lastY, player.lastZ));
                     player.friction = player.lastOnGround ? blockFriction * 0.91f : 0.91f;
 
                     doNormalMove(blockFriction);
@@ -419,7 +419,7 @@ public class MovementTicker {
                     new PredictionEngineElytra().guessBestMovement(0, player);
                 }
             } else {
-                float blockFriction = BlockProperties.getFriction(player, player.mainSupportingBlockData, new Vector3d(player.lastX, player.lastY, player.lastZ));
+                float blockFriction = BlockProperties.getFriction(player, player.supportBlock, new Vector3d(player.lastX, player.lastY, player.lastZ));
                 player.friction = player.lastOnGround ? blockFriction * 0.91f : 0.91f;
 
                 doNormalMove(blockFriction);

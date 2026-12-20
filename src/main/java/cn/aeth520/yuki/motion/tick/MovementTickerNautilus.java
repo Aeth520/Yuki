@@ -16,8 +16,8 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
 
         player.speed = (float) player.clientEntities.getSelf().getRiding().getAttributeValue(Attributes.MOVEMENT_SPEED);
 
-        float horizInput = player.vehicleData.vehicleHorizontal * 0.5F;
-        float forwardsInput = player.vehicleData.vehicleForward;
+        float horizInput = player.vehicleFrame.vehicleHorizontal * 0.5F;
+        float forwardsInput = player.vehicleFrame.vehicleForward;
 
         if (forwardsInput <= 0.0F) {
             forwardsInput *= 0.25F;

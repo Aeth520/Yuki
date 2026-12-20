@@ -2,7 +2,7 @@ package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.movement.ReachInterpolationData;
-import cn.aeth520.yuki.data.movement.TrackedPosition;
+import cn.aeth520.yuki.data.movement.PackedPosition;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -22,7 +22,7 @@ import java.util.*;
 
 /* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
 public class TrackedEntity extends TypedTrackedEntity {
-    public final TrackedPosition trackedServerPosition;
+    public final PackedPosition trackedServerPosition;
     protected final Map<Attribute, ValuedAttribute> attributeMap = new IdentityHashMap<>();
 
     @Getter
@@ -43,14 +43,14 @@ public class TrackedEntity extends TypedTrackedEntity {
         super(type);
         this.uuid = null;
         initAttributes(player);
-        this.trackedServerPosition = new TrackedPosition();
+        this.trackedServerPosition = new PackedPosition();
     }
 
     public TrackedEntity(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
         super(type);
         this.uuid = uuid;
         initAttributes(player);
-        this.trackedServerPosition = new TrackedPosition();
+        this.trackedServerPosition = new PackedPosition();
         this.trackedServerPosition.setPos(new Vector3d(x, y, z));
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
             trackedServerPosition.setPos(new Vector3d(((int) (x * 32)) / 32d, ((int) (y * 32)) / 32d, ((int) (z * 32)) / 32d));
@@ -106,9 +106,9 @@ public class TrackedEntity extends TypedTrackedEntity {
                 final double scale = trackedServerPosition.getScale();
                 Vector3d vec3d;
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)) {
-                    vec3d = trackedServerPosition.withDelta(TrackedPosition.pack(relX, scale), TrackedPosition.pack(relY, scale), TrackedPosition.pack(relZ, scale));
+                    vec3d = trackedServerPosition.withDelta(PackedPosition.pack(relX, scale), PackedPosition.pack(relY, scale), PackedPosition.pack(relZ, scale));
                 } else {
-                    vec3d = trackedServerPosition.withDeltaLegacy(TrackedPosition.packLegacy(relX, scale), TrackedPosition.packLegacy(relY, scale), TrackedPosition.packLegacy(relZ, scale));
+                    vec3d = trackedServerPosition.withDeltaLegacy(PackedPosition.packLegacy(relX, scale), PackedPosition.packLegacy(relY, scale), PackedPosition.packLegacy(relZ, scale));
                 }
                 trackedServerPosition.setPos(vec3d);
             } else {

@@ -7,7 +7,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
-public class CooldownData {
+public class CooldownRecord {
     int ticksRemaining;
     int transaction;
 

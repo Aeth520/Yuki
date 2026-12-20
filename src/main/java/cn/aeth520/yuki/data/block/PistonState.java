@@ -6,7 +6,7 @@ import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
 import java.util.List;
 
-public final class PistonData {
+public final class PistonState {
     public final boolean isPush;
     public final boolean hasSlimeBlock;
     public final boolean hasHoneyBlock;
@@ -17,7 +17,7 @@ public final class PistonData {
 
     public List<CuboidShape> boxes;
 
-    public PistonData(BlockFace direction, List<CuboidShape> pushedBlocks, int lastTransactionSent, boolean isPush, boolean hasSlimeBlock, boolean hasHoneyBlock) {
+    public PistonState(BlockFace direction, List<CuboidShape> pushedBlocks, int lastTransactionSent, boolean isPush, boolean hasSlimeBlock, boolean hasHoneyBlock) {
         this.direction = direction;
         this.boxes = pushedBlocks;
         this.lastTransactionSent = lastTransactionSent;

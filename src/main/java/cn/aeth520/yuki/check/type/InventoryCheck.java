@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.type;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.message.LogUtils;
 
@@ -85,14 +85,14 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
         }
     }
 
-    public VectorData.MoveVectorData findMovement(VectorData vectorData) {
-        if (vectorData instanceof VectorData.MoveVectorData) {
-            return (VectorData.MoveVectorData) vectorData;
+    public MovementFrame.MoveVectorData findMovement(MovementFrame movementFrame) {
+        if (movementFrame instanceof MovementFrame.MoveVectorData) {
+            return (MovementFrame.MoveVectorData) movementFrame;
         }
-        while (vectorData != null) {
-            vectorData = vectorData.lastVector;
-            if (vectorData instanceof VectorData.MoveVectorData) {
-                return (VectorData.MoveVectorData) vectorData;
+        while (movementFrame != null) {
+            movementFrame = movementFrame.lastVector;
+            if (movementFrame instanceof MovementFrame.MoveVectorData) {
+                return (MovementFrame.MoveVectorData) movementFrame;
             }
         }
         return null;

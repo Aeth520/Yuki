@@ -44,7 +44,7 @@ public final class MovementTickerStrider extends MovementTickerRideable {
         super.livingEntityAIStep();
 
         StateType posMaterial = player.clientWorld.getBlockType(player.x, player.y, player.z);
-        StateType belowMaterial = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
+        StateType belowMaterial = BlockProperties.getOnPos(player, player.supportBlock, new Vector3d(player.x, player.y, player.z));
 
         final TrackedEntityStrider strider = (TrackedEntityStrider) player.clientEntities.getSelf().getRiding();
         strider.isShaking = !BlockTags.STRIDER_WARM_BLOCKS.contains(posMaterial) &&

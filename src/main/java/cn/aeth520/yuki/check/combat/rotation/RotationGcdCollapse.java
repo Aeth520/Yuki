@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.data.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -31,8 +31,8 @@ public final class RotationGcdCollapse extends Check implements RotationCheck {
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final HeadRotation to = rotationUpdate.getTo();
-        final HeadRotation from = rotationUpdate.getFrom();
+        final HeadAngle to = rotationUpdate.getTo();
+        final HeadAngle from = rotationUpdate.getFrom();
         float deltaPitch = Math.abs(to.getPitch() - from.getPitch());
         float deltaYaw = Math.abs(to.getYaw() - from.getYaw());
 

@@ -4,8 +4,8 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.movement.VehicleData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.data.movement.VehicleFrame;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -42,11 +42,11 @@ public final class InventoryMove extends InventoryCheck {
             boolean isMoving;
 
             if (inVehicle) {
-                VehicleData vehicle = player.vehicleData;
+                VehicleFrame vehicle = player.vehicleFrame;
 
                 isMoving = vehicle.nextVehicleForward != 0 || vehicle.nextVehicleHorizontal != 0;
             } else {
-                VectorData.MoveVectorData move = findMovement(player.predictedVelocity);
+                MovementFrame.MoveVectorData move = findMovement(player.predictedVelocity);
 
                 if (move == null) {
                     return;

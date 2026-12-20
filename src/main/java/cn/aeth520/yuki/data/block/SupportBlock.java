@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 @Data
 @AllArgsConstructor
-public class MainSupportingBlockData {
+public class SupportBlock {
     @Nullable
     private Vector3i blockPos;
     boolean onGround;

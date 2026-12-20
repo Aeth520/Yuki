@@ -3,7 +3,7 @@ package cn.aeth520.yuki.data.player;
 import lombok.Data;
 
 @Data
-public final class KnownInput {
+public final class InputSnapshot {
     private final boolean forward;
     private final boolean backward;
     private final boolean left;
@@ -12,7 +12,7 @@ public final class KnownInput {
     private final boolean shift;
     private final boolean sprint;
 
-    public KnownInput(boolean forward, boolean backward, boolean left, boolean right, boolean jump, boolean shift,
+    public InputSnapshot(boolean forward, boolean backward, boolean left, boolean right, boolean jump, boolean shift,
                       boolean sprint) {
         this.forward = forward;
         this.backward = backward;

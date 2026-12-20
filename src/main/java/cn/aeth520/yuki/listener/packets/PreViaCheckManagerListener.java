@@ -3,9 +3,9 @@ package cn.aeth520.yuki.listener.packets;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.data.movement.TeleportAcceptData;
-import cn.aeth520.yuki.data.movement.VelocityData;
-import cn.aeth520.yuki.data.player.HeadRotation;
-import cn.aeth520.yuki.data.player.RotationData;
+import cn.aeth520.yuki.data.movement.VelocityUpdate;
+import cn.aeth520.yuki.data.player.HeadAngle;
+import cn.aeth520.yuki.data.player.AimSample;
 import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.player.PlayerData;
@@ -58,7 +58,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
             player.packetState.lastPacketWasTeleport = player.getSetbackTeleportUtil().checkVehicleTeleportQueue(position.getX(), position.getY(), position.getZ());
         }
 
-        TeleportAcceptData teleportData = null;
+        TeleportAcceptData teleportSnapshot = null;
 
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             player.serverOpenedInventoryThisTick = false;
@@ -67,13 +67,13 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
 
             Vector3d position = VectorUtils.clampVector(flying.getLocation().getPosition());
 
-            teleportData = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleportUtil().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptData();
-            player.packetState.lastPacketWasTeleport = teleportData.isTeleport();
+            teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleportUtil().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptData();
+            player.packetState.lastPacketWasTeleport = teleportSnapshot.isTeleport();
 
             if (flying.hasRotationChanged() && !flying.hasPositionChanged() && !flying.isOnGround() && !flying.isHorizontalCollision()) {
-                List<RotationData> rotations = new ArrayList<>();
+                List<AimSample> rotations = new ArrayList<>();
 
-                for (RotationData data : player.pendingRotations) {
+                for (AimSample data : player.pendingRotations) {
                     rotations.add(data);
                     if (!data.isAccepted()) {
                         break;
@@ -82,7 +82,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
 
                 Collections.reverse(rotations);
 
-                for (RotationData data : rotations) {
+                for (AimSample data : rotations) {
                     if (data.getYaw() == flying.getLocation().getYaw() && data.getPitch() == flying.getLocation().getPitch() && data.getTransaction() == player.getLastTransactionReceived()) {
                         player.packetState.lastPacketWasTeleport = true;
                         data.accept();
@@ -97,13 +97,13 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
         if (player.inVehicle() ? event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE : WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
             int kbEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
 
-            VelocityData calculatedFirstBreadKb = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(kbEntityId, player.lastTransactionReceived.get());
-            VelocityData calculatedRequireKb = player.checkManager.getKnockbackHandler().calculateRequiredKB(kbEntityId, player.lastTransactionReceived.get(), false);
+            VelocityUpdate calculatedFirstBreadKb = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(kbEntityId, player.lastTransactionReceived.get());
+            VelocityUpdate calculatedRequireKb = player.checkManager.getKnockbackHandler().calculateRequiredKB(kbEntityId, player.lastTransactionReceived.get(), false);
             player.firstBreadKB = calculatedFirstBreadKb == null ? player.firstBreadKB : calculatedFirstBreadKb;
             player.likelyKB = calculatedRequireKb == null ? player.likelyKB : calculatedRequireKb;
 
-            VelocityData calculateFirstBreadExplosion = player.checkManager.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
-            VelocityData calculateRequiredExplosion = player.checkManager.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
+            VelocityUpdate calculateFirstBreadExplosion = player.checkManager.getExplosionHandler().getFirstBreadAddedExplosion(player.lastTransactionReceived.get());
+            VelocityUpdate calculateRequiredExplosion = player.checkManager.getExplosionHandler().getPossibleExplosions(player.lastTransactionReceived.get(), false);
             player.firstBreadExplosion = calculateFirstBreadExplosion == null ? player.firstBreadExplosion : calculateFirstBreadExplosion;
             player.likelyExplosions = calculateRequiredExplosion == null ? player.likelyExplosions : calculateRequiredExplosion;
         }
@@ -119,7 +119,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
             WrapperPlayClientPlayerFlying flying = new WrapperPlayClientPlayerFlying(event);
             Location pos = flying.getLocation();
             boolean ignoreRotation = player.packetState.lastPacketWasOnePointSeventeenDuplicate && PluginLoader.INSTANCE.getConfigManager().isIgnoreDuplicatePacketRotation();
-            handleFlying(player, pos.getX(), pos.getY(), pos.getZ(), ignoreRotation ? 0 : pos.getYaw(), ignoreRotation ? 0 : pos.getPitch(), flying.hasPositionChanged(), flying.hasRotationChanged() && !ignoreRotation, flying.isOnGround(), teleportData, event);
+            handleFlying(player, pos.getX(), pos.getY(), pos.getZ(), ignoreRotation ? 0 : pos.getYaw(), ignoreRotation ? 0 : pos.getPitch(), flying.hasPositionChanged(), flying.hasRotationChanged() && !ignoreRotation, flying.isOnGround(), teleportSnapshot, event);
         }
 
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE && player.inVehicle()) {
@@ -220,7 +220,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
         return false;
     }
 
-    private void handleFlying(PlayerData player, double x, double y, double z, float yaw, float pitch, boolean hasPosition, boolean hasLook, boolean onGround, TeleportAcceptData teleportData, PacketReceiveEvent event) {
+    private void handleFlying(PlayerData player, double x, double y, double z, float yaw, float pitch, boolean hasPosition, boolean hasLook, boolean onGround, TeleportAcceptData teleportSnapshot, PacketReceiveEvent event) {
         long now = System.currentTimeMillis();
 
         if (!hasPosition) {
@@ -266,14 +266,14 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
             float deltaYaw = player.yaw - player.lastYaw;
             float deltaPitch = player.pitch - player.lastPitch;
 
-            final RotationUpdate rUpdate = new RotationUpdate(player, new HeadRotation(player.lastYaw, player.lastPitch), new HeadRotation(player.yaw, player.pitch), deltaYaw, deltaPitch);
+            final RotationUpdate rUpdate = new RotationUpdate(player, new HeadAngle(player.lastYaw, player.lastPitch), new HeadAngle(player.yaw, player.pitch), deltaYaw, deltaPitch);
             player.checkManager.onRotationUpdate(rUpdate);
         }
 
         if (hasPosition) {
             Vector3d position = new Vector3d(x, y, z);
             Vector3d clampVector = VectorUtils.clampVector(position);
-            final PositionUpdate update = new PositionUpdate(new Vector3d(player.x, player.y, player.z), position, onGround, teleportData.getSetback(), teleportData.getTeleportData(), teleportData.isTeleport());
+            final PositionUpdate update = new PositionUpdate(new Vector3d(player.x, player.y, player.z), position, onGround, teleportSnapshot.getSetback(), teleportSnapshot.getTeleportSnapshot(), teleportSnapshot.isTeleport());
 
             if (!player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
                 player.filterMojangStupidityOnMojangStupidity = clampVector;

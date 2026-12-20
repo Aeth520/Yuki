@@ -10,7 +10,7 @@ import lombok.Setter;
 
 @AllArgsConstructor
 @Getter
-public class TeleportData {
+public class TeleportSnapshot {
     private Vector3d location;
     private Vector3d velocity;
     private RelativeFlag flags;

@@ -72,9 +72,9 @@ public final class PacketEntityAction extends AbstractPacketListener {
                     int jumpBoost = action.getJumpBoost();
                     if (jumpBoost < 0) jumpBoost = 0;
                     if (jumpBoost >= 90) {
-                        player.vehicleData.nextHorseJump = 1;
+                        player.vehicleFrame.nextHorseJump = 1;
                     } else {
-                        player.vehicleData.nextHorseJump = 0.4F + 0.4F * jumpBoost / 90.0F;
+                        player.vehicleFrame.nextHorseJump = 0.4F + 0.4F * jumpBoost / 90.0F;
                     }
                 }
             }

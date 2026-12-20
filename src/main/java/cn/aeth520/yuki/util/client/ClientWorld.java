@@ -3,11 +3,11 @@ package cn.aeth520.yuki.util.client;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.block.BlockPrediction;
-import cn.aeth520.yuki.data.block.PistonData;
-import cn.aeth520.yuki.data.block.ShulkerData;
+import cn.aeth520.yuki.data.block.PredictedBlock;
+import cn.aeth520.yuki.data.block.PistonState;
+import cn.aeth520.yuki.data.block.ShulkerState;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityShulker;
@@ -61,15 +61,15 @@ public class ClientWorld {
     public final PlayerData player;
     public final Long2ObjectMap<Column> chunks;
 
-    public final Set<PistonData> activePistons = new HashSet<>();
-    public final Set<ShulkerData> openShulkerBoxes = new HashSet<>();
+    public final Set<PistonState> activePistons = new HashSet<>();
+    public final Set<ShulkerState> openShulkerBoxes = new HashSet<>();
 
     @Getter
     private int minHeight = 0;
     @Getter
     private int maxHeight = 256;
 
-    private final Long2ObjectOpenHashMap<BlockPrediction> originalServerBlocks = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectOpenHashMap<PredictedBlock> originalServerBlocks = new Long2ObjectOpenHashMap<>();
 
     private List<Vector3i> currentlyChangedBlocks = new LinkedList<>();
     private final Int2ObjectMap<List<Vector3i>> serverIsCurrentlyProcessingThesePredictions = new Int2ObjectOpenHashMap<>();
@@ -121,7 +121,7 @@ public class ClientWorld {
     private void applyBlockChanges(List<Vector3i> toApplyBlocks) {
         player.sendTransaction();
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> toApplyBlocks.forEach(vector3i -> {
-            BlockPrediction predictionData = originalServerBlocks.get(vector3i.getSerializedPosition());
+            PredictedBlock predictionData = originalServerBlocks.get(vector3i.getSerializedPosition());
 
             if (predictionData != null && predictionData.getForBlockUpdate() == toApplyBlocks) {
                 originalServerBlocks.remove(vector3i.getSerializedPosition());
@@ -144,7 +144,7 @@ public class ClientWorld {
             updateBlock(vector3i.getX(), vector3i.getY(), vector3i.getZ(), originalBlockId);
             WrappedBlockState state = WrappedBlockState.getByGlobalId(blockVersion, originalBlockId);
 
-            if (playerPosition != null && CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, vector3i.getX(), vector3i.getY(), vector3i.getZ()).isIntersected(player.boundingBox)) {
+            if (playerPosition != null && BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, vector3i.getX(), vector3i.getY(), vector3i.getZ()).isIntersected(player.boundingBox)) {
                 player.lastX = player.x;
                 player.lastY = player.y;
                 player.lastZ = player.z;
@@ -213,14 +213,14 @@ public class ClientWorld {
             }
         }
 
-        for (ShulkerData data : openShulkerBoxes) {
+        for (ShulkerState data : openShulkerBoxes) {
             CuboidShape shulkerCollision = data.getCollision();
             if (playerBox.isCollided(shulkerCollision)) {
                 return true;
             }
         }
 
-        for (PistonData data : activePistons) {
+        for (PistonState data : activePistons) {
             for (CuboidShape box : data.boxes) {
                 if (playerBox.isCollided(box)) {
                     return true;
@@ -237,11 +237,11 @@ public class ClientWorld {
 
     public void updateBlock(int x, int y, int z, int combinedID) {
         Vector3i asVector = new Vector3i(x, y, z);
-        BlockPrediction prediction = originalServerBlocks.get(asVector.getSerializedPosition());
+        PredictedBlock prediction = originalServerBlocks.get(asVector.getSerializedPosition());
 
         if (isCurrentlyPredicting) {
             if (prediction == null) {
-                originalServerBlocks.put(asVector.getSerializedPosition(), new BlockPrediction(currentlyChangedBlocks, asVector, getBlock(asVector).getGlobalId(), new Vector3d(player.x, player.y, player.z)));
+                originalServerBlocks.put(asVector.getSerializedPosition(), new PredictedBlock(currentlyChangedBlocks, asVector, getBlock(asVector).getGlobalId(), new Vector3d(player.x, player.y, player.z)));
             } else {
                 prediction.setForBlockUpdate(currentlyChangedBlocks);
             }
@@ -321,7 +321,7 @@ public class ClientWorld {
         double modY = 0;
         double modZ = 0;
 
-        for (PistonData data : activePistons) {
+        for (PistonState data : activePistons) {
             for (CuboidShape box : data.boxes) {
                 if (playerBox.isCollided(box)) {
                     modX = Math.max(modX, Math.abs(data.direction.getModX() * 0.51D));
@@ -340,7 +340,7 @@ public class ClientWorld {
             }
         }
 
-        for (ShulkerData data : openShulkerBoxes) {
+        for (ShulkerState data : openShulkerBoxes) {
             CuboidShape shulkerCollision = data.getCollision();
 
             BlockFace direction;
@@ -383,8 +383,8 @@ public class ClientWorld {
             activePistons.removeIf(data -> data.lastTransactionSent < transactionId);
             openShulkerBoxes.removeIf(data -> data.isClosing && data.lastTransactionSent < transactionId);
         } else {
-            activePistons.removeIf(PistonData::tickIfGuaranteedFinished);
-            openShulkerBoxes.removeIf(ShulkerData::tickIfGuaranteedFinished);
+            activePistons.removeIf(PistonState::tickIfGuaranteedFinished);
+            openShulkerBoxes.removeIf(ShulkerState::tickIfGuaranteedFinished);
         }
 
         openShulkerBoxes.removeIf(box -> {

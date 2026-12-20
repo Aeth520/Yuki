@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
@@ -37,7 +37,7 @@ public final class DebugManager extends Check implements PostPredictionCheck {
     @Getter
     @Setter
     private static boolean enable;
-    private final List<VectorData> predicted = new EvictingQueue<>(60);
+    private final List<MovementFrame> predicted = new EvictingQueue<>(60);
     private final List<Vec3d> actually = new EvictingQueue<>(60);
     private final List<PacketLocation> locations = new EvictingQueue<>(60);
     private final List<Vec3d> startTickClientVel = new EvictingQueue<>(60);
@@ -141,7 +141,7 @@ public final class DebugManager extends Check implements PostPredictionCheck {
                 .append("\n");
     }
 
-    private void appendMovementDiff(StringBuilder sb, VectorData predict, Vec3d actual, PacketLocation location) {
+    private void appendMovementDiff(StringBuilder sb, MovementFrame predict, Vec3d actual, PacketLocation location) {
         Vec3d offset = actual.clone().subtract(predict.vector);
         sb.append(LABEL_COLOR).append("Tick: ").append(VALUE_COLOR)
                 .append(String.format("Predicted: %s | Actual: %s\nOffset: %s (%.2f blocks)\nLocation: %s\n",

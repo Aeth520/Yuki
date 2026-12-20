@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PositionCheck;
-import cn.aeth520.yuki.data.player.CooldownData;
+import cn.aeth520.yuki.data.player.CooldownRecord;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 
@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
         description = "Compensates the attack cooldown for the player latency"
 )
 public final class CooldownTimeline extends Check implements PositionCheck {
-    private final ConcurrentHashMap<ResourceLocation, CooldownData> itemCooldownMap = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<ResourceLocation, CooldownRecord> itemCooldownMap = new ConcurrentHashMap<>();
 
     public CooldownTimeline(PlayerData playerData) {
         super(playerData);
@@ -35,8 +35,8 @@ public final class CooldownTimeline extends Check implements PositionCheck {
 
     @Override
     public void onPositionUpdate(PositionUpdate positionUpdate) {
-        for (Iterator<Map.Entry<ResourceLocation, CooldownData>> it = itemCooldownMap.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<ResourceLocation, CooldownData> entry = it.next();
+        for (Iterator<Map.Entry<ResourceLocation, CooldownRecord>> it = itemCooldownMap.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<ResourceLocation, CooldownRecord> entry = it.next();
 
             if (entry.getValue().getTransaction() < player.lastTransactionReceived.get()) {
                 entry.getValue().tick();
@@ -67,7 +67,7 @@ public final class CooldownTimeline extends Check implements PositionCheck {
             return;
         }
 
-        itemCooldownMap.put(location, new CooldownData(cooldown, transaction));
+        itemCooldownMap.put(location, new CooldownRecord(cooldown, transaction));
     }
 
     public void removeCooldown(ResourceLocation location) {

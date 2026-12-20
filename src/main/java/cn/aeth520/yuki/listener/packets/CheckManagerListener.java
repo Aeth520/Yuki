@@ -5,8 +5,8 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.place.BlockPlaceResult;
 import cn.aeth520.yuki.block.place.ConsumesBlockPlace;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.data.block.BlockPlaceSnapshot;
-import cn.aeth520.yuki.data.player.HitData;
+import cn.aeth520.yuki.data.block.PendingPlace;
+import cn.aeth520.yuki.data.player.BlockHit;
 import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
@@ -52,7 +52,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
     }
 
     private static void placeWaterLavaSnowBucket(PlayerData player, ItemStack held, StateType toPlace, InteractionHand hand, int sequence) {
-        HitData data = WorldRayTrace.getNearestBlockHitResult(player, StateTypes.AIR, false, true, true);
+        BlockHit data = WorldRayTrace.getNearestBlockHitResult(player, StateTypes.AIR, false, true, true);
         if (data != null) {
             BlockPlace blockPlace = new BlockPlace(player, hand, data.position(), data.closestDirection().getFaceValue(), data.closestDirection(), held, data, sequence);
 
@@ -83,7 +83,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
     }
 
     public static void handleQueuedPlaces(PlayerData player, boolean hasLook, float pitch, float yaw, long now) {
-        BlockPlaceSnapshot snapshot;
+        PendingPlace snapshot;
         while ((snapshot = player.placeUseItemPackets.poll()) != null) {
             double lastX = player.x;
             double lastY = player.y;
@@ -247,7 +247,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
     }
 
     private static void placeBucket(PlayerData player, InteractionHand hand, int sequence) {
-        HitData data = WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
+        BlockHit data = WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
 
         if (data != null) {
             BlockPlace blockPlace = new BlockPlace(player, hand, data.position(), data.closestDirection().getFaceValue(), data.closestDirection(), ItemStack.EMPTY, data, sequence);
@@ -322,7 +322,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
     }
 
     private static void placeLilypad(PlayerData player, InteractionHand hand, int sequence) {
-        HitData data = WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
+        BlockHit data = WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
 
         if (data != null) {
             if (player.clientWorld.getFluidLevelAt(data.position().getX(), data.position().getY() + 1, data.position().getZ()) > 0)
@@ -374,7 +374,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
             }
 
             if (packet.getFace() == BlockFace.OTHER && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
-                player.placeUseItemPackets.add(new BlockPlaceSnapshot(packet, player.isSneaking));
+                player.placeUseItemPackets.add(new PendingPlace(packet, player.isSneaking));
             } else {
                 BlockPlace blockPlace = new BlockPlace(player, packet.getHand(), packet.getBlockPosition(), packet.getFaceId(), packet.getFace(), placedWith, WorldRayTrace.getNearestBlockHitResult(player, null, true, false, false), packet.getSequence());
                 blockPlace.cursor = packet.getCursorPosition();
@@ -418,14 +418,14 @@ public final class CheckManagerListener extends PacketListenerAbstract {
                     }
 
                 } else {
-                    player.placeUseItemPackets.add(new BlockPlaceSnapshot(packet, player.isSneaking));
+                    player.placeUseItemPackets.add(new PendingPlace(packet, player.isSneaking));
                 }
             }
         }
 
         if (event.getPacketType() == PacketType.Play.Client.USE_ITEM) {
             WrapperPlayClientUseItem packet = new WrapperPlayClientUseItem(event);
-            player.placeUseItemPackets.add(new BlockPlaceSnapshot(packet, player.isSneaking));
+            player.placeUseItemPackets.add(new PendingPlace(packet, player.isSneaking));
             player.lastBlockPlaceUseItem = System.currentTimeMillis();
         }
 

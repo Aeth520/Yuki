@@ -97,7 +97,7 @@ public final class PlayerBaseTick {
         double eyeY = player.lastY + player.getEyeHeight() - 0.1111111119389534D;
 
         final TrackedEntity riding = player.clientEntities.self.getRiding();
-        if (riding != null && riding.isBoat && !player.vehicleData.boatUnderwater && player.boundingBox.maxY >= eyeY && player.boundingBox.minY <= eyeY) {
+        if (riding != null && riding.isBoat && !player.vehicleFrame.boatUnderwater && player.boundingBox.maxY >= eyeY && player.boundingBox.minY <= eyeY) {
             return;
         }
 
@@ -142,7 +142,7 @@ public final class PlayerBaseTick {
         property.get().getModifiers().removeIf(modifier -> modifier.getUUID().equals(ClientEntities.SNOW_MODIFIER_UUID) || modifier.getName().getKey().equals("powder_snow"));
         playerSpeed.recalculate();
 
-        StateType type = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
+        StateType type = BlockProperties.getOnPos(player, player.supportBlock, new Vector3d(player.x, player.y, player.z));
 
         if (!type.isAir()) {
             int i = player.powderSnowFrozenTicks;

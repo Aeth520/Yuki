@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.block.MainSupportingBlockData;
+import cn.aeth520.yuki.data.block.SupportBlock;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.MathUtil;
@@ -50,16 +50,16 @@ public final class BlockProperties {
         return player.lastSprintingForSpeed ? (float) ((double) 0.02f + 0.005999999865889549D) : 0.02f;
     }
 
-    public static StateType getOnPos(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
+    public static StateType getOnPos(PlayerData player, SupportBlock supportBlock, Vector3d playerPos) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_19_4)) {
             return BlockProperties.getOnBlock(player, playerPos.getX(), playerPos.getY(), playerPos.getZ());
         }
 
-        Vector3i pos = getOnPos(player, playerPos, mainSupportingBlockData, 0.2F);
+        Vector3i pos = getOnPos(player, playerPos, supportBlock, 0.2F);
         return player.clientWorld.getBlockType(pos.x, pos.y, pos.z);
     }
 
-    public static float getFriction(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
+    public static float getFriction(PlayerData player, SupportBlock supportBlock, Vector3d playerPos) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_19_4)) {
             double searchBelowAmount = 0.5000001;
 
@@ -70,11 +70,11 @@ public final class BlockProperties {
             return getMaterialFriction(player, type);
         }
 
-        StateType underPlayer = getBlockPosBelowThatAffectsMyMovement(player, mainSupportingBlockData, playerPos);
+        StateType underPlayer = getBlockPosBelowThatAffectsMyMovement(player, supportBlock, playerPos);
         return getMaterialFriction(player, underPlayer);
     }
 
-    public static float getBlockSpeedFactor(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
+    public static float getBlockSpeedFactor(PlayerData player, SupportBlock supportBlock, Vector3d playerPos) {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) return 1.0f;
         if (player.isGliding || player.isFlying) return 1.0f;
 
@@ -88,26 +88,26 @@ public final class BlockProperties {
             return getModernVelocityMultiplier(player, inBlockSpeedFactor);
         }
 
-        StateType underPlayer = getBlockPosBelowThatAffectsMyMovement(player, mainSupportingBlockData, playerPos);
+        StateType underPlayer = getBlockPosBelowThatAffectsMyMovement(player, supportBlock, playerPos);
         return getModernVelocityMultiplier(player, getBlockSpeedFactor(player, underPlayer));
     }
 
-    public static boolean onHoneyBlock(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
+    public static boolean onHoneyBlock(PlayerData player, SupportBlock supportBlock, Vector3d playerPos) {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) return false;
 
         StateType inBlock = player.clientWorld.getBlockType(playerPos.getX(), playerPos.getY(), playerPos.getZ());
-        return inBlock == StateTypes.HONEY_BLOCK || getBlockPosBelowThatAffectsMyMovement(player, mainSupportingBlockData, playerPos) == StateTypes.HONEY_BLOCK;
+        return inBlock == StateTypes.HONEY_BLOCK || getBlockPosBelowThatAffectsMyMovement(player, supportBlock, playerPos) == StateTypes.HONEY_BLOCK;
     }
 
-    private static StateType getBlockPosBelowThatAffectsMyMovement(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
+    private static StateType getBlockPosBelowThatAffectsMyMovement(PlayerData player, SupportBlock supportBlock, Vector3d playerPos) {
         Vector3i pos = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_19_4)
                 ? new Vector3i(MathUtil.floor(playerPos.getX()), MathUtil.floor(playerPos.getY() - 0.5000001), MathUtil.floor(playerPos.getZ()))
-                : getOnPos(player, playerPos, mainSupportingBlockData, 0.500001F);
+                : getOnPos(player, playerPos, supportBlock, 0.500001F);
         return player.clientWorld.getBlockType(pos.x, pos.y, pos.z);
     }
 
-    private static Vector3i getOnPos(PlayerData player, Vector3d playerPos, MainSupportingBlockData mainSupportingBlockData, float searchBelowPlayer) {
-        Vector3i mainBlockPos = mainSupportingBlockData.getBlockPos();
+    private static Vector3i getOnPos(PlayerData player, Vector3d playerPos, SupportBlock supportBlock, float searchBelowPlayer) {
+        Vector3i mainBlockPos = supportBlock.getBlockPos();
         if (mainBlockPos != null) {
             StateType stateType = player.clientWorld.getBlockType(mainBlockPos.x, mainBlockPos.y, mainBlockPos.z);
 

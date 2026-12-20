@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class BlockPlaceSnapshot {
+public class PendingPlace {
     PacketWrapper<?> wrapper;
     boolean sneaking;
 }

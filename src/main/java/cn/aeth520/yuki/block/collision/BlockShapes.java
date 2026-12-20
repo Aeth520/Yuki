@@ -27,7 +27,7 @@ import com.viaversion.viaversion.api.Via;
 import java.util.*;
 import java.util.stream.Stream;
 
-public enum CollisionData implements ShapeFactory {
+public enum BlockShapes implements ShapeFactory {
     VINE((player, version, block, x, y, z) -> {
         CompositeShape boxes = new CompositeShape(5);
 
@@ -999,19 +999,19 @@ public enum CollisionData implements ShapeFactory {
 
     DEFAULT(new CuboidShape(0, 0, 0, 1, 1, 1, true), StateTypes.STONE);
 
-    private static final Map<StateType, CollisionData> rawLookupMap = new IdentityHashMap<>();
+    private static final Map<StateType, BlockShapes> rawLookupMap = new IdentityHashMap<>();
     public final StateType[] materials;
     public VoxelShape box;
     public ShapeFactory dynamic;
 
-    CollisionData(VoxelShape box, StateType... states) {
+    BlockShapes(VoxelShape box, StateType... states) {
         this.box = box;
         Set<StateType> mList = new HashSet<>(Arrays.asList(states));
         mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    CollisionData(ShapeFactory dynamic, StateType... states) {
+    BlockShapes(ShapeFactory dynamic, StateType... states) {
         this.dynamic = dynamic;
         Set<StateType> mList = new HashSet<>(Arrays.asList(states));
         mList.remove(null);
@@ -1103,16 +1103,16 @@ public enum CollisionData implements ShapeFactory {
         };
     }
 
-    public static CollisionData getData(StateType state) {
+    public static BlockShapes getData(StateType state) {
         return state.isSolid() || state == StateTypes.LAVA || state == StateTypes.SCAFFOLDING || state == StateTypes.PITCHER_CROP || state == StateTypes.HEAVY_CORE || state == StateTypes.PALE_MOSS_CARPET || BlockTags.WALL_HANGING_SIGNS.contains(state) ? rawLookupMap.getOrDefault(state, DEFAULT) : NO_COLLISION;
     }
 
-    public static CollisionData getRawData(StateType state) {
+    public static BlockShapes getRawData(StateType state) {
         return rawLookupMap.getOrDefault(state, DEFAULT);
     }
 
     public static void register() {
-        for (CollisionData data : values()) {
+        for (BlockShapes data : values()) {
             for (StateType type : data.materials) {
                 rawLookupMap.put(type, data);
             }

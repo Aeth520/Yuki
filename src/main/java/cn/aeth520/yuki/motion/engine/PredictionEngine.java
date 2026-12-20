@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.player.KnownInput;
+import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.data.player.InputSnapshot;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
@@ -35,10 +35,10 @@ public class PredictionEngine {
     }
 
     public void guessBestMovement(float speed, PlayerData player) {
-        Set<VectorData> init = fetchPossibleStartTickVectors(player);
+        Set<MovementFrame> init = fetchPossibleStartTickVectors(player);
 
         if (player.uncertaintyWindow.influencedByBouncyBlock()) {
-            for (VectorData data : init) {
+            for (MovementFrame data : init) {
                 Vec3d toZeroVec = new PredictionEngine().handleStartingVelocityUncertainty(player, data, new Vec3d(0, -1000000000, 0));
 
                 player.uncertaintyWindow.nextTickSlimeBlockUncertainty = Math.max(Math.abs(toZeroVec.getY()), player.uncertaintyWindow.nextTickSlimeBlockUncertainty);
@@ -48,7 +48,7 @@ public class PredictionEngine {
         player.updateVelocityMovementSkipping();
         player.couldSkipTick = player.couldSkipTick || player.pointThreeEstimator.determineCanSkipTick(speed, init);
 
-        List<VectorData> possibleVelocities = applyInputsToVelocityPossibilities(player, init, speed);
+        List<MovementFrame> possibleVelocities = applyInputsToVelocityPossibilities(player, init, speed);
 
         if (player.couldSkipTick) {
             addZeroPointThreeToPossibilities(speed, player, possibleVelocities);
@@ -60,14 +60,14 @@ public class PredictionEngine {
         endOfTick(player, player.gravity);
     }
 
-    private void doPredictions(PlayerData player, List<VectorData> possibleVelocities, float speed) {
+    private void doPredictions(PlayerData player, List<MovementFrame> possibleVelocities, float speed) {
         possibleVelocities.sort((a, b) -> sortVectorData(a, b, player));
 
         player.checkManager.getPostPredictionCheck(SneakingEstimator.class).storePossibleVelocities(possibleVelocities);
 
         double bestInput = Double.MAX_VALUE;
 
-        VectorData bestCollisionVel = null;
+        MovementFrame bestCollisionVel = null;
         Vec3d beforeCollisionMovement = null;
         Vec3d originalClientVel = player.clientVelocity.clone();
 
@@ -79,7 +79,7 @@ public class PredictionEngine {
 
         player.skippedTickInActualMovement = false;
 
-        for (VectorData clientVelAfterInput : possibleVelocities) {
+        for (MovementFrame clientVelAfterInput : possibleVelocities) {
             Vec3d primaryPushMovement = handleStartingVelocityUncertainty(player, clientVelAfterInput, player.actualMovement);
 
             Vec3d bestTheoreticalCollisionResult = VectorUtils.cutBoxToVector(player.actualMovement, new CuboidShape(0, Math.min(0, primaryPushMovement.getY()), 0, primaryPushMovement.getX(), Math.max(0.6, primaryPushMovement.getY()), primaryPushMovement.getZ()).sort());
@@ -136,7 +136,7 @@ public class PredictionEngine {
             }
 
             if (resultAccuracy < bestInput) {
-                bestCollisionVel = clientVelAfterInput.returnNewModified(outputVel, VectorData.VectorType.BestVelPicked);
+                bestCollisionVel = clientVelAfterInput.returnNewModified(outputVel, MovementFrame.FrameKind.BestVelPicked);
                 bestCollisionVel.preUncertainty = clientVelAfterInput;
                 beforeCollisionMovement = primaryPushMovement;
 
@@ -162,7 +162,7 @@ public class PredictionEngine {
         }
     }
 
-    private Pair<Vec3d, Vec3d> doSeekingWallCollisions(PlayerData player, Vec3d primaryPushMovement, Vec3d originalClientVel, VectorData clientVelAfterInput) {
+    private Pair<Vec3d, Vec3d> doSeekingWallCollisions(PlayerData player, Vec3d primaryPushMovement, Vec3d originalClientVel, MovementFrame clientVelAfterInput) {
         boolean vehicleKB = player.inVehicle() && clientVelAfterInput.isKnockback() && clientVelAfterInput.vector.getY() == 0;
 
         double xAdditional = Math.signum(primaryPushMovement.getX()) * CuboidShape.COLLISION_EPSILON;
@@ -195,21 +195,21 @@ public class PredictionEngine {
         return new Pair<>(primaryPushMovement, outputVel);
     }
 
-    private void addZeroPointThreeToPossibilities(float speed, PlayerData player, List<VectorData> possibleVelocities) {
-        Set<VectorData> pointThreePossibilities = new HashSet<>();
+    private void addZeroPointThreeToPossibilities(float speed, PlayerData player, List<MovementFrame> possibleVelocities) {
+        Set<MovementFrame> pointThreePossibilities = new HashSet<>();
 
         Vec3d pointThreeVector = new Vec3d();
 
         if (!player.pointThreeEstimator.controlsVerticalMovement()) {
             pointThreeVector.setY(player.clientVelocity.getY());
         } else {
-            pointThreePossibilities.add(new VectorData(new Vec3d(0, player.clientVelocity.getY(), 0), VectorData.VectorType.ZeroPointZeroThree));
+            pointThreePossibilities.add(new MovementFrame(new Vec3d(0, player.clientVelocity.getY(), 0), MovementFrame.FrameKind.ZeroPointZeroThree));
         }
 
-        pointThreePossibilities.add(new VectorData(pointThreeVector, VectorData.VectorType.ZeroPointZeroThree));
+        pointThreePossibilities.add(new MovementFrame(pointThreeVector, MovementFrame.FrameKind.ZeroPointZeroThree));
 
         if (player.pointThreeEstimator.isNearFluid && !Collisions.isEmpty(player, player.boundingBox.copy().expand(0.4, 0, 0.4)) && !player.onGround) {
-            pointThreePossibilities.add(new VectorData(new Vec3d(0, 0.3, 0), VectorData.VectorType.ZeroPointZeroThree));
+            pointThreePossibilities.add(new MovementFrame(new Vec3d(0, 0.3, 0), MovementFrame.FrameKind.ZeroPointZeroThree));
         }
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) && player.isSwimming) {
@@ -222,7 +222,7 @@ public class PredictionEngine {
             Vec3d hackyClimbVector = new Vec3d(0, 0.2, 0);
             PredictionEngineNormal.staticVectorEndOfTick(player, hackyClimbVector);
 
-            pointThreePossibilities.add(new VectorData(hackyClimbVector, VectorData.VectorType.ZeroPointZeroThree));
+            pointThreePossibilities.add(new MovementFrame(hackyClimbVector, MovementFrame.FrameKind.ZeroPointZeroThree));
         }
 
         addJumpsToPossibilities(player, pointThreePossibilities);
@@ -230,47 +230,47 @@ public class PredictionEngine {
 
         if (player.packetState.tryingToRiptide) {
             Vec3d riptideAddition = Riptide.getRiptideVelocity(player);
-            pointThreePossibilities.add(new VectorData(player.clientVelocity.clone().add(riptideAddition), new VectorData(new Vec3d(), VectorData.VectorType.ZeroPointZeroThree), VectorData.VectorType.Trident));
+            pointThreePossibilities.add(new MovementFrame(player.clientVelocity.clone().add(riptideAddition), new MovementFrame(new Vec3d(), MovementFrame.FrameKind.ZeroPointZeroThree), MovementFrame.FrameKind.Trident));
         }
 
         possibleVelocities.addAll(applyInputsToVelocityPossibilities(player, pointThreePossibilities, speed));
     }
 
-    public List<VectorData> applyInputsToVelocityPossibilities(PlayerData player, Set<VectorData> possibleVectors, float speed) {
-        List<VectorData> returnVectors = new ArrayList<>();
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+        List<MovementFrame> returnVectors = new ArrayList<>();
         loopVectors(player, possibleVectors, speed, returnVectors);
         return returnVectors;
     }
 
-    public void addFluidPushingToStartingVectors(PlayerData player, Set<VectorData> data) {
-        for (VectorData vectorData : data) {
-            if (vectorData.isKnockback() && player.baseTickAddition.lengthSquared() != 0) {
-                vectorData.vector = vectorData.vector.add(player.baseTickAddition);
+    public void addFluidPushingToStartingVectors(PlayerData player, Set<MovementFrame> data) {
+        for (MovementFrame movementFrame : data) {
+            if (movementFrame.isKnockback() && player.baseTickAddition.lengthSquared() != 0) {
+                movementFrame.vector = movementFrame.vector.add(player.baseTickAddition);
             }
 
-            if (vectorData.isKnockback() && player.baseTickWaterPushing.lengthSquared() != 0) {
+            if (movementFrame.isKnockback() && player.baseTickWaterPushing.lengthSquared() != 0) {
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13)) {
                     Vec3d waterPush = player.baseTickWaterPushing.clone();
-                    if (Math.abs(vectorData.vector.getX()) < 0.003 && Math.abs(vectorData.vector.getZ()) < 0.003 && player.baseTickWaterPushing.length() < 0.0045000000000000005D) {
+                    if (Math.abs(movementFrame.vector.getX()) < 0.003 && Math.abs(movementFrame.vector.getZ()) < 0.003 && player.baseTickWaterPushing.length() < 0.0045000000000000005D) {
                         waterPush = waterPush.normalize().multiply(0.0045000000000000005);
                     }
 
-                    vectorData.vector = vectorData.vector.add(waterPush);
+                    movementFrame.vector = movementFrame.vector.add(waterPush);
                 } else {
-                    vectorData.vector = vectorData.vector.add(player.baseTickWaterPushing);
+                    movementFrame.vector = movementFrame.vector.add(player.baseTickWaterPushing);
                 }
             }
         }
     }
 
-    public Set<VectorData> fetchPossibleStartTickVectors(PlayerData player) {
-        Set<VectorData> velocities = player.getPossibleVelocities();
+    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerData player) {
+        Set<MovementFrame> velocities = player.getPossibleVelocities();
 
         addExplosionToPossibilities(player, velocities);
 
         if (player.packetState.tryingToRiptide) {
             Vec3d riptideAddition = Riptide.getRiptideVelocity(player);
-            velocities.add(new VectorData(player.clientVelocity.clone().add(riptideAddition), VectorData.VectorType.Trident));
+            velocities.add(new MovementFrame(player.clientVelocity.clone().add(riptideAddition), MovementFrame.FrameKind.Trident));
         }
 
         addFluidPushingToStartingVectors(player, velocities);
@@ -286,23 +286,23 @@ public class PredictionEngine {
         return velocities;
     }
 
-    private void addNonEffectiveAI(PlayerData player, Set<VectorData> data) {
+    private void addNonEffectiveAI(PlayerData player, Set<MovementFrame> data) {
         if (!player.inVehicle() || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5)) return;
 
-        for (VectorData vectorData : data) {
-            vectorData.vector = vectorData.vector.clone().multiply(0.98);
+        for (MovementFrame movementFrame : data) {
+            movementFrame.vector = movementFrame.vector.clone().multiply(0.98);
         }
     }
 
-    private void addAttackSlowToPossibilities(PlayerData player, Set<VectorData> velocities) {
+    private void addAttackSlowToPossibilities(PlayerData player, Set<MovementFrame> velocities) {
         for (int x = 1; x <= Math.min(player.maxAttackSlow, 5); x++) {
-            for (VectorData data : new HashSet<>(velocities)) {
+            for (MovementFrame data : new HashSet<>(velocities)) {
                 if (player.minAttackSlow > 0) {
                     data.vector.setX(data.vector.getX() * 0.6);
                     data.vector.setZ(data.vector.getZ() * 0.6);
-                    data.addVectorType(VectorData.VectorType.AttackSlow);
+                    data.addVectorType(MovementFrame.FrameKind.AttackSlow);
                 } else {
-                    velocities.add(data.returnNewModified(data.vector.clone().multiply(new Vec3d(0.6, 1, 0.6)), VectorData.VectorType.AttackSlow));
+                    velocities.add(data.returnNewModified(data.vector.clone().multiply(new Vec3d(0.6, 1, 0.6)), MovementFrame.FrameKind.AttackSlow));
                 }
             }
 
@@ -312,16 +312,16 @@ public class PredictionEngine {
         }
     }
 
-    public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
     }
 
-    public void applyMovementThreshold(PlayerData player, Set<VectorData> velocities) {
+    public void applyMovementThreshold(PlayerData player, Set<MovementFrame> velocities) {
         double minimumMovement = 0.003D;
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
             minimumMovement = 0.005D;
         }
 
-        for (VectorData vector : velocities) {
+        for (MovementFrame vector : velocities) {
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5) && !player.inVehicle()) {
                 if (Collisions.getHorizontalDistanceSqr(vector.vector) < 9.0E-6) {
                     vector.vector.setX(0D);
@@ -343,20 +343,20 @@ public class PredictionEngine {
         }
     }
 
-    public void addExplosionToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
-        for (VectorData vector : new HashSet<>(existingVelocities)) {
+    public void addExplosionToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+        for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             if (player.likelyExplosions != null) {
-                existingVelocities.add(new VectorData(vector.vector.clone().add(player.likelyExplosions.vector), vector, VectorData.VectorType.Explosion));
+                existingVelocities.add(new MovementFrame(vector.vector.clone().add(player.likelyExplosions.vector), vector, MovementFrame.FrameKind.Explosion));
             }
 
             if (player.firstBreadExplosion != null) {
-                existingVelocities.add(new VectorData(vector.vector.clone().add(player.firstBreadExplosion.vector), vector, VectorData.VectorType.Explosion)
-                        .returnNewModified(vector.vector.clone().add(player.firstBreadExplosion.vector), VectorData.VectorType.FirstBreadExplosion));
+                existingVelocities.add(new MovementFrame(vector.vector.clone().add(player.firstBreadExplosion.vector), vector, MovementFrame.FrameKind.Explosion)
+                        .returnNewModified(vector.vector.clone().add(player.firstBreadExplosion.vector), MovementFrame.FrameKind.FirstBreadExplosion));
             }
         }
     }
 
-    public int sortVectorData(VectorData a, VectorData b, PlayerData player) {
+    public int sortVectorData(MovementFrame a, MovementFrame b, PlayerData player) {
         int aScore = 0;
         int bScore = 0;
 
@@ -432,7 +432,7 @@ public class PredictionEngine {
         return Math.max(1.0, configManager.getPerformanceTolerance());
     }
 
-    public Vec3d handleStartingVelocityUncertainty(PlayerData player, VectorData vector, Vec3d targetVec) {
+    public Vec3d handleStartingVelocityUncertainty(PlayerData player, MovementFrame vector, Vec3d targetVec) {
         double avgColliding = Collections.max(player.uncertaintyWindow.collidingEntities);
 
         double additionHorizontal = player.uncertaintyWindow.getOffsetHorizontal(vector);
@@ -445,7 +445,7 @@ public class PredictionEngine {
         additionHorizontal += player.uncertaintyWindow.lastHorizontalOffset;
         additionVertical += player.uncertaintyWindow.lastVerticalOffset;
 
-        VectorData originalVec = vector;
+        MovementFrame originalVec = vector;
         while (originalVec.lastVector != null) {
             originalVec = originalVec.lastVector;
         }
@@ -604,7 +604,7 @@ public class PredictionEngine {
         player.lastWasClimbing = 0;
     }
 
-    private void loopVectors(PlayerData player, Set<VectorData> possibleVectors, float speed, List<VectorData> returnVectors) {
+    private void loopVectors(PlayerData player, Set<MovementFrame> possibleVectors, float speed, List<MovementFrame> returnVectors) {
 
         int forwardMin = player.isSprinting && !player.isSwimming ? 1 : -1;
         int forwardMax = 1;
@@ -614,23 +614,23 @@ public class PredictionEngine {
         if (player.supportsEndTickPreVia()) {
             forwardMin = forwardMax = strafeMin = strafeMax = 0;
 
-            final KnownInput knownInput = player.packetState.knownInput;
-            if (knownInput.forward() || player.isSprinting && !player.isSwimming) {
+            final InputSnapshot inputSnapshot = player.packetState.inputSnapshot;
+            if (inputSnapshot.forward() || player.isSprinting && !player.isSwimming) {
                 forwardMax++;
                 forwardMin++;
             }
 
-            if (knownInput.backward() && (!player.isSprinting || player.isSwimming)) {
+            if (inputSnapshot.backward() && (!player.isSprinting || player.isSwimming)) {
                 forwardMax--;
                 forwardMin--;
             }
 
-            if (knownInput.left()) {
+            if (inputSnapshot.left()) {
                 strafeMax++;
                 strafeMin++;
             }
 
-            if (knownInput.right()) {
+            if (inputSnapshot.right()) {
                 strafeMax--;
                 strafeMin--;
             }
@@ -639,7 +639,7 @@ public class PredictionEngine {
         for (int loopSlowed = 0; loopSlowed <= 1; loopSlowed++) {
 
             for (int loopUsingItem = 0; loopUsingItem <= 1; loopUsingItem++) {
-                for (VectorData possibleLastTickOutput : possibleVectors) {
+                for (MovementFrame possibleLastTickOutput : possibleVectors) {
                     if (loopSlowed == 1 && !possibleLastTickOutput.isZeroPointZeroThree() && player.isForceSlowMovement())
                         continue;
                     for (int strafe = strafeMin; strafe <= strafeMax; strafe++) {
@@ -648,17 +648,17 @@ public class PredictionEngine {
                                 if (applyStuckSpeed == 0 && player.isForceStuckSpeed()) break;
 
                                 Vec3d input = transformInputsToVector(player, new Vec3d(strafe, 0, forward));
-                                VectorData result = new VectorData.MoveVectorData(possibleLastTickOutput.vector.clone()
+                                MovementFrame result = new MovementFrame.MoveVectorData(possibleLastTickOutput.vector.clone()
                                         .add(getMovementResultFromInput(player, input, speed, player.yaw)),
-                                        possibleLastTickOutput, VectorData.VectorType.InputResult, forward, strafe);
+                                        possibleLastTickOutput, MovementFrame.FrameKind.InputResult, forward, strafe);
                                 result.input = input;
                                 if (applyStuckSpeed != 0) {
-                                    result = result.returnNewModified(result.vector.clone().multiply(player.stuckSpeedMultiplier), VectorData.VectorType.StuckMultiplier);
+                                    result = result.returnNewModified(result.vector.clone().multiply(player.stuckSpeedMultiplier), MovementFrame.FrameKind.StuckMultiplier);
                                 }
-                                result = result.returnNewModified(handleOnClimbable(result.vector.clone(), player), VectorData.VectorType.Climbable);
+                                result = result.returnNewModified(handleOnClimbable(result.vector.clone(), player), MovementFrame.FrameKind.Climbable);
 
                                 if (loopUsingItem == 1)
-                                    result = result.returnNewModified(VectorData.VectorType.Flip_Use_Item);
+                                    result = result.returnNewModified(MovementFrame.FrameKind.Flip_Use_Item);
                                 returnVectors.add(result);
                             }
                         }

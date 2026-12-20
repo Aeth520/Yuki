@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.data.util.Pair2;
+import cn.aeth520.yuki.data.util.KeyedPair;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingList;
@@ -25,8 +25,8 @@ import java.util.List;
         decay = 0.65
 )
 public final class RotationVariancePolarity extends Check implements RotationCheck {
-    private final EvictingList<Pair2<Double, Double>> rotations = new EvictingList<>(10);
-    private final EvictingList<Pair2<Integer, Integer>> rotationsG = new EvictingList<>(10);
+    private final EvictingList<KeyedPair<Double, Double>> rotations = new EvictingList<>(10);
+    private final EvictingList<KeyedPair<Integer, Integer>> rotationsG = new EvictingList<>(10);
 
     public RotationVariancePolarity(PlayerData player) {
         super(player);
@@ -38,18 +38,18 @@ public final class RotationVariancePolarity extends Check implements RotationChe
             double deltaYaw = update.getProcessor().getDeltaYaw();
             double deltaPitch = update.getProcessor().getDeltaPitch();
             double gcdValue = MathUtil.getGCDValueStatistic(0.5) * 3;
-            rotations.add(new Pair2<>(deltaYaw, deltaPitch));
+            rotations.add(new KeyedPair<>(deltaYaw, deltaPitch));
             // The two components must stay distinct: feeding deltaYaw into both makes yG identical to
             // xG, equal variances, and a predicate that is never true.
-            rotationsG.add(new Pair2<>((int) (deltaYaw / gcdValue), (int) (deltaPitch / gcdValue)));
+            rotationsG.add(new KeyedPair<>((int) (deltaYaw / gcdValue), (int) (deltaPitch / gcdValue)));
             if (rotations.isFull()) {
                 List<Double> x = new ArrayList<>(), y = new ArrayList<>();
                 List<Integer> xG = new ArrayList<>(), yG = new ArrayList<>();
-                for (Pair2<Double, Double> rotationSample : rotations) {
+                for (KeyedPair<Double, Double> rotationSample : rotations) {
                     x.add(rotationSample.getX());
                     y.add(rotationSample.getY());
                 }
-                for (Pair2<Integer, Integer> rotationSample : rotationsG) {
+                for (KeyedPair<Integer, Integer> rotationSample : rotationsG) {
                     xG.add(rotationSample.getX());
                     yG.add(rotationSample.getY());
                 }

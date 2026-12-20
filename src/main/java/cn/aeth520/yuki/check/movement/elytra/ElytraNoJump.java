@@ -35,7 +35,7 @@ public final class ElytraNoJump extends Check implements PostPredictionCheck {
                 && new WrapperPlayClientEntityAction(event).getAction() == WrapperPlayClientEntityAction.Action.START_FLYING_WITH_ELYTRA
                 && player.supportsEndTick()
         ) {
-            if (player.packetState.knownInput.jump()) {
+            if (player.packetState.inputSnapshot.jump()) {
                 if (reportViolation("no release")) {
                     setback = true;
                     event.setCancelled(true);
@@ -48,7 +48,7 @@ public final class ElytraNoJump extends Check implements PostPredictionCheck {
         }
 
         if (isUpdate(event.getPacketType())) {
-            if (glide && !player.packetState.knownInput.jump() && reportViolation("no jump")) {
+            if (glide && !player.packetState.inputSnapshot.jump() && reportViolation("no jump")) {
                 setback = true;
             }
 

@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Contract;
 @RequiredArgsConstructor
 @EqualsAndHashCode
 @ToString
-public final class RotationData {
+public final class AimSample {
     private final float yaw;
     private final float pitch;
     private final int transaction;
@@ -35,7 +35,7 @@ public final class RotationData {
      * The client accumulates relative angles on top of the current one, so relative values are
      * passed through unnormalized.
      */
-    public static RotationData fromServer(ClientVersion version, float yaw, float pitch,
+    public static AimSample fromServer(ClientVersion version, float yaw, float pitch,
                                          boolean relativePitch, int transaction) {
         float normalizedPitch = pitch;
         if (!relativePitch) {
@@ -45,7 +45,7 @@ public final class RotationData {
             normalizedPitch = MathUtil.clamp(normalizedPitch, -90.0F, 90.0F);
         }
 
-        return new RotationData(yaw, normalizedPitch, transaction);
+        return new AimSample(yaw, normalizedPitch, transaction);
     }
 
     @Contract(mutates = "this")

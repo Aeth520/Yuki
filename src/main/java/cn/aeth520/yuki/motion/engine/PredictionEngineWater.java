@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.motion.engine;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -28,17 +28,17 @@ public class PredictionEngineWater extends PredictionEngine {
         vector.setZ(fluidVector.getZ());
     }
 
-    public static Set<VectorData> transformSwimmingVectors(PlayerData player, Set<VectorData> base) {
-        Set<VectorData> swimmingVelocities = new HashSet<>();
+    public static Set<MovementFrame> transformSwimmingVectors(PlayerData player, Set<MovementFrame> base) {
+        Set<MovementFrame> swimmingVelocities = new HashSet<>();
 
         if ((player.wasEyeInWater || player.fluidOnEyes == FluidTag.WATER || player.isSwimming || player.wasSwimming) && !player.inVehicle()) {
-            for (VectorData vector : base) {
+            for (MovementFrame vector : base) {
                 double lookYAmount = ReachUtils.getLook(player, player.yaw, player.pitch).getY();
                 double scalar = lookYAmount < -0.2 ? 0.085 : 0.06;
 
-                swimmingVelocities.add(vector.returnNewModified(new Vec3d(vector.vector.getX(), vector.vector.getY() + ((lookYAmount - vector.vector.getY()) * scalar), vector.vector.getZ()), VectorData.VectorType.SwimmingSpace));
+                swimmingVelocities.add(vector.returnNewModified(new Vec3d(vector.vector.getX(), vector.vector.getY() + ((lookYAmount - vector.vector.getY()) * scalar), vector.vector.getZ()), MovementFrame.FrameKind.SwimmingSpace));
 
-                swimmingVelocities.add(vector.returnNewModified(vector.vector, VectorData.VectorType.SurfaceSwimming));
+                swimmingVelocities.add(vector.returnNewModified(vector.vector, MovementFrame.FrameKind.SurfaceSwimming));
 
             }
             return swimmingVelocities;
@@ -54,19 +54,19 @@ public class PredictionEngineWater extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
-        for (VectorData vector : new HashSet<>(existingVelocities)) {
+    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+        for (MovementFrame vector : new HashSet<>(existingVelocities)) {
             if (player.couldSkipTick && vector.isZeroPointZeroThree()) {
                 double extraVelFromVertTickSkipUpwards = MathUtil.clamp(player.actualMovement.getY(), vector.vector.clone().getY(), vector.vector.clone().getY() + 0.05f);
-                existingVelocities.add(new VectorData(vector.vector.clone().setY(extraVelFromVertTickSkipUpwards), vector, VectorData.VectorType.Jump));
+                existingVelocities.add(new MovementFrame(vector.vector.clone().setY(extraVelFromVertTickSkipUpwards), vector, MovementFrame.FrameKind.Jump));
             } else {
-                existingVelocities.add(new VectorData(vector.vector.clone().add(new Vec3d(0, 0.04f, 0)), vector, VectorData.VectorType.Jump));
+                existingVelocities.add(new MovementFrame(vector.vector.clone().add(new Vec3d(0, 0.04f, 0)), vector, MovementFrame.FrameKind.Jump));
             }
 
             if (player.slightlyTouchingWater && player.lastOnGround && !player.onGround) {
                 Vec3d withJump = vector.vector.clone();
                 super.doJump(player, withJump);
-                existingVelocities.add(new VectorData(withJump, vector, VectorData.VectorType.Jump));
+                existingVelocities.add(new MovementFrame(withJump, vector, MovementFrame.FrameKind.Jump));
             }
         }
     }
@@ -75,19 +75,19 @@ public class PredictionEngineWater extends PredictionEngine {
     public void endOfTick(PlayerData player, double playerGravity) {
         super.endOfTick(player, playerGravity);
 
-        for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+        for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
             staticVectorEndOfTick(player, vector.vector, swimmingFriction, playerGravity, isFalling);
         }
     }
 
     @Override
-    public Set<VectorData> fetchPossibleStartTickVectors(PlayerData player) {
+    public Set<MovementFrame> fetchPossibleStartTickVectors(PlayerData player) {
         if (player.lastWasClimbing == 0 && player.pointThreeEstimator.isNearClimbable() && (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) || !Collisions.isEmpty(player, player.boundingBox.copy().expand(
                 player.clientVelocity.getX(), 0, player.clientVelocity.getZ()).expand(0.5, -CuboidShape.COLLISION_EPSILON, 0.5)))) {
             player.lastWasClimbing = FluidFallingAdjustedMovement.getFluidFallingAdjustedMovement(player, playerGravity, isFalling, player.clientVelocity.clone().setY(0.2D * 0.8F)).getY();
         }
 
-        Set<VectorData> baseVelocities = super.fetchPossibleStartTickVectors(player);
+        Set<MovementFrame> baseVelocities = super.fetchPossibleStartTickVectors(player);
 
         return transformSwimmingVectors(player, baseVelocities);
     }

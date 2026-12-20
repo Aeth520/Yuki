@@ -108,7 +108,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
 
         double horizontalVel = 0;
         final InventoryMoveClick invCheck = player.getCheckManager().getCheck(InventoryMoveClick.class);
-        if (invCheck != null && !invCheck.getVelocityData().isEmpty()) {
+        if (invCheck != null && !invCheck.getVelocityUpdate().isEmpty()) {
             horizontalVel = invCheck.getHorizontalVelocity();
         }
         final double horizontalVelocity = horizontalVel;

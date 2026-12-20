@@ -13,13 +13,13 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
-public final class HitData {
+public final class BlockHit {
     private final Vector3i position;
     private final Vec3d blockHitLocation;
     private final BlockFace closestDirection;
     private final WrappedBlockState state;
 
-    public HitData(
+    public BlockHit(
             Vector3i position,
             Vec3d blockHitLocation,
             BlockFace closestDirection,

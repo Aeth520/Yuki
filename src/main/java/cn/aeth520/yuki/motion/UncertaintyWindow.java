@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.motion;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.util.LastInstance;
+import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.data.util.InstanceStamp;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityRideable;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
@@ -78,39 +78,39 @@ public final class UncertaintyWindow {
     public CuboidShape fireworksBox = null;
     public CuboidShape fishingRodPullBox = null;
 
-    public LastInstance lastFlyingTicks;
-    public LastInstance lastFlyingStatusChange;
-    public LastInstance lastUnderwaterFlyingHack;
-    public LastInstance lastStuckSpeedMultiplier;
-    public LastInstance lastHardCollidingLerpingEntity;
-    public LastInstance lastThirtyMillionHardBorder;
-    public LastInstance lastTeleportTicks;
-    public LastInstance lastPointThree;
-    public LastInstance stuckOnEdge;
-    public LastInstance lastStuckNorth;
-    public LastInstance lastStuckSouth;
-    public LastInstance lastStuckWest;
-    public LastInstance lastStuckEast;
-    public LastInstance lastVehicleSwitch;
+    public InstanceStamp lastFlyingTicks;
+    public InstanceStamp lastFlyingStatusChange;
+    public InstanceStamp lastUnderwaterFlyingHack;
+    public InstanceStamp lastStuckSpeedMultiplier;
+    public InstanceStamp lastHardCollidingLerpingEntity;
+    public InstanceStamp lastThirtyMillionHardBorder;
+    public InstanceStamp lastTeleportTicks;
+    public InstanceStamp lastPointThree;
+    public InstanceStamp stuckOnEdge;
+    public InstanceStamp lastStuckNorth;
+    public InstanceStamp lastStuckSouth;
+    public InstanceStamp lastStuckWest;
+    public InstanceStamp lastStuckEast;
+    public InstanceStamp lastVehicleSwitch;
     public double lastHorizontalOffset = 0;
     public double lastVerticalOffset = 0;
 
     public UncertaintyWindow(PlayerData player) {
         this.player = player;
-        this.lastFlyingTicks = new LastInstance(player);
-        this.lastFlyingStatusChange = new LastInstance(player);
-        this.lastUnderwaterFlyingHack = new LastInstance(player);
-        this.lastStuckSpeedMultiplier = new LastInstance(player);
-        this.lastHardCollidingLerpingEntity = new LastInstance(player);
-        this.lastThirtyMillionHardBorder = new LastInstance(player);
-        this.lastTeleportTicks = new LastInstance(player);
-        this.lastPointThree = new LastInstance(player);
-        this.stuckOnEdge = new LastInstance(player);
-        this.lastStuckNorth = new LastInstance(player);
-        this.lastStuckSouth = new LastInstance(player);
-        this.lastStuckWest = new LastInstance(player);
-        this.lastStuckEast = new LastInstance(player);
-        this.lastVehicleSwitch = new LastInstance(player);
+        this.lastFlyingTicks = new InstanceStamp(player);
+        this.lastFlyingStatusChange = new InstanceStamp(player);
+        this.lastUnderwaterFlyingHack = new InstanceStamp(player);
+        this.lastStuckSpeedMultiplier = new InstanceStamp(player);
+        this.lastHardCollidingLerpingEntity = new InstanceStamp(player);
+        this.lastThirtyMillionHardBorder = new InstanceStamp(player);
+        this.lastTeleportTicks = new InstanceStamp(player);
+        this.lastPointThree = new InstanceStamp(player);
+        this.stuckOnEdge = new InstanceStamp(player);
+        this.lastStuckNorth = new InstanceStamp(player);
+        this.lastStuckSouth = new InstanceStamp(player);
+        this.lastStuckWest = new InstanceStamp(player);
+        this.lastStuckEast = new InstanceStamp(player);
+        this.lastVehicleSwitch = new InstanceStamp(player);
         tick();
 
         this.riptideEntities.add(0);
@@ -212,7 +212,7 @@ public final class UncertaintyWindow {
         fireworksBox = new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public double getOffsetHorizontal(VectorData data) {
+    public double getOffsetHorizontal(MovementFrame data) {
         double threshold = player.getMovementThreshold();
 
         boolean newVectorPointThree = player.couldSkipTick && data.isKnockback();
@@ -251,7 +251,7 @@ public final class UncertaintyWindow {
         return isSteppingOnBouncyBlock || wasSteppingOnBouncyBlock;
     }
 
-    public double getVerticalOffset(VectorData data) {
+    public double getVerticalOffset(MovementFrame data) {
         if (player.uncertaintyWindow.claimingLeftStuckSpeed)
             return 0.06;
 

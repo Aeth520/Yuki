@@ -9,8 +9,8 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
-public class SetBackData {
-    private TeleportData teleportData;
+public class SetbackRecord {
+    private TeleportSnapshot teleportSnapshot;
     float yaw, pitch;
     private Vec3d velocity;
     boolean vehicle;
@@ -19,8 +19,8 @@ public class SetBackData {
     boolean isPlugin = false;
     int ticksComplete = 0;
 
-    public SetBackData(TeleportData teleportData, float yaw, float pitch, Vec3d velocity, boolean vehicle, boolean isPlugin) {
-        this.teleportData = teleportData;
+    public SetbackRecord(TeleportSnapshot teleportSnapshot, float yaw, float pitch, Vec3d velocity, boolean vehicle, boolean isPlugin) {
+        this.teleportSnapshot = teleportSnapshot;
         this.yaw = yaw;
         this.pitch = pitch;
         this.velocity = velocity;

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.player.KnownInput;
+import cn.aeth520.yuki.data.player.InputSnapshot;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
@@ -34,8 +34,8 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
             float forwards = steer.getForward();
             float sideways = steer.getSideways();
 
-            player.vehicleData.nextVehicleForward = forwards;
-            player.vehicleData.nextVehicleHorizontal = sideways;
+            player.vehicleFrame.nextVehicleForward = forwards;
+            player.vehicleFrame.nextVehicleHorizontal = sideways;
 
             this.tickPlayerWorld(player);
         } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_INPUT) {
@@ -65,14 +65,14 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
                     ? PredictionEngine.modifyInput(player, new Vec2(forward, sideways).normalized())
                     : new Vec2(forward * 0.98f, sideways * 0.98f);
 
-            player.vehicleData.nextVehicleForward = inputVector.x();
-            player.vehicleData.nextVehicleHorizontal = inputVector.y();
+            player.vehicleFrame.nextVehicleForward = inputVector.x();
+            player.vehicleFrame.nextVehicleHorizontal = inputVector.y();
 
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_6)) {
                 player.isSneaking = input.isShift();
             }
 
-            player.packetState.knownInput = new KnownInput(input.isForward(), input.isBackward(), input.isLeft(), input.isRight(), input.isJump(), input.isShift(), input.isSprint());
+            player.packetState.inputSnapshot = new InputSnapshot(input.isForward(), input.isBackward(), input.isLeft(), input.isRight(), input.isJump(), input.isShift(), input.isSprint());
         } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
             PlayerData player = getData(event.getUser());
             if (player == null || !player.inVehicle() || player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2))
@@ -99,7 +99,7 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
             player.clientWorld.tickPlayerInPistonPushingArea();
             player.clientEntities.tick();
 
-            player.vehicleData.lastDummy = true;
+            player.vehicleFrame.lastDummy = true;
 
             int controllingEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
             player.firstBreadKB = player.checkManager.getKnockbackHandler().calculateFirstBreadKnockBack(controllingEntityId, player.lastTransactionReceived.get());

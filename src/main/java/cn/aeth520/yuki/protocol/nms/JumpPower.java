@@ -34,6 +34,6 @@ public final class JumpPower {
     }
 
     public static float getPlayerJumpFactor(PlayerData player) {
-        return BlockProperties.onHoneyBlock(player, player.mainSupportingBlockData, new Vector3d(player.lastX, player.lastY, player.lastZ)) ? 0.5f : 1f;
+        return BlockProperties.onHoneyBlock(player, player.supportBlock, new Vector3d(player.lastX, player.lastY, player.lastZ)) ? 0.5f : 1f;
     }
 }

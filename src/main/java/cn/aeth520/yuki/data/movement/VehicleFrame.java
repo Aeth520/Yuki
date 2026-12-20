@@ -7,7 +7,7 @@ import com.github.retrooper.packetevents.util.Vector3d;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-public class VehicleData {
+public class VehicleFrame {
     public boolean boatUnderwater = false;
     public double lastYd;
     public double midTickY;

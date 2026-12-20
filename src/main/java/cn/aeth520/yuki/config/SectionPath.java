@@ -6,12 +6,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
 
-final class SectionPathData {
+final class SectionPath {
     private Object data;
     private List<String> comments;
     private List<String> inlineComments;
 
-    public SectionPathData(@Nullable Object data) {
+    public SectionPath(@Nullable Object data) {
         this.data = data;
         comments = Collections.emptyList();
         inlineComments = Collections.emptyList();

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.engine.rideable;
 
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.motion.engine.PredictionEngineNormal;
@@ -17,7 +17,7 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
 
     @Override
     public void endOfTick(PlayerData player, double delta) {
-        for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+        for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
             vector.vector.setX(vector.vector.getX() * multiplier);
             vector.vector.setY(vector.vector.getY() * multiplier);
             vector.vector.setZ(vector.vector.getZ() * multiplier);
@@ -25,7 +25,7 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
     }
 
     @Override
-    public List<VectorData> applyInputsToVelocityPossibilities(PlayerData player, Set<VectorData> possibleVectors, float speed) {
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
         return PredictionEngineRideableUtils.applyInputsToVelocityPossibilities(this, movementVector, player, possibleVectors, speed);
     }
 

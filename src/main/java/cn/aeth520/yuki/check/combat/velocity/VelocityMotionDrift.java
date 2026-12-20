@@ -32,8 +32,8 @@ public class VelocityMotionDrift extends Check implements PostPredictionCheck {
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!predictionComplete.isChecked() || predictionComplete.getData().isTeleport()) return;
         if (player.getVelocitySinceTick() == 1) {
-            InventoryMoveClick velocityData = player.getCheckManager().getCheck(InventoryMoveClick.class);
-            if (velocityData != null) {
+            InventoryMoveClick velocityUpdate = player.getCheckManager().getCheck(InventoryMoveClick.class);
+            if (velocityUpdate != null) {
                 final double deltaXZ = player.getDeltaXZ();
 
                 if (player.getY() % 1 / 8 == 0) {
@@ -49,7 +49,7 @@ public class VelocityMotionDrift extends Check implements PostPredictionCheck {
                         || player.exemptOnGround()
                         || player.getSetbackTeleportUtil().shouldBlockMovement();
 
-                final double percentage = deltaXZ / velocityData.getHorizontalVelocity();
+                final double percentage = deltaXZ / velocityUpdate.getHorizontalVelocity();
                 final boolean invalid = !exempt
                         && (percentage <= 0.2);
 

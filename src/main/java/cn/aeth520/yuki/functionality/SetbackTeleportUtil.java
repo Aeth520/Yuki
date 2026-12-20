@@ -10,11 +10,11 @@ import cn.aeth520.yuki.check.player.packet.PacketInteractSpoof;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.data.movement.SetBackData;
+import cn.aeth520.yuki.data.movement.SetbackRecord;
 import cn.aeth520.yuki.data.movement.TeleportAcceptData;
-import cn.aeth520.yuki.data.movement.TeleportData;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.movement.VelocityData;
+import cn.aeth520.yuki.data.movement.TeleportSnapshot;
+import cn.aeth520.yuki.data.movement.MovementFrame;
+import cn.aeth520.yuki.data.movement.VelocityUpdate;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
 import cn.aeth520.yuki.math.MathUtil;
@@ -59,7 +59,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
         description = "Rewinds and re-applies movement when a setback fires"
 )
 public final class SetbackTeleportUtil extends Check implements PostPredictionCheck {
-    public final ConcurrentLinkedQueue<TeleportData> pendingTeleports = new ConcurrentLinkedQueue<>();
+    public final ConcurrentLinkedQueue<TeleportSnapshot> pendingTeleports = new ConcurrentLinkedQueue<>();
     private final Random random = new Random();
 
     // Clean-position tracking: updated only while the prediction offset stays under the threshold,
@@ -82,7 +82,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     public int cheatVehicleInterpolationDelay = 0;
 
     @Getter
-    private SetBackData requiredSetBack = null;
+    private SetbackRecord requiredSetBack = null;
     private long lastWorldResync = 0;
 
     public SetbackTeleportUtil(PlayerData player) {
@@ -198,7 +198,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
     public boolean executeTeleport(PacketLocation needLoc) {
         if (requiredSetBack == null) return false;
-        return executeTeleport(needLoc, requiredSetBack.getTeleportData().getFlags().getMask(), false);
+        return executeTeleport(needLoc, requiredSetBack.getTeleportSnapshot().getFlags().getMask(), false);
     }
 
     private boolean isExempt() {
@@ -245,7 +245,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             vector.multiply(player.stuckSpeedMultiplier);
         }
 
-        new PredictionEngine().applyMovementThreshold(player, new HashSet<>(Collections.singletonList(new VectorData(vector, VectorData.VectorType.BestVelPicked))));
+        new PredictionEngine().applyMovementThreshold(player, new HashSet<>(Collections.singletonList(new MovementFrame(vector, MovementFrame.FrameKind.BestVelPicked))));
     }
 
     private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
@@ -261,8 +261,8 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
         Vec3d clientVel = lastKnownGoodPosition.vector.clone();
 
-        Pair<VelocityData, Vec3d> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
-        VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
+        Pair<VelocityUpdate, Vec3d> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
+        VelocityUpdate futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
 
         if (futureKb.first() != null) {
             clientVel = futureKb.second();
@@ -305,13 +305,13 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             blockOffsets = true;
         }
 
-        SetBackData data = new SetBackData(new TeleportData(position, new Vector3d(), new RelativeFlag(0b11000), player.lastTransactionSent.get(), 0), player.yaw, player.pitch, clientVel, player.inVehicle(), false);
+        SetbackRecord data = new SetbackRecord(new TeleportSnapshot(position, new Vector3d(), new RelativeFlag(0b11000), player.lastTransactionSent.get(), 0), player.yaw, player.pitch, clientVel, player.inVehicle(), false);
         sendSetback(data);
     }
 
-    private void sendSetback(SetBackData data) {
+    private void sendSetback(SetbackRecord data) {
         isSendingSetback = true;
-        Vector3d position = data.getTeleportData().getLocation();
+        Vector3d position = data.getTeleportSnapshot().getLocation();
 
         try {
             if (player.inVehicle()) {
@@ -346,14 +346,14 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
             int teleportId = random.nextInt() | Integer.MIN_VALUE;
             data.setPlugin(false);
-            data.getTeleportData().setTeleportId(teleportId);
-            data.getTeleportData().setTransaction(player.lastTransactionSent.get());
+            data.getTeleportSnapshot().setTeleportId(teleportId);
+            data.getTeleportSnapshot().setTransaction(player.lastTransactionSent.get());
 
-            addSentTeleport(new Location(null, position.getX(), y, position.getZ(), player.yaw % 360, player.pitch % 360), new Vector3d(), data.getTeleportData().getTransaction(), new RelativeFlag(0b11000), false, teleportId);
+            addSentTeleport(new Location(null, position.getX(), y, position.getZ(), player.yaw % 360, player.pitch % 360), new Vector3d(), data.getTeleportSnapshot().getTransaction(), new RelativeFlag(0b11000), false, teleportId);
 
             requiredSetBack = data;
 
-            PacketEvents.getAPI().getProtocolManager().sendPacketSilently(player.user.getChannel(), new WrapperPlayServerPlayerPositionAndLook(position.getX(), position.getY(), position.getZ(), 0, 0, data.getTeleportData().getFlags().getMask(), teleportId, false));
+            PacketEvents.getAPI().getProtocolManager().sendPacketSilently(player.user.getChannel(), new WrapperPlayServerPlayerPositionAndLook(position.getX(), position.getY(), position.getZ(), 0, 0, data.getTeleportSnapshot().getFlags().getMask(), teleportId, false));
             player.sendTransaction();
 
             if (data.getVelocity() != null && data.getVelocity().lengthSquared() > 0) {
@@ -366,9 +366,9 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
     public TeleportAcceptData checkTeleportQueue(double x, double y, double z) {
 
-        TeleportAcceptData teleportData = new TeleportAcceptData();
+        TeleportAcceptData teleportSnapshot = new TeleportAcceptData();
 
-        TeleportData teleportPos;
+        TeleportSnapshot teleportPos;
         while ((teleportPos = pendingTeleports.peek()) != null) {
             double trueTeleportX = (teleportPos.isRelativeX() ? player.x : 0) + teleportPos.getLocation().getX();
             double trueTeleportY = (teleportPos.isRelativeY() ? player.y : 0) + teleportPos.getLocation().getY();
@@ -383,13 +383,13 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                 hasAcceptedSpawnTeleport = true;
                 blockOffsets = false;
 
-                if (requiredSetBack != null && requiredSetBack.getTeleportData().getTransaction() == teleportPos.getTransaction()) {
-                    teleportData.setSetback(requiredSetBack);
+                if (requiredSetBack != null && requiredSetBack.getTeleportSnapshot().getTransaction() == teleportPos.getTransaction()) {
+                    teleportSnapshot.setSetback(requiredSetBack);
                     requiredSetBack.setComplete(true);
                 }
 
-                teleportData.setTeleportData(teleportPos);
-                teleportData.setTeleport(true);
+                teleportSnapshot.setTeleportSnapshot(teleportPos);
+                teleportSnapshot.setTeleport(true);
                 break;
             } else if (player.lastTransactionReceived.get() > teleportPos.getTransaction()) {
                 if (!player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)) {
@@ -406,14 +406,14 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             break;
         }
 
-        return teleportData;
+        return teleportSnapshot;
     }
 
     public boolean checkVehicleTeleportQueue(double x, double y, double z) {
         int lastTransaction = player.lastTransactionReceived.get();
 
         while (true) {
-            Pair<Integer, Vector3d> teleportPos = player.vehicleData.vehicleTeleports.peek();
+            Pair<Integer, Vector3d> teleportPos = player.vehicleFrame.vehicleTeleports.peek();
             if (teleportPos == null) break;
             if (lastTransaction < teleportPos.first()) {
                 break;
@@ -421,11 +421,11 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
             Vector3d position = teleportPos.second();
             if (position.getX() == x && position.getY() == y && position.getZ() == z) {
-                player.vehicleData.vehicleTeleports.poll();
+                player.vehicleFrame.vehicleTeleports.poll();
 
                 return true;
             } else if (lastTransaction > teleportPos.first() + 1) {
-                player.vehicleData.vehicleTeleports.poll();
+                player.vehicleFrame.vehicleTeleports.poll();
 
                 continue;
             }
@@ -442,7 +442,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     }
 
     private boolean isPendingSetback() {
-        if (requiredSetBack.getTeleportData().isRelativeX() || requiredSetBack.getTeleportData().isRelativeY() || requiredSetBack.getTeleportData().isRelativeZ()) {
+        if (requiredSetBack.getTeleportSnapshot().isRelativeX() || requiredSetBack.getTeleportSnapshot().isRelativeY() || requiredSetBack.getTeleportSnapshot().isRelativeZ()) {
             return false;
         }
 
@@ -461,7 +461,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     }
 
     public void addSentTeleport(Location position, Vector3d velocity, int transaction, RelativeFlag flags, boolean plugin, int teleportId) {
-        TeleportData data = new TeleportData(new Vector3d(position.getX(), position.getY(), position.getZ()), velocity, flags, transaction, teleportId);
+        TeleportSnapshot data = new TeleportSnapshot(new Vector3d(position.getX(), position.getY(), position.getZ()), velocity, flags, transaction, teleportId);
         pendingTeleports.add(data);
 
         Vector3d safePosition = new Vector3d(position.getX(), position.getY(), position.getZ());
@@ -478,8 +478,8 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             safePosition = safePosition.withZ(safePosition.getZ() + lastKnownGoodPosition.pos.getZ());
         }
 
-        data = new TeleportData(safePosition, velocity, new RelativeFlag(0b11000), transaction, teleportId);
-        requiredSetBack = new SetBackData(data, player.yaw, player.pitch, null, false, plugin);
+        data = new TeleportSnapshot(safePosition, velocity, new RelativeFlag(0b11000), transaction, teleportId);
+        requiredSetBack = new SetbackRecord(data, player.yaw, player.pitch, null, false, plugin);
 
         this.lastKnownGoodPosition = new SetbackPosWithVector(safePosition, new Vec3d());
     }

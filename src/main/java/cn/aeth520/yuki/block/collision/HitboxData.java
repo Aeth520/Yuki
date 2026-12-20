@@ -428,7 +428,7 @@ public enum HitboxData implements HitboxResolver {
             new SixteenthShape(7, 0, 7, 9, 2 * (data.getAge() + 1), 9), StateTypes.PUMPKIN_STEM, StateTypes.MELON_STEM),
 
     COCOA_BEANS((player, item, version, data, isTargetBlock, x, y, z) ->
-            CollisionData.getCocoa(version, data.getAge(), data.getFacing()), StateTypes.COCOA),
+            BlockShapes.getCocoa(version, data.getAge(), data.getFacing()), StateTypes.COCOA),
 
     REDSTONE_WIRE(EmptyShape.INSTANCE, StateTypes.REDSTONE_WIRE),
 
@@ -647,7 +647,7 @@ public enum HitboxData implements HitboxResolver {
         HitboxData data = getData(block.getType());
 
         if (data == null) {
-            return CollisionData.getRawData(block.getType()).getMovementCollisionBox(player, version, block, x, y, z);
+            return BlockShapes.getRawData(block.getType()).getMovementCollisionBox(player, version, block, x, y, z);
         }
 
         return data.fetch(player, heldItem, version, block, isTargetBlock, x, y, z).offset(x, y, z);

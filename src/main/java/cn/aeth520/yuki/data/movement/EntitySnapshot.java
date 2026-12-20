@@ -4,14 +4,14 @@ import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import lombok.Data;
 
 @Data
-public class TrackerData {
+public class EntitySnapshot {
     private double x, y, z;
     private float yaw, pitch;
     private EntityType entityType;
     private int lastTransactionHung;
     private int legacyPointEightMountedUpon;
 
-    public TrackerData(double x, double y, double z, float yaw, float pitch, EntityType entityType, int lastTransactionHung) {
+    public EntitySnapshot(double x, double y, double z, float yaw, float pitch, EntityType entityType, int lastTransactionHung) {
         this.x = x;
         this.y = y;
         this.z = z;

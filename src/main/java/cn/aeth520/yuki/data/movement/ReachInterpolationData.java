@@ -33,7 +33,7 @@ public final class ReachInterpolationData {
     private boolean expandNonRelative = false;
     private int cancelledLerpInterpolationStepsLowBound = Integer.MAX_VALUE;
 
-    public ReachInterpolationData(PlayerData player, CuboidShape startingLocation, TrackedPosition position, TrackedEntity entity) {
+    public ReachInterpolationData(PlayerData player, CuboidShape startingLocation, PackedPosition position, TrackedEntity entity) {
         final boolean isPointNine = !player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9);
 
         this.startingLocation = startingLocation;

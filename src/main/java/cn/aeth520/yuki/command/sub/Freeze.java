@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.data.player.FreezeData;
+import cn.aeth520.yuki.data.player.FreezeRegistry;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -36,12 +36,12 @@ public final class Freeze extends AbstractCommand {
             return;
         }
 
-        if (FreezeData.isFrozen(target)) {
+        if (FreezeRegistry.isFrozen(target)) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.freeze.already-frozen"));
             return;
         }
 
-        FreezeData.setFrozen(target, true);
+        FreezeRegistry.setFrozen(target, true);
 
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
             if (target.getVehicle() != null) target.leaveVehicle();

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.data.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.graphing.GraphUtil;
@@ -43,8 +43,8 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final HeadRotation from = rotationUpdate.getFrom();
-        final HeadRotation to = rotationUpdate.getTo();
+        final HeadAngle from = rotationUpdate.getFrom();
+        final HeadAngle to = rotationUpdate.getTo();
         final long now = time();
 
         final float deltaYaw = Math.abs(to.getYaw() - from.getYaw());

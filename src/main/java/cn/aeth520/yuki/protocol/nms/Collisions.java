@@ -2,10 +2,10 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.listener.packets.PacketWorldBorder;
@@ -229,7 +229,7 @@ public final class Collisions {
                             final StateType type = data.getType();
                             if (edgeCount != 3 && (edgeCount != 1 || Materials.isShapeExceedsCube(type))
                                     && (edgeCount != 2 || type == StateTypes.PISTON_HEAD)) {
-                                final VoxelShape collisionBox = CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+                                final VoxelShape collisionBox = BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
 
                                 if (!onlyCheckCollide) {
                                     collisionBox.downCast(listOfBlocks);
@@ -367,7 +367,7 @@ public final class Collisions {
         }
     }
 
-    public static Vec3d collide(PlayerData player, double desiredX, double desiredY, double desiredZ, double clientVelY, VectorData data) {
+    public static Vec3d collide(PlayerData player, double desiredX, double desiredY, double desiredZ, double clientVelY, MovementFrame data) {
         if (desiredX == 0 && desiredY == 0 && desiredZ == 0) return new Vec3d();
 
         final CuboidShape grabBoxesBB = player.boundingBox.copy();
@@ -508,7 +508,7 @@ public final class Collisions {
                 }
             } else {
                 if (blockAbove.getType().isAir()) {
-                    for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+                    for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
                         if (block.isDrag()) {
                             vector.vector.setY(Math.max(-0.9D, vector.vector.getY() - 0.03D));
                         } else {
@@ -516,7 +516,7 @@ public final class Collisions {
                         }
                     }
                 } else {
-                    for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+                    for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
                         if (block.isDrag()) {
                             vector.vector.setY(Math.max(-0.3D, vector.vector.getY() - 0.03D));
                         } else {
@@ -858,7 +858,7 @@ public final class Collisions {
 
                         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)) {
                             WrappedBlockState data = player.clientWorld.getBlock(x, y, z);
-                            VoxelShape box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+                            VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
 
                             if (!box.isIntersected(playerBB)) continue;
                         }
@@ -906,7 +906,7 @@ public final class Collisions {
 
         if (Materials.isSolidBlockingBlacklist(mat, player.getClientVersion())) return false;
 
-        VoxelShape box = CollisionData.getData(mat).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+        VoxelShape box = BlockShapes.getData(mat).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
         return box.isFullBlock();
     }
 
@@ -1035,7 +1035,7 @@ public final class Collisions {
                             final StateType type = data.getType();
                             if (edgeCount != 3 && (edgeCount != 1 || Materials.isShapeExceedsCube(type))
                                     && (edgeCount != 2 || type == StateTypes.PISTON_HEAD)) {
-                                final VoxelShape collisionBox = CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+                                final VoxelShape collisionBox = BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
 
                                 if (collisionBox.isIntersected(checkBox)) {
                                     searchingFor.accept(new Vector3d(x, y, z));

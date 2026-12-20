@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.block.place;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
 import cn.aeth520.yuki.listener.packets.CheckManagerListener;
@@ -840,7 +840,7 @@ public enum BlockPlaceResult {
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
             WrappedBlockState dirState = place.getDirectionalState(door.getFacing().getOppositeFace());
-            boolean fullFace = CollisionData.getData(dirState.getType()).getMovementCollisionBox(player, player.getClientVersion(), dirState).isFullBlock();
+            boolean fullFace = BlockShapes.getData(dirState.getType()).getMovementCollisionBox(player, player.getClientVersion(), dirState).isFullBlock();
             boolean blacklisted = BlockTags.ICE.contains(dirState.getType()) || BlockTags.GLASS_BLOCKS.contains(dirState.getType()) ||
                     dirState.getType() == StateTypes.TNT || BlockTags.LEAVES.contains(dirState.getType()) ||
                     dirState.getType() == StateTypes.SNOW || dirState.getType() == StateTypes.CACTUS;
@@ -864,19 +864,19 @@ public enum BlockPlaceResult {
 
             BlockFace ccw = BlockFaceHelper.getCounterClockwise(playerFacing);
             WrappedBlockState ccwState = place.getDirectionalState(ccw);
-            VoxelShape ccwBox = CollisionData.getData(ccwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), ccwState);
+            VoxelShape ccwBox = BlockShapes.getData(ccwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), ccwState);
 
             Vec3d aboveCCWPos = place.getClickedLocation().add(new Vec3d(ccw.getModX(), ccw.getModY(), ccw.getModZ())).add(new Vec3d(0, 1, 0));
             WrappedBlockState aboveCCWState = player.clientWorld.getBlock(aboveCCWPos);
-            VoxelShape aboveCCWBox = CollisionData.getData(aboveCCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCCWState);
+            VoxelShape aboveCCWBox = BlockShapes.getData(aboveCCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCCWState);
 
             BlockFace cw = BlockFaceHelper.getPEClockWise(playerFacing);
             WrappedBlockState cwState = place.getDirectionalState(cw);
-            VoxelShape cwBox = CollisionData.getData(cwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), cwState);
+            VoxelShape cwBox = BlockShapes.getData(cwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), cwState);
 
             Vec3d aboveCWPos = place.getClickedLocation().add(new Vec3d(cw.getModX(), cw.getModY(), cw.getModZ())).add(new Vec3d(0, 1, 0));
             WrappedBlockState aboveCWState = player.clientWorld.getBlock(aboveCWPos);
-            VoxelShape aboveCWBox = CollisionData.getData(aboveCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCWState);
+            VoxelShape aboveCWBox = BlockShapes.getData(aboveCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCWState);
 
             int i = (ccwBox.isFullBlock() ? -1 : 0) + (aboveCCWBox.isFullBlock() ? -1 : 0) + (cwBox.isFullBlock() ? 1 : 0) + (aboveCWBox.isFullBlock() ? 1 : 0);
 

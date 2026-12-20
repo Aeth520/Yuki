@@ -2,8 +2,8 @@ package cn.aeth520.yuki.util.client;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.block.ShulkerData;
-import cn.aeth520.yuki.data.movement.TrackerData;
+import cn.aeth520.yuki.data.block.ShulkerState;
+import cn.aeth520.yuki.data.movement.EntitySnapshot;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.listener.packets.dragon.PacketEntityEnderDragon;
@@ -40,19 +40,19 @@ public final class ClientEntities {
 
     public final Int2ObjectOpenHashMap<TrackedEntity> entityMap = new Int2ObjectOpenHashMap<>(40, 0.7f);
     public final IntArraySet entitiesRemovedThisTick = new IntArraySet();
-    public final Int2ObjectOpenHashMap<TrackerData> serverPositionsMap = new Int2ObjectOpenHashMap<>(40, 0.7f);
+    public final Int2ObjectOpenHashMap<EntitySnapshot> serverPositionsMap = new Int2ObjectOpenHashMap<>(40, 0.7f);
     public final Object2ObjectOpenHashMap<UUID, UserProfile> profiles = new Object2ObjectOpenHashMap<>();
     private final PlayerData player;
     public Integer serverPlayerVehicle = null;
     public boolean hasSprintingAttributeEnabled = false;
-    public TrackerData selfTrackedEntity;
+    public EntitySnapshot selfTrackedEntity;
     @Getter
     public TrackedEntitySelf self;
 
     public ClientEntities(PlayerData player) {
         this.player = player;
         this.self = new TrackedEntitySelf(player);
-        this.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
+        this.selfTrackedEntity = new EntitySnapshot(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
     }
 
     public int getPacketEntityID(TrackedEntity entity) {
@@ -214,7 +214,7 @@ public final class ClientEntities {
         return entityMap.get(entityID);
     }
 
-    public TrackerData getTrackedEntity(int id) {
+    public EntitySnapshot getTrackedEntity(int id) {
         if (id == player.entityID) {
             return selfTrackedEntity;
         }
@@ -304,11 +304,11 @@ public final class ClientEntities {
             EntityData<?> height = WatchableIndexUtil.getIndex(watchableObjects, id + 2);
             if (height != null) {
                 if ((byte) height.getValue() == 0) {
-                    ShulkerData data = new ShulkerData(shulker, player.lastTransactionSent.get(), true);
+                    ShulkerState data = new ShulkerState(shulker, player.lastTransactionSent.get(), true);
                     player.clientWorld.openShulkerBoxes.remove(data);
                     player.clientWorld.openShulkerBoxes.add(data);
                 } else {
-                    ShulkerData data = new ShulkerData(shulker, player.lastTransactionSent.get(), false);
+                    ShulkerState data = new ShulkerState(shulker, player.lastTransactionSent.get(), false);
                     player.clientWorld.openShulkerBoxes.remove(data);
                     player.clientWorld.openShulkerBoxes.add(data);
                 }

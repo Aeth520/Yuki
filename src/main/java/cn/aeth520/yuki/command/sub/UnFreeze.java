@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.data.player.FreezeData;
+import cn.aeth520.yuki.data.player.FreezeRegistry;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -31,12 +31,12 @@ public final class UnFreeze extends AbstractCommand {
             return;
         }
 
-        if (!FreezeData.isFrozen(target)) {
+        if (!FreezeRegistry.isFrozen(target)) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.unfreeze.not-freeze"));
             return;
         }
 
-        FreezeData.setFrozen(target, false);
+        FreezeRegistry.setFrozen(target, false);
 
         sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.unfreeze.message"));
         target.sendMessage(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("commands.unfreeze.target-side"));
@@ -50,7 +50,7 @@ public final class UnFreeze extends AbstractCommand {
 
             List<String> list = new LinkedList<>();
             for (Player player : Bukkit.getOnlinePlayers()) {
-                if (FreezeData.isFrozen(player) && player.getName().toLowerCase().startsWith(input)) {
+                if (FreezeRegistry.isFrozen(player) && player.getName().toLowerCase().startsWith(input)) {
                     String name = player.getName();
                     list.add(name);
                 }

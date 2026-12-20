@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.block.MainSupportingBlockData;
+import cn.aeth520.yuki.data.block.SupportBlock;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.util.Vector3d;
@@ -12,9 +12,9 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class MainSupportingBlockPosFinder {
-    public static MainSupportingBlockData findMainSupportingBlockPos(PlayerData player, MainSupportingBlockData lastSupportingBlock, Vector3d lastMovement, CuboidShape maxPose, boolean isOnGround) {
+    public static SupportBlock findMainSupportingBlockPos(PlayerData player, SupportBlock lastSupportingBlock, Vector3d lastMovement, CuboidShape maxPose, boolean isOnGround) {
         if (!isOnGround) {
-            return new MainSupportingBlockData(null, false);
+            return new SupportBlock(null, false);
         }
 
         CuboidShape slightlyBelowPlayer = new CuboidShape(maxPose.minX, maxPose.minY - 1.0E-6D, maxPose.minZ, maxPose.maxX, maxPose.minY, maxPose.maxZ);
@@ -24,13 +24,13 @@ public final class MainSupportingBlockPosFinder {
             if (lastMovement != null) {
                 CuboidShape expandedBox = slightlyBelowPlayer.offset(-lastMovement.x, 0.0D, -lastMovement.z);
                 supportingBlock = findSupportingBlock(player, expandedBox);
-                return new MainSupportingBlockData(supportingBlock.orElse(null), true);
+                return new SupportBlock(supportingBlock.orElse(null), true);
             }
         } else {
-            return new MainSupportingBlockData(supportingBlock.orElse(null), true);
+            return new SupportBlock(supportingBlock.orElse(null), true);
         }
 
-        return new MainSupportingBlockData(null, true);
+        return new SupportBlock(null, true);
     }
 
     private static Optional<Vector3i> findSupportingBlock(PlayerData player, CuboidShape searchBox) {

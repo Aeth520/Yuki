@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.behaviour.DoorHandler;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -81,7 +81,7 @@ public final class FluidTypeFlowing {
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_12)) {
             if (type == StateTypes.PISTON || type == StateTypes.STICKY_PISTON) {
                 return data.getFacing().getOppositeFace() == direction ||
-                        CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, 0, 0, 0).isFullBlock();
+                        BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, 0, 0, 0).isFullBlock();
             } else if (type == StateTypes.PISTON_HEAD) {
                 return data.getFacing() == direction;
             }
@@ -104,7 +104,7 @@ public final class FluidTypeFlowing {
             if (type == StateTypes.PISTON || type == StateTypes.STICKY_PISTON || type == StateTypes.PISTON_HEAD)
                 return false;
 
-            return type == StateTypes.SOUL_SAND || (CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z).isFullBlock());
+            return type == StateTypes.SOUL_SAND || (BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z).isFullBlock());
         } else {
             if (Materials.isLeaves(type)) {
                 return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_15_2);
@@ -121,15 +121,15 @@ public final class FluidTypeFlowing {
             } else if (BlockTags.TRAPDOORS.contains(type)) {
                 return data.getFacing().getOppositeFace() == direction && data.isOpen();
             } else if (BlockTags.DOORS.contains(type)) {
-                CollisionData collisionData = CollisionData.getData(type);
+                BlockShapes blockShapes = BlockShapes.getData(type);
 
-                if (collisionData.dynamic instanceof DoorHandler) {
-                    BlockFace dir = ((DoorHandler) collisionData.dynamic).fetchDirection(player, player.getClientVersion(), data, x, y, z);
+                if (blockShapes.dynamic instanceof DoorHandler) {
+                    BlockFace dir = ((DoorHandler) blockShapes.dynamic).fetchDirection(player, player.getClientVersion(), data, x, y, z);
                     return dir.getOppositeFace() == direction;
                 }
             }
 
-            return (CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z).isFullBlock());
+            return (BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z).isFullBlock());
         }
     }
 

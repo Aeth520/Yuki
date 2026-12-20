@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.engine;
 
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
@@ -46,18 +46,18 @@ public final class PredictionEngineElytra extends PredictionEngine {
     }
 
     @Override
-    public List<VectorData> applyInputsToVelocityPossibilities(PlayerData player, Set<VectorData> possibleVectors, float speed) {
-        List<VectorData> results = new ArrayList<>();
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerData player, Set<MovementFrame> possibleVectors, float speed) {
+        List<MovementFrame> results = new ArrayList<>();
 
         for (int shitmath = 0; shitmath <= 1; shitmath++, player.trigHandler.toggleShitMath()) {
             Vec3d currentLook = ReachUtils.getLook(player, player.yaw, player.pitch);
             for (int applyStuckSpeed = 1; applyStuckSpeed >= 0; applyStuckSpeed--) {
                 if (applyStuckSpeed == 0 && player.isForceStuckSpeed()) break;
-                for (VectorData data : possibleVectors) {
+                for (MovementFrame data : possibleVectors) {
                     Vec3d elytraResult = getElytraMovement(player, data.vector.clone(), currentLook);
                     if (applyStuckSpeed != 0) elytraResult.multiply(player.stuckSpeedMultiplier);
                     elytraResult.multiply(new Vec3d(0.99F, 0.98F, 0.99F));
-                    VectorData modified = data.returnNewModified(elytraResult, VectorData.VectorType.InputResult);
+                    MovementFrame modified = data.returnNewModified(elytraResult, MovementFrame.FrameKind.InputResult);
                     modified.input = new Vec3d(0, 0, 0);
                     results.add(modified);
                 }
@@ -68,7 +68,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
+    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
         new PredictionEngineNormal().addJumpsToPossibilities(player, existingVelocities);
     }
 }

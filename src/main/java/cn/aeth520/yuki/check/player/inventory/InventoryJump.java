@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.VehicleData;
+import cn.aeth520.yuki.data.movement.VehicleFrame;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -45,7 +45,7 @@ public final class InventoryJump extends InventoryCheck {
         boolean isJumping;
 
         if (inVehicle) {
-            VehicleData vehicle = player.vehicleData;
+            VehicleFrame vehicle = player.vehicleFrame;
 
             isJumping = vehicle.nextHorseJump > 0 && horseJumpVerbose++ >= 1;
         } else {

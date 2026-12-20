@@ -2,12 +2,12 @@ package cn.aeth520.yuki.util.update;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.AxisSelect;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.behaviour.DoorHandler;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.player.HitData;
+import cn.aeth520.yuki.data.player.BlockHit;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -50,7 +50,7 @@ public class BlockPlace {
     public final InteractionHand hand;
     public final ItemStack itemStack;
     public final StateType material;
-    public final @Nullable HitData hitData;
+    public final @Nullable BlockHit blockHit;
     public final int sequence;
 
     private final CuboidShape[] collisions = new CuboidShape[CompositeShape.DEFAULT_MAX_SHAPES];
@@ -66,7 +66,7 @@ public class BlockPlace {
     @Getter
     private BlockFace face;
 
-    public BlockPlace(PlayerData player, InteractionHand hand, Vector3i position, int faceId, BlockFace face, ItemStack itemStack, @Nullable HitData hitData, int sequence) {
+    public BlockPlace(PlayerData player, InteractionHand hand, Vector3i position, int faceId, BlockFace face, ItemStack itemStack, @Nullable BlockHit blockHit, int sequence) {
         this.player = player;
         this.hand = hand;
         this.position = position;
@@ -80,7 +80,7 @@ public class BlockPlace {
             this.material = itemStack.getType().getPlacedType();
             this.block = true;
         }
-        this.hitData = hitData;
+        this.blockHit = blockHit;
 
         WrappedBlockState state = player.clientWorld.getBlock(position);
         this.replaceClicked = canBeReplaced(material, state, face);
@@ -183,7 +183,7 @@ public class BlockPlace {
 
     public boolean isFaceFullCenter(BlockFace facing) {
         WrappedBlockState data = getDirectionalState(facing);
-        VoxelShape box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
+        VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
 
         if (box.isNull()) return false;
         if (isFullFace(facing)) return true;
@@ -209,7 +209,7 @@ public class BlockPlace {
 
     public boolean isFaceRigid(BlockFace facing) {
         WrappedBlockState data = getDirectionalState(facing);
-        VoxelShape box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
+        VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
 
         if (box.isNull()) return false;
         if (isFullFace(facing)) return true;
@@ -239,7 +239,7 @@ public class BlockPlace {
 
         AxisSelect axis = AxisSelect.byFace(face);
 
-        VoxelShape box = CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state);
+        VoxelShape box = BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state);
 
         StateType blockMaterial = state.getType();
 
@@ -267,7 +267,7 @@ public class BlockPlace {
                     (state.getHalf() == Half.TOP && !state.isOpen() && bukkitFace == BlockFace.UP) ||
                     (state.getHalf() == Half.BOTTOM && !state.isOpen() && bukkitFace == BlockFace.DOWN);
         } else if (BlockTags.DOORS.contains(blockMaterial)) {
-            CollisionData data = CollisionData.getData(blockMaterial);
+            BlockShapes data = BlockShapes.getData(blockMaterial);
 
             if (data.dynamic instanceof DoorHandler doorHandler) {
                 return doorHandler.fetchDirection(
@@ -298,7 +298,7 @@ public class BlockPlace {
 
     public boolean isFaceEmpty(BlockFace facing) {
         WrappedBlockState data = getDirectionalState(facing);
-        VoxelShape box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
+        VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
 
         if (box.isNull()) return false;
         if (isFullFace(facing)) return true;
@@ -384,7 +384,7 @@ public class BlockPlace {
             WrappedBlockState state = player.clientWorld.getBlock(modified);
 
             boolean isByDefaultConductive = !Materials.isSolidBlockingBlacklist(state.getType(), player.getClientVersion()) &&
-                    CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state).isFullBlock();
+                    BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state).isFullBlock();
 
             if (state.getType() != StateTypes.SOUL_SAND &&
                     BlockTags.GLASS_BLOCKS.contains(state.getType()) || state.getType() == StateTypes.MOVING_PISTON
@@ -527,7 +527,7 @@ public class BlockPlace {
     }
 
     public void set(Vector3i position, WrappedBlockState state) {
-        VoxelShape box = CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, position.getX(), position.getY(), position.getZ());
+        VoxelShape box = BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, position.getX(), position.getY(), position.getZ());
 
         if (state.getType() != StateTypes.SCAFFOLDING) {
 

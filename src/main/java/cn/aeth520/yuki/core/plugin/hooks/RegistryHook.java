@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.HitboxData;
 import cn.aeth520.yuki.block.collision.RaycastData;
 import cn.aeth520.yuki.block.collision.shape.OffsetShape;
@@ -20,7 +20,7 @@ import org.bukkit.Bukkit;
 public final class RegistryHook extends AbstractHook {
     @Override
     public void hook() {
-        CollisionData.register();
+        BlockShapes.register();
         HitboxData.register();
         OffsetShape.register();
         RaycastData.register();

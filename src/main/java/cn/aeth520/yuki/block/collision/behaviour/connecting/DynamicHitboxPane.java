@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.block.collision.behaviour.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.HitboxResolver;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
@@ -104,7 +104,7 @@ public final class DynamicHitboxPane extends DynamicConnecting implements Hitbox
         if (BlockTags.GLASS_PANES.contains(one) || one == StateTypes.IRON_BARS) {
             return true;
         } else {
-            return CollisionData.getData(one)
+            return BlockShapes.getData(one)
                     .getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0)
                     .isSideFullBlock(direction);
         }

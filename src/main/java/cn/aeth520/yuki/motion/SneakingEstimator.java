@@ -4,7 +4,7 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -23,13 +23,13 @@ import java.util.List;
 public final class SneakingEstimator extends Check implements PostPredictionCheck {
     @Getter
     private CuboidShape sneakingPotentialHiddenVelocity = new CuboidShape();
-    private List<VectorData> possible = new LinkedList<>();
+    private List<MovementFrame> possible = new LinkedList<>();
 
     public SneakingEstimator(PlayerData player) {
         super(player);
     }
 
-    public void storePossibleVelocities(List<VectorData> possible) {
+    public void storePossibleVelocities(List<MovementFrame> possible) {
         this.possible = possible;
     }
 
@@ -47,7 +47,7 @@ public final class SneakingEstimator extends Check implements PostPredictionChec
             return;
         }
 
-        for (VectorData data : possible) {
+        for (MovementFrame data : possible) {
             if (data.isJump() == player.predictedVelocity.isJump() && data.isKnockback() == player.predictedVelocity.isKnockback() && data.isExplosion() == player.predictedVelocity.isExplosion()) {
                 if (player.uncertaintyWindow.lastStuckWest.hasOccurredSince(0) || player.uncertaintyWindow.lastStuckNorth.hasOccurredSince(0)) {
                     sneakingPotentialHiddenVelocity.minX = Math.min(sneakingPotentialHiddenVelocity.minX, data.vector.getX());

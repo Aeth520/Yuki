@@ -2,8 +2,8 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.movement.elytra.ElytraFrequency;
-import cn.aeth520.yuki.data.movement.TrackerData;
-import cn.aeth520.yuki.data.player.KnownInput;
+import cn.aeth520.yuki.data.movement.EntitySnapshot;
+import cn.aeth520.yuki.data.player.InputSnapshot;
 import cn.aeth520.yuki.entity.TrackedEntitySelf;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.math.vector.Vec3d;
@@ -140,7 +140,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                     player.powderSnowFrozenTicks = 0;
                     player.clientEntities.self.hasGravity = true;
                     player.playerEntityHasGravity = true;
-                    player.packetState.knownInput = new KnownInput(false, false, false, false, false, false, false);
+                    player.packetState.inputSnapshot = new InputSnapshot(false, false, false, false, false, false, false);
                     player.checkManager.getCheck(ElytraFrequency.class).exempt = true;
 
                     if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19_4)) {
@@ -162,7 +162,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
 
                 player.clientEntities.serverPlayerVehicle = null;
                 player.clientEntities.self = new TrackedEntitySelf(player, player.clientEntities.self);
-                player.clientEntities.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
+                player.clientEntities.selfTrackedEntity = new EntitySnapshot(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
 
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) {
                     player.isSprinting = false;

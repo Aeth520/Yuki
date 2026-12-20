@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.block.collision.behaviour.connecting;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.CollisionData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.*;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -112,6 +112,6 @@ public final class DynamicHitboxWall extends DynamicConnecting implements Hitbox
     @Override
     public boolean checkCanConnect(PlayerData player, WrappedBlockState state, StateType one, StateType two, BlockFace direction) {
         return BlockTags.WALLS.contains(one) ||
-                CollisionData.getData(one).getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0).isSideFullBlock(direction);
+                BlockShapes.getData(one).getMovementCollisionBox(player, player.getClientVersion(), state, 0, 0, 0).isSideFullBlock(direction);
     }
 }

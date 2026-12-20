@@ -5,6 +5,6 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class HeadRotation {
+public class HeadAngle {
     float yaw, pitch;
 }

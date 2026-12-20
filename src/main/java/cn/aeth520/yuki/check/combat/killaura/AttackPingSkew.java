@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.util.Pair2;
+import cn.aeth520.yuki.data.util.KeyedPair;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
@@ -23,7 +23,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
         decay = 0.86
 )
 public final class AttackPingSkew extends Check implements PacketCheck {
-    private EvictingList<Pair2<Boolean, Boolean>> diffs;
+    private EvictingList<KeyedPair<Boolean, Boolean>> diffs;
     private int sampleSize = 1600;
 
     private double minDiff;
@@ -54,7 +54,7 @@ public final class AttackPingSkew extends Check implements PacketCheck {
         long diff = Math.abs(player.getTransactionPing() - player.getKeepAlivePing());
         boolean isInvalid = diff >= minDiff;
         boolean inCombat = player.hasAttackedSince(1200L);
-        diffs.add(new Pair2<>(isInvalid, inCombat));
+        diffs.add(new KeyedPair<>(isInvalid, inCombat));
 
         if (diffs.isFull()) {
             check();
@@ -67,7 +67,7 @@ public final class AttackPingSkew extends Check implements PacketCheck {
         int combatInvalid = 0;
         int nonCombatInvalid = 0;
 
-        for (Pair2<Boolean, Boolean> sample : diffs) {
+        for (KeyedPair<Boolean, Boolean> sample : diffs) {
             if (!sample.getX()) continue;
 
             totalInvalid++;

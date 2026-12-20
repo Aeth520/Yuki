@@ -8,20 +8,20 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
 import java.util.Objects;
 
-public class VectorData {
-    public VectorType vectorType;
-    public VectorData lastVector;
-    public VectorData preUncertainty;
+public class MovementFrame {
+    public FrameKind frameKind;
+    public MovementFrame lastVector;
+    public MovementFrame preUncertainty;
     public Vec3d vector;
     public @MonotonicNonNull Vec3d input;
 
     @Getter
     protected boolean isKnockback, firstBreadKb, isExplosion, firstBreadExplosion, isTrident, isZeroPointZeroThree, isSwimHop, isFlipSneaking, isFlipItem, isJump, isAttackSlow = false, isWithInput;
 
-    public VectorData(Vec3d vector, VectorData lastVector, VectorType vectorType) {
+    public MovementFrame(Vec3d vector, MovementFrame lastVector, FrameKind frameKind) {
         this.vector = vector;
         this.lastVector = lastVector;
-        this.vectorType = vectorType;
+        this.frameKind = frameKind;
 
         if (lastVector != null) {
             isKnockback = lastVector.isKnockback;
@@ -40,13 +40,13 @@ public class VectorData {
             isWithInput = lastVector.isWithInput;
         }
 
-        addVectorType(vectorType);
+        addVectorType(frameKind);
     }
 
-    public VectorData(Vec3d vector, VectorType vectorType) {
+    public MovementFrame(Vec3d vector, FrameKind frameKind) {
         this.vector = vector;
-        this.vectorType = vectorType;
-        addVectorType(vectorType);
+        this.frameKind = frameKind;
+        addVectorType(frameKind);
     }
 
     /**
@@ -60,32 +60,32 @@ public class VectorData {
         if (!isKnockback) {
             return false;
         }
-        final VelocityData velocityData = firstBreadKb ? player.firstBreadKB : player.likelyKB;
-        return velocityData != null && velocityData.isSetback;
+        final VelocityUpdate velocityUpdate = firstBreadKb ? player.firstBreadKB : player.likelyKB;
+        return velocityUpdate != null && velocityUpdate.isSetback;
     }
 
-    public VectorData returnNewModified(VectorType type) {
-        return new VectorData(vector, this, type);
+    public MovementFrame returnNewModified(FrameKind type) {
+        return new MovementFrame(vector, this, type);
     }
 
-    public VectorData returnNewModified(Vec3d newVec, VectorType type) {
-        return new VectorData(newVec, this, type);
+    public MovementFrame returnNewModified(Vec3d newVec, FrameKind type) {
+        return new MovementFrame(newVec, this, type);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        VectorData that = (VectorData) o;
-        return isKnockback == that.isKnockback && firstBreadKb == that.firstBreadKb && isExplosion == that.isExplosion && firstBreadExplosion == that.firstBreadExplosion && isTrident == that.isTrident && isZeroPointZeroThree == that.isZeroPointZeroThree && isSwimHop == that.isSwimHop && isFlipSneaking == that.isFlipSneaking && isFlipItem == that.isFlipItem && isJump == that.isJump && isAttackSlow == that.isAttackSlow && vectorType == that.vectorType && Objects.equals(lastVector, that.lastVector) && Objects.equals(preUncertainty, that.preUncertainty) && Objects.equals(vector, that.vector);
+        MovementFrame that = (MovementFrame) o;
+        return isKnockback == that.isKnockback && firstBreadKb == that.firstBreadKb && isExplosion == that.isExplosion && firstBreadExplosion == that.firstBreadExplosion && isTrident == that.isTrident && isZeroPointZeroThree == that.isZeroPointZeroThree && isSwimHop == that.isSwimHop && isFlipSneaking == that.isFlipSneaking && isFlipItem == that.isFlipItem && isJump == that.isJump && isAttackSlow == that.isAttackSlow && frameKind == that.frameKind && Objects.equals(lastVector, that.lastVector) && Objects.equals(preUncertainty, that.preUncertainty) && Objects.equals(vector, that.vector);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(vectorType, lastVector, preUncertainty, vector, isKnockback, firstBreadKb, isExplosion, firstBreadExplosion, isTrident, isZeroPointZeroThree, isSwimHop, isFlipSneaking, isFlipItem, isJump, isAttackSlow, input, isWithInput);
+        return Objects.hash(frameKind, lastVector, preUncertainty, vector, isKnockback, firstBreadKb, isExplosion, firstBreadExplosion, isTrident, isZeroPointZeroThree, isSwimHop, isFlipSneaking, isFlipItem, isJump, isAttackSlow, input, isWithInput);
     }
 
-    public void addVectorType(VectorType type) {
+    public void addVectorType(FrameKind type) {
         switch (type) {
             case Knockback -> isKnockback = true;
             case FirstBreadKnockback -> firstBreadKb = true;
@@ -104,13 +104,13 @@ public class VectorData {
 
     @Override
     public String toString() {
-        return "VectorData{" +
+        return "MovementFrame{" +
                 "pointThree=" + isZeroPointZeroThree +
                 ", vector=" + vector +
                 '}';
     }
 
-    public enum VectorType {
+    public enum FrameKind {
         Normal,
         Swimhop,
         Climbable,
@@ -142,27 +142,27 @@ public class VectorData {
         EntityPushing
     }
 
-    public static final class MoveVectorData extends VectorData {
+    public static final class MoveVectorData extends MovementFrame {
         public int x;
         public int z;
 
-        public MoveVectorData(Vec3d vector, VectorData lastVector, VectorType vectorType, int x, int z) {
-            super(vector, lastVector, vectorType);
+        public MoveVectorData(Vec3d vector, MovementFrame lastVector, FrameKind frameKind, int x, int z) {
+            super(vector, lastVector, frameKind);
             this.x = x;
             this.z = z;
 
             if (x != 0 || z != 0) {
-                addVectorType(VectorType.WithInput);
+                addVectorType(FrameKind.WithInput);
             }
         }
 
-        public MoveVectorData(Vec3d vector, VectorType vectorType, int x, int z) {
-            super(vector, vectorType);
+        public MoveVectorData(Vec3d vector, FrameKind frameKind, int x, int z) {
+            super(vector, frameKind);
             this.x = x;
             this.z = z;
 
             if (x != 0 || z != 0) {
-                addVectorType(VectorType.WithInput);
+                addVectorType(FrameKind.WithInput);
             }
         }
     }

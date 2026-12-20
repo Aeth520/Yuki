@@ -5,12 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Getter
-public final class TrackedPosition {
+public final class PackedPosition {
     private final double scale;
     @Setter
     private Vector3d pos = new Vector3d();
 
-    public TrackedPosition() {
+    public PackedPosition() {
         this.scale = 4096.0;
     }
 

@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public final class Pair2<X, Y> {
+public final class KeyedPair<X, Y> {
     private X x;
     private Y y;
 }

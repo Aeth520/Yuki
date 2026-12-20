@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.data.block.ShulkerData;
+import cn.aeth520.yuki.data.block.ShulkerState;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -34,7 +34,7 @@ public final class PacketBlockAction extends AbstractPacketListener {
             if (!Materials.isShulker(state.getType())) return;
 
             boolean closing = action.getActionData() < 1;
-            ShulkerData data = new ShulkerData(pos, player.lastTransactionSent.get(), closing);
+            ShulkerState data = new ShulkerState(pos, player.lastTransactionSent.get(), closing);
 
             player.clientWorld.openShulkerBoxes.remove(data);
             player.clientWorld.openShulkerBoxes.add(data);

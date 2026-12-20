@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.engine;
 
-import cn.aeth520.yuki.data.movement.VectorData;
+import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -40,12 +40,12 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
     }
 
     @Override
-    public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
-        for (VectorData vector : new HashSet<>(existingVelocities)) {
-            existingVelocities.add(new VectorData(vector.vector.clone().add(new Vec3d(0, 0.04f, 0)), vector, VectorData.VectorType.Jump));
+    public void addJumpsToPossibilities(PlayerData player, Set<MovementFrame> existingVelocities) {
+        for (MovementFrame vector : new HashSet<>(existingVelocities)) {
+            existingVelocities.add(new MovementFrame(vector.vector.clone().add(new Vec3d(0, 0.04f, 0)), vector, MovementFrame.FrameKind.Jump));
 
             if (player.skippedTickInActualMovement) {
-                existingVelocities.add(new VectorData(vector.vector.clone().add(new Vec3d(0, 0.02f, 0)), vector, VectorData.VectorType.Jump));
+                existingVelocities.add(new MovementFrame(vector.vector.clone().add(new Vec3d(0, 0.02f, 0)), vector, MovementFrame.FrameKind.Jump));
             }
         }
     }
@@ -54,7 +54,7 @@ public class PredictionEngineWaterLegacy extends PredictionEngine {
     public void endOfTick(PlayerData player, double playerGravity) {
         super.endOfTick(player, playerGravity);
 
-        for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+        for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
             vector.vector.multiply(new Vec3d(swimmingFriction, 0.8F, swimmingFriction));
 
             vector.vector.setY(vector.vector.getY() - 0.02D);

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.listener.packets.worldreader;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
-import cn.aeth520.yuki.data.movement.TeleportData;
+import cn.aeth520.yuki.data.movement.TeleportSnapshot;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.listener.packets.multiblockchange.LegacyMultiBlockChangeHandler;
 import cn.aeth520.yuki.listener.packets.multiblockchange.V1160MultiBlockChangeBitRepackHandler;
@@ -117,7 +117,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
         double chunkCenterZ = (chunkZ << 4) + 8;
         boolean shouldPostTrans = Math.abs(player.x - chunkCenterX) < 16 && Math.abs(player.z - chunkCenterZ) < 16;
 
-        for (TeleportData teleports : player.getSetbackTeleportUtil().pendingTeleports) {
+        for (TeleportSnapshot teleports : player.getSetbackTeleportUtil().pendingTeleports) {
             if (teleports.getFlags().getMask() != 0) {
                 continue;
             }

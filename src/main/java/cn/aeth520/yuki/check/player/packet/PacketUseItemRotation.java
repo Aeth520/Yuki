@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.data.player.HeadAngle;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -30,7 +30,7 @@ import java.util.List;
         experimental = true
 )
 public final class PacketUseItemRotation extends Check implements PostPredictionCheck {
-    private final List<HeadRotation> rotations = new LinkedList<>();
+    private final List<HeadAngle> rotations = new LinkedList<>();
 
     public PacketUseItemRotation(PlayerData player) {
         super(player);
@@ -46,12 +46,12 @@ public final class PacketUseItemRotation extends Check implements PostPrediction
         if (event.getPacketType() == PacketType.Play.Client.USE_ITEM && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21)
                 && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
             WrapperPlayClientUseItem packet = new WrapperPlayClientUseItem(event);
-            rotations.add(new HeadRotation(packet.getYaw(), packet.getPitch()));
+            rotations.add(new HeadAngle(packet.getYaw(), packet.getPitch()));
         }
 
         if (isTickPacket(event.getPacketType())) {
             boolean allowLast = player.canSkipTicksPreVia() && (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION || event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION);
-            for (HeadRotation rotation : rotations) {
+            for (HeadAngle rotation : rotations) {
                 if (rotation.getYaw() == player.yaw && rotation.getPitch() == player.pitch) {
                     allowLast = false;
                     continue;

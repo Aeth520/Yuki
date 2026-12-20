@@ -16,14 +16,14 @@ public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
 
         player.speed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
 
-        float sideways = player.vehicleData.vehicleHorizontal;
+        float sideways = player.vehicleFrame.vehicleHorizontal;
         float forward = 0.0F;
         float upAndDown = 0.0F;
-        if (player.vehicleData.vehicleForward != 0.0F) {
+        if (player.vehicleFrame.vehicleForward != 0.0F) {
             float pitch = player.pitch * 2F;
             float calcForward = player.trigHandler.cos(pitch * (float) (Math.PI / 180.0));
             float calcUpAndDown = -player.trigHandler.sin(pitch * (float) (Math.PI / 180.0));
-            if (player.vehicleData.vehicleForward < 0.0F) {
+            if (player.vehicleFrame.vehicleForward < 0.0F) {
                 calcForward *= -0.5F;
                 calcUpAndDown *= -0.5F;
             }

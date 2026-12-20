@@ -3,7 +3,7 @@ package cn.aeth520.yuki.listener.bukkit;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
-import cn.aeth520.yuki.data.block.PistonData;
+import cn.aeth520.yuki.data.block.PistonState;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -78,7 +78,7 @@ public final class ServerPistonListener extends AbstractListener {
         for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
             if (player.clientWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.clientEntities.self.trackedServerPosition.getPos())) {
                 final int lastTrans = player.lastTransactionSent.get();
-                PistonData data = new PistonData(blockFace, boxes, lastTrans, true, hasSlimeBlock, hasHoneyBlock);
+                PistonState data = new PistonState(blockFace, boxes, lastTrans, true, hasSlimeBlock, hasHoneyBlock);
                 player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
             }
         }
@@ -123,7 +123,7 @@ public final class ServerPistonListener extends AbstractListener {
         for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
             if (player.clientWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.clientEntities.self.trackedServerPosition.getPos())) {
                 int lastTrans = player.lastTransactionSent.get();
-                PistonData data = new PistonData(face, boxes, lastTrans, false, hasSlimeBlock, hasHoneyBlock);
+                PistonState data = new PistonState(face, boxes, lastTrans, false, hasSlimeBlock, hasHoneyBlock);
                 player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
             }
         }

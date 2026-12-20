@@ -20,7 +20,7 @@ public class PacketState {
     public boolean didLastMovementIncludePosition = false;
 
     public boolean didSendMovementBeforeTickEnd = false;
-    public KnownInput knownInput = new KnownInput(false, false, false, false, false, false, false);
+    public InputSnapshot inputSnapshot = new InputSnapshot(false, false, false, false, false, false, false);
     public Vector3d lastClaimedPosition = new Vector3d(0, 0, 0);
     public float lastHealth, lastSaturation;
     public int lastFood;
