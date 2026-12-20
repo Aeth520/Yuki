@@ -9,7 +9,7 @@ import cn.aeth520.yuki.motion.engine.PredictionEngine;
 import cn.aeth520.yuki.motion.engine.PredictionEngineNormal;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.JumpPower;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
@@ -22,7 +22,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 @UtilityClass
-public final class PredictionEngineRideableUtils {
+public final class RideableMotion {
     public static Set<MovementFrame> handleJumps(PlayerSession player, Set<MovementFrame> possibleVectors) {
         if (!(player.clientEntities.self.getRiding() instanceof TrackedEntityHorse horse))
             return possibleVectors;
@@ -57,7 +57,7 @@ public final class PredictionEngineRideableUtils {
         }
 
         final double multiplier = (double) (22.2222F * player.vehicleFrame.horseJump) * camel.getAttributeValue(Attributes.MOVEMENT_SPEED) * (double) BlockProperties.getBlockSpeedFactor(player, player.supportBlock, new Vector3d(player.lastX, player.lastY, player.lastZ));
-        Vec3d jumpVelocity = ReachUtils.getLook(player, player.yaw, player.pitch).multiply(new Vec3d(1.0, 0.0, 1.0)).normalize().multiply(multiplier).add(new Vec3d(0, (double) (1.4285F * player.vehicleFrame.horseJump) * jumpYVelocity, 0));
+        Vec3d jumpVelocity = ReachGeometry.getLook(player, player.yaw, player.pitch).multiply(new Vec3d(1.0, 0.0, 1.0)).normalize().multiply(multiplier).add(new Vec3d(0, (double) (1.4285F * player.vehicleFrame.horseJump) * jumpYVelocity, 0));
 
         for (MovementFrame movementFrame : possibleVectors) {
             movementFrame.vector.add(jumpVelocity);

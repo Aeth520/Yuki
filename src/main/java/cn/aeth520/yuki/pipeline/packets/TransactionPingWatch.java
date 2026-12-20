@@ -114,7 +114,7 @@ public final class TransactionPingWatch extends SessionPacketBridge {
         if (!data.isBypass()
                 && !(data.getBukkitPlayer() != null && data.getBukkitPlayer().hasPermission("yuki.exempt.highpingkick"))
                 && PluginLoader.INSTANCE.getPluginSettings().isHighPingKick()) {
-            if (data.getExemptProcessor().isExempt(ExemptType.JOIN)) {
+            if (data.getExemptions().isExempt(ExemptType.JOIN)) {
                 return;
             }
 

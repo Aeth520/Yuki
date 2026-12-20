@@ -331,7 +331,7 @@ public final class ClientInventory extends Check implements PacketCheck {
 
             packetSendingInventorySize = newMenu instanceof NotImplementedMenu ? UNSUPPORTED_INVENTORY_CASE : newMenu.getSlots().size();
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 openWindowID = open.getContainerId();
                 menu = newMenu;
                 isPacketInventoryActive = !(newMenu instanceof NotImplementedMenu);
@@ -343,7 +343,7 @@ public final class ClientInventory extends Check implements PacketCheck {
             WrapperPlayServerOpenHorseWindow open = new WrapperPlayServerOpenHorseWindow(event);
 
             packetSendingInventorySize = UNSUPPORTED_INVENTORY_CASE;
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 isPacketInventoryActive = false;
                 requiresRefresh = true;
                 openWindowID = open.getWindowId();
@@ -353,7 +353,7 @@ public final class ClientInventory extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Server.CLOSE_WINDOW) {
             packetSendingInventorySize = PLAYER_INVENTORY_CASE;
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), this::closeActiveInventory);
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), this::closeActiveInventory);
         }
 
         if (event.getPacketType() == PacketType.Play.Server.WINDOW_ITEMS) {
@@ -367,7 +367,7 @@ public final class ClientInventory extends Check implements PacketCheck {
 
             final int cachedPacketInvSize = packetSendingInventorySize;
             final AtomicBoolean updatedValue = new AtomicBoolean();
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
 
                 if (slots.size() == cachedPacketInvSize || items.getWindowId() == 0) {
                     isPacketInventoryActive = true;
@@ -376,7 +376,7 @@ public final class ClientInventory extends Check implements PacketCheck {
             });
 
             if (items.getWindowId() == 0) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     if (!isPacketInventoryActive) return;
                     for (int i = 0; i < slots.size(); i++) {
                         inventory.getSlot(i).set(slots.get(i));
@@ -386,7 +386,7 @@ public final class ClientInventory extends Check implements PacketCheck {
                     }
                 });
             } else {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     if (!isPacketInventoryActive) return;
                     if (items.getWindowId() == openWindowID) {
                         for (int i = 0; i < slots.size(); i++) {
@@ -399,7 +399,7 @@ public final class ClientInventory extends Check implements PacketCheck {
                 });
             }
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 if (updatedValue.get() && !menu.equals(inventory)) {
                     isPacketInventoryActive = false;
                 }
@@ -420,7 +420,7 @@ public final class ClientInventory extends Check implements PacketCheck {
 
             stateID = slot.getStateId();
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 if (!isPacketInventoryActive) return;
                 if (slot.getWindowId() == -1) {
                     inventory.setCarried(slot.getItem());

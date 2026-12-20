@@ -27,7 +27,7 @@ public final class EntityTeam {
     public void update(WrapperPlayServerTeams teams) {
         teams.getTeamInfo().ifPresent(info -> this.collisionRule = info.getCollisionRule());
 
-        final TeamHandler teamHandler = player.checkIndex.getCheck(TeamHandler.class);
+        final TeamRegistry teamHandler = player.checkIndex.getCheck(TeamRegistry.class);
         final WrapperPlayServerTeams.TeamMode mode = teams.getTeamMode();
         if (mode == WrapperPlayServerTeams.TeamMode.ADD_ENTITIES || mode == WrapperPlayServerTeams.TeamMode.CREATE) {
             label:

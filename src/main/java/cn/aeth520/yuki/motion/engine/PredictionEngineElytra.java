@@ -3,7 +3,7 @@ package cn.aeth520.yuki.motion.engine;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -50,7 +50,7 @@ public final class PredictionEngineElytra extends PredictionEngine {
         List<MovementFrame> results = new ArrayList<>();
 
         for (int shitmath = 0; shitmath <= 1; shitmath++, player.trigHandler.toggleShitMath()) {
-            Vec3d currentLook = ReachUtils.getLook(player, player.yaw, player.pitch);
+            Vec3d currentLook = ReachGeometry.getLook(player, player.yaw, player.pitch);
             for (int applyStuckSpeed = 1; applyStuckSpeed >= 0; applyStuckSpeed--) {
                 if (applyStuckSpeed == 0 && player.isForceStuckSpeed()) break;
                 for (MovementFrame data : possibleVectors) {

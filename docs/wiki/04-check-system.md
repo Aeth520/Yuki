@@ -73,7 +73,7 @@ flowchart TD
 | `alert(String verbose)` | 再次过豁免 → `Reaction.shouldSkipAlert()` → `penalties.handleAlert(...)` |
 | `rewardVL()` | VL 减去 `decay`，并计 pass 统计 |
 | `rewardBufferAndVL()` | buffer 为 0 时衰减 VL，否则衰减 buffer |
-| `setbackIfAboveSetbackVL()` | 超过 `setbackVL` → `SetbackEvent` → `SetbackTeleportUtil.executeViolationSetback()` |
+| `setbackIfAboveSetbackVL()` | 超过 `setbackVL` → `SetbackEvent` → `SetbackTeleports.executeViolationSetback()` |
 | `setbackIfAboveSetbackVLGuarded(deviation)` | 防误判回退：小偏移（<0.25）且 VL<100 时消耗缓冲点而不回退 |
 | `shuffleHotbar()` | 随机切换手持槽位并发包，打乱自动格挡/自动工具 |
 | `resetPlayerUseItem(Player)` | 重置玩家「正在使用物品」状态 |
@@ -83,7 +83,7 @@ flowchart TD
 
 按顺序：
 
-1. `player.exemptProcessor.canFlag(this)`：
+1. `player.exemptions.canFlag(this)`：
    - `data.bypass`、`!isEnabled()`、`noModifyPacketPermission`、`utilityClass`；
    - `maxTps > 0 && player.getTPS() < maxTps`；
 2. 本检查 `exempted` 权限位；
@@ -130,7 +130,7 @@ flowchart TD
 
 「特殊检查」不 new，而是取玩家已有实例，用工厂方法表达：
 
-- `ClickProcessor`、`PacketActionProcessor` 的工厂取 `player.getClickProcessor()`
+- `ClickTracker`、`PacketActions` 的工厂取 `player.getClickTracker()`
   等已有对象，声明在 `PACKET`；
 - `FireworkTracker`、`LastInstances` 的工厂取 `player.fireworkTracker` 等字段，
   声明在 `POST_PREDICTION`。
@@ -180,7 +180,7 @@ flowchart TD
 
 | 类 | 作用 |
 |----|------|
-| `ExemptProcessor` | 每玩家统一豁免判定入口：`canProcess` / `canFlag` / `isExempt(ExemptType...)` |
+| `Exemptions` | 每玩家统一豁免判定入口：`canProcess` / `canFlag` / `isExempt(ExemptType...)` |
 | `ExemptType` | 枚举式豁免条件，值是一个 `Function<PlayerSession, Boolean>`（JOIN、TELEPORT、FLYING、VOID、HIGH_C00 等 60+ 项） |
 | `ExemptConfig` / `ExemptCondition` / `ExemptRoutine` | 可配置的豁免规则（组合条件/流程） |
 
@@ -195,9 +195,9 @@ flowchart TD
 
 | 类 | 作用 |
 |----|------|
-| `RotateProcessor` | 朝向采样、`getDeltaYaw()`（处理 360° 环绕）、灵敏度/GCD 反推 |
+| `RotationTracker` | 朝向采样、`getDeltaYaw()`（处理 360° 环绕）、灵敏度/GCD 反推 |
 | `Cinematic` | 平滑/电影式镜头检测 |
-| `ClickProcessor` | CPS 采样、点击间隔统计 |
+| `ClickTracker` | CPS 采样、点击间隔统计 |
 | `check/util/rotation/*` | 瞄准检测策略（`RotationDetectionStrategy`、`StatisticalDetectionStrategy`、`Rotation`、`DetectionContext`） |
 
 ### 7.4 其它 handler
@@ -222,7 +222,7 @@ flowchart TD
 
 - `/yuki debug`、`/yuki verbose` 切换调试输出。
 - `CheckStatistics` 可用于定位「有流量但从不违规（误豁免）」与「零流量（死代码）」的检查。
-- 告警 verbose 由 `AlertCommandProcessor.formatVerbose` 统一为 `»` 前缀、去空行、空值 `N/A`。
+- 告警 verbose 由 `AlertCommands.formatVerbose` 统一为 `»` 前缀、去空行、空值 `N/A`。
 
 ---
 

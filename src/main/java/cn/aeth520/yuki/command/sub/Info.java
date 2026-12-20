@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import org.bukkit.command.CommandSender;
@@ -29,7 +29,7 @@ public final class Info extends AbstractCommand {
                 .replace("%server%", PluginLoader.INSTANCE.getExternalAPI().getServerName())
                 .replace("%packetevents%", PacketEvents.getAPI().getVersion().toString())
                 .replace("%memory%", getMemoryUsage())
-                .replace("%support_adventure%", PaperUtils.isNativeSupportAdventureApi() + "")
+                .replace("%support_adventure%", PaperSupport.isNativeSupportAdventureApi() + "")
                 .replace("%via%", HookInit.getViaPluginHook().isEnabled() + "")
                 .replace("%server_version%", Yuki.getInstance().getPacketEngine().getServerVersion().name())
                 .replace("%system%", System.getProperty("os.name") == null ? PacketEvents.getAPI().getServerManager().getOS().name() : System.getProperty("os.name"))

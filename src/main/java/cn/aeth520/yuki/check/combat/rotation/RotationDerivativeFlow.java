@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.file.LogFile;
@@ -81,7 +81,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
         }
 
         final int sens = player.calculateSensitivity();
-        final int sensTemp = player.getRotateProcessor().totalSensitivityClient;
+        final int sensTemp = player.getRotationTracker().totalSensitivityClient;
         boolean validSensitivity = sens >= 50 && sens <= 150 && sensTemp >= 60 && sensTemp < 150;
 
         if (!validSensitivity) {
@@ -89,7 +89,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
             return;
         }
 
-        RotateProcessor rp = up.getProcessor();
+        RotationTracker rp = up.getTracker();
         double dY = rp.getDeltaYaw(), dP = rp.getDeltaPitch();
 
         if (Math.abs(dY) >= 18 || Math.abs(dP) >= 20

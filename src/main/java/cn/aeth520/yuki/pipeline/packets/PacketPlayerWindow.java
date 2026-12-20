@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.entity.TrackedEntitySelf;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
 import cn.aeth520.yuki.util.enums.InventoryDesyncStatus;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -45,7 +45,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
                 if (player == null) return;
 
                 if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowInventory()) {
-                    NMSUtils.resetItemUsage(player.getBukkitPlayer());
+                    NmsBridge.resetItemUsage(player.getBukkitPlayer());
                 }
 
                 handleInventoryOpen(player);
@@ -62,7 +62,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
             }
 
             if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowInventory()) {
-                NMSUtils.resetItemUsage(player.getBukkitPlayer());
+                NmsBridge.resetItemUsage(player.getBukkitPlayer());
             }
 
             if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
@@ -91,7 +91,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
 
             player.sendTransaction();
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                     () -> handleInventoryClose(player, InventoryDesyncStatus.NOT_DESYNCED));
         } else if (event.getPacketType() == PacketType.Play.Server.OPEN_WINDOW) {
             WrapperPlayServerOpenWindow wrapper = new WrapperPlayServerOpenWindow(event);
@@ -105,7 +105,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
             int modernType = wrapper.getType();
             InventoryDesyncStatus inventoryDesyncStatus = getContainerDesyncStatus(player, legacyType, modernType);
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                     () -> {
                         if (inventoryDesyncStatus == InventoryDesyncStatus.NOT_DESYNCED) {
                             handleInventoryOpen(player);
@@ -119,7 +119,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
 
             player.sendTransaction();
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                     () -> handleInventoryOpen(player));
         } else if (event.getPacketType() == PacketType.Play.Server.CLOSE_WINDOW) {
             PlayerSession player = getData(event.getUser());
@@ -127,7 +127,7 @@ public final class PacketPlayerWindow extends SessionPacketBridge {
 
             player.sendTransaction();
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                     () -> handleInventoryClose(player, InventoryDesyncStatus.NOT_DESYNCED));
         }
     }

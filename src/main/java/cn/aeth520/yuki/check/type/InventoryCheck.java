@@ -60,7 +60,7 @@ public class InventoryCheck extends BlockPlaceCheck implements PacketCheck, Bloc
         final int transaction = player.lastTransactionSent.get();
         closeTransaction = transaction;
 
-        player.latencyUtils.addRealTimeTask(transaction, () -> {
+        player.latencyTransactions.addRealTimeTask(transaction, () -> {
             if (closeTransaction == transaction) {
                 closeTransaction = NONE;
             }

@@ -83,7 +83,7 @@ public class TimerBalance extends Check implements PacketCheck {
                     player.onPacketCancel();
                 }
 
-                if (isOverSetbackThreshold()) player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                if (isOverSetbackThreshold()) player.getSetbackTeleports().executeNonSimulatingSetback();
 
                 if (wouldFailNormal) {
 

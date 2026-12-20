@@ -10,7 +10,7 @@ import cn.aeth520.yuki.pipeline.bukkit.abstracts.SessionEventBridge;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.trace.AABB;
-import cn.aeth520.yuki.util.trace.RayTraceUtil;
+import cn.aeth520.yuki.util.trace.EntityVisibility;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -57,7 +57,7 @@ public final class AttackInterceptor extends SessionEventBridge {
 
     private void wallHack(Player damager, Entity target) {
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-            boolean isVisible = RayTraceUtil.isEntityVisible(damager.getWorld(),
+            boolean isVisible = EntityVisibility.isEntityVisible(damager.getWorld(),
                     damager.getEyeLocation(),
                     AABB.of(target),
                     parseMaterials(

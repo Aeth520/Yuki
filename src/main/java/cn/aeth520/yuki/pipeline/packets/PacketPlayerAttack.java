@@ -8,7 +8,7 @@ import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
 import cn.aeth520.yuki.util.hook.MythicMobsReflect;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -55,7 +55,7 @@ public class PacketPlayerAttack extends SessionPacketBridge {
 
             if (interact.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
                 if (PluginLoader.INSTANCE.getPluginSettings().isMitigateUseItem()) {
-                    NMSUtils.resetItemUsage(player.bukkitPlayer);
+                    NmsBridge.resetItemUsage(player.bukkitPlayer);
                 }
                 player.totalFlyingPacketsSent = 0;
                 player.isAttacking = true;

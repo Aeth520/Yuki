@@ -79,7 +79,7 @@ public final class PistonMirror extends SessionEventBridge {
             if (player.clientWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.clientEntities.self.trackedServerPosition.getPos())) {
                 final int lastTrans = player.lastTransactionSent.get();
                 PistonState data = new PistonState(blockFace, boxes, lastTrans, true, hasSlimeBlock, hasHoneyBlock);
-                player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
+                player.latencyTransactions.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
             }
         }
     }
@@ -124,7 +124,7 @@ public final class PistonMirror extends SessionEventBridge {
             if (player.clientWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.clientEntities.self.trackedServerPosition.getPos())) {
                 int lastTrans = player.lastTransactionSent.get();
                 PistonState data = new PistonState(face, boxes, lastTrans, false, hasSlimeBlock, hasHoneyBlock);
-                player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
+                player.latencyTransactions.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
             }
         }
     }

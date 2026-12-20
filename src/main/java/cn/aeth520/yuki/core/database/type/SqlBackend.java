@@ -5,8 +5,8 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.storage.Backend;
 import cn.aeth520.yuki.api.storage.CompositeStorage;
 import cn.aeth520.yuki.api.storage.Storage;
-import cn.aeth520.yuki.core.database.dao.HistoryOrmLiteUtil;
-import cn.aeth520.yuki.core.database.dao.ViolationOrmLiteUtil;
+import cn.aeth520.yuki.core.database.dao.OrmLiteAlertLogs;
+import cn.aeth520.yuki.core.database.dao.OrmLiteViolationTotals;
 import cn.aeth520.yuki.core.database.entity.CheckInfo;
 import cn.aeth520.yuki.core.database.entity.Violation;
 import cn.aeth520.yuki.core.database.interfaces.DatabaseLifecycle;
@@ -138,8 +138,8 @@ public final class SqlBackend implements DatabaseLifecycle, Backend {
             TableUtils.createTableIfNotExists(connectionSource, CheckInfo.class);
             TableUtils.createTableIfNotExists(connectionSource, Violation.class);
             storage = new CompositeStorage(
-                    new ViolationOrmLiteUtil(connectionSource),
-                    new HistoryOrmLiteUtil(connectionSource)
+                    new OrmLiteViolationTotals(connectionSource),
+                    new OrmLiteAlertLogs(connectionSource)
             );
 
         } catch (SQLException ex) {

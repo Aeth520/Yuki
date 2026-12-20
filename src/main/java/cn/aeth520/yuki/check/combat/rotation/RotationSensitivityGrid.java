@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>Vanilla mouse rotation deltas are always integer multiples of the
  * sensitivity quantum: {@code step = ((s * 0.6 + 0.2)^3 * 8) * 0.15} degrees,
  * because the same fixed camera offset cancels out in deltas. Once the
- * player's sensitivity has been reverse-engineered by RotateProcessor, every
+ * player's sensitivity has been reverse-engineered by RotationTracker, every
  * mouse-driven rotation delta must lie on that grid.</p>
  *
  * <p>Unlike RotationGcdShift (relative GCD between consecutive deltas), this validates
@@ -44,7 +44,7 @@ public final class RotationSensitivityGrid extends Check implements RotationChec
 
     @Override
     public void process(@NotNull RotationUpdate u) {
-        final RotateProcessor processor = u.getProcessor();
+        final RotationTracker processor = u.getTracker();
 
         // Sensitivity must be reverse-engineered with confidence
         final double sensitivityMcp = processor.totalSensitivity;

@@ -85,7 +85,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
 
         player.sendTransaction();
 
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             for (Vector3i record : explosion.getRecords()) {
                 if (blockInteraction != WrapperPlayServerExplosion.BlockInteraction.TRIGGER_BLOCKS) {
                     player.clientWorld.updateBlock(record.x, record.y, record.z, 0);
@@ -138,7 +138,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
     }
 
     public void addPlayerExplosion(int breadOne, Vector3d explosion) {
-        firstBreadMap.add(new VelocityUpdate(-1, breadOne, player.getSetbackTeleportUtil().isSendingSetback, new Vec3d(explosion.getX(), explosion.getY(), explosion.getZ())));
+        firstBreadMap.add(new VelocityUpdate(-1, breadOne, player.getSetbackTeleports().isSendingSetback, new Vec3d(explosion.getX(), explosion.getY(), explosion.getZ())));
     }
 
     public void setPointThree(boolean isPointThree) {

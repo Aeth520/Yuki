@@ -36,7 +36,7 @@ public final class WorldResync {
         if (player.bukkitPlayer == null) return;
 
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-            if (!player.bukkitPlayer.isOnline() || !player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport) return;
+            if (!player.bukkitPlayer.isOnline() || !player.getSetbackTeleports().hasAcceptedSpawnTeleport) return;
 
             int chunkX = pos.x >> 4;
             int chunkZ = pos.z >> 4;
@@ -81,7 +81,7 @@ public final class WorldResync {
 
                     if (player.bukkitPlayer == null) return;
 
-                    if (!player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport) return;
+                    if (!player.getSetbackTeleports().hasAcceptedSpawnTeleport) return;
 
                     if (!world.isChunkLoaded(minBlockX >> 4, minBlockZ >> 4) || !world.isChunkLoaded(minBlockX >> 4, maxBlockZ >> 4)
                             || !world.isChunkLoaded(maxBlockX >> 4, minBlockZ >> 4) || !world.isChunkLoaded(maxBlockX >> 4, maxBlockZ >> 4))

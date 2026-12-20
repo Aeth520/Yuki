@@ -36,7 +36,7 @@ public final class PacketServerTeleport extends SessionPacketBridge {
 
             if (player == null) return;
 
-            if (player.getSetbackTeleportUtil().getRequiredSetBack() == null) {
+            if (player.getSetbackTeleports().getRequiredSetBack() == null) {
                 player.x = teleport.getX();
                 player.y = teleport.getY();
                 player.z = teleport.getZ();
@@ -116,7 +116,7 @@ public final class PacketServerTeleport extends SessionPacketBridge {
                 pos = pos.withY(pos.getY() - 1.62);
 
             Location target = new Location(null, pos.getX(), pos.getY(), pos.getZ());
-            player.getSetbackTeleportUtil().addSentTeleport(target, teleport.getDeltaMovement(), lastTransactionSent, teleport.getRelativeFlags(), true, teleport.getTeleportId());
+            player.getSetbackTeleports().addSentTeleport(target, teleport.getDeltaMovement(), lastTransactionSent, teleport.getRelativeFlags(), true, teleport.getTeleportId());
         }
 
         if (event.getPacketType() == PacketType.Play.Server.PLAYER_ROTATION) {

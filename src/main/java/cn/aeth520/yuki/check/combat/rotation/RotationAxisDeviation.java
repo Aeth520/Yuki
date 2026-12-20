@@ -49,8 +49,8 @@ public final class RotationAxisDeviation extends Check implements RotationCheck 
         if (time < 5) {
             time++;
             if (time >= 2) {
-                final float dy = update.getProcessor().getDeltaYaw() % 360F;
-                final float dp = update.getProcessor().getDeltaPitch();
+                final float dy = update.getTracker().getDeltaYaw() % 360F;
+                final float dp = update.getTracker().getDeltaPitch();
 
                 yawSamples.addLast(dy);
                 pitchSamples.addLast(dp);

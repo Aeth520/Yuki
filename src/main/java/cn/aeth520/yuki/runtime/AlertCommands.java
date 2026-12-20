@@ -16,14 +16,14 @@ import java.util.stream.Collectors;
 /**
  * Handles alert message rendering and command execution for punishment groups.
  */
-public final class AlertCommandProcessor {
+public final class AlertCommands {
     private final PlayerSession player;
     private final ViolationTracker violationTracker;
     private String experimentalSymbol;
     private String hoverAction;
     private String hoverMessage;
 
-    public AlertCommandProcessor(PlayerSession player, ViolationTracker violationTracker) {
+    public AlertCommands(PlayerSession player, ViolationTracker violationTracker) {
         this.player = player;
         this.violationTracker = violationTracker;
     }

@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 @Getter
-public final class AntiCheatUtil implements AbstractAPI, Init {
+public final class YukiApi implements AbstractAPI, Init {
     private final Map<String, Function<PlayerAPI, String>> variableReplacements;
     private final Map<String, String> staticReplacements;
 
@@ -40,7 +40,7 @@ public final class AntiCheatUtil implements AbstractAPI, Init {
     private volatile String cachedAntiCheatKey;
     private volatile long cachedAntiCheatKeyTime;
 
-    public AntiCheatUtil() {
+    public YukiApi() {
         variableReplacements = new ConcurrentHashMap<>();
         staticReplacements = new ConcurrentHashMap<>();
     }

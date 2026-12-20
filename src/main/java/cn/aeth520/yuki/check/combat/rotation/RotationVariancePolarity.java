@@ -35,8 +35,8 @@ public final class RotationVariancePolarity extends Check implements RotationChe
     @Override
     public void process(RotationUpdate update) {
         if (player.hasAttackedSince(1200L)) {
-            double deltaYaw = update.getProcessor().getDeltaYaw();
-            double deltaPitch = update.getProcessor().getDeltaPitch();
+            double deltaYaw = update.getTracker().getDeltaYaw();
+            double deltaPitch = update.getTracker().getDeltaPitch();
             double gcdValue = Maths.getGCDValueStatistic(0.5) * 3;
             rotations.add(new KeyedPair<>(deltaYaw, deltaPitch));
             // The two components must stay distinct: feeding deltaYaw into both makes yG identical to

@@ -20,7 +20,7 @@ import cn.aeth520.yuki.core.plugin.interfaces.Stop;
 import cn.aeth520.yuki.core.plugin.stop.DatabaseTerminate;
 import cn.aeth520.yuki.core.plugin.stop.FastInventoryTerminate;
 import cn.aeth520.yuki.core.plugin.stop.LagTrackTerminate;
-import cn.aeth520.yuki.util.AntiCheatUtil;
+import cn.aeth520.yuki.util.YukiApi;
 import cn.aeth520.yuki.util.message.Logs;
 
 import java.util.ArrayList;
@@ -68,7 +68,7 @@ public final class StartupSequence {
         startupSteps.add(new TickInit());
 
         // Services that implement Init themselves.
-        AntiCheatUtil externalAPI = PluginLoader.INSTANCE.getExternalAPI();
+        YukiApi externalAPI = PluginLoader.INSTANCE.getExternalAPI();
         if (externalAPI != null) {
             startupSteps.add(externalAPI);
         }

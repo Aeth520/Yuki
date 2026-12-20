@@ -35,7 +35,7 @@ public final class RotationGcdRatio extends Check implements RotationCheck {
     @Override
     public void process(RotationUpdate rotationUpdate) {
         double deltaX = rotationUpdate.getDeltaXRotABS();
-        double deltaXAccel = rotationUpdate.getProcessor().getYawAccel();
+        double deltaXAccel = rotationUpdate.getTracker().getYawAccel();
 
         if (!(Math.abs(rotationUpdate.getTo().getPitch()) < 90)) {
             return;

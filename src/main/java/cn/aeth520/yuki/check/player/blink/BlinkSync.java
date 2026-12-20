@@ -175,7 +175,7 @@ public final class BlinkSync extends Check implements PacketCheck {
             return;
         }
 
-        if (player.getSetbackTeleportUtil().shouldBlockMovement()) {
+        if (player.getSetbackTeleports().shouldBlockMovement()) {
             decayViolations();
             updateBlinkTimestamps();
             return;
@@ -232,11 +232,11 @@ public final class BlinkSync extends Check implements PacketCheck {
                 && onVoid(player.lastLocationData))
                 || isExempt(ExemptType.VOID))
                 && shouldSetBackToVoid) {
-            if (player.getSetbackTeleportUtil().executeTeleport(player.getLastLocationData())) {
+            if (player.getSetbackTeleports().executeTeleport(player.getLastLocationData())) {
                 needClean = true;
             }
         } else {
-            if (player.getSetbackTeleportUtil().executeTeleport(loc.add(0, 1, 0))) {
+            if (player.getSetbackTeleports().executeTeleport(loc.add(0, 1, 0))) {
                 needClean = true;
             }
         }

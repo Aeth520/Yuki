@@ -46,7 +46,7 @@ public final class PacketCanceller extends Check implements PacketCheck {
         if (event.isCancelled()) return;
 
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY && enableMovementInteract) {
-            if (player.getSetbackTeleportUtil().cheatVehicleInterpolationDelay > 0) {
+            if (player.getSetbackTeleports().cheatVehicleInterpolationDelay > 0) {
                 event.setCancelled(true);
                 Logs.cancel("&b" + player.getName() + "&7 Canceled ENTITY_INTERACT packet for player in invalid vehicle");
             }
@@ -56,7 +56,7 @@ public final class PacketCanceller extends Check implements PacketCheck {
 
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             if (enableMovementWrongOffset && !isExempt(ExemptType.GSIT_ACTION)) {
-                if (player.getSetbackTeleportUtil().shouldBlockMovement()) {
+                if (player.getSetbackTeleports().shouldBlockMovement()) {
                     if (buffer++ > 3) {
                         event.setCancelled(true);
                         Logs.cancel("&b" + player.getName() + "&7 Canceled ALL_PACKET for invalid offset handle (&b" + buffer + "&7)");
@@ -87,7 +87,7 @@ public final class PacketCanceller extends Check implements PacketCheck {
         }
 
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE) {
-            if (player.getSetbackTeleportUtil().shouldBlockMovement() && !isExempt(ExemptType.GSIT_ACTION) && enableVehicleMovementWrongOffset) {
+            if (player.getSetbackTeleports().shouldBlockMovement() && !isExempt(ExemptType.GSIT_ACTION) && enableVehicleMovementWrongOffset) {
                 event.setCancelled(true);
                 Logs.cancel("&b" + player.getName() + "&7 Canceled VEHICLE_MOVE packet for invalid offset handle");
             }

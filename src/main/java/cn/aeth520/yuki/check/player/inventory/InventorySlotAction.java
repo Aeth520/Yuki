@@ -30,7 +30,7 @@ public final class InventorySlotAction extends InventoryCheck {
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
             final WrapperPlayClientClickWindow.WindowClickType clickType = new WrapperPlayClientClickWindow(event).getWindowClickType();
 
-            if ((clickType == WrapperPlayClientClickWindow.WindowClickType.PICKUP || clickType == WrapperPlayClientClickWindow.WindowClickType.PICKUP_ALL) && player.packetActionProcessor.isQuickMoveClicking() || clickType == WrapperPlayClientClickWindow.WindowClickType.QUICK_MOVE && player.packetActionProcessor.isPickUpClicking()) {
+            if ((clickType == WrapperPlayClientClickWindow.WindowClickType.PICKUP || clickType == WrapperPlayClientClickWindow.WindowClickType.PICKUP_ALL) && player.packetActions.isQuickMoveClicking() || clickType == WrapperPlayClientClickWindow.WindowClickType.QUICK_MOVE && player.packetActions.isPickUpClicking()) {
                 if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
                     if (buffer++ > 5) {
                         if (reportViolation()) {

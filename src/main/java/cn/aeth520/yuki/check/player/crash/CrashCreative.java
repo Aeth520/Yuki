@@ -29,7 +29,7 @@ public final class CrashCreative extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.CREATIVE_INVENTORY_ACTION) {
             if (player.gamemode != GameMode.CREATIVE && player.gamemode != null) {
                 if (reportViolation("mode= " + player.gamemode)) {
-                    player.getSetbackTeleportUtil().executeViolationSetback();
+                    player.getSetbackTeleports().executeViolationSetback();
                     event.setCancelled(true);
                     player.onPacketCancel();
                     kickPlayer();

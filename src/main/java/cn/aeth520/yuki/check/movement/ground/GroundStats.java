@@ -43,7 +43,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
 
         if (player.isRiptidePose() || player.sinceRiptideSpinTick < 20) return;
 
-        if (player.getSetbackTeleportUtil().blockOffsets) return;
+        if (player.getSetbackTeleports().blockOffsets) return;
 
         if (predictionComplete.getData().isTeleport()) return;
 
@@ -56,7 +56,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
 
         if (player.clientEntities.getSelf().getType() == EntityTypes.WIND_CHARGE) return;
 
-        if (player.getSetbackTeleportUtil().insideUnloadedChunk()) return;
+        if (player.getSetbackTeleports().insideUnloadedChunk()) return;
 
         if (isExempt(ExemptType.BREWERRY_PUSH,
                 ExemptType.GSIT_ACTION,

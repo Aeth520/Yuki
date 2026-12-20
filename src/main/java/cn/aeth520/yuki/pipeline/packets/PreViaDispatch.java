@@ -55,7 +55,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE) {
             WrapperPlayClientVehicleMove move = new WrapperPlayClientVehicleMove(event);
             Vector3d position = move.getPosition();
-            player.packetState.lastPacketWasTeleport = player.getSetbackTeleportUtil().checkVehicleTeleportQueue(position.getX(), position.getY(), position.getZ());
+            player.packetState.lastPacketWasTeleport = player.getSetbackTeleports().checkVehicleTeleportQueue(position.getX(), position.getY(), position.getZ());
         }
 
         TeleportAcceptance teleportSnapshot = null;
@@ -67,7 +67,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
             Vector3d position = VectorBounds.clampVector(flying.getLocation().getPosition());
 
-            teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleportUtil().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptance();
+            teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleports().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptance();
             player.packetState.lastPacketWasTeleport = teleportSnapshot.isTeleport();
 
             if (flying.hasRotationChanged() && !flying.hasPositionChanged() && !flying.isOnGround() && !flying.isHorizontalCollision()) {
@@ -246,7 +246,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
             boolean canFeasiblyPointThree = Collisions.slowCouldPointThreeHitGround(player, player.x, player.y, player.z);
             if (!canFeasiblyPointThree && !player.clientWorld.isNearHardEntity(player.boundingBox.copy().expand(4))
                     || player.clientVelocity.getY() > 0.06 && !player.uncertaintyWindow.wasAffectedByStuckSpeed()) {
-                player.getSetbackTeleportUtil().executeForceResync();
+                player.getSetbackTeleports().executeForceResync();
                 Logs.sync("&b" + player.getName() + "&7 ForceResync for ghost block &7(&b0.03&7)");
             } else {
                 player.lastOnGround = onGround;
@@ -290,7 +290,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
                 player.checkIndex.onPositionUpdate(update);
             } else if (update.isTeleport()) {
-                player.getSetbackTeleportUtil().onPredictionComplete(new PredictionComplete(0, update, true));
+                player.getSetbackTeleports().onPredictionComplete(new PredictionComplete(0, update, true));
             }
         }
 

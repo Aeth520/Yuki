@@ -165,8 +165,8 @@ public final class CheckIndex {
         return getCheck(NoSlowBlocking.class);
     }
 
-    public SetbackTeleportUtil getSetbackUtil() {
-        return getCheck(SetbackTeleportUtil.class);
+    public SetbackTeleports getSetbackUtil() {
+        return getCheck(SetbackTeleports.class);
     }
 
     public PredictionDebugOverlay getMotionDebugHandler() {

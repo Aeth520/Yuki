@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.BlockUtils;
+import cn.aeth520.yuki.protocol.nms.BlockRefresh;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
@@ -125,7 +125,7 @@ public final class GhostBlockMitigation extends BlockPlaceCheck {
                             if (buffer++ > maxBuffer) {
                                 if (shouldCancel) place.resync();
                                 if (shouldSync)
-                                    BlockUtils.refreshBlocksAroundPlayer(player, place.getPlacedBlockPos(), world);
+                                    BlockRefresh.refreshBlocksAroundPlayer(player, place.getPlacedBlockPos(), world);
                             }
                         } else {
                             decayBufferOrViolations();

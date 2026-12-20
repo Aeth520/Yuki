@@ -12,7 +12,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.Contract;
 
 @Getter
-public final class PacketActionProcessor extends Check implements PacketCheck {
+public final class PacketActions extends Check implements PacketCheck {
     private boolean openingInventory;
     private boolean swapping;
     private boolean dropping;
@@ -33,7 +33,7 @@ public final class PacketActionProcessor extends Check implements PacketCheck {
     private boolean startingToGlide;
     private boolean jumpingWithMount;
 
-    public PacketActionProcessor(PlayerSession player) {
+    public PacketActions(PlayerSession player) {
         super(player);
     }
 

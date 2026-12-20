@@ -17,11 +17,11 @@ public final class PredictionEngineRideableLava extends PredictionEngineLava {
 
     @Override
     public void addJumpsToPossibilities(PlayerSession player, Set<MovementFrame> existingVelocities) {
-        PredictionEngineRideableUtils.handleJumps(player, existingVelocities);
+        RideableMotion.handleJumps(player, existingVelocities);
     }
 
     @Override
     public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
-        return PredictionEngineRideableUtils.applyInputsToVelocityPossibilities(movementVector, player, possibleVectors, speed);
+        return RideableMotion.applyInputsToVelocityPossibilities(movementVector, player, possibleVectors, speed);
     }
 }

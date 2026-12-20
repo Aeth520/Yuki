@@ -55,7 +55,7 @@ public final class NoSlowBlindness extends Check implements PostPredictionCheck 
             return;
         }
 
-        if (predictionComplete.getData().isTeleport() || player.getSetbackTeleportUtil().shouldBlockMovement()) {
+        if (predictionComplete.getData().isTeleport() || player.getSetbackTeleports().shouldBlockMovement()) {
             return;
         }
 

@@ -1,9 +1,9 @@
 package cn.aeth520.yuki.check.combat.rotation.model;
 
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 
 public final class FeatureExtractor {
-    public FeatureVector extract(RotateProcessor rp) {
+    public FeatureVector extract(RotationTracker rp) {
         double dY = Math.abs(rp.getDeltaYaw());
         double dP = Math.abs(rp.getDeltaPitch());
         double yAccel = rp.getYawAccel();

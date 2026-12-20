@@ -15,14 +15,14 @@ import org.bukkit.event.Listener;
 import java.lang.reflect.Method;
 import java.util.concurrent.CompletableFuture;
 
-public final class PaperUtils {
+public final class PaperSupport {
     public static boolean PAPER;
     public static boolean TICK_END_EVENT;
     private static Boolean nativeSupportAdventureApi;
 
     public static void register() {
         PAPER = detectPaper();
-        TICK_END_EVENT = ReflectionUtils.hasClass("com.destroystokyo.paper.event.server.ServerTickEndEvent");
+        TICK_END_EVENT = Reflections.hasClass("com.destroystokyo.paper.event.server.ServerTickEndEvent");
         Logs.consolePrefixed("&7服务端类型检测：&e" + (PAPER ? "Paper 系（含 Paper/Purpur 等分支）" : "Spigot/CraftBukkit 系")
                 + "&7，TickEndEvent：&e" + (TICK_END_EVENT ? "可用" : "不可用"));
     }
@@ -33,7 +33,7 @@ public final class PaperUtils {
      * Detection must not rely on Paper internals such as
      * {@code com.destroystokyo.paper.PaperConfig} or {@code io.papermc.paper.configuration.Configuration}:
      * upstream removes those classes without notice, and a removal would misreport the server as
-     * Spigot and route it into the versioned package-name branch of NMSUtils, which then crashes.
+     * Spigot and route it into the versioned package-name branch of NmsBridge, which then crashes.
      * <p>
      * The primary probe is the stable Paper API surface: {@code Bukkit.getTPS()}, absent from
      * Spigot/CraftBukkit. The internal class probes remain only as a fallback.
@@ -45,16 +45,16 @@ public final class PaperUtils {
         } catch (Throwable ignored) {
             // Not Paper via the API probe; fall through to the class probes.
         }
-        return ReflectionUtils.hasClass("com.destroystokyo.paper.PaperConfig")
-                || ReflectionUtils.hasClass("io.papermc.paper.configuration.Configuration")
-                || ReflectionUtils.hasClass("io.papermc.paper.configuration.ServerConfiguration");
+        return Reflections.hasClass("com.destroystokyo.paper.PaperConfig")
+                || Reflections.hasClass("io.papermc.paper.configuration.Configuration")
+                || Reflections.hasClass("io.papermc.paper.configuration.ServerConfiguration");
     }
 
     @SuppressWarnings("unchecked")
     public static boolean registerTickEndEvent(Listener listener, Runnable runnable) {
         if (TICK_END_EVENT) {
             try {
-                Class<?> clazz = ReflectionUtils.getClass("com.destroystokyo.paper.event.server.ServerTickEndEvent");
+                Class<?> clazz = Reflections.getClass("com.destroystokyo.paper.event.server.ServerTickEndEvent");
                 if (clazz == null) return false;
                 Yuki.getInstance().getServer().getPluginManager().registerEvent((Class<? extends Event>) clazz,
                         listener,

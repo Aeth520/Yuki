@@ -36,8 +36,8 @@ public final class InventoryHeadMove extends InventoryCheck {
                 ticks++;
             } else ticks = 0;
             if (flying.hasRotationChanged() && exempt) {
-                float deltaYaw = player.getRotateProcessor().getDeltaYaw();
-                float deltaPitch = player.getRotateProcessor().getDeltaPitch();
+                float deltaYaw = player.getRotationTracker().getDeltaYaw();
+                float deltaPitch = player.getRotationTracker().getDeltaPitch();
 
                 boolean headMovement = deltaPitch > 2.5f || deltaYaw > 0.95f;
 

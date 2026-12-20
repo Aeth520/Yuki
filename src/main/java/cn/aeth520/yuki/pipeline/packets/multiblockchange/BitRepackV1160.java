@@ -8,7 +8,7 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import io.netty.buffer.ByteBuf;
 
-public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMultiBlockChangeHandler {
+public final class BitRepackV1160 implements MultiBlockChangeHandler {
     static final int MASK_LOCAL = 0xFFF;
 
     private static final int SHIFT_STATE = 17;
@@ -67,7 +67,7 @@ public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMul
         if (sendTx)
             player.sendTransaction();
 
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
 
             int sX = (int) (sectionEncodedPosition >> 42);
             int sY = (int) (sectionEncodedPosition << 44 >> 44);

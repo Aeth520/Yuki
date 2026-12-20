@@ -34,7 +34,7 @@ public final class ClickerLowDeviation extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION && !isExempt(ExemptType.INTERACT, ExemptType.CLIENT_VERSION)) {
-            long delay = player.clickProcessor.getDelay();
+            long delay = player.clickTracker.getDelay();
             if (delay > 5000L) {
                 samples.clear();
                 return;

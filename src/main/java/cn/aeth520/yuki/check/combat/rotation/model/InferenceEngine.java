@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.combat.rotation.model;
 
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 
 import lombok.Getter;
 
@@ -22,7 +22,7 @@ public final class InferenceEngine {
         this.model = model;
     }
 
-    public InferenceResult infer(RotateProcessor rp) {
+    public InferenceResult infer(RotationTracker rp) {
         FeatureVector vector = extractor.extract(rp);
         lastFeatureVector = vector;
 

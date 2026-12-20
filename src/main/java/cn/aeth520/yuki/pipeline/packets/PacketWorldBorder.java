@@ -78,21 +78,21 @@ public final class PacketWorldBorder extends Check implements PacketCheck {
     }
 
     private void setCenter(double x, double z) {
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             centerX = x;
             centerZ = z;
         });
     }
 
     private void setSize(double size) {
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             oldDiameter = size;
             newDiameter = size;
         });
     }
 
     private void setLerp(double oldDiameter, double newDiameter, long length) {
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             this.oldDiameter = oldDiameter;
             this.newDiameter = newDiameter;
             this.startTime = System.currentTimeMillis();
@@ -101,6 +101,6 @@ public final class PacketWorldBorder extends Check implements PacketCheck {
     }
 
     private void setAbsoluteMaxSize(double absoluteMaxSize) {
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> this.absoluteMaxSize = absoluteMaxSize);
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> this.absoluteMaxSize = absoluteMaxSize);
     }
 }

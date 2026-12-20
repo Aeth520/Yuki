@@ -63,7 +63,7 @@ public final class RotationMouseDelta extends Check implements RotationCheck {
 
         float deltaPitch = Math.abs(player.getPitch() - player.getLastPitch());
         float deltaYaw = Math.abs(player.getYaw() - player.getLastYaw());
-        float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
+        float lastDeltaPitch = rotationUpdate.getTracker().getLastDeltaPitch();
 
         float pitchDifference = Math.abs(lastDeltaPitch - deltaPitch);
         float yawDifference = Math.abs(lastDeltaYaw - deltaYaw);

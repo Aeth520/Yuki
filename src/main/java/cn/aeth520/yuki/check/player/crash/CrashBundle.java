@@ -46,7 +46,7 @@ public class CrashBundle extends Check implements PacketCheck {
 
         if (reportViolation("s= " + selectBundleItem.getSelectedItemIndex())) {
             event.setCancelled(true);
-            player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+            player.getSetbackTeleports().executeNonSimulatingSetback();
             kickPlayer();
         }
     }

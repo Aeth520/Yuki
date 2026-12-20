@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
 import lombok.ToString;
@@ -66,7 +66,7 @@ public final class SpectateSessions implements Init {
         if (player == null) return;
 
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
-            PaperUtils.teleport(player, previousState.location);
+            PaperSupport.teleport(player, previousState.location);
             player.setGameMode(previousState.gameMode);
         });
     }

@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class ViolationOrmLiteUtil implements ViolationTotals {
+public class OrmLiteViolationTotals implements ViolationTotals {
     private final Dao<Violation, Integer> dao;
 
-    public ViolationOrmLiteUtil(ConnectionSource connectionSource) {
+    public OrmLiteViolationTotals(ConnectionSource connectionSource) {
         try {
             this.dao = DaoManager.createDao(connectionSource, Violation.class);
         } catch (SQLException e) {

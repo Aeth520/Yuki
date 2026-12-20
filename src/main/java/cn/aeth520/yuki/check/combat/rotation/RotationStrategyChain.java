@@ -93,11 +93,11 @@ public class RotationStrategyChain extends Check implements PacketCheck {
 
     private void updateDetectionContext(PlayerSession profile) {
         context.setRotations(rotations);
-        context.setDeltaYaw(profile.getRotateProcessor().deltaYaw % 360F);
-        context.setDeltaPitch(profile.getRotateProcessor().deltaPitch);
+        context.setDeltaYaw(profile.getRotationTracker().deltaYaw % 360F);
+        context.setDeltaPitch(profile.getRotationTracker().deltaPitch);
 
         if (profile.getTarget() != null) {
-            context.setOptimalYaw(player.getRotateProcessor().optimalYaw);
+            context.setOptimalYaw(player.getRotationTracker().optimalYaw);
         }
         final float movedYaw = player.getYaw() - player.getLastYaw();
         final float movedPitch = player.getPitch() - player.getLastPitch();

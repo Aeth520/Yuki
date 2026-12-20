@@ -38,7 +38,7 @@ public final class PacketEntityAction extends SessionPacketBridge {
                 case STOP_SNEAKING -> player.isSneaking = false;
                 case START_FLYING_WITH_ELYTRA -> {
                     if (player.onGround || player.lastOnGround) {
-                        player.getSetbackTeleportUtil().executeForceResync();
+                        player.getSetbackTeleports().executeForceResync();
 
                         if (player.bukkitPlayer != null) {
                             player.bukkitPlayer.setSneaking(!player.bukkitPlayer.isSneaking());
@@ -58,7 +58,7 @@ public final class PacketEntityAction extends SessionPacketBridge {
                         player.pointThreeEstimator.updatePlayerGliding();
                     } else {
                         if (PluginLoader.INSTANCE.getPluginSettings().isMitigateGhostElytra()) {
-                            player.getSetbackTeleportUtil().executeForceResync();
+                            player.getSetbackTeleports().executeForceResync();
                             if (player.bukkitPlayer != null) {
                                 player.bukkitPlayer.setSneaking(!player.bukkitPlayer.isSneaking());
                             }

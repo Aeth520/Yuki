@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.config.MemoryConfiguration;
 import cn.aeth520.yuki.config.file.YamlConfiguration;
 import cn.aeth520.yuki.config.file.YamlConfigurationOptions;
-import cn.aeth520.yuki.protocol.nms.ReflectionUtils;
+import cn.aeth520.yuki.protocol.nms.Reflections;
 
 import lombok.SneakyThrows;
 
@@ -89,8 +89,8 @@ public final class ConfigMigration {
 
             YamlConfigurationOptions newOptions = config.options();
             newOptions.width(Integer.MAX_VALUE);
-            ReflectionUtils.setFieldValue(
-                    ReflectionUtils.getField(MemoryConfiguration.class, "options", true),
+            Reflections.setFieldValue(
+                    Reflections.getField(MemoryConfiguration.class, "options", true),
                     jarConfig,
                     newOptions
             );

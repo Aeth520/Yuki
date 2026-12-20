@@ -6,11 +6,11 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.combat.rotation.module.BasicModuleConfig;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2d;
-import cn.aeth520.yuki.util.trace.RayUtils;
+import cn.aeth520.yuki.util.trace.RayMath;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -73,7 +73,7 @@ public final class RotationModuleFusion extends Check implements RotationCheck {
             return;
         }
 
-        if (rotationUpdate.getProcessor().getPitch() >= 90F) {
+        if (rotationUpdate.getTracker().getPitch() >= 90F) {
             return;
         }
 
@@ -110,13 +110,13 @@ public final class RotationModuleFusion extends Check implements RotationCheck {
             double robotized = Math.abs(yawChange - yawChangeFirst);
             double interpolation;
             float yaw = (float) rotation.getX();
-            if (RayUtils.scaleVal(yawChange, 2.0) == 0.1
-                    || RayUtils.scaleVal(pitchChange, 2.0) == 0.1) ++gcd;
-            if (RayUtils.scaleVal(yawChange, 2.0) == 0.01
-                    || RayUtils.scaleVal(pitchChange, 2.0) == 0.01) ++gcd;
+            if (RayMath.scaleVal(yawChange, 2.0) == 0.1
+                    || RayMath.scaleVal(pitchChange, 2.0) == 0.1) ++gcd;
+            if (RayMath.scaleVal(yawChange, 2.0) == 0.01
+                    || RayMath.scaleVal(pitchChange, 2.0) == 0.01) ++gcd;
             if (robotized < 2 && yawChange > 2.5) robotizedAmount += 1;
             if (robotized < 0.99 && yawChange > 4) machineKnownMovement++;
-            interpolation = RotateProcessor.scaleVal(yawChange / robotized, 2);
+            interpolation = RotationTracker.scaleVal(yawChange / robotized, 2);
             if (Double.isInfinite(interpolation) && yawChange > 0) {
                 infinitives++;
                 if (infinitives > 1 && yawChange < 0.4) {

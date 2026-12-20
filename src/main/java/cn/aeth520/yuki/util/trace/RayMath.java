@@ -5,7 +5,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-public class RayUtils {
+public class RayMath {
     private static final boolean[] BOOLEANS = {true, false};
 
     public static double scaleVal(double value, double scale) {

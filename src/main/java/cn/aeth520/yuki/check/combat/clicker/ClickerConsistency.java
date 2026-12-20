@@ -36,7 +36,7 @@ public final class ClickerConsistency extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION && !isExempt(ExemptType.INTERACT)) {
-            long delay = player.clickProcessor.getDelay();
+            long delay = player.clickTracker.getDelay();
 
             if (!dbc.hasTimeElapsed(30)) {
                 dc++;

@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.movement.noslow.NoSlowUseItem;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
 import cn.aeth520.yuki.util.item.ItemBehaviour;
 import cn.aeth520.yuki.util.item.ItemBehaviourRegistry;
 
@@ -263,7 +263,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
 
             if (player.packetState.lastSlotSelected != slot) {
                 if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowChangeSlot()) {
-                    NMSUtils.resetItemUsage(player.bukkitPlayer);
+                    NmsBridge.resetItemUsage(player.bukkitPlayer);
                 }
 
                 if (player.canSkipTicks() && !player.isTickingReliablyFor(3) && player.packetState.eatingHand != InteractionHand.OFF_HAND) {

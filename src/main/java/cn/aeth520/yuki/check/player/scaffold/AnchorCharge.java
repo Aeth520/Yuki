@@ -79,7 +79,7 @@ public final class AnchorCharge extends BlockPlaceCheck {
 
         if (isExempt(ExemptType.TELEPORT, ExemptType.CLIENT_ANTICHEAT, ExemptType.JOIN)) return;
         if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
-        if (player.getSetbackTeleportUtil().shouldBlockMovement()) return;
+        if (player.getSetbackTeleports().shouldBlockMovement()) return;
 
         final long delta = time() - lastAnchorPlace;
         // Consume the pairing whether or not it flags, so both hooks never score the same action

@@ -407,7 +407,7 @@ public final class Collisions {
             boolean movingIntoGroundReal = player.pointThreeEstimator.closeEnoughToGroundToStepWithPointThree(data, clientVelY) || collisionResult.getY() != desiredY && (desiredY < 0 || clientVelY < 0);
             boolean movingIntoGround = player.lastOnGround || movingIntoGroundReal;
 
-            final boolean disallowStepping = player.getSetbackTeleportUtil().getRequiredSetBack() != null && player.getSetbackTeleportUtil().getRequiredSetBack().getTicksComplete() == 1;
+            final boolean disallowStepping = player.getSetbackTeleports().getRequiredSetBack() != null && player.getSetbackTeleports().getRequiredSetBack().getTicksComplete() == 1;
             if (!disallowStepping && stepUpHeight > 0.0F && movingIntoGround && (collisionResult.getX() != desiredX || collisionResult.getZ() != desiredZ)) {
                 player.uncertaintyWindow.isStepMovement = true;
 

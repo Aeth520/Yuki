@@ -39,8 +39,8 @@ public final class RotationAngleStall extends Check implements RotationCheck {
 
         if (!player.hasAttackedSince(500L)) return;
 
-        double deltaX = rotationUpdate.getProcessor().getDeltaYaw();
-        double deltaY = rotationUpdate.getProcessor().getDeltaPitch();
+        double deltaX = rotationUpdate.getTracker().getDeltaYaw();
+        double deltaY = rotationUpdate.getTracker().getDeltaPitch();
 
         if (player.getTarget() != null && player.getTarget() != EntityTypes.PLAYER) {
             return;

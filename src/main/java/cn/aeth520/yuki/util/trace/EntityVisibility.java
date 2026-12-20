@@ -26,14 +26,14 @@ import java.util.concurrent.ConcurrentHashMap;
  *     <li>1.8-1.12 (or reflection failure): step voxel by voxel with DDA and treat the first non-passthrough block as an occluder.</li>
  * </ol>
  */
-public final class RayTraceUtil {
+public final class EntityVisibility {
     private static final Map<Class<?>, Method> RAY_TRACE_CACHE = new ConcurrentHashMap<>();
     private static volatile Boolean rayTraceAvailable;
 
     /** Cache of the reflective accessors on {@code RayTraceResult}. */
     private static final Map<Class<?>, Method[]> RAY_TRACE_RESULT_CACHE = new ConcurrentHashMap<>();
 
-    private RayTraceUtil() {
+    private EntityVisibility() {
     }
 
     public static boolean isEntityVisible(World world, Location observerEyeLoc, AABB targetBox, Set<Material> passthroughMaterials) {

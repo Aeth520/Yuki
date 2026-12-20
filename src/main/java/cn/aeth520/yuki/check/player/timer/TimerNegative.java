@@ -89,7 +89,7 @@ public final class TimerNegative extends Check implements PacketCheck, PostPredi
             if (reportViolation("lost= " + lostMS + "ms")) {
                 lastFlag = time();
                 if (isOverSetbackThreshold()) {
-                    player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                    player.getSetbackTeleports().executeNonSimulatingSetback();
                 }
             }
 

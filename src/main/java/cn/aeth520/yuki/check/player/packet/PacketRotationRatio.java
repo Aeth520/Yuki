@@ -45,7 +45,7 @@ public final class PacketRotationRatio extends BlockPlaceCheck {
                         if (reportViolation("diffYaw= " + diffYaw + "\ndiffP= " + diffPitch + "\nDX= " + player.getDeltaX() + "\nDY= " + player.getDeltaY() + "\nDZ= " + player.getDeltaZ())) {
                             decayBufferOrViolations();
                             if (violations > 5) place.setCancelled(true);
-                            if (violations > 8) player.getSetbackTeleportUtil().executeViolationSetback();
+                            if (violations > 8) player.getSetbackTeleports().executeViolationSetback();
                             player.mitigateDamage();
 
                         }

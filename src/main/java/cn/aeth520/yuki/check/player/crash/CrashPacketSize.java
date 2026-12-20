@@ -95,7 +95,7 @@ public final class CrashPacketSize extends Check implements PacketCheck {
     private void punish(PacketReceiveEvent event) {
         event.setCancelled(true);
         player.onPacketCancel();
-        player.getSetbackTeleportUtil().executeViolationSetback();
+        player.getSetbackTeleports().executeViolationSetback();
         kickPlayer();
     }
 }

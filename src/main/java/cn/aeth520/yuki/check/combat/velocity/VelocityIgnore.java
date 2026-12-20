@@ -108,7 +108,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
     }
 
     private void addPlayerKnockback(int entityID, int breadOne, Vec3d knockback) {
-        firstBreadMap.add(new VelocityUpdate(entityID, breadOne, player.getSetbackTeleportUtil().isSendingSetback, knockback));
+        firstBreadMap.add(new VelocityUpdate(entityID, breadOne, player.getSetbackTeleports().isSendingSetback, knockback));
     }
 
     public VelocityUpdate calculateRequiredKB(int entityID, int transaction, boolean isJustTesting) {
@@ -215,7 +215,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
 
                 threshold = Math.min(threshold + offsetKnockBack, ceiling);
                 if (player.likelyKB.isSetback) {
-                    player.getSetbackTeleportUtil().executeViolationSetback();
+                    player.getSetbackTeleports().executeViolationSetback();
                 } else if (reportViolation(offsetKnockBack == Integer.MAX_VALUE ? "ignored knockback"
                         : "o= " + formatOffset(offsetKnockBack)
                         + "\ns= " + (offsetKnockBack >= immediate || threshold >= maxAdv)

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -57,7 +57,7 @@ public final class Spectate extends AbstractCommand {
         }
 
         player.setGameMode(GameMode.SPECTATOR);
-        PaperUtils.teleport(player, target.getLocation());
+        PaperSupport.teleport(player, target.getLocation());
     }
 
     @Override

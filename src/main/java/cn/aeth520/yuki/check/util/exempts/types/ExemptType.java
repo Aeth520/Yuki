@@ -75,7 +75,7 @@ public enum ExemptType {
     VEHICLE_SWITCH(player -> player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)),
     VEHICLE_DIED(player -> player.inVehicle() && player.clientEntities.getSelf().getRiding().isDead),
 
-    SERVER_SENT_PULLBACK(player -> player.getSetbackTeleportUtil().isSendingSetback),
+    SERVER_SENT_PULLBACK(player -> player.getSetbackTeleports().isSendingSetback),
     SERVER_SENT_ROTATE(player -> player.isSentRotate),
 
     VOID(player -> Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? (player.y < -70.0) : (player.y < 0.0) || player.isVoid()),

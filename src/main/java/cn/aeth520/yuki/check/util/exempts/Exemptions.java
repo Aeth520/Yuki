@@ -13,10 +13,10 @@ import java.util.function.Function;
  * Consolidates all exemption checks — bypass, permission, TPS, ExemptType, ExemptConfig —
  * into a single evaluation chain.
  */
-public final class ExemptProcessor {
+public final class Exemptions {
     final PlayerSession data;
 
-    public ExemptProcessor(PlayerSession data) {
+    public Exemptions(PlayerSession data) {
         this.data = data;
     }
 

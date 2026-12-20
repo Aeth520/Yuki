@@ -49,7 +49,7 @@ public final class CrashBook extends Check implements PacketCheck {
                 if (mian != null && book.contains(mian.getType())) {
                     if (reportViolation("(MAIN)")) {
                         event.setCancelled(true);
-                        player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                        player.getSetbackTeleports().executeNonSimulatingSetback();
                         kickPlayer();
                     }
                 }
@@ -57,7 +57,7 @@ public final class CrashBook extends Check implements PacketCheck {
                 if (off != null && book.contains(off.getType())) {
                     if (reportViolation("(OFF)")) {
                         event.setCancelled(true);
-                        player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                        player.getSetbackTeleports().executeNonSimulatingSetback();
                         kickPlayer();
                     }
                 }

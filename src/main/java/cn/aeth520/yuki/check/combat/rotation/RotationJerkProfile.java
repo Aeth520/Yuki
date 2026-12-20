@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
@@ -58,7 +58,7 @@ public final class RotationJerkProfile extends Check implements RotationCheck {
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        RotateProcessor processor = rotationUpdate.getProcessor();
+        RotationTracker processor = rotationUpdate.getTracker();
         final long currentTick = rotationUpdate.getTick();
 
         if (yawAccelHistory.isEmpty() || pitchAccelHistory.isEmpty()) {

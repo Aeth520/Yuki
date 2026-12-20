@@ -33,7 +33,7 @@ import java.util.logging.Level;
 public final class Penalties {
     private final PlayerSession player;
     private final ViolationTracker violationTracker;
-    private final AlertCommandProcessor alertProcessor;
+    private final AlertCommands alertCommands;
 
     /**
      * Timestamp (milliseconds) of the last alert actually broadcast, used by the
@@ -47,7 +47,7 @@ public final class Penalties {
     public Penalties(PlayerSession player) {
         this.player = player;
         this.violationTracker = new ViolationTracker();
-        this.alertProcessor = new AlertCommandProcessor(player, violationTracker);
+        this.alertCommands = new AlertCommands(player, violationTracker);
         reload();
     }
 
@@ -56,7 +56,7 @@ public final class Penalties {
     public void reload() {
         DynamicConfig config = PluginLoader.INSTANCE.getPluginSettings().getConfig();
         List<String> punish = config.getStringListElse("Punishments", new ArrayList<>());
-        alertProcessor.reload();
+        alertCommands.reload();
         // Alert throttle window: repeated alerts for the same player inside the window are dropped
         // so high-frequency checks cannot flood chat.
         alertThrottleMs = Math.max(0L, config.getLongElse("output.alerts.throttle", 500L));
@@ -157,19 +157,19 @@ public final class Penalties {
     }
 
     public String replaceAlertPlaceholders(String original, int vl, Check check, String alertString, String verbose) {
-        return alertProcessor.replaceAlertPlaceholders(original, vl, check, alertString, verbose);
+        return alertCommands.replaceAlertPlaceholders(original, vl, check, alertString, verbose);
     }
 
     public String replaceHoverPlaceholders(Check check, String hoverString, String verbose, String... info) {
-        return alertProcessor.replaceHoverPlaceholders(check, hoverString, verbose, info);
+        return alertCommands.replaceHoverPlaceholders(check, hoverString, verbose, info);
     }
 
     // --- Alert & Command Execution ---
 
     public boolean handleAlert(PlayerSession player, String verbose, Check check, String... info) {
         String alertString = PluginLoader.INSTANCE.getTranslations().i18n("output.alerts.format.normal");
-        String hoverCMD = alertProcessor.getHoverAction().replace("%player%", player.getName());
-        String hoverString = alertProcessor.getHoverMessage();
+        String hoverCMD = alertCommands.getHoverAction().replace("%player%", player.getName());
+        String hoverString = alertCommands.getHoverMessage();
 
         boolean testMode = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.testmode", false);
         boolean sentDebug = false;
@@ -184,8 +184,8 @@ public final class Penalties {
             final int vl = violationTracker.getViolations(group, check);
 
             for (ViolationTracker.ParsedCommand command : group.getCommands()) {
-                String cmd = alertProcessor.replaceAlertPlaceholders(command.getCommand(), vl, check, alertString, verbose);
-                String hover = alertProcessor.replaceHoverPlaceholders(check, hoverString, verbose, info);
+                String cmd = alertCommands.replaceAlertPlaceholders(command.getCommand(), vl, check, alertString, verbose);
+                String hover = alertCommands.replaceHoverPlaceholders(check, hoverString, verbose, info);
 
                 TextComponent message = new TextComponent(TextComponent.fromLegacyText(cmd));
                 message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hover).create()));
@@ -322,7 +322,7 @@ public final class Penalties {
             }
             case "[setback]" -> {
                 if (!player.isNoSetbackPermission()) {
-                    player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                    player.getSetbackTeleports().executeNonSimulatingSetback();
                     Logs.setback("&b " + player.getName() + "&7 has been setback for [setback] (&bPunishment&7)");
                 }
             }

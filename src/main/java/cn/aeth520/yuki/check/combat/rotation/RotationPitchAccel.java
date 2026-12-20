@@ -33,8 +33,8 @@ public final class RotationPitchAccel extends Check implements RotationCheck {
     @Override
     public void process(RotationUpdate rotationUpdate) {
         if (player.hasAttackedSince(150L)) {
-            double deltaYAccel = rotationUpdate.getProcessor().getPitchAccel();
-            double deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
+            double deltaYAccel = rotationUpdate.getTracker().getPitchAccel();
+            double deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
 
             if (!(Math.abs(rotationUpdate.getTo().getPitch()) < 90)) {
                 return;

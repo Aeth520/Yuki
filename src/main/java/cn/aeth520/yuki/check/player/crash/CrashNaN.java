@@ -47,7 +47,7 @@ public final class CrashNaN extends Check implements PacketCheck {
                             + "\nz= " + pos.getZ()
                             + "\nyaw= " + pos.getYaw()
                             + "\npitch= " + pos.getPitch()) && shouldModifyPackets()) {
-                        player.getSetbackTeleportUtil().executeViolationSetback();
+                        player.getSetbackTeleports().executeViolationSetback();
                         player.onPacketCancel();
                         event.setCancelled(true);
                         kickPlayer();

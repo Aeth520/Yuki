@@ -84,7 +84,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
         }
 
         if ((player.isWorldChange() && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20))
-                || player.getSetbackTeleportUtil().insideUnloadedChunk()) {
+                || player.getSetbackTeleports().insideUnloadedChunk()) {
             decayViolations();
             return;
         }
@@ -123,7 +123,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
         boolean isThresholdExceeded = currentOffset >= threshold;
         if (isThresholdExceeded || isImmediateSetback) {
             // Report the anomalous offset so SetbackTeleportUtil keeps the previous clean position.
-            player.getSetbackTeleportUtil().notifyPredictionOffset(currentOffset);
+            player.getSetbackTeleports().notifyPredictionOffset(currentOffset);
 
             lastReduce = time();
             if (!flag()) {
@@ -132,10 +132,10 @@ public final class MovementValidation extends Check implements PostPredictionChe
 
             advantageGained += currentOffset;
             boolean isSetback = advantageGained >= maxAdvantage || isImmediateSetback
-                    || player.getSetbackTeleportUtil().shouldAdvantageSetback();
+                    || player.getSetbackTeleports().shouldAdvantageSetback();
             giveOffsetLenienceNextTick(currentOffset);
             if (isSetback) {
-                player.getSetbackTeleportUtil().executeViolationSetback();
+                player.getSetbackTeleports().executeViolationSetback();
             }
 
             synchronized (FLAGS) {
@@ -171,10 +171,10 @@ public final class MovementValidation extends Check implements PostPredictionChe
                 if (!silent && currentOffset > 0.0845 && !player.isClientClaimsLastOnGround() && !player.isOnGround() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     final GroundNoFall groundSpoof = player.getCheckIndex().getCheck(GroundNoFall.class);
                     groundSpoof.flipPlayerGroundStatus = true;
-                    player.getSetbackTeleportUtil().executeTeleport(player.getLocationData().clone().add(0, 0.5, 0));
+                    player.getSetbackTeleports().executeTeleport(player.getLocationData().clone().add(0, 0.5, 0));
                 }
                 if (!silent && currentOffset > 0.35 && isExempt(ExemptType.VOID) && !strictness.contains("chaos") && !strictness.contains("lenient")) {
-                    player.getSetbackTeleportUtil().executeViolationSetback();
+                    player.getSetbackTeleports().executeViolationSetback();
                 }
                 if (!silent && currentOffset > 0.0295 && player.hasAttackedSince(800L) && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     player.mitigateDamage();
@@ -183,7 +183,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             advantageGained = Math.min(advantageGained, maxCeiling);
         } else {
             // Clean prediction: report a zero offset so SetbackTeleportUtil may adopt this position as clean.
-            player.getSetbackTeleportUtil().notifyPredictionOffset(0);
+            player.getSetbackTeleports().notifyPredictionOffset(0);
             advantageGained *= setbackDecayMultiplier;
             if (time() - lastReduce < 500L) {
                 return;
@@ -276,7 +276,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("AttackSlow");
         }
 
-        if (player.getSetbackTeleportUtil().insideUnloadedChunk()) {
+        if (player.getSetbackTeleports().insideUnloadedChunk()) {
             addedTags.add("InsideUnloadedChunk");
         }
 

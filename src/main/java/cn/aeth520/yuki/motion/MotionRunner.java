@@ -11,7 +11,7 @@ import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.entity.*;
-import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
+import cn.aeth520.yuki.runtime.SetbackTeleports;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.VectorBounds;
 import cn.aeth520.yuki.math.vector.Vec3d;
@@ -62,13 +62,13 @@ public class MotionRunner extends Check implements PositionCheck {
 
     public void processAndCheckMovementPacket(PositionUpdate data) {
 
-        if (player.getSetbackTeleportUtil().insideUnloadedChunk()) {
+        if (player.getSetbackTeleports().insideUnloadedChunk()) {
             final boolean invalidVehicle = player.inVehicle() &&
                     (Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThan(ServerVersion.V_1_9) ||
                             player.getClientVersion().isOlderThan(ClientVersion.V_1_9));
 
             if (!invalidVehicle && !data.isTeleport()) {
-                player.getSetbackTeleportUtil().executeForceResync();
+                player.getSetbackTeleports().executeForceResync();
             }
         }
 
@@ -107,7 +107,7 @@ public class MotionRunner extends Check implements PositionCheck {
         player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z);
 
         PredictionComplete predictionComplete = new PredictionComplete(0, update, true);
-        player.getSetbackTeleportUtil().onPredictionComplete(predictionComplete);
+        player.getSetbackTeleports().onPredictionComplete(predictionComplete);
         player.uncertaintyWindow.lastHorizontalOffset = 0;
         player.uncertaintyWindow.lastVerticalOffset = 0;
     }
@@ -208,7 +208,7 @@ public class MotionRunner extends Check implements PositionCheck {
                 player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
             } else {
                 if (new Vec3d(player.lastX, player.lastY, player.lastZ).distance(new Vec3d(player.x, player.y, player.z)) > 3) {
-                    player.getSetbackTeleportUtil().executeForceResync();
+                    player.getSetbackTeleports().executeForceResync();
                 }
 
                 handleTeleport(update);
@@ -292,8 +292,8 @@ public class MotionRunner extends Check implements PositionCheck {
             final GroundNoFall groundCheck = player.getCheckIndex().getCheck(GroundNoFall.class);
             if (check != null) {
                 check.reportViolation("ds= " + Math.sqrt(distanceSquared) + "\ndx= " + deltaX + "\ndy= " + deltaY + "\ndz= " + deltaZ);
-                player.getSetbackTeleportUtil().executeViolationSetback();
-                player.getSetbackTeleportUtil().executeTeleport(player.getLastLocationData().clone().add(0, 1.0, 0));
+                player.getSetbackTeleports().executeViolationSetback();
+                player.getSetbackTeleports().executeTeleport(player.getLastLocationData().clone().add(0, 1.0, 0));
                 if (groundCheck != null) groundCheck.flipPlayerGroundStatus = true;
             }
         }
@@ -504,34 +504,34 @@ public class MotionRunner extends Check implements PositionCheck {
         this.offset = player.uncertaintyWindow.reduceOffset(this.offset);
 
         if (player.packetState.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getPluginSettings().isMitigateTridentRiptiding()) {
-            player.getSetbackTeleportUtil().executeForceResync();
+            player.getSetbackTeleports().executeForceResync();
             Logs.sync("&b" + player.getName() + "&7 ForceResync for use riptide into invalid ground");
         }
 
-        if (player.getSetbackTeleportUtil().getRequiredSetBack() != null && player.getSetbackTeleportUtil().getRequiredSetBack().getTicksComplete() == 1) {
-            Vec3d setbackVel = player.getSetbackTeleportUtil().getRequiredSetBack().getVelocity();
+        if (player.getSetbackTeleports().getRequiredSetBack() != null && player.getSetbackTeleports().getRequiredSetBack().getTicksComplete() == 1) {
+            Vec3d setbackVel = player.getSetbackTeleports().getRequiredSetBack().getVelocity();
 
             if (player.predictedVelocity.isJump()
                     && !player.wasTouchingLava && !player.wasTouchingWater
                     && ((setbackVel != null && setbackVel.getY() >= 0) || !Collisions.slowCouldPointThreeHitGround(player, player.lastX, player.lastY, player.lastZ))) {
                 if (PluginLoader.INSTANCE.getPluginSettings().isMitigateVelocityJump()) {
-                    player.getSetbackTeleportUtil().executeForceResync();
+                    player.getSetbackTeleports().executeForceResync();
                     Logs.sync("&b" + player.getName() + "&7 ForceResync for invalid jump velocity motion");
                 }
             }
             if (PluginLoader.INSTANCE.getPluginSettings().isMitigateVelocityInvalid()) {
-                boolean exempt = player.getExemptProcessor().isExempt(ExemptType.WEAPON_SHOOT);
+                boolean exempt = player.getExemptions().isExempt(ExemptType.WEAPON_SHOOT);
                 boolean lavaBugFix = player.wasTouchingLava && player.predictedVelocity.isJump() &&
                         player.predictedVelocity.vector.getY() < 0.06 && player.predictedVelocity.vector.getY() > -0.02;
 
-                if (!player.predictedVelocity.isKnockback() && !exempt && !lavaBugFix && player.getSetbackTeleportUtil().getRequiredSetBack().getVelocity() != null) {
-                    player.getSetbackTeleportUtil().executeForceResync();
+                if (!player.predictedVelocity.isKnockback() && !exempt && !lavaBugFix && player.getSetbackTeleports().getRequiredSetBack().getVelocity() != null) {
+                    player.getSetbackTeleports().executeForceResync();
                     Logs.sync("&b" + player.getName() + "&7 ForceResync for invalid velocity motion");
                 }
             }
         }
 
-        if (player.getSetbackTeleportUtil().blockOffsets) this.offset = 0;
+        if (player.getSetbackTeleports().blockOffsets) this.offset = 0;
 
         // When this tick's knockback is a rebound the plugin issued itself, the client may already
         // have moved at its original velocity before receiving it. The 0.03 uncertainty must not be
@@ -548,9 +548,9 @@ public class MotionRunner extends Check implements PositionCheck {
 
         if (player.bukkitPlayer != null && player.isGliding && player.predictedVelocity.isJump() && player.isSprinting
                 && PluginLoader.INSTANCE.getPluginSettings().isMitigateElytraSprint()) {
-            SetbackTeleportUtil.SetbackPosWithVector lastKnownGoodPosition = player.getSetbackTeleportUtil().lastKnownGoodPosition;
+            SetbackTeleports.SetbackPosWithVector lastKnownGoodPosition = player.getSetbackTeleports().lastKnownGoodPosition;
             lastKnownGoodPosition.setVector(lastKnownGoodPosition.getVector().multiply(new Vec3d(0.6 * 0.91, 1, 0.6 * 0.91)));
-            player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+            player.getSetbackTeleports().executeNonSimulatingSetback();
             Logs.sync("&b" + player.getName() + "&7 ForceResync for invalid eltra motion");
         }
     }

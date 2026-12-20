@@ -5,7 +5,7 @@ import cn.aeth520.yuki.player.PlayerSession;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import io.netty.buffer.ByteBuf;
 
-public interface VersionedMultiBlockChangeHandler {
+public interface MultiBlockChangeHandler {
     int RANGE = 16;
     long TRANSACTION_COOLDOWN_MS = 2;
 

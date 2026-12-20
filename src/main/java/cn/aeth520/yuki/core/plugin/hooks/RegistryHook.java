@@ -11,8 +11,8 @@ import cn.aeth520.yuki.runtime.AbstractHook;
 import cn.aeth520.yuki.math.LegacyFastMath;
 import cn.aeth520.yuki.math.OptifineFastMath;
 import cn.aeth520.yuki.math.VanillaMath;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 import cn.aeth520.yuki.util.inventory.menu.MenuType;
 
 import org.bukkit.Bukkit;
@@ -29,9 +29,9 @@ public final class RegistryHook extends AbstractHook {
         LegacyFastMath.register();
         OptifineFastMath.register();
         VanillaMath.register();
-        PaperUtils.register();
+        PaperSupport.register();
         MenuType.register();
-        Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), NMSUtils::register, 10L);
+        Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), NmsBridge::register, 10L);
         super.enabled = true;
     }
 

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
@@ -85,11 +85,11 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
 
         if (rotation.size() > 50) {
             setRotations(rotation);
-            checkForAimbot(rotationUpdate.getProcessor(), rotationUpdate);
+            checkForAimbot(rotationUpdate.getTracker(), rotationUpdate);
         }
     }
 
-    public void checkForAimbot(RotateProcessor processor, RotationUpdate update) {
+    public void checkForAimbot(RotationTracker tracker, RotationUpdate update) {
         if (rotations == null) {
             return;
         }
@@ -107,10 +107,10 @@ public class RotationEntropyDrift extends Check implements RotationCheck {
             pitches.add(rot.getY());
         }
 
-        float avgYaw = processor.getAvgYaw();
-        float avgPitch = processor.getAvgPitch();
-        float maxYaw = processor.getMaxYaw();
-        float maxPitch = processor.getMaxPitch();
+        float avgYaw = tracker.getAvgYaw();
+        float avgPitch = tracker.getAvgPitch();
+        float maxYaw = tracker.getMaxYaw();
+        float maxPitch = tracker.getMaxPitch();
         double sens = player.calculateSensitivity();
 
         if (sens < 35) {

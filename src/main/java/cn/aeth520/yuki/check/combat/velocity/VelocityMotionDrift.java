@@ -47,7 +47,7 @@ public class VelocityMotionDrift extends Check implements PostPredictionCheck {
                         ExemptType.WEB
                 ) || player.isHorizontalCollision()
                         || player.exemptOnGround()
-                        || player.getSetbackTeleportUtil().shouldBlockMovement();
+                        || player.getSetbackTeleports().shouldBlockMovement();
 
                 final double percentage = deltaXZ / velocityUpdate.getHorizontalVelocity();
                 final boolean invalid = !exempt

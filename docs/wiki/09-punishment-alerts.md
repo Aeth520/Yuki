@@ -109,7 +109,7 @@ Punishments:
 1. 取 `output.alerts.format.normal` 作为告警模板。
 2. 遍历所有 `ViolationTracker.PunishGroup`，命中当前检查后取 VL。
 3. 遍历该组 `ViolationTracker.ParsedCommand`：
-   - 用 `AlertCommandProcessor` 替换占位符，得到最终命令文本 `cmd`。
+   - 用 `AlertCommands` 替换占位符，得到最终命令文本 `cmd`。
    - 构造 `TextComponent`：悬停显示 `output.hover` 渲染结果，点击执行 `commands.action`（默认观察玩家）。
 4. **详细模式**：若命令是 `[alert]` 且存在 verbose 订阅者，把消息发给开发者/订阅者；`output.verbose.console` 为真时同时输出控制台。
 5. **阈值判定**：`vl >= threshold` 且满足间隔条件时触发 `CommandExecuteEvent`；被取消则跳过。
@@ -151,7 +151,7 @@ Punishments:
 | `%transaction_ping%` `%keepalive_ping%` `%mix_ping%` | 延迟数据 |
 | `%tps%` `%fast_math%` | 服务器/客户端状态 |
 | `%random_int%` `%random_string%` `%anticheat%` `%anticheat_color%` `%special_random_string%` | 随机伪装 |
-| `%server%` | `AntiCheatUtil.getServerName()` |
+| `%server%` | `YukiApi.getServerName()` |
 | `%yuki_placeholder_<key>%` | `function.placeholder.<key>` |
 
 ---

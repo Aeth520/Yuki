@@ -23,18 +23,18 @@ public final class SwingSampler extends SessionEventBridge {
             return;
         }
 
-        if (data.getExemptProcessor().isExempt(ExemptType.INTERACT, ExemptType.LAGGING, ExemptType.PLACING)) {
-            data.getClickProcessor().setSwings(0);
+        if (data.getExemptions().isExempt(ExemptType.INTERACT, ExemptType.LAGGING, ExemptType.PLACING)) {
+            data.getClickTracker().setSwings(0);
         }
 
-        data.getClickProcessor().setSwings(data.getClickProcessor().getSwings() + 1);
-        if (data.getClickProcessor().getLastSwing() > 0L) {
-            data.getClickProcessor().setDelay(time() - data.getClickProcessor().getLastSwing());
-            if (!data.getClickProcessor().getSamples().isEmpty()) {
-                data.getClickProcessor().getSamples().add(data.getClickProcessor().getDelay());
+        data.getClickTracker().setSwings(data.getClickTracker().getSwings() + 1);
+        if (data.getClickTracker().getLastSwing() > 0L) {
+            data.getClickTracker().setDelay(time() - data.getClickTracker().getLastSwing());
+            if (!data.getClickTracker().getSamples().isEmpty()) {
+                data.getClickTracker().getSamples().add(data.getClickTracker().getDelay());
             }
         }
-        data.getClickProcessor().setLastSwing(time());
+        data.getClickTracker().setLastSwing(time());
     }
 
     private long time() {

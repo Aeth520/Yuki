@@ -16,14 +16,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 
-public final class TeamHandler extends Check implements PacketCheck {
+public final class TeamRegistry extends Check implements PacketCheck {
     private final Map<String, EntityTeam> entityTeams = new Object2ObjectOpenHashMap<>();
     private final Map<String, EntityTeam> entityToTeam = new Object2ObjectOpenHashMap<>();
     private @Getter
     @Setter
     @Nullable EntityTeam playerTeam = null;
 
-    public TeamHandler(PlayerSession player) {
+    public TeamRegistry(PlayerSession player) {
         super(player);
     }
 
@@ -45,7 +45,7 @@ public final class TeamHandler extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Server.TEAMS) {
             WrapperPlayServerTeams teams = new WrapperPlayServerTeams(event);
             final String teamName = teams.getTeamName();
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 EntityTeam entityTeam;
                 switch (teams.getTeamMode()) {
                     case CREATE -> {

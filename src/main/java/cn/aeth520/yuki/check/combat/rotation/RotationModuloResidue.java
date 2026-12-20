@@ -45,9 +45,9 @@ public final class RotationModuloResidue extends Check implements RotationCheck 
     }
 
     private void checkResiduePattern(RotationUpdate rotationUpdate) {
-        final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
-        final float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
+        final float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
+        final float lastDeltaPitch = rotationUpdate.getTracker().getLastDeltaPitch();
 
         final long expandedPitch = (long) (GCD_MULTIPLIER * deltaPitch);
         final long expandedLastPitch = (long) (GCD_MULTIPLIER * lastDeltaPitch);
@@ -64,10 +64,10 @@ public final class RotationModuloResidue extends Check implements RotationCheck 
     }
 
     private void checkResidueDrift(RotationUpdate rotationUpdate) {
-        final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
-        final float lastDeltaYaw = rotationUpdate.getProcessor().getLastDeltaYaw();
-        final float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
+        final float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
+        final float lastDeltaYaw = rotationUpdate.getTracker().getLastDeltaYaw();
+        final float lastDeltaPitch = rotationUpdate.getTracker().getLastDeltaPitch();
 
         if (!isValidRotation(deltaYaw, deltaPitch)) {
             return;

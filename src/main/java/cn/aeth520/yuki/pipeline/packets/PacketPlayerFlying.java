@@ -6,8 +6,8 @@ import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
 import cn.aeth520.yuki.pipeline.packets.abstracts.SessionPacketBridge;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.message.Logs;
 
@@ -103,7 +103,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
                 if (PluginLoader.INSTANCE.getPluginSettings().isMitigateNoSlowInventory() && Yuki.getInstance().getPacketEngine().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                     if (data.bukkitPlayer != null) {
                         if (data.isDropItem()) {
-                            NMSUtils.resetItemUsage(data.bukkitPlayer);
+                            NmsBridge.resetItemUsage(data.bukkitPlayer);
                         }
                     }
                 }
@@ -128,7 +128,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
                 && !data.inVehicle()
                 && !data.isBypass()
                 && !data.isRiptidePose()
-                && !data.getSetbackTeleportUtil().insideUnloadedChunk()) {
+                && !data.getSetbackTeleports().insideUnloadedChunk()) {
             double diff = Maths.calculateDistance(from, to);
             final double threshold = PluginLoader.INSTANCE.getPluginSettings()
                     .getConfig().getDoubleElse("mitigates.invalid-pos.teleport.need", 12);
@@ -143,7 +143,7 @@ public final class PacketPlayerFlying extends SessionPacketBridge {
 
             if (diff >= threshold) {
                 final Location corrected = to.toLocation(bukkitPlayer);
-                PaperUtils.teleport(bukkitPlayer, corrected);
+                PaperSupport.teleport(bukkitPlayer, corrected);
                 Logs.mitigate("&b" + data.getName() + "&7 was teleport for player move very quickly (&b" + diff + "&7)");
             }
         }

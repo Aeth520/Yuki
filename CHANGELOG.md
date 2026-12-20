@@ -35,6 +35,24 @@
   `MathUtil` → `Maths`、`ShapeFactory` → `ShapeSource`、`BlockPlaceFactory` → `BlockPlaces`、
   `InputTransformerFactory` → `InputTransforms`）。仅改名与引用替换，包路径、方法签名、
   行为均未变动。
+- **`Utils` / `Util` / `Processor` / `Handler` 后缀全部清除**：再改 24 个类，
+  `PredictionEngineRideableUtils` → `RideableMotion`、`BlockUtils` → `BlockRefresh`、
+  `NMSUtils` → `NmsBridge`、`PaperUtils` → `PaperSupport`、`ReachUtils` → `ReachGeometry`、
+  `ReflectionUtils` → `Reflections`、`ILatencyUtils`/`LatencyUtils` →
+  `LatencyTransactions`/`LatencyTransactionQueue`、`RayUtils` → `RayMath`、
+  `RayTraceUtil` → `EntityVisibility`、`HistoryMongoDBUtil` → `MongoAlertLogs`、
+  `HistoryOrmLiteUtil` → `OrmLiteAlertLogs`、`ViolationOrmLiteUtil` → `OrmLiteViolationTotals`、
+  `SetbackTeleportUtil` → `SetbackTeleports`、`AntiCheatUtil` → `YukiApi`、
+  `TeamHandler` → `TeamRegistry`、三个 MultiBlockChange 处理器改为
+  `MultiBlockChangeHandler`/`LegacyMultiBlockChange`/`BitRepackV1160`、
+  `PacketActionProcessor` → `PacketActions`、`ExemptProcessor` → `Exemptions`、
+  `ClickProcessor`/`RotateProcessor` → `ClickTracker`/`RotationTracker`、
+  `AlertCommandProcessor` → `AlertCommands`。同步改掉相应字段与访问器
+  （`exemptProcessor` → `exemptions`、`clickProcessor` → `clickTracker`、
+  `rotateProcessor` → `rotationTracker`、`packetActionProcessor` → `packetActions`、
+  `latencyUtils` → `latencyTransactions`、`getSetbackTeleportUtil()` → `getSetbackTeleports()`、
+  `RotationUpdate.getProcessor()` → `getTracker()`）。`api/AlertManager` 接口与其
+  `getAlertManager()` 访问器按对外契约保留。
 - **包名统一为 `cn.aeth520.yuki`**（原 `cn.aetheris.yuki`），同步 `plugin.yml` 的 `main`。
   这是唯一会让插件彻底加载不上的变更，已在干净环境单独复验。
 - **检测类按机制重命名**：`AimA`/`AutoClickerB`/`SprintD` 这类「域名词 + 单字母后缀」的类名

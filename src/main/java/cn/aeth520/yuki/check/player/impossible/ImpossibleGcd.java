@@ -39,7 +39,7 @@ public final class ImpossibleGcd extends Check implements PacketCheck {
                 if (reportViolation("gcd= " + gcd)) {
                     event.setCancelled(true);
                     player.onPacketCancel();
-                    player.getSetbackTeleportUtil().executeViolationSetback();
+                    player.getSetbackTeleports().executeViolationSetback();
                 }
             }
         }

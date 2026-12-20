@@ -35,7 +35,7 @@ import java.lang.reflect.Method;
  *     servers a hard failure here also means indexing {@code split("\\.")[3]} out of bounds.</li>
  * </ul>
  */
-public final class NMSUtils {
+public final class NmsBridge {
     private static ItemUsageReset resetItemUsage;
     private static ItemUsageHandGetter itemUsageHandGetter;
 
@@ -113,7 +113,7 @@ public final class NMSUtils {
      * @return the CraftLivingEntity class, or null when neither package resolves
      */
     private static @Nullable Class<?> craftLivingEntity() {
-        final Class<?> modern = ReflectionUtils.getClass("org.bukkit.craftbukkit.entity.CraftLivingEntity");
+        final Class<?> modern = Reflections.getClass("org.bukkit.craftbukkit.entity.CraftLivingEntity");
         if (modern != null) {
             return modern;
         }
@@ -121,14 +121,14 @@ public final class NMSUtils {
         if (nmsPackage == null) {
             return null;
         }
-        return ReflectionUtils.getClass("org.bukkit.craftbukkit." + nmsPackage + ".entity.CraftLivingEntity");
+        return Reflections.getClass("org.bukkit.craftbukkit." + nmsPackage + ".entity.CraftLivingEntity");
     }
 
     /**
      * Whether the server uses the modern package layout with Mojang mappings (1.20.5+).
      */
     private static boolean isMojangMapped() {
-        return ReflectionUtils.hasClass("org.bukkit.craftbukkit.entity.CraftLivingEntity");
+        return Reflections.hasClass("org.bukkit.craftbukkit.entity.CraftLivingEntity");
     }
 
     /**
@@ -156,7 +156,7 @@ public final class NMSUtils {
 
         // ---------- 1.8.x ----------
         if (version.isOlderThan(ServerVersion.V_1_9)) {
-            final Class<?> craftHumanEntity = ReflectionUtils.getClass("org.bukkit.craftbukkit.v1_8_R3.entity.CraftHumanEntity");
+            final Class<?> craftHumanEntity = Reflections.getClass("org.bukkit.craftbukkit.v1_8_R3.entity.CraftHumanEntity");
             if (craftHumanEntity == null) {
                 Logs.consolePrefixed("&e未能定位 1.8 的 CraftHumanEntity，物品使用重置已禁用。");
                 return null;
@@ -298,7 +298,7 @@ public final class NMSUtils {
         final ServerVersion version = Yuki.getInstance().getPacketEngine().getServerVersion();
 
         // ---------- Paper 1.16.5+: go through the Bukkit API directly ----------
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_16_5) && PaperUtils.PAPER) {
+        if (version.isNewerThanOrEquals(ServerVersion.V_1_16_5) && PaperSupport.PAPER) {
             return player -> player.isHandRaised()
                     ? player.getHandRaised() == EquipmentSlot.OFF_HAND
                     ? InteractionHand.OFF_HAND
@@ -308,7 +308,7 @@ public final class NMSUtils {
 
         // ---------- 1.8.x ----------
         if (version.isOlderThan(ServerVersion.V_1_9)) {
-            final Class<?> craftHumanEntity = ReflectionUtils.getClass("org.bukkit.craftbukkit.v1_8_R3.entity.CraftHumanEntity");
+            final Class<?> craftHumanEntity = Reflections.getClass("org.bukkit.craftbukkit.v1_8_R3.entity.CraftHumanEntity");
             if (craftHumanEntity == null) {
                 return null;
             }

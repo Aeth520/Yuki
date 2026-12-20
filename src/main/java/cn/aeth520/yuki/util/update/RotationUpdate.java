@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.update;
 
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.state.player.HeadAngle;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
@@ -13,7 +13,7 @@ import lombok.Setter;
 public final class RotationUpdate {
     private final PlayerSession data;
     private HeadAngle from, to;
-    private RotateProcessor processor;
+    private RotationTracker tracker;
     private boolean isCinematic;
     private boolean cinematicLocked;
     private float deltaPitch, deltaYaw;

@@ -40,8 +40,8 @@ public final class BaritoneSmallRotation extends Check implements RotationCheck,
             return;
         }
 
-        final float deltaYaw = update.getProcessor().getDeltaYaw();
-        final float deltaPitch = update.getProcessor().getDeltaPitch();
+        final float deltaYaw = update.getTracker().getDeltaYaw();
+        final float deltaPitch = update.getTracker().getDeltaPitch();
         final boolean cinematic = update.isCinematicLocked() || update.isCinematic();
         final boolean invalid = deltaYaw < 0.005 && deltaPitch < 0.005 && deltaYaw > 0.0 && deltaPitch > 0.0 && !cinematic;
         if (invalid) {

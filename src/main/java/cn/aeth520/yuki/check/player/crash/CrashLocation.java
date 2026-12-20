@@ -40,7 +40,7 @@ public final class CrashLocation extends Check implements PacketCheck {
                     if (reportViolation()) {
                         kickPlayer();
                         event.setCancelled(true);
-                        player.getSetbackTeleportUtil().executeViolationSetback();
+                        player.getSetbackTeleports().executeViolationSetback();
                         player.onPacketCancel();
                     }
                 }

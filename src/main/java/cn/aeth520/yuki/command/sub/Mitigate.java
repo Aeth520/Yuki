@@ -6,8 +6,8 @@ import cn.aeth520.yuki.check.combat.killaura.HitAccuracy;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerHeldItemChange;
@@ -36,7 +36,7 @@ public final class Mitigate extends AbstractCommand {
         });
 
         types.put("resetitem", (data, sender, target, args) -> {
-            NMSUtils.resetItemUsage(target);
+            NmsBridge.resetItemUsage(target);
             sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.mitigate.types.reset-item.message"));
         });
 
@@ -71,7 +71,7 @@ public final class Mitigate extends AbstractCommand {
                 data.bukkitPlayer.getInventory().setHeldItemSlot(randomSlot);
             }
 
-            NMSUtils.resetItemUsage(target);
+            NmsBridge.resetItemUsage(target);
             data.user.flushPackets();
 
             sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.mitigate.types.shuffle.message").replace("%slot%", String.valueOf(randomSlot)));
@@ -115,13 +115,13 @@ public final class Mitigate extends AbstractCommand {
             behindLoc.setY(target.getLocation().getY() + 0.85);
             behindLoc.setYaw(target.getLocation().getYaw());
 
-            PaperUtils.teleport(targetPlayer, behindLoc);
+            PaperSupport.teleport(targetPlayer, behindLoc);
             teleport_entity.add(targetPlayer);
             sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(targetPlayer, "commands.mitigate.types.killaura.message").replace("%target%", target.getName()));
 
             Bukkit.getScheduler().runTaskLater(Yuki.getInstance(), () -> {
                 if (teleport_entity.contains(targetPlayer)) {
-                    PaperUtils.teleport(targetPlayer, originalLoc);
+                    PaperSupport.teleport(targetPlayer, originalLoc);
                     sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(targetPlayer, "commands.mitigate.types.killaura.pull-back").replace("%target%", target.getName()));
                     teleport_entity.remove(targetPlayer);
                     if (violationMap.contains(targetPlayer)) {

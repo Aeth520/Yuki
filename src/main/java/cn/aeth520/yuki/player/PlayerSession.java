@@ -7,12 +7,12 @@ import cn.aeth520.yuki.api.PlayerAPI;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.player.packet.PacketTransactionOrder;
-import cn.aeth520.yuki.check.player.packet.processor.PacketActionProcessor;
-import cn.aeth520.yuki.check.util.exempts.ExemptProcessor;
+import cn.aeth520.yuki.check.player.packet.processor.PacketActions;
+import cn.aeth520.yuki.check.util.exempts.Exemptions;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.handler.PayloadValidator;
-import cn.aeth520.yuki.check.util.processor.clickprocessor.ClickProcessor;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.clickprocessor.ClickTracker;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.state.block.PendingPlace;
 import cn.aeth520.yuki.state.block.SupportBlock;
@@ -30,7 +30,7 @@ import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.runtime.CheckIndex;
 import cn.aeth520.yuki.runtime.LastInstances;
 import cn.aeth520.yuki.runtime.Penalties;
-import cn.aeth520.yuki.runtime.SetbackTeleportUtil;
+import cn.aeth520.yuki.runtime.SetbackTeleports;
 import cn.aeth520.yuki.pipeline.bukkit.AttackInterceptor;
 import cn.aeth520.yuki.pipeline.packets.PacketDispatch;
 import cn.aeth520.yuki.math.Maths;
@@ -42,7 +42,7 @@ import cn.aeth520.yuki.motion.UncertaintyWindow;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 import cn.aeth520.yuki.util.change.PlayerBlockHistory;
 import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.util.enums.InventoryDesyncStatus;
@@ -115,18 +115,18 @@ public class PlayerSession implements PlayerAPI {
     public final Penalties penalties;
     public final MotionRunner motionRunner;
     public final SyncedTags tagManager;
-    public final PacketActionProcessor packetActionProcessor;
+    public final PacketActions packetActions;
     public final Set<Short> didWeSendThatTrans = ConcurrentHashMap.newKeySet();
-    public final RotateProcessor rotateProcessor;
+    public final RotationTracker rotationTracker;
     public final AtomicInteger lastTransactionSent = new AtomicInteger(0);
     public final AtomicInteger lastTransactionReceived = new AtomicInteger(0);
-    public final ClickProcessor clickProcessor;
+    public final ClickTracker clickTracker;
     public final long joinTime = System.currentTimeMillis();
     public final UncertaintyWindow uncertaintyWindow;
     public final VehicleFrame vehicleFrame = new VehicleFrame();
     public final ClientWorld clientWorld;
     public final ClientEntities clientEntities;
-    public final LatencyUtils latencyUtils = new LatencyUtils(this);
+    public final LatencyTransactionQueue latencyTransactions = new LatencyTransactionQueue(this);
     public final PointThreeEstimator pointThreeEstimator;
     public final TrigMath trigHandler = new TrigMath(this);
     public final PacketState packetState = new PacketState();
@@ -145,7 +145,7 @@ public class PlayerSession implements PlayerAPI {
     private final List<Long> pingList = new LinkedList<>();
     private final AtomicInteger transactionIDCounter = new AtomicInteger(0);
 
-    public ExemptProcessor exemptProcessor;
+    public Exemptions exemptions;
     // ~~~ Movement & physics state ~~~
     public long lastTransSent = 0;
     public long lastTransReceived = 0;
@@ -399,11 +399,11 @@ public class PlayerSession implements PlayerAPI {
         fireworkTracker = new FireworkTracker(this);
 
         lastInstances = new LastInstances(this);
-        exemptProcessor = new ExemptProcessor(this);
-        clickProcessor = new ClickProcessor(this);
-        packetActionProcessor = new PacketActionProcessor(this);
+        exemptions = new Exemptions(this);
+        clickTracker = new ClickTracker(this);
+        packetActions = new PacketActions(this);
         checkIndex = new CheckIndex(this);
-        rotateProcessor = getCheckIndex().getRotationCheck(RotateProcessor.class);
+        rotationTracker = getCheckIndex().getRotationCheck(RotationTracker.class);
         penalties = new Penalties(this);
         motionRunner = new MotionRunner(this);
         tagManager = new SyncedTags(this);
@@ -547,7 +547,7 @@ public class PlayerSession implements PlayerAPI {
             long now = System.currentTimeMillis();
             PacketDispatch.handleQueuedPlaces(this, false, 0, 0, now);
             PacketDispatch.handleQueuedBreaks(this, false, 0, 0, now);
-            latencyUtils.handleNettySyncTransaction(lastTransactionReceived.get());
+            latencyTransactions.handleNettySyncTransaction(lastTransactionReceived.get());
         }
 
         return data != null;
@@ -846,7 +846,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public int getCps() {
-        return clickProcessor.getCps();
+        return clickTracker.getCps();
     }
 
     public int getLastTransactionPing() {
@@ -861,7 +861,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public int getLastCps() {
-        return clickProcessor.getLastCps();
+        return clickTracker.getLastCps();
     }
 
     public boolean wouldCollisionResultFlagGroundSpoof(double inputY, double collisionY) {
@@ -894,7 +894,7 @@ public class PlayerSession implements PlayerAPI {
                 || uncertaintyWindow.isOrWasNearGlitchyBlock;
     }
 
-    public SetbackTeleportUtil getSetbackTeleportUtil() {
+    public SetbackTeleports getSetbackTeleports() {
         return checkIndex.getSetbackUtil();
     }
 
@@ -918,7 +918,7 @@ public class PlayerSession implements PlayerAPI {
 
         sendTransaction();
 
-        latencyUtils.addRealTimeTask(lastTransactionSent.get(), () -> this.vehicleFrame.wasVehicleSwitch = true);
+        latencyTransactions.addRealTimeTask(lastTransactionSent.get(), () -> this.vehicleFrame.wasVehicleSwitch = true);
     }
 
     public int getRidingVehicleId() {
@@ -941,7 +941,7 @@ public class PlayerSession implements PlayerAPI {
             }
         });
 
-        latencyUtils.addRealTimeTask(lastTransactionSent.get(), () -> {
+        latencyTransactions.addRealTimeTask(lastTransactionSent.get(), () -> {
             this.vehicleFrame.wasVehicleSwitch = true;
 
             if (getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_14) ||
@@ -1019,7 +1019,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public void addRealTimeTask(int transaction, Runnable runnable) {
-        latencyUtils.addRealTimeTask(transaction, runnable);
+        latencyTransactions.addRealTimeTask(transaction, runnable);
     }
 
     @Override
@@ -1054,12 +1054,12 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public double getHorizontalSensitivity() {
-        return rotateProcessor.getSensitivityX();
+        return rotationTracker.getSensitivityX();
     }
 
     @Override
     public double getVerticalSensitivity() {
-        return rotateProcessor.getSensitivityY();
+        return rotationTracker.getSensitivityY();
     }
 
     @Override
@@ -1118,7 +1118,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public boolean isFlyingLagging() {
-        return exemptProcessor.isExempt(ExemptType.NFPGAY) ? !Timestamps.elapsed(lastDelayedFlyingPacket, 250L) && !moving : !Timestamps.elapsed(lastDelayedFlyingPacket, 250L);
+        return exemptions.isExempt(ExemptType.NFPGAY) ? !Timestamps.elapsed(lastDelayedFlyingPacket, 250L) && !moving : !Timestamps.elapsed(lastDelayedFlyingPacket, 250L);
     }
 
     @Override
@@ -1126,7 +1126,7 @@ public class PlayerSession implements PlayerAPI {
         if (bukkitPlayer == null) {
             return 0;
         }
-        return PaperUtils.getTPS();
+        return PaperSupport.getTPS();
     }
 
     @Override
@@ -1137,7 +1137,7 @@ public class PlayerSession implements PlayerAPI {
     public void randomiseAim(Player player, Location location) {
         location.clone().setPitch((float) Math.max(-90, ThreadLocalRandom.current().nextInt(90)));
         location.clone().setYaw((float) Math.max(-180, ThreadLocalRandom.current().nextInt(180)));
-        PaperUtils.teleport(player, location);
+        PaperSupport.teleport(player, location);
         locationData.setPitch(location.getPitch());
         locationData.setYaw(location.getYaw());
         locationData.setX(location.getX());
@@ -1176,7 +1176,7 @@ public class PlayerSession implements PlayerAPI {
 
     @Override
     public void addRealTimeTaskAsync(int transaction, Runnable runnable) {
-        latencyUtils.addRealTimeTaskAsync(transaction, runnable);
+        latencyTransactions.addRealTimeTaskAsync(transaction, runnable);
     }
 
     @Override

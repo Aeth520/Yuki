@@ -160,7 +160,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
                     if (Math.abs(motY) > maxSpeed && Math.abs(motY) >= Math.abs(lastMotionY) && !Materials.isStairs(toBlock.getType()) && !nearSoulBlock) {
                         if (reportViolation("(VertB)\nd= " + Math.round(motY * 1000) / 1000F)) {
                             if (Math.random() < 0.5 || motY > 0.5) {
-                                player.getSetbackTeleportUtil().executeTeleport(player.getLocationData().clone().add(0, 0.5, 0));
+                                player.getSetbackTeleports().executeTeleport(player.getLocationData().clone().add(0, 0.5, 0));
                                 player.onPacketCancel();
                                 player.mitigateDamage();
                             }

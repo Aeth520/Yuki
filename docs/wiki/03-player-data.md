@@ -20,17 +20,17 @@ public final CheckIndex checkIndex;           // 全部检查实例
 public final Penalties penalties;
 public final MotionRunner movementCheckRunner;
 public final SyncedTags tagManager;
-public final PacketActionProcessor packetActionProcessor;
-public final RotateProcessor rotateProcessor;
-public final ClickProcessor clickProcessor;
+public final PacketActions packetActions;
+public final RotationTracker rotationTracker;
+public final ClickTracker clickTracker;
 public final UncertaintyWindow uncertaintyHandler;
 public final ClientWorld clientWorld;
 public final ClientEntities clientEntities;
 public final PointThreeEstimator pointThreeEstimator;
-public ExemptProcessor exemptProcessor;
+public Exemptions exemptions;
 ```
 
-这些字段在构造函数中按依赖顺序创建；`CheckRegistry` 实例化检查时会把 `ClickProcessor`、`PacketActionProcessor` 等作为「特殊检查」放入管线（详见 [04](04-check-system.md)）。
+这些字段在构造函数中按依赖顺序创建；`CheckRegistry` 实例化检查时会把 `ClickTracker`、`PacketActions` 等作为「特殊检查」放入管线（详见 [04](04-check-system.md)）。
 
 ## 3. 运行时状态分组
 
@@ -86,7 +86,7 @@ public ExemptProcessor exemptProcessor;
 | `ClientInventory` | 背包/容器镜像：槽位、手持物品、窗口状态、重同步标记（`markSlotAsResyncing` 等）。 |
 | `CooldownTimeline` | 攻击冷却/武器冷却补偿。 |
 | `FireworkTracker` | 烟花推进（鞘翅加速）状态。 |
-| `LatencyUtils` / `ILatencyUtils` | 事务队列、Ping 计算、实时任务调度基础。 |
+| `LatencyTransactionQueue` / `LatencyTransactions` | 事务队列、Ping 计算、实时任务调度基础。 |
 
 `ClientWorld` 是 589 行的核心类，处理：
 - 区块列加载/卸载与高度范围；

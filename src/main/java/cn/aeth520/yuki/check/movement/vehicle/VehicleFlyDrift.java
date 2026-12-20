@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -101,13 +101,13 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
             if (deltaXZ > 0.63 && deltaY > 0.659) {
                 if (reportViolation("(ChangeXYZ)\ndy= " + deltaY + "\ndx= " + deltaXZ)) {
                     applySetbackIfOverThreshold();
-                    PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
+                    PaperSupport.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
             if (deltaXZ > 0.958) {
                 if (reportViolation("(ChangeXZ)\ndy= " + deltaY + "\ndx= " + deltaXZ)) {
                     applySetbackIfOverThreshold();
-                    PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
+                    PaperSupport.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
             // A player jump peaks at 0.42 + 0.1 per Jump Boost level, so deltaY above 0.85 requires
@@ -115,7 +115,7 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
             if (deltaY > 0.85 && (!jump.isPresent() || jump.getAsInt() < 5)) {
                 if (reportViolation("(ChangeY)\ndy= " + deltaY)) {
                     applySetbackIfOverThreshold();
-                    PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
+                    PaperSupport.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
             // Two consecutive ticks with exactly equal deltaY indicate hovering or a straight climb;
@@ -123,7 +123,7 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
             if (deltaY > 0.45 && deltaY == lastDeltaY) {
                 if (reportViolation("(SmoothY)\ndy= " + deltaY)) {
                     applySetbackIfOverThreshold();
-                    PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
+                    PaperSupport.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
             if (accel > 0.85 && deltaXZ > 0.15 && deltaXZ == lastDeltaXZ) {
@@ -144,7 +144,7 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
             if (accel > 0.5 && accel < 1.5 && deltaXZ > 0.65 && deltaY > 0.49) {
                 if (reportViolation("(ChangeXZ3)\ndx= " + deltaXZ + "\ndy= " + deltaY + "\naccel= " + accel)) {
                     applySetbackIfOverThreshold();
-                    PaperUtils.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
+                    PaperSupport.teleport(player.bukkitPlayer, location.toLocation(player.bukkitPlayer));
                 }
             }
         }

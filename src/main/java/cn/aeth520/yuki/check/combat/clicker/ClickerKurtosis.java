@@ -67,7 +67,7 @@ public final class ClickerKurtosis extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() != PacketType.Play.Client.ANIMATION) return;
 
-        double delay = player.clickProcessor.getDelay() / 1000.0;
+        double delay = player.clickTracker.getDelay() / 1000.0;
         double cps = player.getCps();
 
         if (isExempt(ExemptType.INTERACT)) {
@@ -87,7 +87,7 @@ public final class ClickerKurtosis extends Check implements PacketCheck {
         double stdDev = stats[0];
         double kurtosis = stats[1];
 
-        player.clickProcessor.setKurtosis(kurtosis);
+        player.clickTracker.setKurtosis(kurtosis);
         samples.clear();
 
         if (stdDev < 0.02) {

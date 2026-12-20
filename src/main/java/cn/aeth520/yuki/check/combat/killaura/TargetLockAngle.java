@@ -47,7 +47,7 @@ public final class TargetLockAngle extends Check implements PacketCheck {
                         && posX != lastPosX
                         && posZ != lastPosZ
                         && !player.isTeleporting()
-                        && !player.getSetbackTeleportUtil().shouldBlockMovement()
+                        && !player.getSetbackTeleports().shouldBlockMovement()
                         && !player.hasAttackedSince(250L);
 
                 if (valid) {

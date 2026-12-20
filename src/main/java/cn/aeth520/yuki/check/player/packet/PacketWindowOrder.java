@@ -34,9 +34,9 @@ public final class PacketWindowOrder extends Check implements PostPredictionChec
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.CLIENT_STATUS) {
             if (new WrapperPlayClientClientStatus(event).getAction() == WrapperPlayClientClientStatus.Action.OPEN_INVENTORY_ACHIEVEMENT) {
-                if (player.packetActionProcessor.isClickingInInventory()
-                        || player.packetActionProcessor.isClosingInventory()) {
-                    String verbose = "(Opening)\nclicking=" + player.packetActionProcessor.isClickingInInventory() + "\nclosing=" + player.packetActionProcessor.isClosingInventory();
+                if (player.packetActions.isClickingInInventory()
+                        || player.packetActions.isClosingInventory()) {
+                    String verbose = "(Opening)\nclicking=" + player.packetActions.isClickingInInventory() + "\nclosing=" + player.packetActions.isClosingInventory();
                     if (!player.canSkipTicksPreVia()) {
                         reportViolation(verbose);
                     } else {
@@ -48,7 +48,7 @@ public final class PacketWindowOrder extends Check implements PostPredictionChec
 
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW
                 || event.getPacketType() == PacketType.Play.Client.CLOSE_WINDOW) {
-            if (player.packetActionProcessor.isOpeningInventory()) {
+            if (player.packetActions.isOpeningInventory()) {
                 String verbose = event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW ? "click" : "close";
                 if (!player.canSkipTicksPreVia()) {
                     if (reportViolation(verbose)) {

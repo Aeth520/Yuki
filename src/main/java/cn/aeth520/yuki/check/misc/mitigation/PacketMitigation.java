@@ -125,7 +125,7 @@ public final class PacketMitigation extends Check implements PacketCheck {
     }
 
     private void executeSetback() {
-        player.getSetbackTeleportUtil().executeForceResync();
+        player.getSetbackTeleports().executeForceResync();
     }
 
     private boolean isActionPacket(PacketTypeCommon packetType) {

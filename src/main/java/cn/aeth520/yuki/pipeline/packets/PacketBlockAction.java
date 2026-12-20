@@ -29,7 +29,7 @@ public final class PacketBlockAction extends SessionPacketBridge {
         WrapperPlayServerBlockAction action = new WrapperPlayServerBlockAction(event);
         Vector3i pos = action.getBlockPosition();
 
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             WrappedBlockState state = player.clientWorld.getBlock(pos);
             if (!Materials.isShulker(state.getType())) return;
 

@@ -46,7 +46,7 @@ public final class TimerAverage extends Check implements PacketCheck {
             return;
         }
 
-        if (player.getSetbackTeleportUtil().shouldBlockMovement()) {
+        if (player.getSetbackTeleports().shouldBlockMovement()) {
             samples.clear();
             return;
         }

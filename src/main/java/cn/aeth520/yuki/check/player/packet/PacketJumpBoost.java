@@ -37,7 +37,7 @@ public final class PacketJumpBoost extends Check implements PacketCheck {
 
             if (isExempt(ExemptType.JOIN)) return;
 
-            if (player.getSetbackTeleportUtil().insideUnloadedChunk()) return;
+            if (player.getSetbackTeleports().insideUnloadedChunk()) return;
 
             if (Math.abs(wrapper.getJumpBoost()) > 100
                     || wrapper.getEntityId() != player.entityID

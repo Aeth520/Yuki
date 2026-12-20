@@ -33,7 +33,7 @@ src/main/java/cn/aeth520/yuki/
 │   ├── player/                         # autoclicker、autototem、badpackets、scaffold、timer、blink
 │   ├── misc/                           # chat、client、packet、spam、ghostblock、visual
 │   ├── type/                           # PacketCheck/RotationCheck/PositionCheck/...
-│   └── util/                           # RotateProcessor（灵敏度/GCD）、ClickProcessor
+│   └── util/                           # RotationTracker（灵敏度/GCD）、ClickTracker
 ├── motion/                             # 移动预测引擎
 │   ├── engine/                         # 物理/流体/载具复现（Normal、Water、Lava、Elytra、Rideable）
 │   └── tick/                           # 按实体类型分派的 MovementTicker
@@ -45,7 +45,7 @@ src/main/java/cn/aeth520/yuki/
 │   ├── CheckPhase.java                 # 处理阶段枚举，每阶段绑定必需接口
 │   ├── SessionRegistry.java            # UUID → PlayerSession
 │   ├── Penalties.java                  # 惩罚执行（假反作弊名/假时长等心理战）
-│   └── SetbackTeleportUtil.java        # 回退传送
+│   └── SetbackTeleports.java        # 回退传送
 ├── player/PlayerSession.java           # 每玩家上下文（检查、镜像、采样历史）
 ├── pipeline/packets|bukkit/            # 事件入口
 ├── protocol/                           # 版本常量、方块状态、包体编解码
@@ -88,7 +88,7 @@ src/main/resources/
 8. **配置解析**：结果缓存到字段（`reload()` 里读），不要在热路径（每攻击/每 tick）重读；无效配置名只警告一次。
 9. **`Location.add()` 会原地修改自身**：连续探测多方块时必须 `clone().add(...)`。
 10. **实体与类型比较**：`getTarget().getType() == EntityTypes.PLAYER`，直接拿实体和类型常量比恒为 true（RotationPathDeviation 教训）。
-11. **yaw 差值**：必须处理 360° 环绕（179→-179 是 2° 不是 358°），统一用 `RotateProcessor.getDeltaYaw()`，不要本地 `to-from` 重算。
+11. **yaw 差值**：必须处理 360° 环绕（179→-179 是 2° 不是 358°），统一用 `RotationTracker.getDeltaYaw()`，不要本地 `to-from` 重算。
 12. **isExempt 取反**：采样条件是 `!isExempt(...)`。写成 `isExempt(...)` 会导致只对豁免玩家采样（ClickerNegativeInterval、ClickerAverageSpread、ClickerOscillation 教训）。
 13. **分支结构**：`else if (isFlying(...))` 不能嵌在 `ANIMATION`/`INTERACT_ENTITY` 分支内部——包类型互斥，恒为死代码（ClickerDeviation、ClickerAverageInterval、ClickerNoRandom、ClickerBadRandom 教训）。
 14. **版本门没有死代码，改逻辑必须两边都顾**：
@@ -114,7 +114,7 @@ src/main/resources/
 
 ## 调试技巧
 
-- 告警 verbose 由 `AlertCommandProcessor` 统一渲染（每行 trim、`»` 前缀、空数据显示 `N/A`）。
+- 告警 verbose 由 `AlertCommands` 统一渲染（每行 trim、`»` 前缀、空数据显示 `N/A`）。
 - `RotationDerivativeFlow` 有 `DEBUG_PLAYERS` 机制可向开启 verbose 的管理员推送逐 tick 数据。
 - 误判排查先看：检查是否刚被修活（历史 bug 见上文约定 11-13）、配置文件是否旧版未重新生成、目标/攻击/灵敏度三管线是否收敛。
 - 服务器日志刷 `Invalid material` → 配置里存在旧版材质名（见约定 5）。

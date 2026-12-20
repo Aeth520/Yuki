@@ -5,7 +5,7 @@ import cn.aeth520.yuki.player.PlayerSession;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 
-public class LegacyMultiBlockChangeHandler implements VersionedMultiBlockChangeHandler {
+public class LegacyMultiBlockChange implements MultiBlockChangeHandler {
 
     @Override
     public void handleMultiBlockChange(PlayerSession player, PacketSendEvent event) {
@@ -19,7 +19,7 @@ public class LegacyMultiBlockChangeHandler implements VersionedMultiBlockChangeH
             }
         }
 
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             for (WrapperPlayServerMultiBlockChange.EncodedBlock blockChange : blocks) {
                 player.clientWorld.updateBlock(blockChange.getX(), blockChange.getY(), blockChange.getZ(), blockChange.getBlockId());
             }

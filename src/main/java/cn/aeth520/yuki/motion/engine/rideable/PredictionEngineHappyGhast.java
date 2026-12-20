@@ -26,7 +26,7 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
 
     @Override
     public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
-        return PredictionEngineRideableUtils.applyInputsToVelocityPossibilities(this, movementVector, player, possibleVectors, speed);
+        return RideableMotion.applyInputsToVelocityPossibilities(this, movementVector, player, possibleVectors, speed);
     }
 
     @Override

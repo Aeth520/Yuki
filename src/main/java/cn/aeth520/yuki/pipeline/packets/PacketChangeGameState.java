@@ -23,7 +23,7 @@ public final class PacketChangeGameState extends Check implements PacketCheck {
             if (packet.getReason() == WrapperPlayServerChangeGameState.Reason.CHANGE_GAME_MODE) {
                 player.sendTransaction();
 
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     GameMode previous = player.gamemode;
                     int gamemode = (int) packet.getValue();
 

@@ -27,7 +27,7 @@ import cn.aeth520.yuki.motion.engine.PredictionEngineNormal;
 import cn.aeth520.yuki.motion.engine.PredictionEngineWater;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.message.Logs;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -58,7 +58,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
         utilityClass = true,
         description = "Rewinds and re-applies movement when a setback fires"
 )
-public final class SetbackTeleportUtil extends Check implements PostPredictionCheck {
+public final class SetbackTeleports extends Check implements PostPredictionCheck {
     public final ConcurrentLinkedQueue<TeleportSnapshot> pendingTeleports = new ConcurrentLinkedQueue<>();
     private final Random random = new Random();
 
@@ -85,7 +85,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
     private SetbackRecord requiredSetBack = null;
     private long lastWorldResync = 0;
 
-    public SetbackTeleportUtil(PlayerSession player) {
+    public SetbackTeleports(PlayerSession player) {
         super(player);
     }
 
@@ -211,7 +211,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         if (PluginLoader.INSTANCE.getLagProbe().isLagging(time()) && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.lag-track.setback", false)) {
             return true;
         }
-        if (player.getExemptProcessor().isExempt(ExemptType.INVALID_GAMEMODE)) {
+        if (player.getExemptions().isExempt(ExemptType.INVALID_GAMEMODE)) {
             return true;
         }
         if (isExempt(ExemptType.GSIT_ACTION, ExemptType.BREWERRY_PUSH)) {
@@ -238,7 +238,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
             if (player.hasGravity)
                 vector.add(new Vec3d(0.0D, -player.gravity / 4.0D, 0.0D));
         } else if (player.isGliding) {
-            PredictionEngineElytra.getElytraMovement(player, vector, ReachUtils.getLook(player, player.yaw, player.pitch)).multiply(player.stuckSpeedMultiplier).multiply(new Vec3d(0.99F, 0.98F, 0.99F));
+            PredictionEngineElytra.getElytraMovement(player, vector, ReachGeometry.getLook(player, player.yaw, player.pitch)).multiply(player.stuckSpeedMultiplier).multiply(new Vec3d(0.99F, 0.98F, 0.99F));
             vector.setY(vector.getY() - 0.05);
         } else {
             PredictionEngineNormal.staticVectorEndOfTick(player, vector);
@@ -324,7 +324,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                     }
 
                     HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerEntityTeleport(vehicleId, new Vector3d(position.getX(), position.getY(), position.getZ()), player.yaw % 360, 0, false));
-                    player.getSetbackTeleportUtil().cheatVehicleInterpolationDelay = Integer.MAX_VALUE;
+                    player.getSetbackTeleports().cheatVehicleInterpolationDelay = Integer.MAX_VALUE;
 
                     if (player.bukkitPlayer != null) {
                         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
@@ -457,7 +457,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
 
         return (column == null || column.transaction() >= player.lastTransactionReceived.get() ||
 
-                !player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport);
+                !player.getSetbackTeleports().hasAcceptedSpawnTeleport);
     }
 
     public void addSentTeleport(Location position, Vector3d velocity, int transaction, RelativeFlag flags, boolean plugin, int teleportId) {

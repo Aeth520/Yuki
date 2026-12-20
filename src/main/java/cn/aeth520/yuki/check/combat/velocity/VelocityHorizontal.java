@@ -213,9 +213,9 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
                             resetState();
                             buffer *= 0.85;
                             if (attack) player.mitigateDamage();
-                            if (ptc < 40) player.getSetbackTeleportUtil().executeViolationSetback();
+                            if (ptc < 40) player.getSetbackTeleports().executeViolationSetback();
                             if (ptc == 0) {
-                                player.getSetbackTeleportUtil().executeForceResync();
+                                player.getSetbackTeleports().executeForceResync();
                             }
                             return;
                         }
@@ -244,7 +244,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_VELOCITY) {
             WrapperPlayServerEntityVelocity velocity = new WrapperPlayServerEntityVelocity(event);
             if (velocity.getEntityId() != player.getEntityID()) return;
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.velocitySinceTick = 0);
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> player.velocitySinceTick = 0);
         }
 
     }

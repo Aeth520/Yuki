@@ -34,7 +34,7 @@ public final class PacketSelfInteract extends Check implements PacketCheck {
             if (packet.getEntityId() == player.entityID || packet.getEntityId() < 0) {
                 if (buffer++ > 3) {
                     if (reportViolation("e= " + packet.getEntityId()) && shouldModifyPackets()) {
-                        player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                        player.getSetbackTeleports().executeNonSimulatingSetback();
                         player.mitigateDamage();
                         event.setCancelled(true);
                         player.onPacketCancel();

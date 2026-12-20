@@ -3,7 +3,7 @@ package cn.aeth520.yuki.runtime;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.core.database.StorageBootstrap;
 import cn.aeth520.yuki.runtime.moderation.ModerationActions;
-import cn.aeth520.yuki.util.AntiCheatUtil;
+import cn.aeth520.yuki.util.YukiApi;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -38,7 +38,7 @@ public final class ServiceRegistry {
     @Setter(AccessLevel.PACKAGE)
     private StorageBootstrap storageBootstrap;
     @Setter(AccessLevel.PACKAGE)
-    private AntiCheatUtil externalAPI;
+    private YukiApi externalAPI;
 
     // --- Domain services ---
     @Setter(AccessLevel.PACKAGE)

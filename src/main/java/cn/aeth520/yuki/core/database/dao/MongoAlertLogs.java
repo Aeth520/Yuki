@@ -15,10 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public final class HistoryMongoDBUtil implements AlertLogStore {
+public final class MongoAlertLogs implements AlertLogStore {
     private final MongoCollection<Document> violationsCollection;
 
-    public HistoryMongoDBUtil(MongoCollection<Document> violationsCollection) {
+    public MongoAlertLogs(MongoCollection<Document> violationsCollection) {
         this.violationsCollection = violationsCollection;
     }
 

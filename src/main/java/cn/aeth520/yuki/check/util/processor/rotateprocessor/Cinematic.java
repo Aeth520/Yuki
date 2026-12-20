@@ -49,8 +49,8 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
 
         final float deltaYaw = Math.abs(to.getYaw() - from.getYaw());
         final float deltaPitch = Math.abs(to.getPitch() - from.getPitch());
-        final float lastDeltaYaw = rotationUpdate.getProcessor().getLastLastYaw();
-        final float lastDeltaPitch = rotationUpdate.getProcessor().getLastLastPitch();
+        final float lastDeltaYaw = rotationUpdate.getTracker().getLastLastYaw();
+        final float lastDeltaPitch = rotationUpdate.getTracker().getLastLastPitch();
         final double differenceYaw = Math.abs(deltaYaw - lastDeltaYaw);
         final double differencePitch = Math.abs(deltaPitch - lastDeltaPitch);
         final double joltYaw = Math.abs(differenceYaw - deltaYaw);
@@ -108,17 +108,17 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
     }
 
     private void updateCinematic(RotationUpdate rotationUpdate) {
-        float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
-        float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
+        float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
+        float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
 
         if (deltaPitch == 0F || deltaYaw == 0F) {
             return;
         }
 
-        float yawAccel = rotationUpdate.getProcessor().getYawAccel();
-        float pitchAccel = rotationUpdate.getProcessor().getPitchAccel();
-        float lastDeltaYaw = rotationUpdate.getProcessor().getLastDeltaYaw();
-        float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
+        float yawAccel = rotationUpdate.getTracker().getYawAccel();
+        float pitchAccel = rotationUpdate.getTracker().getPitchAccel();
+        float lastDeltaYaw = rotationUpdate.getTracker().getLastDeltaYaw();
+        float lastDeltaPitch = rotationUpdate.getTracker().getLastDeltaPitch();
 
         boolean invalid = Maths.isExponentiallySmall(yawAccel)
                 || yawAccel == 0F

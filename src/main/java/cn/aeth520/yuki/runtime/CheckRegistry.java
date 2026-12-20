@@ -37,7 +37,7 @@ import cn.aeth520.yuki.check.player.interaction.PlaceSpeed;
 import cn.aeth520.yuki.check.player.inventory.*;
 import cn.aeth520.yuki.check.player.packet.*;
 import cn.aeth520.yuki.check.player.packet.PacketPostOrder;
-import cn.aeth520.yuki.check.player.packet.processor.PacketActionProcessor;
+import cn.aeth520.yuki.check.player.packet.processor.PacketActions;
 import cn.aeth520.yuki.check.player.pathing.*;
 import cn.aeth520.yuki.check.player.ping.*;
 import cn.aeth520.yuki.check.player.scaffold.*;
@@ -45,16 +45,16 @@ import cn.aeth520.yuki.check.player.timer.*;
 import cn.aeth520.yuki.check.player.xray.XRayHeuristic;
 import cn.aeth520.yuki.check.type.*;
 import cn.aeth520.yuki.check.util.handler.*;
-import cn.aeth520.yuki.check.util.processor.clickprocessor.ClickProcessor;
+import cn.aeth520.yuki.check.util.processor.clickprocessor.ClickTracker;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.Cinematic;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.runtime.*;
 import cn.aeth520.yuki.pipeline.packets.*;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.motion.GhostBlockScanner;
 import cn.aeth520.yuki.motion.SneakingEstimator;
 import cn.aeth520.yuki.util.client.*;
-import cn.aeth520.yuki.util.team.TeamHandler;
+import cn.aeth520.yuki.util.team.TeamRegistry;
 
 import java.util.*;
 import java.util.function.Function;
@@ -97,7 +97,7 @@ public final class CheckRegistry {
             declare(ClientInventory.class, ClientInventory::new, PACKET),
             declare(AbilitySync.class, AbilitySync::new, PACKET),
             declare(PacketWorldBorder.class, PacketWorldBorder::new, PACKET),
-            declare(TeamHandler.class, TeamHandler::new, PACKET),
+            declare(TeamRegistry.class, TeamRegistry::new, PACKET),
             declare(GroundNoFall.class, GroundNoFall::new, PACKET),
             declare(BreakInstant.class, BreakInstant::new, PACKET),
             declare(BreakNuker.class, BreakNuker::new, PACKET),
@@ -211,8 +211,8 @@ public final class CheckRegistry {
             declare(MultiActionAttackDrop.class, MultiActionAttackDrop::new, PACKET),
             declare(MultiActionMultiAttack.class, MultiActionMultiAttack::new, PACKET),
             declare(MultiActionAttackInteract.class, MultiActionAttackInteract::new, PACKET),
-            declare(ClickProcessor.class, player -> player.getClickProcessor(), PACKET),
-            declare(PacketActionProcessor.class, player -> player.getPacketActionProcessor(), PACKET),
+            declare(ClickTracker.class, player -> player.getClickTracker(), PACKET),
+            declare(PacketActions.class, player -> player.getPacketActions(), PACKET),
             // --- PRE_VIA_PACKET ---
             declare(ClientMessageSpam.class, ClientMessageSpam::new, PRE_VIA_PACKET),
             declare(MessageRepetition.class, MessageRepetition::new, PRE_VIA_PACKET),
@@ -247,7 +247,7 @@ public final class CheckRegistry {
             declare(CooldownTimeline.class, CooldownTimeline::new, POSITION),
             declare(NoSlowWeb.class, NoSlowWeb::new, POSITION),
             // --- ROTATION ---
-            declare(RotateProcessor.class, RotateProcessor::new, ROTATION),
+            declare(RotationTracker.class, RotationTracker::new, ROTATION),
             declare(Cinematic.class, Cinematic::new, ROTATION),
             declare(RotationDebugOverlay.class, RotationDebugOverlay::new, ROTATION),
             declare(RotationAngleStall.class, RotationAngleStall::new, ROTATION),
@@ -333,7 +333,7 @@ public final class CheckRegistry {
             declare(GhostBlockScanner.class, GhostBlockScanner::new, POST_PREDICTION),
             declare(PredictionDebugOverlay.class, PredictionDebugOverlay::new, POST_PREDICTION),
             declare(DebugOutput.class, DebugOutput::new, POST_PREDICTION),
-            declare(SetbackTeleportUtil.class, SetbackTeleportUtil::new, POST_PREDICTION),
+            declare(SetbackTeleports.class, SetbackTeleports::new, POST_PREDICTION),
             declare(SneakingEstimator.class, SneakingEstimator::new, POST_PREDICTION),
             declare(FireworkTracker.class, player -> player.fireworkTracker, POST_PREDICTION),
             declare(LastInstances.class, player -> player.lastInstances, POST_PREDICTION),

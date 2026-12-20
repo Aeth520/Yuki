@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.BlockUtils;
+import cn.aeth520.yuki.protocol.nms.BlockRefresh;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -81,18 +81,18 @@ public final class Setback extends AbstractCommand {
     }
 
     private void setBackSync(PlayerSession data, Player target, String mode, CommandSender sender) {
-        data.getSetbackTeleportUtil().executeForceResync();
-        BlockUtils.refreshBlocksAroundPlayer(data, target.getLocation());
+        data.getSetbackTeleports().executeForceResync();
+        BlockRefresh.refreshBlocksAroundPlayer(data, target.getLocation());
         sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }
 
     private void setBackNormal(PlayerSession data, Player target, String mode, CommandSender sender) {
-        data.getSetbackTeleportUtil().executeViolationSetback();
+        data.getSetbackTeleports().executeViolationSetback();
         sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }
 
     private void setBackNonSimulating(PlayerSession data, Player target, String mode, CommandSender sender) {
-        data.getSetbackTeleportUtil().executeNonSimulatingSetback();
+        data.getSetbackTeleports().executeNonSimulatingSetback();
         sender.sendMessage(PluginLoader.INSTANCE.getTranslations().i18n(target, "commands.setback.message").replace("%mode%", mode));
     }
 

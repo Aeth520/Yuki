@@ -9,7 +9,7 @@ import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -184,8 +184,8 @@ public final class UncertaintyWindow {
 
         fireworksBox = new CuboidShape();
 
-        Vec3d currentLook = ReachUtils.getLook(player, player.yaw, player.pitch);
-        Vec3d lastLook = ReachUtils.getLook(player, player.lastYaw, player.lastPitch);
+        Vec3d currentLook = ReachGeometry.getLook(player, player.yaw, player.pitch);
+        Vec3d lastLook = ReachGeometry.getLook(player, player.lastYaw, player.lastPitch);
         double antiTickSkipping = player.isPointThree() ? 0 : 0.05;
 
         double minX = Math.min(-antiTickSkipping, currentLook.getX()) + Math.min(-antiTickSkipping, lastLook.getX());

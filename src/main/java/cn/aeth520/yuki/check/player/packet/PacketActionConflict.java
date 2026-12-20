@@ -46,18 +46,18 @@ public final class PacketActionConflict extends Check implements PostPredictionC
                 ) return;
             }
 
-            if (player.packetActionProcessor.isAttacking()
-                    || player.packetActionProcessor.isReleasing()
-                    || player.packetActionProcessor.isRightClicking()
-                    || player.packetActionProcessor.isPicking()
-                    || player.packetActionProcessor.isDigging()
+            if (player.packetActions.isAttacking()
+                    || player.packetActions.isReleasing()
+                    || player.packetActions.isRightClicking()
+                    || player.packetActions.isPicking()
+                    || player.packetActions.isDigging()
             ) {
                 String verbose = "action= " + (action == null ? "openInventory" : action == DiggingAction.SWAP_ITEM_WITH_OFFHAND ? "swap" : "drop")
-                        + "\nattacking= " + player.packetActionProcessor.isAttacking()
-                        + "\nreleasing= " + player.packetActionProcessor.isReleasing()
-                        + "\nrightClicking= " + player.packetActionProcessor.isRightClicking()
-                        + "\npicking= " + player.packetActionProcessor.isPicking()
-                        + "\ndigging= " + player.packetActionProcessor.isDigging();
+                        + "\nattacking= " + player.packetActions.isAttacking()
+                        + "\nreleasing= " + player.packetActions.isReleasing()
+                        + "\nrightClicking= " + player.packetActions.isRightClicking()
+                        + "\npicking= " + player.packetActions.isPicking()
+                        + "\ndigging= " + player.packetActions.isDigging();
                 if (!player.canSkipTicksPreVia()) {
                     if (reportViolation(verbose)) {
                         event.setCancelled(true);

@@ -13,7 +13,7 @@ import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.message.Logs;
@@ -600,12 +600,12 @@ public class BlockPlace {
 
     public Vec3d getClickedLocation() {
         CuboidShape box = new CuboidShape(position);
-        Vec3d look = ReachUtils.getLook(player, player.yaw, player.pitch);
+        Vec3d look = ReachGeometry.getLook(player, player.yaw, player.pitch);
 
         final double distance = player.clientEntities.getSelf().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 3;
         Vec3d eyePos = new Vec3d(player.x, player.y + player.getEyeHeight(), player.z);
         Vec3d endReachPos = eyePos.clone().add(new Vec3d(look.getX() * distance, look.getY() * distance, look.getZ() * distance));
-        Vec3d intercept = ReachUtils.calculateIntercept(box, eyePos, endReachPos).first();
+        Vec3d intercept = ReachGeometry.calculateIntercept(box, eyePos, endReachPos).first();
 
         if (intercept == null) return new Vec3d();
 

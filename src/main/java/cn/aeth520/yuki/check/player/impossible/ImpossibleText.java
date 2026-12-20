@@ -31,7 +31,7 @@ public final class ImpossibleText extends Check implements PacketCheck {
             if (tabComplete.getText() == null) {
                 if (reportViolation()) {
                     event.setCancelled(true);
-                    player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                    player.getSetbackTeleports().executeNonSimulatingSetback();
                     kickPlayer();
                 }
             }

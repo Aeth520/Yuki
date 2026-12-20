@@ -115,7 +115,7 @@ public final class PredictionDebugOverlay extends Check implements PostPredictio
     }
 
     private String pickColor(double offset, double totalOffset) {
-        if (player.getSetbackTeleportUtil().blockOffsets) return GRAY;
+        if (player.getSetbackTeleports().blockOffsets) return GRAY;
         if (offset <= 0 || totalOffset <= 0) {
             return GRAY;
         } else if (offset < 0.0001) {

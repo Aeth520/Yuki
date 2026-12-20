@@ -5,7 +5,7 @@ import lombok.SneakyThrows;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-public final class ReflectionUtils {
+public final class Reflections {
     public static boolean hasClass(String className) {
         try {
             Class.forName(className);

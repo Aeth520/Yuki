@@ -41,15 +41,15 @@ public final class PacketSprintAction extends Check implements PostPredictionChe
                 || event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING
                 || (event.getPacketType() == PacketType.Play.Client.CLIENT_STATUS
                 && new WrapperPlayClientClientStatus(event).getAction() == WrapperPlayClientClientStatus.Action.OPEN_INVENTORY_ACHIEVEMENT)
-        ) if (player.packetActionProcessor.isSprinting()) {
+        ) if (player.packetActions.isSprinting()) {
             String verbose = "action= " + (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY ? "interact"
                     : event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT ? "place"
                     : event.getPacketType() == PacketType.Play.Client.USE_ITEM ? "use"
                     : event.getPacketType() == PacketType.Play.Client.PICK_ITEM ? "pick"
                     : event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING ? "dig"
                     : ",openInventory")
-                    + "\nisSprinting= " + player.packetActionProcessor.isSprinting()
-                    + "\nsneaking= " + player.packetActionProcessor.isSneaking();
+                    + "\nisSprinting= " + player.packetActions.isSprinting()
+                    + "\nsneaking= " + player.packetActions.isSneaking();
             if (!player.canSkipTicksPreVia() && !player.isClientACUser()) {
                 if (buffer++ > 5) {
                     if (reportViolation(verbose)) {

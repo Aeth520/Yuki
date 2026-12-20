@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -30,7 +30,7 @@ public final class RotationYawOnly extends Check implements RotationCheck {
     public void process(RotationUpdate rotationUpdate) {
         if (!player.hasAttackedSince(800L)) return;
 
-        RotateProcessor processor = rotationUpdate.getProcessor();
+        RotationTracker processor = rotationUpdate.getTracker();
         float deltaYaw = processor.getDeltaYaw();
         float deltaPitch = processor.getDeltaPitch();
         float pitch = processor.getPitch();

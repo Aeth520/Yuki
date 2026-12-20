@@ -28,7 +28,7 @@ public final class InventoryAttack extends InventoryCheck {
             WrapperPlayClientInteractEntity wrapper = new WrapperPlayClientInteractEntity(event);
 
             if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (player.hasInventoryOpen || player.packetActionProcessor.isOpeningInventory()) {
+                if (player.hasInventoryOpen || player.packetActions.isOpeningInventory()) {
                     if (buffer++ > 3) {
                         if (shouldModifyPackets() && reportViolation()) {
                             event.setCancelled(true);

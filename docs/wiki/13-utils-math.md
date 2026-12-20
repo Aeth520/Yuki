@@ -42,7 +42,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 | [ClientInventory](../../src/main/java/cn/aeth520/yuki/util/client/ClientInventory.java) | 背包镜像（物品、附魔、槽位） |
 | [CooldownTimeline](../../src/main/java/cn/aeth520/yuki/util/client/CooldownTimeline.java) | 物品冷却补偿 |
 | [FireworkTracker](../../src/main/java/cn/aeth520/yuki/util/client/FireworkTracker.java) | 烟花推进补偿 |
-| `ILatencyUtils` / `LatencyUtils` | 延迟工具接口与实现 |
+| `LatencyTransactions` / `LatencyTransactionQueue` | 延迟工具接口与实现 |
 
 这些对象每个玩家一份，挂在 `PlayerSession` 上（见 [03-player-data.md](03-player-data.md)）。
 
@@ -80,11 +80,11 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| `util/trace/RayTraceUtil` | 射线与碰撞箱求交（Reach / 视线检查） |
-| `util/trace/RayUtils` | 射线构造工具 |
+| `util/trace/EntityVisibility` | 射线与碰撞箱求交（Reach / 视线检查） |
+| `util/trace/RayMath` | 射线构造工具 |
 | `util/trace/RayLine` | 射线线段表示 |
 | `util/location/PacketLocation` | 数据包坐标 → 世界坐标 |
-| `util/team/TeamHandler` / `EntityTeam` / `EntityPredicates` | 队伍关系（同队免伤/免检测） |
+| `util/team/TeamRegistry` / `EntityTeam` / `EntityPredicates` | 队伍关系（同队免伤/免检测） |
 | `util/maps/ConcurrentReferenceHashMap` | 弱引用并发 Map |
 | `util/maps/ClassLoadingMap` | 类加载期映射 |
 

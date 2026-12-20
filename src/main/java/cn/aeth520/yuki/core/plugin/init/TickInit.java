@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
 import cn.aeth520.yuki.runtime.PerformanceMonitor;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.PaperUtils;
+import cn.aeth520.yuki.protocol.nms.PaperSupport;
 import cn.aeth520.yuki.util.lists.HookedListWrapper;
 import cn.aeth520.yuki.util.message.Logs;
 
@@ -49,7 +49,7 @@ public final class TickInit implements Init, Listener {
 
         boolean useUnsafe = PluginLoader.INSTANCE.getPluginSettings().getConfig().getBoolean("function.sender.unsafe");
 
-        if (!hookTickList(useUnsafe) && !PaperUtils.registerTickEndEvent(this, this::tickAllPlayers)) {
+        if (!hookTickList(useUnsafe) && !PaperSupport.registerTickEndEvent(this, this::tickAllPlayers)) {
             logUnsupportedCoreError();
         }
 

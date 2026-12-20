@@ -13,8 +13,8 @@ StorageBootstrap                // 启动入口 & 类型解析
        │    ├─ HikariCP 连接池
        │    ├─ ORMLite ConnectionSource
        │    └─ CompositeStorage
-       │         ├─ ViolationOrmLiteUtil  (ViolationTotals)
-       │         └─ HistoryOrmLiteUtil    (AlertLogStore)
+       │         ├─ OrmLiteViolationTotals  (ViolationTotals)
+       │         └─ OrmLiteAlertLogs    (AlertLogStore)
        └─ MongoBackend  (type = "mongodb")
 ```
 
@@ -83,7 +83,7 @@ HikariConfig
 DataSourceConnectionSource
 TableUtils.createTableIfNotExists(CheckInfo)
 TableUtils.createTableIfNotExists(Violation)
-CompositeStorage(ViolationOrmLiteUtil, HistoryOrmLiteUtil)
+CompositeStorage(OrmLiteViolationTotals, OrmLiteAlertLogs)
 ```
 
 MySQL 驱动版本低于 8.0.28 时自动使用 `useSSL=false`，否则使用 `sslMode=DISABLED`；`ssl: true` 时不附加禁用参数。
@@ -142,7 +142,7 @@ database-manager:
     authentication-database: admin
 ```
 
-DAO 为 `HistoryMongoDBUtil`（日志）。驱动只在 `-PdbDrivers=mongodb` 构建时打包，否则启动时打印：
+DAO 为 `MongoAlertLogs`（日志）。驱动只在 `-PdbDrivers=mongodb` 构建时打包，否则启动时打印：
 
 ```
 MongoDB driver not bundled — rebuild with -PdbDrivers=mongodb to enable MongoDB support.

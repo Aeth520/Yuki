@@ -15,7 +15,7 @@ import cn.aeth520.yuki.motion.engine.PredictionEngineElytra;
 import cn.aeth520.yuki.protocol.nms.*;
 import cn.aeth520.yuki.util.team.EntityPredicates;
 import cn.aeth520.yuki.util.team.EntityTeam;
-import cn.aeth520.yuki.util.team.TeamHandler;
+import cn.aeth520.yuki.util.team.TeamRegistry;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -51,7 +51,7 @@ public class MovementTicker {
             playerBox.encompass(GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f).expand(player.getMovementThreshold()));
             playerBox.expand(0.2);
 
-            final TeamHandler teamHandler = player.checkIndex.getPacketCheck(TeamHandler.class);
+            final TeamRegistry teamHandler = player.checkIndex.getPacketCheck(TeamRegistry.class);
             final EntityTeam playerTeam = teamHandler != null ? teamHandler.getPlayerTeam() : null;
             for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
                 CuboidShape entityBox = entity.getPossibleCollisionBoxes();

@@ -14,7 +14,7 @@ import cn.aeth520.yuki.runtime.ServiceRegistry;
 import cn.aeth520.yuki.runtime.SpectateSessions;
 import cn.aeth520.yuki.runtime.TickLoop;
 import cn.aeth520.yuki.runtime.moderation.ModerationActions;
-import cn.aeth520.yuki.util.AntiCheatUtil;
+import cn.aeth520.yuki.util.YukiApi;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -78,7 +78,7 @@ public final class PluginLoader {
         return services.getStorageBootstrap();
     }
 
-    public AntiCheatUtil getExternalAPI() {
+    public YukiApi getExternalAPI() {
         return services.getExternalAPI();
     }
 

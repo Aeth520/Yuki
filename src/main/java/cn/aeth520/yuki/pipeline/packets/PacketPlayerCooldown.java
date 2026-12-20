@@ -24,9 +24,9 @@ public final class PacketPlayerCooldown extends SessionPacketBridge {
             int lastTransactionSent = player.lastTransactionSent.get();
 
             if (cooldown.getCooldownTicks() == 0) {
-                player.latencyUtils.addRealTimeTask(lastTransactionSent + 1, () -> player.checkIndex.getCooldownTimeline().removeCooldown(cooldown.getCooldownGroup()));
+                player.latencyTransactions.addRealTimeTask(lastTransactionSent + 1, () -> player.checkIndex.getCooldownTimeline().removeCooldown(cooldown.getCooldownGroup()));
             } else {
-                player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> player.checkIndex.getCooldownTimeline().addCooldown(cooldown.getCooldownGroup(),
+                player.latencyTransactions.addRealTimeTask(lastTransactionSent, () -> player.checkIndex.getCooldownTimeline().addCooldown(cooldown.getCooldownGroup(),
                         cooldown.getCooldownTicks(), lastTransactionSent));
             }
         }

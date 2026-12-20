@@ -36,7 +36,7 @@ public final class AttackClickDelay extends Check implements PacketCheck {
             boolean sprinting = player.isSprinting();
             double deltaXZ = player.getDeltaXZ();
             double acceleration = player.getAcceleration();
-            long clickDelay = player.getClickProcessor().getDelay();
+            long clickDelay = player.getClickTracker().getDelay();
             final TrackedEntity target = player.getTarget();
 
             if (target == null) {

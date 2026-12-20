@@ -392,7 +392,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
 
                 player.checkIndex.onBlockPlace(blockPlace);
 
-                if (event.isCancelled() || blockPlace.isCancelled() || player.getSetbackTeleportUtil().shouldBlockMovement()) {
+                if (event.isCancelled() || blockPlace.isCancelled() || player.getSetbackTeleports().shouldBlockMovement()) {
                     if (!event.isCancelled()) {
                         event.setCancelled(true);
                         player.onPacketCancel();
@@ -449,7 +449,7 @@ public final class PacketDispatch extends PacketListenerAbstract {
         if (player == null) return;
 
         if (event.getPacketType() == PacketType.Play.Server.OPEN_WINDOW) {
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.serverOpenedInventoryThisTick = true);
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> player.serverOpenedInventoryThisTick = true);
         }
 
         player.checkIndex.onPacketSend(event);

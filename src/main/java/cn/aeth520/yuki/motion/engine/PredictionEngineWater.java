@@ -7,7 +7,7 @@ import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.FluidFallingAdjustedMovement;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 import cn.aeth520.yuki.util.enums.FluidTag;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -33,7 +33,7 @@ public class PredictionEngineWater extends PredictionEngine {
 
         if ((player.wasEyeInWater || player.fluidOnEyes == FluidTag.WATER || player.isSwimming || player.wasSwimming) && !player.inVehicle()) {
             for (MovementFrame vector : base) {
-                double lookYAmount = ReachUtils.getLook(player, player.yaw, player.pitch).getY();
+                double lookYAmount = ReachGeometry.getLook(player, player.yaw, player.pitch).getY();
                 double scalar = lookYAmount < -0.2 ? 0.085 : 0.06;
 
                 swimmingVelocities.add(vector.returnNewModified(new Vec3d(vector.vector.getX(), vector.vector.getY() + ((lookYAmount - vector.vector.getY()) * scalar), vector.vector.getZ()), MovementFrame.FrameKind.SwimmingSpace));

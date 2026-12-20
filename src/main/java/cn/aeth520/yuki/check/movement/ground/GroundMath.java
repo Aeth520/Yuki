@@ -65,7 +65,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
                 ExemptType.WEB,
                 ExemptType.VEHICLE_SWITCH,
                 ExemptType.VEHICLE)
-                || player.getSetbackTeleportUtil().shouldBlockMovement()
+                || player.getSetbackTeleports().shouldBlockMovement()
                 || player.getUncertaintyWindow().isSteppingNearScaffolding
                 || player.getUncertaintyWindow().isNearGlitchyBlock
                 || player.exemptOnGround()
@@ -115,7 +115,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
             return;
         }
         if (serverAirTick >= 4 && shouldModifyPackets() && mitigateSpoofGround && (clientGround || mathGround)) {
-            player.getSetbackTeleportUtil().executeViolationSetback();
+            player.getSetbackTeleports().executeViolationSetback();
             player.setFallDistance(0);
             player.mitigateDamage();
             Logs.mitigate("&b" + player.getName() + "&7 has been reset ground stats for &bSpoofGround &7(" + clientGround + " | " + mathGround + ")");

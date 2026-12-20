@@ -11,7 +11,7 @@ Yuki 的对外接口分三层：**服务接口**（Bukkit ServicesManager）、*
 ```java
 Bukkit.getServicesManager().register(
     AbstractAPI.class,
-    PluginLoader.INSTANCE.getExternalAPI(),   // AntiCheatUtil
+    PluginLoader.INSTANCE.getExternalAPI(),   // YukiApi
     Yuki.getInstance(),
     ServicePriority.Normal
 );
@@ -40,7 +40,7 @@ AbstractAPI api = Bukkit.getServicesManager().load(AbstractAPI.class);
 | `hasStarted()` | 启动状态 |
 | `getAlertManager()` | 告警订阅管理器 |
 
-实现类 [AntiCheatUtil](../../src/main/java/cn/aeth520/yuki/util/AntiCheatUtil.java) 用两张 `ConcurrentHashMap` 保存静态/动态变量，并提供 `replaceVariables(player, content, colors)` 统一渲染。
+实现类 [YukiApi](../../src/main/java/cn/aeth520/yuki/util/YukiApi.java) 用两张 `ConcurrentHashMap` 保存静态/动态变量，并提供 `replaceVariables(player, content, colors)` 统一渲染。
 
 ---
 
@@ -191,7 +191,7 @@ public void onFlag(FlagEvent event) {
 插件内部并不通过 ServicesManager 访问自己，而是直接用 `PluginLoader.INSTANCE`：
 
 ```java
-PluginLoader.INSTANCE.getExternalAPI()   // AntiCheatUtil
+PluginLoader.INSTANCE.getExternalAPI()   // YukiApi
 PluginLoader.INSTANCE.getSessionRegistry()
 PluginLoader.INSTANCE.getAlertManager()
 ```

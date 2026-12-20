@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.ReflectionUtils;
+import cn.aeth520.yuki.protocol.nms.Reflections;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 
@@ -137,17 +137,17 @@ public class CorrectingPlayerInventoryStorage extends InventoryStorage {
     @SneakyThrows
     private void ensureReflectionMethods() {
         if (getOpenInventoryMethod == null) {
-            Class<?> playerClass = ReflectionUtils.getClass("org.bukkit.entity.Player");
+            Class<?> playerClass = Reflections.getClass("org.bukkit.entity.Player");
             if (playerClass != null) {
                 getOpenInventoryMethod = playerClass.getMethod("getOpenInventory");
             }
 
-            Class<?> inventoryViewClass = ReflectionUtils.getClass("org.bukkit.inventory.InventoryView");
+            Class<?> inventoryViewClass = Reflections.getClass("org.bukkit.inventory.InventoryView");
             if (inventoryViewClass != null) {
                 getTypeMethod = inventoryViewClass.getMethod("getType");
             }
 
-            Class<?> inventoryTypeClass = ReflectionUtils.getClass("org.bukkit.event.inventory.InventoryType");
+            Class<?> inventoryTypeClass = Reflections.getClass("org.bukkit.event.inventory.InventoryType");
             if (inventoryTypeClass != null) {
                 typeToStringMethod = inventoryTypeClass.getMethod("toString");
             }

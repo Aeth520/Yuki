@@ -59,7 +59,7 @@ public class VelocitySpoof extends Check implements PostPredictionCheck {
                 ExemptType.SERVER_SENT_ROTATE)
                 || player.getPredictedVelocity().isExplosion()
                 || player.getPredictedVelocity().isKnockback()
-                || player.getSetbackTeleportUtil().shouldBlockMovement()) {
+                || player.getSetbackTeleports().shouldBlockMovement()) {
             return;
         }
 

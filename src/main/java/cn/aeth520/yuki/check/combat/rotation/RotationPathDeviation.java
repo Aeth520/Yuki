@@ -59,7 +59,7 @@ public final class RotationPathDeviation extends Check implements RotationCheck 
             return;
         }
 
-        sample.add(new Vec2f(update.getProcessor().getDeltaYaw(), update.getProcessor().getDeltaPitch()));
+        sample.add(new Vec2f(update.getTracker().getDeltaYaw(), update.getTracker().getDeltaPitch()));
         if (sample.size() < SAMPLE_SIZE) {
             return;
         }

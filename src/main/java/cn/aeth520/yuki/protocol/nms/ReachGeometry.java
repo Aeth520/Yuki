@@ -10,7 +10,7 @@ import cn.aeth520.yuki.player.PlayerSession;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
-public class ReachUtils {
+public class ReachGeometry {
     public static Pair<Vec3d, BlockFace> calculateIntercept(CuboidShape self, Vec3d origin, Vec3d end) {
         Vec3d minX = getIntermediateWithXValue(origin, end, self.minX);
         Vec3d maxX = getIntermediateWithXValue(origin, end, self.maxX);

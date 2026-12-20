@@ -47,7 +47,7 @@ public final class AbilitySync extends Check implements PacketCheck {
                 if (maxFlyingPing != -1) {
                     player.runNettyTaskInMs(() -> {
                         if (player.lastTransactionReceived.get() < noFlying) {
-                            player.getSetbackTeleportUtil().executeViolationSetback();
+                            player.getSetbackTeleports().executeViolationSetback();
                             Logs.setback("&b " + player.getName() + "&7 has been setback for high ping &7(&bOutFlying&7)");
                         }
                     }, maxFlyingPing);
@@ -56,7 +56,7 @@ public final class AbilitySync extends Check implements PacketCheck {
 
             lastSentPlayerCanFly = abilities.isFlightAllowed();
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 player.canFly = abilities.isFlightAllowed();
                 player.isFlying = abilities.isFlying();
             });

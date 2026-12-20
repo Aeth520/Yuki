@@ -37,7 +37,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 | 阶段 | 阶段对象 | 装配内容 |
 |------|----------|----------|
 | 1 配置/i18n | `configPhase` | `PluginSettings`、`Translations`、`FeatureFlags`（读取 features 段）、`DiscordWebhook`、`AesCipher.init()` |
-| 2 基础设施/存储 | `infrastructurePhase` | `StorageBootstrap`、`AntiCheatUtil`（对外 API 实现） |
+| 2 基础设施/存储 | `infrastructurePhase` | `StorageBootstrap`、`YukiApi`（对外 API 实现） |
 | 3 领域服务 | `domainPhase` | `AlertPreferences`、`SpectateSessions`、`LagProbe`、`TickLoop`、`ModerationActions`、`ProxyBridge.init()` |
 | 4 玩家上下文 | `playerContextPhase` | `SessionRegistry`、`CheckMenu` |
 | 5 运行时 | `runtimePhase` | `StartupSequence` → `init()` 全部初始化器 → `hook()` 全部 Hook；其 `stop()` 负责 `unHook()` + `stop()` |
@@ -54,7 +54,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 
 | 阶段 | 接口 | 注册项（按插入顺序执行） |
 |------|------|--------------------------|
-| `init()` | `Init` | `ExemptInit`、`LimiterInit`、`DatabaseInit`、`CommandInit`、`PacketListenerInit`、`ListenerInit`、`SyncInit`、`LagTrackInit`、`FastInventoryInit`、`AntiCheatAPInit`、`TickInit`、（`AntiCheatUtil` 非空时）、（`SpectateSessions` 非空时）、`ExperimentalWarnInit` |
+| `init()` | `Init` | `ExemptInit`、`LimiterInit`、`DatabaseInit`、`CommandInit`、`PacketListenerInit`、`ListenerInit`、`SyncInit`、`LagTrackInit`、`FastInventoryInit`、`AntiCheatAPInit`、`TickInit`、（`YukiApi` 非空时）、（`SpectateSessions` 非空时）、`ExperimentalWarnInit` |
 | `hook()` / `unHook()` | `Hook` | `HookInit`（**同一个实例**，`unHook()` 逆序调用，不再重复实例化） |
 | `stop()` | `Stop` | `DatabaseTerminate`、`LagTrackTerminate`、`FastInventoryTerminate`（注册顺序，执行时逆序） |
 
@@ -71,7 +71,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 | `SyncInit` | 启动两个 **异步每 tick** 任务：`TickLoop.tickSync()` 与 `tickAsync()` |
 | `LagTrackInit` | 启动延迟/卡顿追踪 |
 | `FastInventoryInit` | 快速背包同步 |
-| `AntiCheatAPInit` | 把 `AntiCheatUtil` 注册到 Bukkit `ServicesManager`（实现 `AbstractAPI` 接口） |
+| `AntiCheatAPInit` | 把 `YukiApi` 注册到 Bukkit `ServicesManager`（实现 `AbstractAPI` 接口） |
 | `TickInit` | Hook 服务端 tick 末尾：反射替换连接列表或 Paper tick-end 事件 |
 | `ExperimentalWarnInit` | 实验性检查启动警告 |
 

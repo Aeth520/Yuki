@@ -55,7 +55,7 @@ public final class ImpossiblePitch extends Check implements PacketCheck {
 
         sinceTeleportTick++;
 
-        if (sinceTeleportTick <= 10 || player.getSetbackTeleportUtil().shouldBlockMovement()) {
+        if (sinceTeleportTick <= 10 || player.getSetbackTeleports().shouldBlockMovement()) {
             return;
         }
 

@@ -8,7 +8,7 @@ import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.lists.RunningMode;
-import cn.aeth520.yuki.util.trace.RayUtils;
+import cn.aeth520.yuki.util.trace.RayMath;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import lombok.Getter;
@@ -27,7 +27,7 @@ import java.util.List;
         utilityClass = true,
         description = "Tracks rotation samples and derives the statistics the rotation checks consume"
 )
-public final class RotateProcessor extends Check implements RotationCheck {
+public final class RotationTracker extends Check implements RotationCheck {
     private static final int SIGNIFICANT_SAMPLES_THRESHOLD = 15;
     private static final int SAMPLE_WINDOW = 100;
     private static final float ANGLE_WRAP_THRESHOLD = 180.0f;
@@ -114,7 +114,7 @@ public final class RotateProcessor extends Check implements RotationCheck {
     private int sensitivity;
     private int lastStrictSensitivity = 0;
 
-    public RotateProcessor(PlayerSession player) {
+    public RotationTracker(PlayerSession player) {
         super(player);
     }
 
@@ -154,12 +154,12 @@ public final class RotateProcessor extends Check implements RotationCheck {
     }
 
     public static double scaleVal(double value, double scale) {
-        return RayUtils.scaleVal(value, scale);
+        return RayMath.scaleVal(value, scale);
     }
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        rotationUpdate.setProcessor(this);
+        rotationUpdate.setTracker(this);
         this.lastLastYaw = this.lastYaw;
         this.lastYaw = yaw;
         this.yaw = player.getYaw();

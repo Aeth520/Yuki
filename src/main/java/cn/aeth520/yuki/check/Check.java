@@ -13,7 +13,7 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.runtime.CheckNameMatcher;
 import cn.aeth520.yuki.runtime.PluginSettings;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.NMSUtils;
+import cn.aeth520.yuki.protocol.nms.NmsBridge;
 import cn.aeth520.yuki.util.gc.GcPauses;
 import cn.aeth520.yuki.util.message.Logs;
 
@@ -151,7 +151,7 @@ public class Check implements AbstractCheck {
     }
 
     public boolean shouldModifyPackets() {
-        return player.exemptProcessor.canProcess(this) && !exempted;
+        return player.exemptions.canProcess(this) && !exempted;
     }
 
     public void updateExempted() {
@@ -273,7 +273,7 @@ public class Check implements AbstractCheck {
     }
 
     private boolean canFlagOrAlert() {
-        if (!player.exemptProcessor.canFlag(this)) return false;
+        if (!player.exemptions.canFlag(this)) return false;
 
         if (exempted) return false;
 
@@ -315,7 +315,7 @@ public class Check implements AbstractCheck {
         if (mitigateEvent.isCancelled()) {
             return;
         }
-        NMSUtils.resetItemUsage(bukkitPlayer);
+        NmsBridge.resetItemUsage(bukkitPlayer);
         Logs.mitigate("&b" + player.getName() + "&7 has been reset useitem &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled") + "&7)");
     }
 
@@ -358,7 +358,7 @@ public class Check implements AbstractCheck {
             if (setbackEvent.isCancelled()) {
                 return false;
             }
-            return player.getSetbackTeleportUtil().executeViolationSetback();
+            return player.getSetbackTeleports().executeViolationSetback();
         }
         return false;
     }
@@ -385,7 +385,7 @@ public class Check implements AbstractCheck {
         if (setbackEvent.isCancelled()) {
             return false;
         }
-        return player.getSetbackTeleportUtil().executeViolationSetback();
+        return player.getSetbackTeleports().executeViolationSetback();
     }
 
     public void shuffleAboveSetbackVL() {
@@ -462,11 +462,11 @@ public class Check implements AbstractCheck {
     }
 
     protected boolean isExempt(ExemptType exemptType) {
-        return player.exemptProcessor.isExempt(exemptType);
+        return player.exemptions.isExempt(exemptType);
     }
 
     protected boolean isExempt(ExemptType... exemptTypes) {
-        return player.exemptProcessor.isExempt(exemptTypes);
+        return player.exemptions.isExempt(exemptTypes);
     }
 
     @Override

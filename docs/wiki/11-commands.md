@@ -89,7 +89,7 @@ CommandInit.init()
 | 类型 | 行为 |
 |------|------|
 | `damage` | `data.mitigateDamage()` 降低伤害 |
-| `resetitem` | `NMSUtils.resetItemUsage(target)` |
+| `resetitem` | `NmsBridge.resetItemUsage(target)` |
 | `knockback` / `kb` | 按 `knock-back.x/y/z` 设置速度 |
 | `rotate` | `data.randomiseAim(target, loc)` 打乱瞄准 |
 | `shuffle` | 随机切换快捷栏并刷新背包 |

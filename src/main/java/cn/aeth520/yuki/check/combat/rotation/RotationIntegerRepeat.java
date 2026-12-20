@@ -25,10 +25,10 @@ public final class RotationIntegerRepeat extends Check implements RotationCheck 
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final float lastDeltaYaw = rotationUpdate.getProcessor().getLastDeltaYaw();
-        final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
-        final float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
+        final float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final float lastDeltaYaw = rotationUpdate.getTracker().getLastDeltaYaw();
+        final float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
+        final float lastDeltaPitch = rotationUpdate.getTracker().getLastDeltaPitch();
 
         final boolean cinematic = rotationUpdate.isCinematicLocked();
 
@@ -46,7 +46,7 @@ public final class RotationIntegerRepeat extends Check implements RotationCheck 
             if (rotationRound == previousRotationRound
                     && Math.round(deltaYaw) == Math.round(lastDeltaYaw)) {
                 if (++buffer > 10) {
-                    if (reportViolation("r= " + rotationRound + "\npr= " + previousRotationRound + "\ndy= " + rotationUpdate.getProcessor().getDeltaYaw() + "\ndp= " + rotationUpdate.getProcessor().getDeltaPitch())) {
+                    if (reportViolation("r= " + rotationRound + "\npr= " + previousRotationRound + "\ndy= " + rotationUpdate.getTracker().getDeltaYaw() + "\ndp= " + rotationUpdate.getTracker().getDeltaPitch())) {
                         player.mitigateDamage();
                         buffer = 0;
                     }

@@ -69,7 +69,7 @@ public final class InventoryMoveClick extends InventoryCheck {
                 return;
             }
 
-            if (player.getSetbackTeleportUtil().shouldBlockMovement()) {
+            if (player.getSetbackTeleports().shouldBlockMovement()) {
                 return;
             }
 

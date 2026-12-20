@@ -42,8 +42,8 @@ public final class RotationDualDeviation extends Check implements RotationCheck 
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
+        final float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
 
         final boolean attacking = player.hasAttackedSince(800L);
 

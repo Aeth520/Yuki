@@ -17,7 +17,7 @@ public final class PacketServerTags extends SessionPacketBridge {
             WrapperPlayServerTags tags = new WrapperPlayServerTags(event);
             final boolean isPlay = event.getPacketType() == PacketType.Play.Server.TAGS;
             if (isPlay) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.tagManager.handleTagSync(tags));
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> player.tagManager.handleTagSync(tags));
             } else {
                 player.tagManager.handleTagSync(tags);
             }

@@ -44,7 +44,7 @@ public final class PingDelta extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             if (isExempt(ExemptType.JOIN, ExemptType.DIED, ExemptType.INVALID_GAMEMODE) ||
-                    player.getSetbackTeleportUtil().shouldBlockMovement() ||
+                    player.getSetbackTeleports().shouldBlockMovement() ||
                     !player.isMoving()) {
                 decayBufferOrViolations();
                 return;

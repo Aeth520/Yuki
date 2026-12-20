@@ -36,7 +36,7 @@ public final class PacketInventoryOrder extends Check implements PostPredictionC
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.CLIENT_STATUS) {
             if (new WrapperPlayClientClientStatus(event).getAction() == WrapperPlayClientClientStatus.Action.OPEN_INVENTORY_ACHIEVEMENT) {
-                if (player.packetActionProcessor.isDropping()) {
+                if (player.packetActions.isDropping()) {
                     if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) {
                         if (reportViolation("inventory")) {
                             event.setCancelled(true);
@@ -51,7 +51,7 @@ public final class PacketInventoryOrder extends Check implements PostPredictionC
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
             if (new WrapperPlayClientPlayerDigging(event).getAction() == DiggingAction.SWAP_ITEM_WITH_OFFHAND) {
-                if (player.packetActionProcessor.isDropping()) {
+                if (player.packetActions.isDropping()) {
                     flags.add("swap");
                 }
             }

@@ -28,11 +28,11 @@ public final class RotationPitchFlat extends Check implements RotationCheck {
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
+        final float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
 
-        final float pitch = rotationUpdate.getProcessor().getPitch();
-        final float lastPitch = rotationUpdate.getProcessor().getLastPitch();
+        final float pitch = rotationUpdate.getTracker().getPitch();
+        final float lastPitch = rotationUpdate.getTracker().getLastPitch();
 
         if (isExempt(
                 ExemptType.TELEPORT,

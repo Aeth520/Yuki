@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
@@ -57,10 +57,10 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
             return;
         }
 
-        final RotateProcessor processor = update.getProcessor();
+        final RotationTracker tracker = update.getTracker();
 
-        double consistency = calculateDynamicConsistency(processor);
-        double discrete = calculateEnhancedDiscrete(processor);
+        double consistency = calculateDynamicConsistency(tracker);
+        double discrete = calculateEnhancedDiscrete(tracker);
 
         updateAnalysisWindow(consistency, discrete);
 
@@ -88,8 +88,8 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
         discreteScores.clear();
     }
 
-    private double calculateDynamicConsistency(RotateProcessor processor) {
-        double deltaDotSum = Math.abs(processor.getDeltaDotsX()) + Math.abs(processor.getDeltaDotsY());
+    private double calculateDynamicConsistency(RotationTracker tracker) {
+        double deltaDotSum = Math.abs(tracker.getDeltaDotsX()) + Math.abs(tracker.getDeltaDotsY());
         double a = Maths.getFractionalPart(deltaDotSum);
 
         if (a < 0.12 || a > 0.88) {
@@ -98,13 +98,13 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
         return (a > 0.35 && a < 0.65) ? 0.4 : 0.0;
     }
 
-    private double calculateEnhancedDiscrete(RotateProcessor processor) {
-        double c = Math.abs(processor.getYawAccel() - processor.getPitchAccel());
+    private double calculateEnhancedDiscrete(RotationTracker tracker) {
+        double c = Math.abs(tracker.getYawAccel() - tracker.getPitchAccel());
         double d = Math.log1p(
-                Math.abs(processor.getDeltaYaw()) +
-                        Math.abs(processor.getDeltaPitch())
+                Math.abs(tracker.getDeltaYaw()) +
+                        Math.abs(tracker.getDeltaPitch())
         );
-        return (c / (0.01 + (processor.getYawAccel() + processor.getPitchAccel()) / 2))
+        return (c / (0.01 + (tracker.getYawAccel() + tracker.getPitchAccel()) / 2))
                 * d;
     }
 

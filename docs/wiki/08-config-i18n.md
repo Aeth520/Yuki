@@ -164,7 +164,7 @@ MovementValidation:
 
 ### 告警占位符
 
-[AlertCommandProcessor](../../src/main/java/cn/aeth520/yuki/runtime/AlertCommandProcessor.java) 在渲染时替换：
+[AlertCommands](../../src/main/java/cn/aeth520/yuki/runtime/AlertCommands.java) 在渲染时替换：
 
 | 占位符 | 含义 |
 |--------|------|
@@ -183,7 +183,7 @@ MovementValidation:
 
 ## 6. 变量替换系统
 
-[AntiCheatUtil](../../src/main/java/cn/aeth520/yuki/util/AntiCheatUtil.java) 实现 `AbstractAPI`，维护两张表：
+[YukiApi](../../src/main/java/cn/aeth520/yuki/util/YukiApi.java) 实现 `AbstractAPI`，维护两张表：
 
 - `staticReplacements`：`变量 → 字符串`
 - `variableReplacements`：`变量 → Function<PlayerAPI, String>`
@@ -221,7 +221,7 @@ PluginSettings.reload()
   → Penalties.reload()（每玩家重建 PunishGroup）
   → FeatureFlags.reload()
   → StorageBootstrap（按需重连）
-  → AntiCheatUtil 变量重注册
+  → YukiApi 变量重注册
 ```
 
 重载是异步执行的，避免阻塞主线程；配置读取全部走内存缓存字段。

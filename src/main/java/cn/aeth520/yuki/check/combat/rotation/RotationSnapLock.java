@@ -9,7 +9,7 @@ import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.lists.EvictingList;
-import cn.aeth520.yuki.util.trace.RayUtils;
+import cn.aeth520.yuki.util.trace.RayMath;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -53,7 +53,7 @@ public final class RotationSnapLock extends Check implements RotationCheck {
                     lastIsNoRotation = true;
                 } else {
                     Vec2f delta = rotationUpdate.getDelta();
-                    stack.add(RayUtils.scaleVal(delta.getX(), 2));
+                    stack.add(RayMath.scaleVal(delta.getX(), 2));
                     check();
                     lastIsNoRotation = false;
                 }
@@ -67,7 +67,7 @@ public final class RotationSnapLock extends Check implements RotationCheck {
         }
         // Skip only near-360 wraps. The threshold must stay high: a lower bound would discard
         // the large delta frames a snap aim produces, which is exactly what this check looks for
-        if (player.getRotateProcessor().getDeltaYaw() > 170 || player.getRotateProcessor().getDeltaPitch() > 170) {
+        if (player.getRotationTracker().getDeltaYaw() > 170 || player.getRotationTracker().getDeltaPitch() > 170) {
             return;
         }
         if (stack.size() != 3) return;
@@ -84,7 +84,7 @@ public final class RotationSnapLock extends Check implements RotationCheck {
                 float localVl = (centre > 160) ? 3 : (centre < 60) ? 1 : 2;
                 snapBuffer += localVl;
                 if (snapBuffer >= 8) {
-                    if (alert(("(" + centre + "/" + RayUtils.scaleVal(stack.get(0) + stack.get(2), 2) + ")"))) {
+                    if (alert(("(" + centre + "/" + RayMath.scaleVal(stack.get(0) + stack.get(2), 2) + ")"))) {
                         player.mitigateDamage();
                     }
                 }

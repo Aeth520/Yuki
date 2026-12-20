@@ -42,14 +42,14 @@ public class RotationDebugOverlay extends Check implements RotationCheck {
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
-        final float accelYaw = Math.abs(rotationUpdate.getProcessor().getYawAccel());
-        final float accelPitch = Math.abs(rotationUpdate.getProcessor().getPitchAccel());
-        final float currentYaw = rotationUpdate.getProcessor().wrapDegrees(rotationUpdate.getProcessor().getYaw());
-        final float currentPitch = rotationUpdate.getProcessor().getPitch();
-        final double divisorX = rotationUpdate.getProcessor().getDivisorX();
-        final double divisorY = rotationUpdate.getProcessor().getDivisorY();
+        final float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
+        final float accelYaw = Math.abs(rotationUpdate.getTracker().getYawAccel());
+        final float accelPitch = Math.abs(rotationUpdate.getTracker().getPitchAccel());
+        final float currentYaw = rotationUpdate.getTracker().wrapDegrees(rotationUpdate.getTracker().getYaw());
+        final float currentPitch = rotationUpdate.getTracker().getPitch();
+        final double divisorX = rotationUpdate.getTracker().getDivisorX();
+        final double divisorY = rotationUpdate.getTracker().getDivisorY();
 
         boolean isSuspiciousYaw = deltaYaw > 1.5f && deltaPitch > 2.5F && accelYaw > 3.0f;
         boolean isSuspiciousPitch = deltaPitch > 1.2f && accelPitch > 2.5f;

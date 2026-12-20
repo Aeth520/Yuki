@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.database.StorageBootstrap;
 import cn.aeth520.yuki.runtime.crash.CrashPayloads;
 import cn.aeth520.yuki.runtime.moderation.ModerationActions;
-import cn.aeth520.yuki.util.AntiCheatUtil;
+import cn.aeth520.yuki.util.YukiApi;
 import cn.aeth520.yuki.util.encrypt.AesCipher;
 import cn.aeth520.yuki.util.message.Logs;
 
@@ -85,7 +85,7 @@ public final class RootService {
         @Override
         public void start() {
             services.setStorageBootstrap(new StorageBootstrap());
-            services.setExternalAPI(new AntiCheatUtil());
+            services.setExternalAPI(new YukiApi());
         }
     };
 

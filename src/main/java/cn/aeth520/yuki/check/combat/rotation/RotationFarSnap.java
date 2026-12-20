@@ -32,10 +32,10 @@ public final class RotationFarSnap extends Check implements RotationCheck {
                 buffer = 0;
             }
 
-            float deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-            float optimalYaw = rotationUpdate.getProcessor().getOptimalYaw();
-            float lastYaw = rotationUpdate.getProcessor().getLastYaw();
-            float lastOptimalYaw = rotationUpdate.getProcessor().getLastOptimalYaw();
+            float deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+            float optimalYaw = rotationUpdate.getTracker().getOptimalYaw();
+            float lastYaw = rotationUpdate.getTracker().getLastYaw();
+            float lastOptimalYaw = rotationUpdate.getTracker().getLastOptimalYaw();
 
             float distOld = Maths.getAngleDifference(lastYaw, lastOptimalYaw);
             float dist = Maths.getAngleDifference(rotationUpdate.getTo().getYaw(), optimalYaw);

@@ -38,7 +38,7 @@ public final class TimerSlowdown extends Check implements PacketCheck {
             if (isExempt(ExemptType.JOIN, ExemptType.TELEPORT, ExemptType.FLYING, ExemptType.DIED, ExemptType.VEHICLE, ExemptType.VOID))
                 return;
 
-            if (player.getSetbackTeleportUtil().insideUnloadedChunk() || player.uncertaintyWindow.lastPointThree.hasOccurredSince(2))
+            if (player.getSetbackTeleports().insideUnloadedChunk() || player.uncertaintyWindow.lastPointThree.hasOccurredSince(2))
                 return;
 
             if (lastFlying != 0L && player.deltaXZ > 0.0) {

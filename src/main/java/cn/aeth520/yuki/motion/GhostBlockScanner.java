@@ -40,7 +40,7 @@ public final class GhostBlockScanner extends Check implements PostPredictionChec
             }
 
             predictionComplete.setOffset(0);
-            player.getSetbackTeleportUtil().executeForceResync();
+            player.getSetbackTeleports().executeForceResync();
             Logs.sync("&b" + player.getName() + "&7 ForceResync for ghost block");
         }
     }

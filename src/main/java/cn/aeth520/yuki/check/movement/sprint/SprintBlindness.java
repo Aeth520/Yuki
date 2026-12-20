@@ -58,7 +58,7 @@ public final class SprintBlindness extends Check implements PostPredictionCheck 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_17)) return;
         if (!predictionComplete.isChecked()) return;
         if (predictionComplete.getData().isTeleport()) return;
-        if (player.getSetbackTeleportUtil().shouldBlockMovement()) return;
+        if (player.getSetbackTeleports().shouldBlockMovement()) return;
         // State is not yet synchronised during the short window after a respawn or teleport.
         if (player.getRespawnTick() < 60L) return;
         if (isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK,

@@ -36,20 +36,20 @@ public final class SlotChangePacket extends Check implements PostPredictionCheck
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.HELD_ITEM_CHANGE) {
-            if (player.packetActionProcessor.isAttacking()
-                    || player.packetActionProcessor.isRightClicking()
-                    || player.packetActionProcessor.isOpeningInventory()
-                    || player.packetActionProcessor.isReleasing()
-                    || player.packetActionProcessor.isSprinting()
+            if (player.packetActions.isAttacking()
+                    || player.packetActions.isRightClicking()
+                    || player.packetActions.isOpeningInventory()
+                    || player.packetActions.isReleasing()
+                    || player.packetActions.isSprinting()
             ) {
-                String verbose = "attacking= " + player.packetActionProcessor.isAttacking()
-                        + "\nrightClicking= " + player.packetActionProcessor.isRightClicking()
-                        + "\nopeningInventory= " + player.packetActionProcessor.isOpeningInventory()
-                        + "\nreleasing= " + player.packetActionProcessor.isReleasing()
-                        + "\nsprinting= " + player.packetActionProcessor.isSprinting();
+                String verbose = "attacking= " + player.packetActions.isAttacking()
+                        + "\nrightClicking= " + player.packetActions.isRightClicking()
+                        + "\nopeningInventory= " + player.packetActions.isOpeningInventory()
+                        + "\nreleasing= " + player.packetActions.isReleasing()
+                        + "\nsprinting= " + player.packetActions.isSprinting();
                 if (buffer++ > 5) {
                     if (player.canSkipTicksPreVia() && flags.add(verbose) && reportViolation(verbose)) {
-                        if (player.packetActionProcessor.isRightClicking()) {
+                        if (player.packetActions.isRightClicking()) {
                             setback = true;
                             Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> {
                                 resetPlayerUseItem(player.bukkitPlayer);

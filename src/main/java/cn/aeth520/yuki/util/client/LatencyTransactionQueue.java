@@ -12,12 +12,12 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
-public class LatencyUtils implements ILatencyUtils {
+public class LatencyTransactionQueue implements LatencyTransactions {
     private final List<TransactionTask> transactionMap = new LinkedList<>();
     private final PlayerSession player;
     private final List<Runnable> tasksToRun = new LinkedList<>();
 
-    public LatencyUtils(PlayerSession player) {
+    public LatencyTransactionQueue(PlayerSession player) {
         this.player = player;
     }
 

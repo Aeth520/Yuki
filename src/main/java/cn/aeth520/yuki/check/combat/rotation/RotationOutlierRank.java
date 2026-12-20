@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.state.player.HeadAngle;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
@@ -95,7 +95,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
 
         final int sens = player.calculateSensitivity();
         final float gcdValue = (sens > 0)
-                ? Maths.getGCDValue(RotateProcessor.getSENSITIVITY_MCP_VALUES()[sens - 1])
+                ? Maths.getGCDValue(RotationTracker.getSENSITIVITY_MCP_VALUES()[sens - 1])
                 : 0;
 
         for (Vec2f vec : rawRotations) {

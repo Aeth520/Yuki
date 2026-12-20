@@ -85,10 +85,10 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
         } else {
             return;
         }
-        boolean yaw = player.rotateProcessor.getDeltaYaw() >= 0 && player.rotateProcessor.getDeltaYaw() < 4;
-        boolean pitch = player.rotateProcessor.getDeltaPitch() > 0.2 && player.rotateProcessor.getDeltaPitch() < 4;
+        boolean yaw = player.rotationTracker.getDeltaYaw() >= 0 && player.rotationTracker.getDeltaYaw() < 4;
+        boolean pitch = player.rotationTracker.getDeltaPitch() > 0.2 && player.rotationTracker.getDeltaPitch() < 4;
         boolean jittered = yaw && pitch;
-        float pYaw = Maths.wrapAngleTo180_float(player.rotateProcessor.yaw);
+        float pYaw = Maths.wrapAngleTo180_float(player.rotationTracker.yaw);
         float offsetToNear45Deg = Math.abs(pYaw - ((float) (int) pYaw / 45) * 45f);
         if(offsetToNear45Deg < 1){
         }
@@ -196,7 +196,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             sneakPlaceBuffer = Math.max(0, sneakPlaceBuffer - 0.17);
 
             rotationBuffer = Math.max(0, rotationBuffer - 0.2);
-            if (player.getRotateProcessor().getDeltaYaw() > 20) {
+            if (player.getRotationTracker().getDeltaYaw() > 20) {
                 rotationBuffer = Math.min(rotationBuffer + 1, 5);
             }
 

@@ -46,7 +46,7 @@ public class WorldRayTrace {
             BlockFace bestFace = null;
 
             for (CuboidShape box : boxes) {
-                Pair<Vec3d, BlockFace> intercept = ReachUtils.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
+                Pair<Vec3d, BlockFace> intercept = ReachGeometry.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
                 if (intercept.first() == null) continue;
 
                 Vec3d hitLoc = intercept.first();
@@ -68,7 +68,7 @@ public class WorldRayTrace {
                         : player.clientWorld.getFluidLevelAt(vector3i.getX(), vector3i.getY(), vector3i.getZ());
                 CuboidShape box = new CuboidShape(vector3i.getX(), vector3i.getY(), vector3i.getZ(), vector3i.getX() + 1, vector3i.getY() + waterHeight, vector3i.getZ() + 1);
 
-                Pair<Vec3d, BlockFace> intercept = ReachUtils.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
+                Pair<Vec3d, BlockFace> intercept = ReachGeometry.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
 
                 if (intercept.first() != null) {
                     return new BlockHit(vector3i, intercept.first(), intercept.second(), block);

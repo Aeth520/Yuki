@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.state.util.Pair;
@@ -37,7 +37,7 @@ public final class RotationOutlierDensity extends Check implements RotationCheck
     public void process(RotationUpdate update) {
         final boolean invalidSensitivity = player.calculateSensitivity() < 75 || player.calculateSensitivity() > 175;
         if (update.isCinematicLocked() || invalidSensitivity || !player.hasAttackedSince(600L)) return;
-        final RotateProcessor processor = update.getProcessor();
+        final RotationTracker processor = update.getTracker();
         final float deltaYaw = processor.getDeltaYaw();
         final float lastDeltaYaw = processor.getLastDeltaYaw();
         final float deltaPitch = processor.getDeltaPitch();

@@ -75,8 +75,8 @@ public final class BaritoneRotationDivisor extends Check implements RotationChec
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        float deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
-        float lastDeltaPitch = rotationUpdate.getProcessor().getLastDeltaPitch();
+        float deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
+        float lastDeltaPitch = rotationUpdate.getTracker().getLastDeltaPitch();
         if (deltaPitch > 0.1 && lastDeltaPitch > 0.1) {
             checking = true;
             long expanded = (long) (deltaPitch * Maths.EXPANDER);

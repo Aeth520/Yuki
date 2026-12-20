@@ -103,7 +103,7 @@ public class ClientWorld {
     public void handleBlockBreakAck(Vector3i blockPos, int blockState, DiggingAction action, boolean accepted) {
         if (!accepted || action != DiggingAction.START_DIGGING || !unackedActions.containsKey(new Pair<>(blockPos, action))) {
             player.sendTransaction();
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 Vector3d playerPos = unackedActions.remove(new Pair<>(blockPos, action));
                 handleAck(blockPos, blockState, playerPos);
             });
@@ -111,7 +111,7 @@ public class ClientWorld {
             unackedActions.remove(new Pair<>(blockPos, action));
         }
 
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             while (unackedActions.size() >= 50) {
                 this.unackedActions.removeFirst();
             }
@@ -120,7 +120,7 @@ public class ClientWorld {
 
     private void applyBlockChanges(List<Vector3i> toApplyBlocks) {
         player.sendTransaction();
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> toApplyBlocks.forEach(vector3i -> {
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> toApplyBlocks.forEach(vector3i -> {
             PredictedBlock predictionData = originalServerBlocks.get(vector3i.getSerializedPosition());
 
             if (predictionData != null && predictionData.getForBlockUpdate() == toApplyBlocks) {
@@ -560,7 +560,7 @@ public class ClientWorld {
 
     public void addToCache(Column chunk, int chunkX, int chunkZ) {
         long chunkPosition = chunkPositionToLong(chunkX, chunkZ);
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> chunks.put(chunkPosition, chunk));
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> chunks.put(chunkPosition, chunk));
     }
 
     public StateType getBlockType(double x, double y, double z) {
@@ -631,7 +631,7 @@ public class ClientWorld {
 
     public void removeChunkLater(int chunkX, int chunkZ) {
         long chunkPosition = chunkPositionToLong(chunkX, chunkZ);
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> chunks.remove(chunkPosition));
+        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> chunks.remove(chunkPosition));
     }
 
     public void setDimension(DimensionType dimension) {

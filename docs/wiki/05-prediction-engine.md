@@ -19,7 +19,7 @@
 public void processAndCheckMovementPacket(PositionUpdate data)
 ```
 
-- 若玩家在未加载区块内且未传送 → `SetbackTeleportUtil.executeForceResync()`；
+- 若玩家在未加载区块内且未传送 → `SetbackTeleports.executeForceResync()`；
 - 调用 `check(data)`；
 - 记录预测耗时（移动平均，供性能诊断）。
 
@@ -48,7 +48,7 @@ flowchart TD
 - **传送包**：清空客户端速度、重置传送计时、强制豁免爆炸/击退、重建包围盒，直接判定预测完成（偏移 0）。
 - **边缘卡角（edge stuck）**：沿 NE/NW/SE/SW 四方向做 `maybeBackOffFromEdge`，把卡角方向写入 `uncertaintyHandler.lastStuck*`，避免把服务端碰撞修正误判为作弊。
 - **0.03 容差**：1.13+ 客户端存在 0.03 微小位移，预测会加入专门候选速度并调整包围盒。
-- **偏移与回退**：预测完成后比较实际位移，超过阈值时由具体检查 `flag`，必要时 `SetbackTeleportUtil` 回退。
+- **偏移与回退**：预测完成后比较实际位移，超过阈值时由具体检查 `flag`，必要时 `SetbackTeleports` 回退。
 - **0.03 不确定性的重置条件**（26.12.4 起）：`player.skippedTickInActualMovement || !wasChecked`
   之外，新增排除「本 tick 的预测击退其实是插件自己下发的 setback 回弹」
   （`player.couldSkipTick && predictedVelocity.isKnockback() && !predictedVelocity.isSetbackKb(player)`）。
@@ -171,9 +171,9 @@ flowchart TD
 如果需要按版本区分方块效果（例如为方块效果遍历设置分段上限），
 应当在 `Collisions.onInsideBlock` / `applyEffectsFromBlocks` 内做版本分档，而不是恢复上述已删除的包。
 
-## 8. 回退系统：`SetbackTeleportUtil`
+## 8. 回退系统：`SetbackTeleports`
 
-[SetbackTeleportUtil.java](../../src/main/java/cn/aeth520/yuki/runtime/SetbackTeleportUtil.java)（`@CheckData(utilityClass = true)`，作为 `PostPredictionCheck` 注册）
+[SetbackTeleports.java](../../src/main/java/cn/aeth520/yuki/runtime/SetbackTeleports.java)（`@CheckData(utilityClass = true)`，作为 `PostPredictionCheck` 注册）
 
 核心职责：
 

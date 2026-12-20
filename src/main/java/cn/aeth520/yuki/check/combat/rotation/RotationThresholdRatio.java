@@ -32,8 +32,8 @@ public final class RotationThresholdRatio extends Check implements RotationCheck
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        double deltaX = rotationUpdate.getProcessor().getDeltaYaw();
-        double deltaY = rotationUpdate.getProcessor().getDeltaPitch();
+        double deltaX = rotationUpdate.getTracker().getDeltaYaw();
+        double deltaY = rotationUpdate.getTracker().getDeltaPitch();
 
         if (!(Math.abs(rotationUpdate.getTo().getPitch()) < 90)) return;
 

@@ -61,7 +61,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                         if (!hasSendTransaction) player.sendTransaction();
                         hasSendTransaction = true;
 
-                        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                             player.isSwimming = isSwimming;
                             player.lastSprinting = isSprinting;
 
@@ -83,7 +83,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                             if (!hasSendTransaction) player.sendTransaction();
                             hasSendTransaction = true;
 
-                            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
 
                                 player.playerEntityHasGravity = !((Boolean) gravityObject);
                             });
@@ -97,7 +97,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                     if (frozen != null) {
                         if (!hasSendTransaction) player.sendTransaction();
                         hasSendTransaction = true;
-                        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+                        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                                 () -> player.powderSnowFrozenTicks = (int) frozen.getValue());
                     }
                 }
@@ -118,7 +118,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                         if (!hasSendTransaction) player.sendTransaction();
                         hasSendTransaction = true;
 
-                        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                             Optional<Vector3i> bed = (Optional<Vector3i>) bedObject.getValue();
                             if (bed.isPresent()) {
                                 player.isInBed = true;
@@ -141,19 +141,19 @@ public final class SelfMetadataSync extends SessionPacketBridge {
                         if (!hasSendTransaction) player.sendTransaction();
                         hasSendTransaction = true;
 
-                        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+                        player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                                 () -> player.isRiptidePose = isRiptiding);
 
                         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) && Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                             boolean isActive = (((byte) riptide.getValue()) & 1) > 0;
                             boolean isOffhand = (((byte) riptide.getValue()) & 2) > 0;
 
-                            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
+                            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
                                     () -> player.packetState.setSlowedByUsingItem(false));
 
                             int markedTransaction = player.lastTransactionSent.get();
 
-                            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
+                            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
                                 ItemStack item = isOffhand ? player.getInventory().getOffHand() : player.getInventory().getHeldItem();
 
                                 if (player.packetState.slowedByUsingItemTransaction < markedTransaction) {
@@ -179,7 +179,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
 
             PlayerSession player = getData(event.getUser());
             if (player != null && player.entityID == bed.getEntityId()) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     player.isInBed = true;
                     player.bedPosition = new Vector3d(bed.getPosition().getX() + 0.5, bed.getPosition().getY(), bed.getPosition().getZ() + 0.5);
                 });
@@ -191,7 +191,7 @@ public final class SelfMetadataSync extends SessionPacketBridge {
             PlayerSession player = getData(event.getUser());
             if (player != null && player.entityID == animation.getEntityId()
                     && animation.getType() == WrapperPlayServerEntityAnimation.EntityAnimationType.WAKE_UP) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.isInBed = false);
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.isInBed = false);
                 event.getTasksAfterSend().add(player::sendTransaction);
             }
         }

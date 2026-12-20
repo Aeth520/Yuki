@@ -12,7 +12,7 @@ import cn.aeth520.yuki.check.combat.rotation.model.ModelLoader;
 import cn.aeth520.yuki.check.combat.rotation.model.ProbabilityAggregator;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
+import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotationTracker;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -60,7 +60,7 @@ public final class RotationModelInference extends Check implements RotationCheck
         }
 
         final int sens = player.calculateSensitivity();
-        final int sensTemp = player.getRotateProcessor().totalSensitivityClient;
+        final int sensTemp = player.getRotationTracker().totalSensitivityClient;
         if (sens < 50 || sens > 150 || sensTemp < 60 || sensTemp >= 150) {
             buffer *= 0.95;
             return;
@@ -77,7 +77,7 @@ public final class RotationModelInference extends Check implements RotationCheck
             return;
         }
 
-        RotateProcessor rp = up.getProcessor();
+        RotationTracker rp = up.getTracker();
 
         InferenceEngine.InferenceResult result = engine.infer(rp);
 

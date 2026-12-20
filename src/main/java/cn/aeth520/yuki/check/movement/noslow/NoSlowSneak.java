@@ -34,7 +34,7 @@ public final class NoSlowSneak extends Check implements PacketCheck {
                     || player.gamemode == GameMode.SPECTATOR) return;
 
             if (player.food < 6.0F) {
-                player.latencyUtils.addRealTimeTaskAsync(player.lastTransactionSent.get(), () -> {
+                player.latencyTransactions.addRealTimeTaskAsync(player.lastTransactionSent.get(), () -> {
                     if (player.isSprinting) {
                         if (buffer++ > 4) {
                             if (reportViolation("f= " + player.food)) {

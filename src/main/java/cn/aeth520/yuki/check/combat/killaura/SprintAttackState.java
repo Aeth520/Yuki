@@ -110,7 +110,7 @@ public final class SprintAttackState extends Check implements PacketCheck {
     @Override
     public void onPacketSend(PacketSendEvent event) {
         if (event.getPacketType() == PacketType.Play.Server.ENTITY_VELOCITY) {
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () ->
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () ->
                     ticksSinceVelocity = 0
             );
         }

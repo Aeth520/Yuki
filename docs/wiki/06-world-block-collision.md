@@ -33,7 +33,7 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 | `BasePacketWorldReader` | 1.9 – 1.17 |
 | `PacketWorldReaderEighteen` | ≥ 1.18 |
 
-多方块变更（MultiBlockChange）另有三个处理器：`LegacyMultiBlockChangeHandler`、`V1160MultiBlockChangeBitRepackHandler`、`VersionedMultiBlockChangeHandler`。
+多方块变更（MultiBlockChange）另有三个处理器：`LegacyMultiBlockChange`、`BitRepackV1160`、`MultiBlockChangeHandler`。
 
 ## 2. 碰撞系统（`block.collision`）
 
@@ -142,16 +142,16 @@ public enum BlockShapes implements ShapeSource {
 | `GetBoundingBox` | 玩家/实体包围盒构造（含姿态、缩放、1.13 0.6 特殊盒） |
 | `BoundingBoxSize` | 实体尺寸/骑乘偏移 |
 | `WorldRayTrace` / `Ray` | 世界射线追踪 |
-| `ReachUtils` | 攻击距离插值 |
-| `BlockProperties` / `BlockUtils` | 方块属性（摩擦、速度影响、硬度） |
+| `ReachGeometry` | 攻击距离插值 |
+| `BlockProperties` / `BlockRefresh` | 方块属性（摩擦、速度影响、硬度） |
 | `BlockBreakSpeed` | 破坏耗时 |
 | `JumpPower` | 跳跃初速度（版本相关） |
 | `Riptide` | 激流三叉戟 |
 | `Dripstone` / `FluidTypeFlowing` / `FluidFallingAdjustedMovement` | 滴水石/流体流动 |
 | `MainSupportingBlockPosFinder` | 主支撑方块 |
-| `NMSUtils` | NMS 反射调用（重置使用物品等） |
-| `PaperUtils` | Paper 专属 API（tick-end 事件） |
-| `ReflectionUtils` / `EntityDataIndex` / `CheckIfChunksLoaded` | 反射与版本差异 |
+| `NmsBridge` | NMS 反射调用（重置使用物品等） |
+| `PaperSupport` | Paper 专属 API（tick-end 事件） |
+| `Reflections` / `EntityDataIndex` / `CheckIfChunksLoaded` | 反射与版本差异 |
 | `Cluster` | 方块簇/标签辅助 |
 
 这些类不直接依赖 NMS 类名，而是用 PacketEvents + 反射在运行时选择实现。

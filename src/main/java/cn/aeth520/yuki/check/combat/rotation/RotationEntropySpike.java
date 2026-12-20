@@ -131,7 +131,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
         }
 
         final int sens = player.calculateSensitivity();
-        final int sensTemp = update.getProcessor().totalSensitivityClient;
+        final int sensTemp = update.getTracker().totalSensitivityClient;
         final double avgYaw = Maths.getAverage(xList);
         final int distinctX = Maths.getDistinct(xList);
         final double shannonYaw = Maths.getShannonEntropy(xList);
@@ -331,7 +331,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
         }
 
         if (!yawOutY.isEmpty() && yawOutY.size() < 4) {
-            if (currentMax > 150 && player.getRotateProcessor().getDeltaYaw() < 25) {
+            if (currentMax > 150 && player.getRotationTracker().getDeltaYaw() < 25) {
                 bufferSpikesMega = modifyBuffer(bufferSpikesMega, 2.0);
                 if (bufferSpikesMega > 5.5) {
                     if (alert("(Mega Spike)\nval= " + currentMax)) {
@@ -385,7 +385,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
                 }
             }
 
-            if (player.getRotateProcessor().getDeltaYaw() < 25) {
+            if (player.getRotationTracker().getDeltaYaw() < 25) {
                 double outlierMax = Math.max(Math.abs(Maths.getMax(yawOutY)), Math.abs(Maths.getMin(yawOutY)));
                 double outlierMin = Math.min(Math.abs(Maths.getMax(yawOutY)), Math.abs(Maths.getMin(yawOutY)));
 

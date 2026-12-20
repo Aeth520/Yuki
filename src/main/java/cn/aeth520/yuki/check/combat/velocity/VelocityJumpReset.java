@@ -49,14 +49,14 @@ public final class VelocityJumpReset extends Check implements PostPredictionChec
             if (velocity.getEntityId() != player.getEntityID()) {
                 return;
             }
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 velocityTime.reset();
                 if (isExempt(ExemptType.JOIN)) {
 
                     return;
                 }
                 if (flyingTime.hasTimeElapsed(150) && !player.isTeleporting() && !player.isWorldChange() && !player.isRespawn() && shouldModifyPackets()) {
-                    player.getSetbackTeleportUtil().executeForceResync();
+                    player.getSetbackTeleports().executeForceResync();
                     Logs.sync("&b " + player.getName() + "&7 has been the velocity of the asynchronous server &7(&bVelocitySync t= " + flyingTime.getTime() + " &7)");
                 }
             });

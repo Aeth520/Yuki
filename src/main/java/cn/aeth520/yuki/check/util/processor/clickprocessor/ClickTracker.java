@@ -18,7 +18,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = false)
-public final class ClickProcessor extends Check implements PacketCheck {
+public final class ClickTracker extends Check implements PacketCheck {
     public final EvictingList<Long> samples;
     public int cps;
     public int lastCps;
@@ -28,7 +28,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
     private int done;
     private double kurtosis;
 
-    public ClickProcessor(PlayerSession player) {
+    public ClickTracker(PlayerSession player) {
         super(player);
         samples = new EvictingList<>(20);
         lastSwing = time();

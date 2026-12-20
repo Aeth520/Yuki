@@ -8,7 +8,7 @@ import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.BlockUtils;
+import cn.aeth520.yuki.protocol.nms.BlockRefresh;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
@@ -51,7 +51,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
     }
 
     private void handlePlayerFlyingOrRotation(PacketReceiveEvent event) {
-        if (player.getSetbackTeleportUtil().insideUnloadedChunk() || player.getSetbackTeleportUtil().blockOffsets) {
+        if (player.getSetbackTeleports().insideUnloadedChunk() || player.getSetbackTeleports().blockOffsets) {
             return;
         }
 
@@ -98,7 +98,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
                 if (movementValidation != null) {
                     if (movementValidation.refreshBlocks) {
                         if (player.bukkitPlayer != null) {
-                            BlockUtils.refreshBlocksAroundPlayer(player, player.getLocationData().toLocation(player.bukkitPlayer));
+                            BlockRefresh.refreshBlocksAroundPlayer(player, player.getLocationData().toLocation(player.bukkitPlayer));
                         }
                     }
                 }

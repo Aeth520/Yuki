@@ -71,15 +71,15 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
             // to the previously received one (lastTransactionReceived); otherwise a high-latency
             // player whose hunger drops is misreported by SprintWater as "sprinting while hungry".
             if (health.getFood() == 20) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.food = 20);
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> player.food = 20);
             } else {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.food = health.getFood());
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.food = health.getFood());
             }
 
             if (health.getHealth() <= 0) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.clientEntities.self.isDead = true);
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> player.clientEntities.self.isDead = true);
             } else {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.clientEntities.self.isDead = false);
+                player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.clientEntities.self.isDead = false);
             }
 
             event.getTasksAfterSend().add(player::sendTransaction);
@@ -109,14 +109,14 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
             List<Runnable> tasks = event.getTasksAfterSend();
             tasks.add(player::sendTransaction);
 
-            player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport = false;
-            player.getSetbackTeleportUtil().lastKnownGoodPosition = null;
+            player.getSetbackTeleports().hasAcceptedSpawnTeleport = false;
+            player.getSetbackTeleports().lastKnownGoodPosition = null;
 
             if (isWorldChange(player, respawn)) {
                 player.clientEntities.serverPositionsMap.clear();
             }
 
-            player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
+            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_16) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20)) {
                     player.isSneaking = false;
                 }

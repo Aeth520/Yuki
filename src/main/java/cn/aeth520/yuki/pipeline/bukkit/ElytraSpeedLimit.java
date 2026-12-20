@@ -50,7 +50,7 @@ public class ElytraSpeedLimit extends SessionEventBridge {
                 !player.isGliding() ||
                 data.isBypass() ||
                 data.sinceRiptideSpinTick < 50L ||
-                data.getSetbackTeleportUtil().insideUnloadedChunk() ||
+                data.getSetbackTeleports().insideUnloadedChunk() ||
                 from.distanceSquared(to) < 0.005F) {
             return;
         }
@@ -60,7 +60,7 @@ public class ElytraSpeedLimit extends SessionEventBridge {
             return;
         }
 
-        if (data.getExemptProcessor().isExempt(ExemptType.LIQUID)) {
+        if (data.getExemptions().isExempt(ExemptType.LIQUID)) {
             cooldownMap.put(uuid, currentTime);
             return;
         }

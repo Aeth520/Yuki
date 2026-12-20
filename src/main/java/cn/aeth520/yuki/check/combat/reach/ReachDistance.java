@@ -10,7 +10,7 @@ import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.pipeline.packets.dragon.PacketEntityEnderDragonPart;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
-import cn.aeth520.yuki.protocol.nms.ReachUtils;
+import cn.aeth520.yuki.protocol.nms.ReachGeometry;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -76,7 +76,7 @@ public final class ReachDistance extends Check implements PacketCheck {
                 return;
             }
 
-            if (player.getSetbackTeleportUtil().shouldBlockMovement() && cancelImpossibleHits) {
+            if (player.getSetbackTeleports().shouldBlockMovement() && cancelImpossibleHits) {
                 event.setCancelled(true);
                 player.onPacketCancel();
                 return;
@@ -145,7 +145,7 @@ public final class ReachDistance extends Check implements PacketCheck {
             if (reachEntity.getType() == EntityTypes.END_CRYSTAL) {
                 targetBox = new CuboidShape(reachEntity.trackedServerPosition.getPos().subtract(1, 0, 1), reachEntity.trackedServerPosition.getPos().add(1, 2.5, 1));
             }
-            return ReachUtils.getMinReachToBox(player, targetBox) > player.clientEntities.getSelf().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+            return ReachGeometry.getMinReachToBox(player, targetBox) > player.clientEntities.getSelf().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
         }
     }
 
@@ -202,17 +202,17 @@ public final class ReachDistance extends Check implements PacketCheck {
 
         double minDistance = Double.MAX_VALUE;
 
-        List<Vec3d> possibleLookDirs = new ArrayList<>(Collections.singletonList(ReachUtils.getLook(player, player.yaw, player.pitch)));
+        List<Vec3d> possibleLookDirs = new ArrayList<>(Collections.singletonList(ReachGeometry.getLook(player, player.yaw, player.pitch)));
 
         if (!isPrediction) {
-            possibleLookDirs.add(ReachUtils.getLook(player, player.lastYaw, player.pitch));
+            possibleLookDirs.add(ReachGeometry.getLook(player, player.lastYaw, player.pitch));
 
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
-                possibleLookDirs.add(ReachUtils.getLook(player, player.lastYaw, player.lastPitch));
+                possibleLookDirs.add(ReachGeometry.getLook(player, player.lastYaw, player.lastPitch));
             }
 
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_8)) {
-                possibleLookDirs = Collections.singletonList(ReachUtils.getLook(player, player.yaw, player.pitch));
+                possibleLookDirs = Collections.singletonList(ReachGeometry.getLook(player, player.yaw, player.pitch));
             }
         }
 
@@ -226,9 +226,9 @@ public final class ReachDistance extends Check implements PacketCheck {
                 eyePos.setY(from.getY() + eye);
                 Vec3d endReachPos = eyePos.clone().add(new Vec3d(lookVec.getX() * distance, lookVec.getY() * distance, lookVec.getZ() * distance));
 
-                Vec3d intercept = ReachUtils.calculateIntercept(targetBox, eyePos, endReachPos).first();
+                Vec3d intercept = ReachGeometry.calculateIntercept(targetBox, eyePos, endReachPos).first();
 
-                if (ReachUtils.isVecInside(targetBox, eyePos)) {
+                if (ReachGeometry.isVecInside(targetBox, eyePos)) {
                     minDistance = 0;
                     break;
                 }

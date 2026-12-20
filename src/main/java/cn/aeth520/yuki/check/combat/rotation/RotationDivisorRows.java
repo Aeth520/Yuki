@@ -37,8 +37,8 @@ public final class RotationDivisorRows extends Check implements RotationCheck {
     @Override
     public void process(RotationUpdate rotationUpdate) {
         if (player.hasAttackedSince(150L)) {
-            double divisorY = rotationUpdate.getProcessor().getDivisorY();
-            double deltaY = rotationUpdate.getProcessor().getDeltaPitch();
+            double divisorY = rotationUpdate.getTracker().getDivisorY();
+            double deltaY = rotationUpdate.getTracker().getDeltaPitch();
 
             if (Math.abs(rotationUpdate.getTo().getPitch()) == 90) {
                 return;

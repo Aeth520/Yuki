@@ -17,10 +17,10 @@ import org.bukkit.OfflinePlayer;
 import java.sql.SQLException;
 import java.util.List;
 
-public final class HistoryOrmLiteUtil implements AlertLogStore {
+public final class OrmLiteAlertLogs implements AlertLogStore {
     private final Dao<CheckInfo, Integer> dao;
 
-    public HistoryOrmLiteUtil(ConnectionSource connectionSource) {
+    public OrmLiteAlertLogs(ConnectionSource connectionSource) {
         try {
             this.dao = DaoManager.createDao(connectionSource, CheckInfo.class);
         } catch (SQLException e) {

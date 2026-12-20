@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.trace.RayLine;
-import cn.aeth520.yuki.util.trace.RayUtils;
+import cn.aeth520.yuki.util.trace.RayMath;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -69,13 +69,13 @@ public final class BaritonePitchPredict extends Check implements PacketCheck {
             for (PacketLocation to : oldMoves) {
                 RayLine currentRay = new RayLine(to.getX() - from.getX(), to.getZ() - from.getZ());
 
-                double deltaYaw = RayUtils.calculateRayLines(currentRay, previousRay == null ? currentRay : previousRay);
-                double yawChange = Math.abs(RayUtils.wrapYaw(to.getYaw()) - RayUtils.wrapYaw(from.getYaw()));
+                double deltaYaw = RayMath.calculateRayLines(currentRay, previousRay == null ? currentRay : previousRay);
+                double yawChange = Math.abs(RayMath.wrapYaw(to.getYaw()) - RayMath.wrapYaw(from.getYaw()));
                 double pitchChange = Math.abs(to.getPitch() - from.getPitch());
                 if (previousDeltaYaw == 0) previousDeltaYaw = deltaYaw;
 
                 int yawDiff = (int) Math.round(Math.abs(deltaYaw - previousDeltaYaw));
-                double scaledYaw = RayUtils.scaleVal(yawChange, 4);
+                double scaledYaw = RayMath.scaleVal(yawChange, 4);
                 String scaledYawStr = String.valueOf(scaledYaw);
 
                 patternBuilder.append(yawDiff);

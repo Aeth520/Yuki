@@ -29,8 +29,8 @@ public final class RotationYawAccel extends Check implements RotationCheck {
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final double deltaYawAccel = rotationUpdate.getProcessor().getYawAccel();
-        final double deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
+        final double deltaYawAccel = rotationUpdate.getTracker().getYawAccel();
+        final double deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
 
         if (Math.abs(rotationUpdate.getTo().getPitch()) == 90) {
             return;

@@ -66,8 +66,8 @@ public class ScaffoldRotation extends BlockPlaceCheck {
             return;
         }
 
-        final double deltaYaw = rotationUpdate.getProcessor().getDeltaYaw();
-        final double deltaPitch = rotationUpdate.getProcessor().getDeltaPitch();
+        final double deltaYaw = rotationUpdate.getTracker().getDeltaYaw();
+        final double deltaPitch = rotationUpdate.getTracker().getDeltaPitch();
         final boolean isSneaking = player.isSneaking();
 
         if (!isSneaking && deltaPitch > 0 && lastPlaced != placed) {

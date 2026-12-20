@@ -52,7 +52,7 @@ public final class ImpossibleInteract extends Check implements PacketCheck {
 
         if (deathTick > 60 && buffer++ > 5) {
             if (alert("ticks= " + deathTick)) {
-                player.getSetbackTeleportUtil().executeNonSimulatingSetback();
+                player.getSetbackTeleports().executeNonSimulatingSetback();
                 player.onPacketCancel();
             }
         } else {
