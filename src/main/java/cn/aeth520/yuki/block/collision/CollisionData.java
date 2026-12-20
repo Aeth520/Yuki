@@ -7,7 +7,7 @@ import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicCollisionPane
 import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicCollisionWall;
 import cn.aeth520.yuki.block.collision.shape.*;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.entity.PacketEntityStrider;
+import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.motion.tick.MovementTickerStrider;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -54,7 +54,7 @@ public enum CollisionData implements ShapeFactory {
     }, StateTypes.VINE, StateTypes.FIRE),
 
     LAVA((player, version, block, x, y, z) -> {
-        if (MovementTickerStrider.isAbove(player) && player.clientEntities.self.getRiding() instanceof PacketEntityStrider) {
+        if (MovementTickerStrider.isAbove(player) && player.clientEntities.self.getRiding() instanceof TrackedEntityStrider) {
             if (block.getLevel() == 0) {
                 return new SixteenthShape(0.0D, 0.0D, 0.0D, 16.0D, 8.0D, 16.0D);
             }

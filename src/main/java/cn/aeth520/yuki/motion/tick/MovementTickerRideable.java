@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.tick;
 
-import cn.aeth520.yuki.entity.PacketEntityRideable;
+import cn.aeth520.yuki.entity.TrackedEntityRideable;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 
@@ -12,7 +12,7 @@ public class MovementTickerRideable extends MovementTickerLivingVehicle {
 
         float f = getSteeringSpeed();
 
-        PacketEntityRideable boost = ((PacketEntityRideable) player.clientEntities.getSelf().getRiding());
+        TrackedEntityRideable boost = ((TrackedEntityRideable) player.clientEntities.getSelf().getRiding());
 
         if (boost.currentBoostTime++ < boost.boostTimeMax) {
             f += f * 1.15F * player.trigHandler.sin((float) boost.currentBoostTime / (float) boost.boostTimeMax * (float) Math.PI);

@@ -37,7 +37,7 @@ public class PredictionEngineNormal extends PredictionEngine {
 
     @Override
     public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {
-        if (player.supportsEndTickPreVia() && !player.packetStateData.knownInput.jump()) {
+        if (player.supportsEndTickPreVia() && !player.packetState.knownInput.jump()) {
             return;
         }
 

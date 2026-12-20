@@ -43,7 +43,7 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
             final double deltaY = player.deltaY;
             final double lastDeltaY = player.lastDeltaY;
             final double lastDeltaXZ = player.lastDeltaXZ;
-            final boolean shouldCheck = player.uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(3);
+            final boolean shouldCheck = player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3);
             final boolean isVehicle = player.inVehicle();
             final boolean serverGround = player.isClientClaimsLastOnGround();
 
@@ -151,17 +151,17 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
     }
 
     private boolean exempt() {
-        return Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0
-                || player.uncertaintyHandler.isStepMovement
+        return Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0
+                || player.uncertaintyWindow.isStepMovement
                 || player.isFlying
                 || player.canFly
-                || player.uncertaintyHandler.isSteppingNearShulker
-                || player.uncertaintyHandler.isSteppingOnFence
+                || player.uncertaintyWindow.isSteppingNearShulker
+                || player.uncertaintyWindow.isSteppingOnFence
                 || player.clientEntities.getSelf().isDead
                 || player.isInBed
                 || player.lastInBed
-                || player.uncertaintyHandler.lastFlyingStatusChange.hasOccurredSince(30);
+                || player.uncertaintyWindow.lastFlyingStatusChange.hasOccurredSince(30);
     }
 }

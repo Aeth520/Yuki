@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.misc.visual.MetaDataManager;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -53,7 +53,7 @@ public final class MetaDataHider extends Check implements PacketCheck {
             return;
         }
 
-        final PacketEntity packetEntity = player.clientEntities.getEntity(entityId);
+        final TrackedEntity packetEntity = player.clientEntities.getEntity(entityId);
 
         if (packetEntity == null || !packetEntity.isLivingEntity()) {
             return;

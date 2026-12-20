@@ -412,7 +412,7 @@ public final class RotationEntropySpike extends Check implements RotationCheck {
     }
 
     private boolean hasExemptions() {
-        return isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK, ExemptType.SERVER_SENT_ROTATE, ExemptType.ELYTRA_FLYING, ExemptType.VEHICLE) || player.packetStateData.horseInteractCausedForcedRotation || player.getTarget().getType() != EntityTypes.PLAYER || (player.getLastTarget() != null && !player.getTarget().getUuid().equals(player.getLastTarget().getUuid()));
+        return isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK, ExemptType.SERVER_SENT_ROTATE, ExemptType.ELYTRA_FLYING, ExemptType.VEHICLE) || player.packetState.horseInteractCausedForcedRotation || player.getTarget().getType() != EntityTypes.PLAYER || (player.getLastTarget() != null && !player.getTarget().getUuid().equals(player.getLastTarget().getUuid()));
     }
 
     private void decayAllBuffers(double factor, double threshold) {

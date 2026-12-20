@@ -15,10 +15,10 @@ import cn.aeth520.yuki.util.update.PredictionComplete;
         utilityClass = true,
         description = "Detects client-side ghost blocks from block change traffic"
 )
-public final class GhostBlockDetector extends Check implements PostPredictionCheck {
+public final class GhostBlockScanner extends Check implements PostPredictionCheck {
     boolean ghostSync;
 
-    public GhostBlockDetector(PlayerData player) {
+    public GhostBlockScanner(PlayerData player) {
         super(player);
     }
 

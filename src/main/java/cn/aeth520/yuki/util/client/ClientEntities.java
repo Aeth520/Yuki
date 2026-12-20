@@ -38,7 +38,7 @@ public final class ClientEntities {
     public static final UUID SPRINTING_MODIFIER_UUID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
     public static final UUID SNOW_MODIFIER_UUID = UUID.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
 
-    public final Int2ObjectOpenHashMap<PacketEntity> entityMap = new Int2ObjectOpenHashMap<>(40, 0.7f);
+    public final Int2ObjectOpenHashMap<TrackedEntity> entityMap = new Int2ObjectOpenHashMap<>(40, 0.7f);
     public final IntArraySet entitiesRemovedThisTick = new IntArraySet();
     public final Int2ObjectOpenHashMap<TrackerData> serverPositionsMap = new Int2ObjectOpenHashMap<>(40, 0.7f);
     public final Object2ObjectOpenHashMap<UUID, UserProfile> profiles = new Object2ObjectOpenHashMap<>();
@@ -47,16 +47,16 @@ public final class ClientEntities {
     public boolean hasSprintingAttributeEnabled = false;
     public TrackerData selfTrackedEntity;
     @Getter
-    public PacketEntitySelf self;
+    public TrackedEntitySelf self;
 
     public ClientEntities(PlayerData player) {
         this.player = player;
-        this.self = new PacketEntitySelf(player);
+        this.self = new TrackedEntitySelf(player);
         this.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
     }
 
-    public int getPacketEntityID(PacketEntity entity) {
-        for (Map.Entry<Integer, PacketEntity> entry : entityMap.int2ObjectEntrySet()) {
+    public int getPacketEntityID(TrackedEntity entity) {
+        for (Map.Entry<Integer, TrackedEntity> entry : entityMap.int2ObjectEntrySet()) {
             if (entry.getValue() == entity) {
                 return entry.getKey();
             }
@@ -66,15 +66,15 @@ public final class ClientEntities {
 
     public void tick() {
         this.self.setPositionRaw(player, new CuboidShape(player.x, player.y, player.z, player.x, player.y, player.z));
-        for (PacketEntity vehicle : entityMap.values()) {
-            for (PacketEntity passenger : vehicle.passengers) {
+        for (TrackedEntity vehicle : entityMap.values()) {
+            for (TrackedEntity passenger : vehicle.passengers) {
                 tickPassenger(vehicle, passenger);
             }
         }
     }
 
     public void removeEntity(int entityID) {
-        PacketEntity entity = entityMap.remove(entityID);
+        TrackedEntity entity = entityMap.remove(entityID);
         if (entity == null) return;
 
         if (entity instanceof PacketEntityEnderDragon dragon) {
@@ -83,7 +83,7 @@ public final class ClientEntities {
             }
         }
 
-        for (PacketEntity passenger : new ArrayList<>(entity.passengers)) {
+        for (TrackedEntity passenger : new ArrayList<>(entity.passengers)) {
             passenger.eject();
         }
     }
@@ -100,7 +100,7 @@ public final class ClientEntities {
         return getEntityInControl().hasPotionEffect(type);
     }
 
-    public PacketEntity getEntityInControl() {
+    public TrackedEntity getEntityInControl() {
         return self.getRiding() != null ? self.getRiding() : self;
     }
 
@@ -125,7 +125,7 @@ public final class ClientEntities {
             }
         }
 
-        PacketEntity entity = player.clientEntities.getEntity(entityID);
+        TrackedEntity entity = player.clientEntities.getEntity(entityID);
         if (entity == null) return;
 
         for (WrapperPlayServerUpdateAttributes.Property snapshotWrapper : objects) {
@@ -146,14 +146,14 @@ public final class ClientEntities {
         }
     }
 
-    private void tickPassenger(PacketEntity riding, PacketEntity passenger) {
+    private void tickPassenger(TrackedEntity riding, TrackedEntity passenger) {
         if (riding == null || passenger == null) {
             return;
         }
 
         passenger.setPositionRaw(player, riding.getPossibleLocationBoxes().offset(0, BoundingBoxSize.getMyRidingOffset(riding) + BoundingBoxSize.getPassengerRidingOffset(player, passenger), 0));
 
-        for (PacketEntity passengerPassenger : riding.passengers) {
+        for (TrackedEntity passengerPassenger : riding.passengers) {
             tickPassenger(passenger, passengerPassenger);
         }
     }
@@ -161,25 +161,25 @@ public final class ClientEntities {
     public void addEntity(int entityID, UUID uuid, EntityType entityType, Vector3d position, float xRot, int data) {
         if (entityType == EntityTypes.ITEM) return;
 
-        PacketEntity packetEntity;
+        TrackedEntity packetEntity;
         if (EntityTypes.HAPPY_GHAST.equals(entityType)) {
-            packetEntity = new PacketEntityHappyGhast(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
+            packetEntity = new TrackedEntityHappyGhast(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
         } else if (EntityTypes.CAMEL.equals(entityType)) {
-            packetEntity = new PacketEntityCamel(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
+            packetEntity = new TrackedEntityCamel(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
         } else if (EntityTypes.isTypeInstanceOf(entityType, EntityTypes.ABSTRACT_HORSE)) {
-            packetEntity = new PacketEntityHorse(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
+            packetEntity = new TrackedEntityHorse(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
         } else if (entityType == EntityTypes.SLIME || entityType == EntityTypes.MAGMA_CUBE || entityType == EntityTypes.PHANTOM) {
-            packetEntity = new PacketEntitySizeable(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
+            packetEntity = new TrackedEntitySizeable(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         } else if (EntityTypes.PIG.equals(entityType)) {
-            packetEntity = new PacketEntityRideable(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
+            packetEntity = new TrackedEntityRideable(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         } else if (EntityTypes.SHULKER.equals(entityType)) {
-            packetEntity = new PacketEntityShulker(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
+            packetEntity = new TrackedEntityShulker(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         } else if (EntityTypes.STRIDER.equals(entityType)) {
-            packetEntity = new PacketEntityStrider(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
+            packetEntity = new TrackedEntityStrider(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         } else if (EntityTypes.isTypeInstanceOf(entityType, EntityTypes.BOAT) || EntityTypes.CHICKEN.equals(entityType)) {
-            packetEntity = new PacketEntityTrackYaw(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
+            packetEntity = new TrackedEntityTrackYaw(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), xRot);
         } else if (EntityTypes.FISHING_BOBBER.equals(entityType)) {
-            packetEntity = new PacketEntityHook(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), data);
+            packetEntity = new TrackedEntityHook(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), data);
         } else if (EntityTypes.ENDER_DRAGON.equals(entityType)) {
             packetEntity = new PacketEntityEnderDragon(player, uuid, entityID, position.getX(), position.getY(), position.getZ());
         } else if (
@@ -191,23 +191,23 @@ public final class ClientEntities {
                         || EntityTypes.EXPERIENCE_BOTTLE.equals(entityType)
                         || EntityTypes.EXPERIENCE_ORB.equals(entityType)
         ) {
-            packetEntity = new PacketEntityUnHittable(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
+            packetEntity = new TrackedEntityUnHittable(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         } else if (EntityTypes.ARMOR_STAND.equals(entityType)) {
-            packetEntity = new PacketEntityArmorStand(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), data);
+            packetEntity = new TrackedEntityArmorStand(player, uuid, entityType, position.getX(), position.getY(), position.getZ(), data);
         } else if (EntityTypes.PAINTING.equals(entityType)) {
-            packetEntity = new PacketEntityPainting(player, uuid, position.x, position.y, position.z, Direction.values()[data]);
+            packetEntity = new TrackedEntityPainting(player, uuid, position.x, position.y, position.z, Direction.values()[data]);
         } else if (EntityTypes.GUARDIAN.equals(entityType)) {
-            packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, false);
+            packetEntity = new TrackedEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, false);
         } else if (EntityTypes.ELDER_GUARDIAN.equals(entityType)) {
-            packetEntity = new PacketEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, true);
+            packetEntity = new TrackedEntityGuardian(player, uuid, entityType, position.x, position.y, position.z, true);
         } else {
-            packetEntity = new PacketEntity(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
+            packetEntity = new TrackedEntity(player, uuid, entityType, position.getX(), position.getY(), position.getZ());
         }
 
         entityMap.put(entityID, packetEntity);
     }
 
-    public PacketEntity getEntity(int entityID) {
+    public TrackedEntity getEntity(int entityID) {
         if (entityID == player.entityID) {
             return self;
         }
@@ -222,7 +222,7 @@ public final class ClientEntities {
     }
 
     public void updateEntityMetadata(int entityID, List<EntityData<?>> watchableObjects) {
-        PacketEntity entity = player.clientEntities.getEntity(entityID);
+        TrackedEntity entity = player.clientEntities.getEntity(entityID);
         if (entity == null) return;
 
         if (entity.isAgeable) {
@@ -253,7 +253,7 @@ public final class ClientEntities {
             }
         }
 
-        if (entity instanceof PacketEntitySizeable sizeable) {
+        if (entity instanceof TrackedEntitySizeable sizeable) {
             int id;
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                 id = 16;
@@ -280,7 +280,7 @@ public final class ClientEntities {
             }
         }
 
-        if (entity instanceof PacketEntityShulker shulker) {
+        if (entity instanceof TrackedEntityShulker shulker) {
             int id;
 
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
@@ -315,7 +315,7 @@ public final class ClientEntities {
             }
         }
 
-        if (entity instanceof PacketEntityRideable rideable) {
+        if (entity instanceof TrackedEntityRideable rideable) {
             int offset = 0;
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8)) {
                 if (entity.type == EntityTypes.PIG) {
@@ -348,7 +348,7 @@ public final class ClientEntities {
                     rideable.boostTimeMax = (int) pigBoost.getValue();
                     rideable.currentBoostTime = 0;
                 }
-            } else if (entity instanceof PacketEntityStrider) {
+            } else if (entity instanceof TrackedEntityStrider) {
                 EntityData<?> striderBoost = WatchableIndexUtil.getIndex(watchableObjects, 17 - offset);
                 if (striderBoost != null) {
                     rideable.boostTimeMax = (int) striderBoost.getValue();
@@ -357,7 +357,7 @@ public final class ClientEntities {
 
                 EntityData<?> striderShaking = WatchableIndexUtil.getIndex(watchableObjects, 18 - offset);
                 if (striderShaking != null) {
-                    ((PacketEntityStrider) rideable).isShaking = (boolean) striderShaking.getValue();
+                    ((TrackedEntityStrider) rideable).isShaking = (boolean) striderShaking.getValue();
                 }
 
                 EntityData<?> striderSaddle = WatchableIndexUtil.getIndex(watchableObjects, 19 - offset);
@@ -367,7 +367,7 @@ public final class ClientEntities {
             }
         }
 
-        if (entity instanceof PacketEntityHorse horse) {
+        if (entity instanceof TrackedEntityHorse horse) {
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
                 int offset = 0;
 
@@ -391,7 +391,7 @@ public final class ClientEntities {
                 }
 
                 if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)) {
-                    if (entity instanceof PacketEntityCamel camel) {
+                    if (entity instanceof TrackedEntityCamel camel) {
                         EntityData<?> entityData = WatchableIndexUtil.getIndex(watchableObjects, 18);
                         if (entityData != null) {
                             camel.dashing = (boolean) entityData.getValue();
@@ -451,7 +451,7 @@ public final class ClientEntities {
             }
         }
 
-        if (entity instanceof PacketEntityHook hook) {
+        if (entity instanceof TrackedEntityHook hook) {
             int index;
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 index = 5;
@@ -470,7 +470,7 @@ public final class ClientEntities {
             hook.attached = attachedEntityID - 1;
         }
 
-        if (entity instanceof PacketEntityArmorStand) {
+        if (entity instanceof TrackedEntityArmorStand) {
             int index;
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_9_4)) {
                 index = 10;
@@ -489,11 +489,11 @@ public final class ClientEntities {
                 byte info = (Byte) armorStandByte.getValue();
 
                 entity.isBaby = (info & 0x01) != 0;
-                ((PacketEntityArmorStand) entity).isMarker = (info & 0x10) != 0;
+                ((TrackedEntityArmorStand) entity).isMarker = (info & 0x10) != 0;
             }
         }
 
-        if (entity instanceof PacketEntityGuardian && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_11)) {
+        if (entity instanceof TrackedEntityGuardian && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_11)) {
             int index;
             int isElderlyBitMask;
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9)) {
@@ -510,13 +510,13 @@ public final class ClientEntities {
             EntityData<?> guardianByte = WatchableIndexUtil.getIndex(watchableObjects, index);
             if (guardianByte != null) {
                 int info = (Integer) guardianByte.getValue();
-                ((PacketEntityGuardian) entity).isElder = (info & isElderlyBitMask) != 0;
+                ((TrackedEntityGuardian) entity).isElder = (info & isElderlyBitMask) != 0;
             }
         }
     }
 
     public void updateEntityEquipment(int entityId, List<Equipment> equipment) {
-        PacketEntity entity = player.clientEntities.getEntity(entityId);
+        TrackedEntity entity = player.clientEntities.getEntity(entityId);
         if (entity == null || !entity.trackEntityEquipment) return;
 
         for (Equipment equipmentItem : equipment) {

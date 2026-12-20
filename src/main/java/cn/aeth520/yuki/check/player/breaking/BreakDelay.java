@@ -67,7 +67,7 @@ public final class BreakDelay extends Check implements BlockBreakCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetStateData.lastPacketWasTeleport && !player.packetStateData.lastPacketWasOnePointSeventeenDuplicate) {
+        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetState.lastPacketWasTeleport && !player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
             hasFinished = false;
             ticks++;
         }

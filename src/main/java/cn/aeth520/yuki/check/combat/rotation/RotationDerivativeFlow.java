@@ -280,7 +280,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
     private boolean hasExemptions() {
         return isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK, ExemptType.SERVER_SENT_ROTATE,
                 ExemptType.ELYTRA_FLYING, ExemptType.VEHICLE)
-                || player.packetStateData.horseInteractCausedForcedRotation
+                || player.packetState.horseInteractCausedForcedRotation
                 || player.getTarget().getType() != EntityTypes.PLAYER;
     }
 

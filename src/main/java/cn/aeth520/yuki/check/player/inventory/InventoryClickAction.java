@@ -36,7 +36,7 @@ public final class InventoryClickAction extends InventoryCheck {
             if (isExempt(ExemptType.TELEPORT, ExemptType.FLYING, ExemptType.LIQUID, ExemptType.SWIMMING))
                 return;
 
-            if (player.uncertaintyHandler.isSteppingNearScaffolding || player.packetStateData.lastPacketWasOnePointSeventeenDuplicate)
+            if (player.uncertaintyWindow.isSteppingNearScaffolding || player.packetState.lastPacketWasOnePointSeventeenDuplicate)
                 return;
 
             if (exempt) return;

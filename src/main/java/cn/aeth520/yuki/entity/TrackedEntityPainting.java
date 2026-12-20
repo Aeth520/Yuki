@@ -9,10 +9,10 @@ import lombok.Getter;
 import java.util.UUID;
 
 @Getter
-public class PacketEntityPainting extends PacketEntityUnHittable {
+public class TrackedEntityPainting extends TrackedEntityUnHittable {
     private final Direction direction;
 
-    public PacketEntityPainting(PlayerData player, UUID uuid, double x, double y, double z, Direction direction) {
+    public TrackedEntityPainting(PlayerData player, UUID uuid, double x, double y, double z, Direction direction) {
         super(player, uuid, EntityTypes.PAINTING, x, y, z);
         this.direction = direction;
     }

@@ -42,7 +42,7 @@ public final class InventoryMoveClick extends InventoryCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
-            if (player.packetStateData.lastPacketWasOnePointSeventeenDuplicate ||
+            if (player.packetState.lastPacketWasOnePointSeventeenDuplicate ||
                     getHorizontalVelocity() > 0 ||
                     getVerticalVelocity() > 0 ||
                     player.getPredictedVelocity().isExplosion() ||
@@ -60,8 +60,8 @@ public final class InventoryMoveClick extends InventoryCheck {
                 return;
             }
 
-            if (player.getUncertaintyHandler().isSteppingOnIce
-                    || player.getUncertaintyHandler().isSteppingOnSlime) {
+            if (player.getUncertaintyWindow().isSteppingOnIce
+                    || player.getUncertaintyWindow().isSteppingOnSlime) {
                 return;
             }
 

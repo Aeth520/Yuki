@@ -7,10 +7,10 @@ import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
 import java.util.UUID;
 
-public final class PacketEntityShulker extends PacketEntity {
+public final class TrackedEntityShulker extends TrackedEntity {
     public BlockFace facing = BlockFace.DOWN;
 
-    public PacketEntityShulker(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
+    public TrackedEntityShulker(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
         super(player, uuid, type, x, y, z);
     }
 }

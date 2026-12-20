@@ -21,7 +21,7 @@ public final class PredictionHandler extends Check implements PositionCheck {
     @Override
     public void onPositionUpdate(PositionUpdate positionUpdate) {
         if (!player.inVehicle()) {
-            player.movementCheckRunner.processAndCheckMovementPacket(positionUpdate);
+            player.motionRunner.processAndCheckMovementPacket(positionUpdate);
         }
     }
 }

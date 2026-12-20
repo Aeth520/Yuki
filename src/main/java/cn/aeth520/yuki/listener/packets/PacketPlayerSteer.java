@@ -3,8 +3,8 @@ package cn.aeth520.yuki.listener.packets;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.player.KnownInput;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.entity.PacketEntityHorse;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
@@ -72,7 +72,7 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
                 player.isSneaking = input.isShift();
             }
 
-            player.packetStateData.knownInput = new KnownInput(input.isForward(), input.isBackward(), input.isLeft(), input.isRight(), input.isJump(), input.isShift(), input.isSprint());
+            player.packetState.knownInput = new KnownInput(input.isForward(), input.isBackward(), input.isLeft(), input.isRight(), input.isJump(), input.isShift(), input.isSprint());
         } else if (event.getPacketType() == PacketType.Play.Client.PLAYER_ROTATION) {
             PlayerData player = getData(event.getUser());
             if (player == null || !player.inVehicle() || player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2))
@@ -83,11 +83,11 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
     }
 
     private void tickPlayerWorld(PlayerData player) {
-        PacketEntity riding = player.clientEntities.self.getRiding();
+        TrackedEntity riding = player.clientEntities.self.getRiding();
 
-        if (player.packetStateData.receivedSteerVehicle && riding != null) {
+        if (player.packetState.receivedSteerVehicle && riding != null) {
 
-            if ((riding.isBoat || riding.isHappyGhast || (riding instanceof PacketEntityHorse horse && horse.hasSaddle())) &&
+            if ((riding.isBoat || riding.isHappyGhast || (riding instanceof TrackedEntityHorse horse && horse.hasSaddle())) &&
                     riding.passengers.get(0) == player.clientEntities.self &&
 
                     player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) &&
@@ -134,7 +134,7 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
             player.lastSprinting = player.isSprinting;
         }
 
-        player.packetStateData.receivedSteerVehicle = true;
+        player.packetState.receivedSteerVehicle = true;
     }
 
 }

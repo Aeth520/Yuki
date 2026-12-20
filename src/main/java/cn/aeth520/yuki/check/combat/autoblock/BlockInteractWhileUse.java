@@ -40,9 +40,9 @@ public final class BlockInteractWhileUse extends Check implements PacketCheck {
             }
 
             if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (player.packetStateData.isSlowedByUsingItem()
-                        && player.packetStateData.lastSlotSelected
-                        == player.packetStateData.getSlowedByUsingItemSlot()) {
+                if (player.packetState.isSlowedByUsingItem()
+                        && player.packetState.lastSlotSelected
+                        == player.packetState.getSlowedByUsingItemSlot()) {
                     if (wrapper.getEntityId() != lastInteractEntity) {
                         if (buffer++ > 4) {
                             if (reportViolation()) {

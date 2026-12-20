@@ -40,7 +40,7 @@ public final class GhostBlockMitigation extends BlockPlaceCheck {
     public void onBlockPlace(BlockPlace place) {
         if (!enable
                 || player.isFlying
-                || player.packetStateData.lastPacketWasTeleport
+                || player.packetState.lastPacketWasTeleport
                 || player.bypass
                 || player.noModifyPacketPermission
                 || player.bukkitPlayer == null

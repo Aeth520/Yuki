@@ -104,7 +104,7 @@ public final class PacketActionProcessor extends Check implements PacketCheck {
             closingInventory = true;
         }
 
-        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetStateData.lastPacketWasTeleport && !player.packetStateData.lastPacketWasOnePointSeventeenDuplicate) {
+        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && !player.packetState.lastPacketWasTeleport && !player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
             openingInventory = false;
             swapping = false;
             dropping = false;

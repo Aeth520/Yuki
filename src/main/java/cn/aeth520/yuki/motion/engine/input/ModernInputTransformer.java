@@ -34,7 +34,7 @@ public class ModernInputTransformer implements InputTransformer {
             return moveVector;
         } else {
             Vec2 input = moveVector.scale(0.98F);
-            if (player.packetStateData.isSlowedByUsingItem() && !player.inVehicle()) {
+            if (player.packetState.isSlowedByUsingItem() && !player.inVehicle()) {
                 input = input.scale(0.2F);
             }
 

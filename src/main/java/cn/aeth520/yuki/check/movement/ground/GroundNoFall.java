@@ -105,7 +105,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
                 flipPlayerGroundStatus = false;
             }
 
-            if (player.packetStateData.lastPacketWasTeleport && shouldModifyPackets()) {
+            if (player.packetState.lastPacketWasTeleport && shouldModifyPackets()) {
                 wrapper.setOnGround(false);
                 event.markForReEncode(true);
             }

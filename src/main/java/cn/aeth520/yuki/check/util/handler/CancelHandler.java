@@ -52,7 +52,7 @@ public final class CancelHandler extends Check implements PacketCheck {
             }
         }
 
-        if (player.packetStateData.lastPacketWasTeleport) return;
+        if (player.packetState.lastPacketWasTeleport) return;
 
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             if (enableMovementWrongOffset && !isExempt(ExemptType.GSIT_ACTION)) {

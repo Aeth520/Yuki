@@ -51,7 +51,7 @@ public final class InventoryMove extends InventoryCheck {
                 if (move == null) {
                     return;
                 }
-                if (player.uncertaintyHandler.lastTeleportTicks.hasOccurredSince(1)) {
+                if (player.uncertaintyWindow.lastTeleportTicks.hasOccurredSince(1)) {
                     player.sendTransaction();
                     move.x = 0;
                     move.z = 0;
@@ -86,8 +86,8 @@ public final class InventoryMove extends InventoryCheck {
     }
 
     private boolean shouldExempt() {
-        boolean isFence = player.uncertaintyHandler.isSteppingOnFence;
-        boolean isRiptid = player.packetStateData.tryingToRiptide || player.predictedVelocity.isTrident() || player.isRiptidePose;
+        boolean isFence = player.uncertaintyWindow.isSteppingOnFence;
+        boolean isRiptid = player.packetState.tryingToRiptide || player.predictedVelocity.isTrident() || player.isRiptidePose;
         boolean serverSentVelocity = player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion();
         boolean takingVelocity = player.checkManager.getCheck(InventoryMoveClick.class) != null && (player.checkManager.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
                 || player.checkManager.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0);

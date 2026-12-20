@@ -4,8 +4,8 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.player.packet.PacketEntityExistence;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.entity.PacketEntityHorse;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
@@ -61,7 +61,7 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                 player.isAttacking = true;
                 player.lastAttack = event.getTimestamp();
                 player.dropItem = false;
-                PacketEntity entity = player.clientEntities.getEntity(interact.getEntityId());
+                TrackedEntity entity = player.clientEntities.getEntity(interact.getEntityId());
                 if (entity == null) {
                     return;
                 }
@@ -126,9 +126,9 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                 }
             } else if (interact.getAction() == WrapperPlayClientInteractEntity.InteractAction.INTERACT) {
 
-                if (player.clientEntities.getEntity(interact.getEntityId()) instanceof PacketEntityHorse
+                if (player.clientEntities.getEntity(interact.getEntityId()) instanceof TrackedEntityHorse
                         && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_13)) {
-                    player.packetStateData.horseInteractCausedForcedRotation = true;
+                    player.packetState.horseInteractCausedForcedRotation = true;
                 }
             }
         }

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -41,7 +41,7 @@ public final class HitAccuracy extends Check implements PacketCheck {
     private int lastAttack = 0;
     private int maxCombatDuration;
     private double minAverageTargetMovement;
-    private PacketEntity lastTarget = null;
+    private TrackedEntity lastTarget = null;
 
     public HitAccuracy(PlayerData player) {
         super(player);
@@ -59,7 +59,7 @@ public final class HitAccuracy extends Check implements PacketCheck {
                 return;
             }
 
-            final PacketEntity target = player.clientEntities.entityMap.get(action.getEntityId());
+            final TrackedEntity target = player.clientEntities.entityMap.get(action.getEntityId());
             if (target == null) {
                 return;
             }

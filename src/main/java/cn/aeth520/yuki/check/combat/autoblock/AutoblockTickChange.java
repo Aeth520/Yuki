@@ -56,7 +56,7 @@ public final class AutoblockTickChange extends Check implements PacketCheck {
                     lastAttackTime = time();
                 }
 
-                if (player.packetStateData.isSlowedByUsingItem()) {
+                if (player.packetState.isSlowedByUsingItem()) {
                     sample.add(uses++);
                     if (sample.isFull()) {
                         double std = MathUtil.stdDev(sample);

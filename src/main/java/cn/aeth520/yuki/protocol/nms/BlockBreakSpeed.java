@@ -246,7 +246,7 @@ public final class BlockBreakSpeed {
             }
         }
 
-        if (!player.packetStateData.packetPlayerOnGround) {
+        if (!player.packetState.packetPlayerOnGround) {
             speedMultiplier /= 5;
         }
 

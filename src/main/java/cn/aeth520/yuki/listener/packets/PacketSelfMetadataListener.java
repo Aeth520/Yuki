@@ -149,20 +149,20 @@ public final class PacketSelfMetadataListener extends AbstractPacketListener {
                             boolean isOffhand = (((byte) riptide.getValue()) & 2) > 0;
 
                             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(),
-                                    () -> player.packetStateData.setSlowedByUsingItem(false));
+                                    () -> player.packetState.setSlowedByUsingItem(false));
 
                             int markedTransaction = player.lastTransactionSent.get();
 
                             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
                                 ItemStack item = isOffhand ? player.getInventory().getOffHand() : player.getInventory().getHeldItem();
 
-                                if (player.packetStateData.slowedByUsingItemTransaction < markedTransaction) {
+                                if (player.packetState.slowedByUsingItemTransaction < markedTransaction) {
                                     PacketPlayerDigging.handleUseItem(player, item, isOffhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
 
-                                    player.packetStateData.setSlowedByUsingItem(isActive);
+                                    player.packetState.setSlowedByUsingItem(isActive);
 
                                     if (isActive) {
-                                        player.packetStateData.eatingHand = isOffhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                                        player.packetState.eatingHand = isOffhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
                                     }
                                 }
                             });

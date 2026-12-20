@@ -13,13 +13,13 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 
 import java.util.UUID;
 
-public class PacketEntityHorse extends PacketEntityTrackYaw {
+public class TrackedEntityHorse extends TrackedEntityTrackYaw {
     private static final boolean HAS_SADDLE_SENT_BY_SERVER = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_21_4);
     public boolean isRearing = false;
     public boolean hasSaddle = false;
     public boolean isTame = false;
 
-    public PacketEntityHorse(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
+    public TrackedEntityHorse(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z, xRot);
         this.trackEntityEquipment = true;
         setAttribute(Attributes.STEP_HEIGHT, 1.0f);

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.time.Watch;
@@ -35,7 +35,7 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
     private double pingOffsetBuffer;
     private int latencyJitterBuffer;
 
-    private PacketEntity target;
+    private TrackedEntity target;
     private boolean inited = false;
     private long avgPing;
     private long avgPingDistance = -1;

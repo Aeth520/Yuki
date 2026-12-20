@@ -409,7 +409,7 @@ public final class Collisions {
 
             final boolean disallowStepping = player.getSetbackTeleportUtil().getRequiredSetBack() != null && player.getSetbackTeleportUtil().getRequiredSetBack().getTicksComplete() == 1;
             if (!disallowStepping && stepUpHeight > 0.0F && movingIntoGround && (collisionResult.getX() != desiredX || collisionResult.getZ() != desiredZ)) {
-                player.uncertaintyHandler.isStepMovement = true;
+                player.uncertaintyWindow.isStepMovement = true;
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21)) {
                     CuboidShape startingOffsetBox = movingIntoGroundReal ? player.boundingBox.copy().offset(0.0, collisionResult.getY(), 0.0) : player.boundingBox.copy();

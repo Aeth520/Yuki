@@ -57,7 +57,7 @@ public final class PacketPostOrder extends Check implements PostPredictionCheck 
 
             if (!flags.isEmpty()) {
 
-                if (player.isTickingReliablyFor(3) && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)) {
+                if (player.isTickingReliablyFor(3) && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)) {
                     for (String flag : flags) {
                         if (reportWithSetback()) {
                             alert(flag);
@@ -94,7 +94,7 @@ public final class PacketPostOrder extends Check implements PostPredictionCheck 
             sentFlying = true;
         } else {
             PacketTypeCommon packetType = event.getPacketType();
-            if (isTransaction(packetType) && player.packetStateData.lastTransactionPacketWasValid) {
+            if (isTransaction(packetType) && player.packetState.lastTransactionPacketWasValid) {
                 if (sentFlying && !post.isEmpty()) {
                     flags.add(post.getFirst().toString().toLowerCase(Locale.ROOT).replace("_", " ") + " v" + player.getClientVersion().getReleaseName());
                 }

@@ -50,9 +50,9 @@ public class SprintWall extends Check implements PostPredictionCheck {
         if (predictionComplete.isChecked()) {
             if (wasHardHorizontalCollision
                     && !startedSprintingThisTick
-                    && !player.uncertaintyHandler.isNearGlitchyBlock
+                    && !player.uncertaintyWindow.isNearGlitchyBlock
                     && !player.inVehicle()
-                    && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)
+                    && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)
                     && (!player.wasTouchingWater || player.getClientVersion().isOlderThan(ClientVersion.V_1_13))
                     && player.wasLastPredictionCompleteChecked) {
                 if (player.isSprinting) {

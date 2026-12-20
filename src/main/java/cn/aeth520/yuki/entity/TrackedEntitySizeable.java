@@ -6,10 +6,10 @@ import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 
 import java.util.UUID;
 
-public final class PacketEntityStrider extends PacketEntityRideable {
-    public boolean isShaking = false;
+public final class TrackedEntitySizeable extends TrackedEntity {
+    public int size = 1;
 
-    public PacketEntityStrider(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
+    public TrackedEntitySizeable(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
         super(player, uuid, type, x, y, z);
     }
 }

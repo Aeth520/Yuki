@@ -31,13 +31,13 @@ public final class UseItemAttack extends Check implements PacketCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (player.packetStateData.isSlowedByUsingItem()
-                && (player.packetStateData.eatingHand == InteractionHand.OFF_HAND)
+        if (player.packetState.isSlowedByUsingItem()
+                && (player.packetState.eatingHand == InteractionHand.OFF_HAND)
                 && event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             if (new WrapperPlayClientInteractEntity(event).getAction()
                     == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
                 if (tick++ > 6) {
-                    if (player.packetStateData.lastSlotSelected != player.packetStateData.getSlowedByUsingItemSlot()) {
+                    if (player.packetState.lastSlotSelected != player.packetState.getSlowedByUsingItemSlot()) {
                         tick = 0;
                         return;
                     }

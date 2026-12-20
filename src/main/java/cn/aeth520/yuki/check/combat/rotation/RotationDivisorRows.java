@@ -49,7 +49,7 @@ public final class RotationDivisorRows extends Check implements RotationCheck {
                     ExemptType.SERVER_SENT_PULLBACK,
                     ExemptType.SERVER_SENT_ROTATE,
                     ExemptType.ELYTRA_FLYING,
-                    ExemptType.VEHICLE) || player.packetStateData.horseInteractCausedForcedRotation
+                    ExemptType.VEHICLE) || player.packetState.horseInteractCausedForcedRotation
                     || !player.isMoving()) {
                 return;
             }

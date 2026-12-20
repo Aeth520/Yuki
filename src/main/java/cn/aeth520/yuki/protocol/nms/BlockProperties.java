@@ -2,8 +2,8 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.data.block.MainSupportingBlockData;
-import cn.aeth520.yuki.entity.PacketEntityHorse;
-import cn.aeth520.yuki.entity.PacketEntityStrider;
+import cn.aeth520.yuki.entity.TrackedEntityHorse;
+import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -26,11 +26,11 @@ public final class BlockProperties {
         }
 
         if (player.inVehicle()) {
-            if (player.clientEntities.self.getRiding().type == EntityTypes.PIG || player.clientEntities.self.getRiding() instanceof PacketEntityHorse) {
+            if (player.clientEntities.self.getRiding().type == EntityTypes.PIG || player.clientEntities.self.getRiding() instanceof TrackedEntityHorse) {
                 return (float) (player.speed * 0.1f);
             }
 
-            if (player.clientEntities.self.getRiding() instanceof PacketEntityStrider strider) {
+            if (player.clientEntities.self.getRiding() instanceof TrackedEntityStrider strider) {
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20)) {
                     return (float) player.speed * 0.1f;
                 }

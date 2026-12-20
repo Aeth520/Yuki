@@ -37,7 +37,7 @@ public final class VehicleFlyMotion extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE) {
             vehicleMove = new WrapperPlayClientVehicleMove(event);
 
-            if (player.packetStateData.lastPacketWasTeleport) return;
+            if (player.packetState.lastPacketWasTeleport) return;
 
             double deltaY = vehicleMove.getPosition().getY() - lastY;
 

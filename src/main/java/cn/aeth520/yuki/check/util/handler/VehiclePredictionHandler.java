@@ -22,6 +22,6 @@ public final class VehiclePredictionHandler extends Check implements VehicleChec
     @Override
     public void process(VehiclePositionUpdate vehicleUpdate) {
 
-        player.movementCheckRunner.processAndCheckMovementPacket(new PositionUpdate(vehicleUpdate.getFrom(), vehicleUpdate.getTo(), false, null, null, vehicleUpdate.isTeleport()));
+        player.motionRunner.processAndCheckMovementPacket(new PositionUpdate(vehicleUpdate.getFrom(), vehicleUpdate.getTo(), false, null, null, vehicleUpdate.isTeleport()));
     }
 }

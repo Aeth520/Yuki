@@ -41,9 +41,9 @@ public final class UseItemMultiAction extends Check implements PacketCheck {
             }
 
             if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (player.packetStateData.isSlowedByUsingItem()
-                        && player.packetStateData.lastSlotSelected
-                        == player.packetStateData.getSlowedByUsingItemSlot()) {
+                if (player.packetState.isSlowedByUsingItem()
+                        && player.packetState.lastSlotSelected
+                        == player.packetState.getSlowedByUsingItemSlot()) {
                     if (lastUseItem == -1L && useItem == -1L) {
                         useItem = player.lastBlockPlaceUseItem;
                         lastUseItem = useItem;

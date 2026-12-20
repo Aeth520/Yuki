@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.tick;
 
-import cn.aeth520.yuki.entity.PacketEntityHorse;
+import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
@@ -12,7 +12,7 @@ public class MovementTickerHorse extends MovementTickerLivingVehicle {
     public MovementTickerHorse(PlayerData player) {
         super(player);
 
-        PacketEntityHorse horsePacket = (PacketEntityHorse) player.clientEntities.getSelf().getRiding();
+        TrackedEntityHorse horsePacket = (TrackedEntityHorse) player.clientEntities.getSelf().getRiding();
 
         if (!horsePacket.hasSaddle) return;
 

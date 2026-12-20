@@ -76,7 +76,7 @@ public final class TimerNegative extends Check implements PacketCheck, PostPredi
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         // Reset the balance when the player cannot be confirmed on a stable tick (inside the 0.03
         // uncertainty window) or when prediction is incomplete
-        if (player.uncertaintyHandler.lastPointThree.hasOccurredSince(2) || !predictionComplete.isChecked()) {
+        if (player.uncertaintyWindow.lastPointThree.hasOccurredSince(2) || !predictionComplete.isChecked()) {
             timerBalanceRealTime = System.nanoTime() + clockDrift;
             return;
         }

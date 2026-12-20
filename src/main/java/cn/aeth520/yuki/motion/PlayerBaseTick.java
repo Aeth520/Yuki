@@ -2,7 +2,7 @@ package cn.aeth520.yuki.motion;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
@@ -96,7 +96,7 @@ public final class PlayerBaseTick {
 
         double eyeY = player.lastY + player.getEyeHeight() - 0.1111111119389534D;
 
-        final PacketEntity riding = player.clientEntities.self.getRiding();
+        final TrackedEntity riding = player.clientEntities.self.getRiding();
         if (riding != null && riding.isBoat && !player.vehicleData.boatUnderwater && player.boundingBox.maxY >= eyeY && player.boundingBox.minY <= eyeY) {
             return;
         }
@@ -295,26 +295,26 @@ public final class PlayerBaseTick {
             double pushUncertainty = Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_8_8) ? 0.17 : 0.1;
 
             if (i == 0) {
-                player.uncertaintyHandler.xNegativeUncertainty -= pushUncertainty;
-                player.uncertaintyHandler.xPositiveUncertainty += pushUncertainty;
+                player.uncertaintyWindow.xNegativeUncertainty -= pushUncertainty;
+                player.uncertaintyWindow.xPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
 
             if (i == 1) {
-                player.uncertaintyHandler.xNegativeUncertainty -= pushUncertainty;
-                player.uncertaintyHandler.xPositiveUncertainty += pushUncertainty;
+                player.uncertaintyWindow.xNegativeUncertainty -= pushUncertainty;
+                player.uncertaintyWindow.xPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
 
             if (i == 4) {
-                player.uncertaintyHandler.zNegativeUncertainty -= pushUncertainty;
-                player.uncertaintyHandler.zPositiveUncertainty += pushUncertainty;
+                player.uncertaintyWindow.zNegativeUncertainty -= pushUncertainty;
+                player.uncertaintyWindow.zPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
 
             if (i == 5) {
-                player.uncertaintyHandler.zNegativeUncertainty -= pushUncertainty;
-                player.uncertaintyHandler.zPositiveUncertainty += pushUncertainty;
+                player.uncertaintyWindow.zNegativeUncertainty -= pushUncertainty;
+                player.uncertaintyWindow.zPositiveUncertainty += pushUncertainty;
                 player.pointThreeEstimator.setPushing(true);
             }
         }
@@ -350,19 +350,19 @@ public final class PlayerBaseTick {
         }
         if (direction != null) {
             if (direction == BlockFace.WEST || direction == BlockFace.EAST) {
-                player.uncertaintyHandler.xPositiveUncertainty += 0.15;
-                player.uncertaintyHandler.xNegativeUncertainty -= 0.15;
+                player.uncertaintyWindow.xPositiveUncertainty += 0.15;
+                player.uncertaintyWindow.xNegativeUncertainty -= 0.15;
                 player.pointThreeEstimator.setPushing(true);
             } else {
-                player.uncertaintyHandler.zPositiveUncertainty += 0.15;
-                player.uncertaintyHandler.zNegativeUncertainty -= 0.15;
+                player.uncertaintyWindow.zPositiveUncertainty += 0.15;
+                player.uncertaintyWindow.zNegativeUncertainty -= 0.15;
                 player.pointThreeEstimator.setPushing(true);
             }
         }
     }
 
     public static void updateInWaterStateAndDoWaterCurrentPushing(PlayerData player) {
-        final PacketEntity riding = player.clientEntities.self.getRiding();
+        final TrackedEntity riding = player.clientEntities.self.getRiding();
         player.wasWasTouchingWater = player.wasTouchingWater;
         player.wasTouchingWater = updateFluidHeightAndDoFluidPushing(player, FluidTag.WATER, 0.014) && !(riding != null && riding.isBoat);
         if (player.wasTouchingWater)

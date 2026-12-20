@@ -7,10 +7,10 @@ import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 
 import java.util.UUID;
 
-public final class PacketEntityCamel extends PacketEntityHorse {
+public final class TrackedEntityCamel extends TrackedEntityHorse {
     public boolean dashing = false;
 
-    public PacketEntityCamel(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
+    public TrackedEntityCamel(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z, xRot);
 
         setAttribute(Attributes.JUMP_STRENGTH, 0.42f);

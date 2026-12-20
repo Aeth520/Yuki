@@ -3,9 +3,9 @@ package cn.aeth520.yuki.motion;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.util.LastInstance;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.entity.PacketEntityRideable;
-import cn.aeth520.yuki.entity.PacketEntityStrider;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.entity.TrackedEntityRideable;
+import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-public final class UncertaintyHandler {
+public final class UncertaintyWindow {
     private final PlayerData player;
 
     public EvictingQueue<Double> pistonX = new EvictingQueue<>(5);
@@ -95,7 +95,7 @@ public final class UncertaintyHandler {
     public double lastHorizontalOffset = 0;
     public double lastVerticalOffset = 0;
 
-    public UncertaintyHandler(PlayerData player) {
+    public UncertaintyWindow(PlayerData player) {
         this.player = player;
         this.lastFlyingTicks = new LastInstance(player);
         this.lastFlyingStatusChange = new LastInstance(player);
@@ -150,7 +150,7 @@ public final class UncertaintyHandler {
         fireworksBox = null;
 
         for (int owner : fishingRodPulls) {
-            PacketEntity entity = player.clientEntities.getEntity(owner);
+            TrackedEntity entity = player.clientEntities.getEntity(owner);
             if (entity == null) continue;
 
             CuboidShape entityBox = entity.getPossibleCollisionBoxes();
@@ -241,7 +241,7 @@ public final class UncertaintyHandler {
             pointThree = (0.99 * (threshold * 2)) + threshold;
         }
 
-        if (player.uncertaintyHandler.claimingLeftStuckSpeed)
+        if (player.uncertaintyWindow.claimingLeftStuckSpeed)
             pointThree = 0.15;
 
         return pointThree;
@@ -252,10 +252,10 @@ public final class UncertaintyHandler {
     }
 
     public double getVerticalOffset(VectorData data) {
-        if (player.uncertaintyHandler.claimingLeftStuckSpeed)
+        if (player.uncertaintyWindow.claimingLeftStuckSpeed)
             return 0.06;
 
-        if (player.uncertaintyHandler.wasSteppingOnBouncyBlock && (player.wasTouchingWater || player.wasTouchingLava))
+        if (player.uncertaintyWindow.wasSteppingOnBouncyBlock && (player.wasTouchingWater || player.wasTouchingLava))
             return 0.06;
 
         if ((lastFlyingTicks.hasOccurredSince(5)) && Math.abs(data.vector.getY()) < (4.5 * player.flySpeed - 0.25))
@@ -274,7 +274,7 @@ public final class UncertaintyHandler {
                 return pointThree * 2;
         }
 
-        if (wasZeroPointThreeVertically || player.uncertaintyHandler.onGroundUncertain || player.uncertaintyHandler.lastPacketWasGroundPacket)
+        if (wasZeroPointThreeVertically || player.uncertaintyWindow.onGroundUncertain || player.uncertaintyWindow.lastPacketWasGroundPacket)
             return pointThree;
 
         return 0;
@@ -282,24 +282,24 @@ public final class UncertaintyHandler {
 
     public double reduceOffset(double offset) {
 
-        if (player.uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(3)) {
+        if (player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3)) {
             offset -= 0.85;
         }
 
-        if (player.uncertaintyHandler.isOrWasNearGlitchyBlock) {
+        if (player.uncertaintyWindow.isOrWasNearGlitchyBlock) {
             offset -= 0.25;
         }
 
-        if (player.uncertaintyHandler.wasAffectedByStuckSpeed() && (!player.isPointThree() || player.inVehicle())) {
+        if (player.uncertaintyWindow.wasAffectedByStuckSpeed() && (!player.isPointThree() || player.inVehicle())) {
             offset -= 0.01;
         }
 
-        if (player.uncertaintyHandler.influencedByBouncyBlock() && (!player.isPointThree() || player.inVehicle())) {
+        if (player.uncertaintyWindow.influencedByBouncyBlock() && (!player.isPointThree() || player.inVehicle())) {
             offset -= 0.03;
         }
 
-        if ((player.uncertaintyHandler.wasWasSteppingOnSlime
-                || player.uncertaintyHandler.wasWasWasSteppingOnSlime)
+        if ((player.uncertaintyWindow.wasWasSteppingOnSlime
+                || player.uncertaintyWindow.wasWasWasSteppingOnSlime)
                 && player.isLastOnGround()
                 && !player.isOnGround()
                 && !player.isServerOnGround()
@@ -309,7 +309,7 @@ public final class UncertaintyHandler {
             offset -= 0.09;
         }
 
-        if (player.clientEntities.self.getRiding() instanceof PacketEntityRideable vehicle) {
+        if (player.clientEntities.self.getRiding() instanceof TrackedEntityRideable vehicle) {
             if (vehicle.currentBoostTime < vehicle.boostTimeMax + 20)
                 offset -= 0.01;
         }
@@ -330,7 +330,7 @@ public final class UncertaintyHandler {
     }
 
     public void checkForHardCollision() {
-        if (hasHardCollision()) player.uncertaintyHandler.lastHardCollidingLerpingEntity.reset();
+        if (hasHardCollision()) player.uncertaintyWindow.lastHardCollidingLerpingEntity.reset();
     }
 
     private boolean hasHardCollision() {
@@ -340,8 +340,8 @@ public final class UncertaintyHandler {
     }
 
     private boolean regularHardCollision(CuboidShape expandedBB) {
-        final PacketEntity riding = player.clientEntities.self.getRiding();
-        for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+        final TrackedEntity riding = player.clientEntities.self.getRiding();
+        for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
             if ((entity.isBoat || entity.type == EntityTypes.SHULKER || entity.isHappyGhast) && entity != riding
                     && entity.getPossibleCollisionBoxes().isIntersected(expandedBB)) {
                 return true;
@@ -352,8 +352,8 @@ public final class UncertaintyHandler {
     }
 
     private boolean striderCollision(CuboidShape expandedBB) {
-        if (player.clientEntities.self.getRiding() instanceof PacketEntityStrider) {
-            for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+        if (player.clientEntities.self.getRiding() instanceof TrackedEntityStrider) {
+            for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
                 if (entity.type == EntityTypes.STRIDER && entity != player.clientEntities.self.getRiding()
                         && !entity.hasPassenger(entity) && entity.getPossibleCollisionBoxes().isIntersected(expandedBB)) {
                     return true;
@@ -365,10 +365,10 @@ public final class UncertaintyHandler {
     }
 
     private boolean boatCollision(CuboidShape expandedBB) {
-        final PacketEntity riding = player.clientEntities.self.getRiding();
+        final TrackedEntity riding = player.clientEntities.self.getRiding();
         if (riding == null || !riding.isBoat) return false;
 
-        for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+        for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
             if (entity != riding && entity.isPushable() && !riding.hasPassenger(entity)
                     && entity.getPossibleCollisionBoxes().isIntersected(expandedBB)) {
                 return true;

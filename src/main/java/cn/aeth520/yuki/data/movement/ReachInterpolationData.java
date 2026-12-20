@@ -10,7 +10,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.EmptyShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 
@@ -25,7 +25,7 @@ import lombok.ToString;
 public final class ReachInterpolationData {
     private final CuboidShape targetLocation;
     private final PlayerData player;
-    private final PacketEntity entity;
+    private final TrackedEntity entity;
     private CuboidShape startingLocation;
     private int interpolationStepsLowBound = 0;
     private int interpolationStepsHighBound = 0;
@@ -33,7 +33,7 @@ public final class ReachInterpolationData {
     private boolean expandNonRelative = false;
     private int cancelledLerpInterpolationStepsLowBound = Integer.MAX_VALUE;
 
-    public ReachInterpolationData(PlayerData player, CuboidShape startingLocation, TrackedPosition position, PacketEntity entity) {
+    public ReachInterpolationData(PlayerData player, CuboidShape startingLocation, TrackedPosition position, TrackedEntity entity) {
         final boolean isPointNine = !player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9);
 
         this.startingLocation = startingLocation;
@@ -61,7 +61,7 @@ public final class ReachInterpolationData {
         if (isPointNine) interpolationStepsHighBound = getInterpolationSteps();
     }
 
-    public ReachInterpolationData(PlayerData player, CuboidShape finishedLoc, PacketEntity entity) {
+    public ReachInterpolationData(PlayerData player, CuboidShape finishedLoc, TrackedEntity entity) {
         this.startingLocation = finishedLoc;
         this.targetLocation = finishedLoc;
         this.entity = entity;

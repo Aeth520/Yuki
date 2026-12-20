@@ -108,7 +108,7 @@ public final class PointThreeEstimator {
             player.updateVelocityMovementSkipping();
 
             if (player.couldSkipTick) {
-                player.uncertaintyHandler.lastPointThree.reset();
+                player.uncertaintyWindow.lastPointThree.reset();
             } else {
                 player.firstBreadKB = oldFirstBreadKB;
                 player.likelyKB = oldLikelyKB;
@@ -139,7 +139,7 @@ public final class PointThreeEstimator {
     }
 
     public boolean controlsVerticalMovement() {
-        return isNearFluid || isNearClimbable || isNearHorizontalFlowingLiquid || isNearVerticalFlowingLiquid || isNearBubbleColumn || isGliding || player.uncertaintyHandler.influencedByBouncyBlock()
+        return isNearFluid || isNearClimbable || isNearHorizontalFlowingLiquid || isNearVerticalFlowingLiquid || isNearBubbleColumn || isGliding || player.uncertaintyWindow.influencedByBouncyBlock()
                 || player.checkManager.getKnockbackHandler().isKnockbackPointThree() || player.checkManager.getExplosionHandler().isExplosionPointThree();
     }
 
@@ -243,13 +243,13 @@ public final class PointThreeEstimator {
 
     public boolean determineCanSkipTick(float speed, Set<VectorData> init) {
 
-        if (!player.canSkipTicks() && player.packetStateData.didLastMovementIncludePosition && !player.uncertaintyHandler.isSteppingOnSlime) {
+        if (!player.canSkipTicks() && player.packetState.didLastMovementIncludePosition && !player.uncertaintyWindow.isSteppingOnSlime) {
             return false;
         }
 
         double minimum = Double.MAX_VALUE;
 
-        if ((player.isGliding || player.wasGliding) && !player.packetStateData.didLastMovementIncludePosition) {
+        if ((player.isGliding || player.wasGliding) && !player.packetState.didLastMovementIncludePosition) {
             return true;
         }
 
@@ -257,7 +257,7 @@ public final class PointThreeEstimator {
             return false;
         }
 
-        if (isNearClimbable() || isPushing || player.uncertaintyHandler.wasAffectedByStuckSpeed() || player.fireworkTracker.getMaxFireworksAppliedPossible() > 0) {
+        if (isNearClimbable() || isPushing || player.uncertaintyWindow.wasAffectedByStuckSpeed() || player.fireworkTracker.getMaxFireworksAppliedPossible() > 0) {
             return true;
         }
 
@@ -307,7 +307,7 @@ public final class PointThreeEstimator {
             wasAlwaysCertain = false;
 
             return -Math.max(0, vector.vector.getY()) - 0.1 - fluidAddition;
-        } else if (player.uncertaintyHandler.wasAffectedByStuckSpeed()) {
+        } else if (player.uncertaintyWindow.wasAffectedByStuckSpeed()) {
             wasAlwaysCertain = false;
 
             return -0.1 - fluidAddition;

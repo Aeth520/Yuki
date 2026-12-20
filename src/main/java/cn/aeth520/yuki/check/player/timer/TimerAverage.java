@@ -75,7 +75,7 @@ public final class TimerAverage extends Check implements PacketCheck {
                 ExemptType.FLYING,
                 ExemptType.MOVE_LAGGING,
                 ExemptType.CLIENT_ANTICHEAT
-        ) || player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0) && player.packetStateData.lastPacketWasOnePointSeventeenDuplicate;
+        ) || player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0) && player.packetState.lastPacketWasOnePointSeventeenDuplicate;
     }
 
     private void adjustSampleSizeByVersion() {

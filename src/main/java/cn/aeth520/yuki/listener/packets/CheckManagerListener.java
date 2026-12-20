@@ -89,9 +89,9 @@ public final class CheckManagerListener extends PacketListenerAbstract {
             double lastY = player.y;
             double lastZ = player.z;
 
-            player.x = player.packetStateData.lastClaimedPosition.getX();
-            player.y = player.packetStateData.lastClaimedPosition.getY();
-            player.z = player.packetStateData.lastClaimedPosition.getZ();
+            player.x = player.packetState.lastClaimedPosition.getX();
+            player.y = player.packetState.lastClaimedPosition.getY();
+            player.z = player.packetState.lastClaimedPosition.getZ();
 
             boolean lastSneaking = player.isSneaking;
             player.isSneaking = snapshot.isSneaking();
@@ -126,9 +126,9 @@ public final class CheckManagerListener extends PacketListenerAbstract {
             double lastY = player.y;
             double lastZ = player.z;
 
-            player.x = player.packetStateData.lastClaimedPosition.getX();
-            player.y = player.packetStateData.lastClaimedPosition.getY();
-            player.z = player.packetStateData.lastClaimedPosition.getZ();
+            player.x = player.packetState.lastClaimedPosition.getX();
+            player.y = player.packetState.lastClaimedPosition.getY();
+            player.z = player.packetState.lastClaimedPosition.getZ();
 
             if (player.inVehicle()) {
                 Vector3d posFromVehicle = BoundingBoxSize.getRidingOffsetFromVehicle(player.clientEntities.self.getRiding(), player);
@@ -410,7 +410,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
                     if (player.bukkitPlayer != null) {
                         if (packet.getHand() == InteractionHand.MAIN_HAND) {
                             ItemStack mainHand = SpigotConversionUtil.fromBukkitItemStack(player.bukkitPlayer.getInventory().getItemInHand());
-                            HookInit.getPacketEventsHook().sendPacket(player.user, new WrapperPlayServerSetSlot(0, player.getInventory().stateID, 36 + player.packetStateData.lastSlotSelected, mainHand));
+                            HookInit.getPacketEventsHook().sendPacket(player.user, new WrapperPlayServerSetSlot(0, player.getInventory().stateID, 36 + player.packetState.lastSlotSelected, mainHand));
                         } else {
                             ItemStack offHand = SpigotConversionUtil.fromBukkitItemStack(player.bukkitPlayer.getInventory().getItemInOffHand());
                             HookInit.getPacketEventsHook().sendPacket(player.user, new WrapperPlayServerSetSlot(0, player.getInventory().stateID, 45, offHand));
@@ -431,13 +431,13 @@ public final class CheckManagerListener extends PacketListenerAbstract {
 
         player.checkManager.onPacketReceive(event);
 
-        if (player.packetStateData.cancelDuplicatePacket) {
+        if (player.packetState.cancelDuplicatePacket) {
             event.setCancelled(true);
-            player.packetStateData.cancelDuplicatePacket = false;
+            player.packetState.cancelDuplicatePacket = false;
         }
 
-        player.packetStateData.lastPacketWasOnePointSeventeenDuplicate = false;
-        player.packetStateData.lastPacketWasTeleport = false;
+        player.packetState.lastPacketWasOnePointSeventeenDuplicate = false;
+        player.packetState.lastPacketWasTeleport = false;
     }
 
     @Override

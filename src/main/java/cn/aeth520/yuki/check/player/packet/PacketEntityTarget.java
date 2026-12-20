@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -45,7 +45,7 @@ public final class PacketEntityTarget extends Check implements PacketCheck {
 
         Vector3f targetVector = wrapper.getTarget().get();
 
-        PacketEntity packetEntity = player.clientEntities.getEntity(wrapper.getEntityId());
+        TrackedEntity packetEntity = player.clientEntities.getEntity(wrapper.getEntityId());
 
         if (packetEntity == null) return;
 

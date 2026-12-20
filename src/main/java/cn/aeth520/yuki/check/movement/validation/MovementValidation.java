@@ -165,7 +165,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
                 if (!silent && currentOffset > 0.045 && player.isSneaking() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     player.resyncPose();
                 }
-                if (!silent && currentOffset > 0.1535 && player.packetStateData.isSlowedByUsingItem() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
+                if (!silent && currentOffset > 0.1535 && player.packetState.isSlowedByUsingItem() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     resetPlayerUseItem(player.bukkitPlayer);
                 }
                 if (!silent && currentOffset > 0.0845 && !player.isClientClaimsLastOnGround() && !player.isOnGround() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
@@ -213,7 +213,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("Climbing");
         }
 
-        if (player.packetStateData.tryingToRiptide) {
+        if (player.packetState.tryingToRiptide) {
             addedTags.add("Riptide");
         }
 
@@ -221,23 +221,23 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("Swimming");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnSlime) {
+        if (player.uncertaintyWindow.isSteppingOnSlime) {
             addedTags.add("onSlime");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnIce) {
+        if (player.uncertaintyWindow.isSteppingOnIce) {
             addedTags.add("onIce");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnHoney) {
+        if (player.uncertaintyWindow.isSteppingOnHoney) {
             addedTags.add("onHoney");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnFence) {
+        if (player.uncertaintyWindow.isSteppingOnFence) {
             addedTags.add("onFence");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnCarpet) {
+        if (player.uncertaintyWindow.isSteppingOnCarpet) {
             addedTags.add("onCarpet");
         }
 
@@ -283,7 +283,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
         if (GhostBlockUtil.isGhostBlock(player) && !ignoreGhostBlock) {
             addedTags.add("GhostBlock");
         }
-        if (player.packetStateData.isSlowedByUsingItem()) {
+        if (player.packetState.isSlowedByUsingItem()) {
             addedTags.add("SlowedByUsingItem");
         }
 
@@ -353,13 +353,13 @@ public final class MovementValidation extends Check implements PostPredictionChe
 
     private void giveOffsetLenienceNextTick(double offset) {
         double minimizedOffset = Math.min(offset, 1);
-        player.uncertaintyHandler.lastHorizontalOffset = minimizedOffset;
-        player.uncertaintyHandler.lastVerticalOffset = minimizedOffset;
+        player.uncertaintyWindow.lastHorizontalOffset = minimizedOffset;
+        player.uncertaintyWindow.lastVerticalOffset = minimizedOffset;
     }
 
     private void removeOffsetLenience() {
-        player.uncertaintyHandler.lastHorizontalOffset = 0;
-        player.uncertaintyHandler.lastVerticalOffset = 0;
+        player.uncertaintyWindow.lastHorizontalOffset = 0;
+        player.uncertaintyWindow.lastVerticalOffset = 0;
     }
 
     @Override

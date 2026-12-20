@@ -64,7 +64,7 @@ public final class PacketActionFlood extends Check implements PostPredictionChec
             sent = true;
         }
 
-        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && !player.packetStateData.lastPacketWasTeleport) {
+        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && !player.packetState.lastPacketWasTeleport) {
             sent = false;
         }
     }
@@ -73,7 +73,7 @@ public final class PacketActionFlood extends Check implements PostPredictionChec
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!player.canSkipTicksPreVia()) return;
 
-        if (player.isTickingReliablyFor(3) && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)) {
+        if (player.isTickingReliablyFor(3) && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)) {
             for (; invalid >= 1; invalid--) {
                 reportViolation();
             }

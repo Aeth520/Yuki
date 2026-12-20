@@ -392,7 +392,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
                 teleportData.setTeleport(true);
                 break;
             } else if (player.lastTransactionReceived.get() > teleportPos.getTransaction()) {
-                if (!player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(3)) {
+                if (!player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)) {
                     player.checkManager.getCheck(PacketInteractSpoof.class).reportViolation("threshold= " + threshold);
                 }
                 pendingTeleports.poll();

@@ -47,7 +47,7 @@ public final class BreakReach extends Check implements BlockBreakCheck {
         double threshold = player.getMovementThreshold();
         maxReach += Math.hypot(threshold, threshold);
 
-        if (player.packetStateData.didLastMovementIncludePosition || player.canSkipTicks()) {
+        if (player.packetState.didLastMovementIncludePosition || player.canSkipTicks()) {
             if (min > maxReach * maxReach) {
                 if (reportViolation("d= " + Math.sqrt(min) + "\nm= " + maxReach) && shouldModifyPackets()) {
                     blockBreak.cancel();

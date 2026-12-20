@@ -9,8 +9,8 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 
 import java.util.UUID;
 
-public class PacketEntityHappyGhast extends PacketEntityTrackYaw {
-    public PacketEntityHappyGhast(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
+public class TrackedEntityHappyGhast extends TrackedEntityTrackYaw {
+    public TrackedEntityHappyGhast(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z, xRot);
         this.trackEntityEquipment = true;
 
@@ -19,14 +19,14 @@ public class PacketEntityHappyGhast extends PacketEntityTrackYaw {
     }
 
     public boolean isControllingPassenger() {
-        return this.isWearingBodyArmor() && this.getFirstPassenger() instanceof PacketEntitySelf;
+        return this.isWearingBodyArmor() && this.getFirstPassenger() instanceof TrackedEntitySelf;
     }
 
     public boolean isWearingBodyArmor() {
         return this.hasItemInSlot(EquipmentSlot.BODY);
     }
 
-    public PacketEntity getFirstPassenger() {
+    public TrackedEntity getFirstPassenger() {
         return this.passengers.isEmpty() ? null : this.passengers.get(0);
     }
 

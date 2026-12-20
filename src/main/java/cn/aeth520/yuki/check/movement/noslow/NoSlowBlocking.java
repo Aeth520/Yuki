@@ -66,13 +66,13 @@ public final class NoSlowBlocking extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (player.packetStateData.isSlowedByUsingItem()) {
+        if (player.packetState.isSlowedByUsingItem()) {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && didSlotChangeLastTick) {
                 didSlotChangeLastTick = false;
                 flaggedLastTick = false;
             }
 
-            final ItemStack useHand = player.getInventory().inventory.getSlot(player.packetStateData.getSlowedByUsingItemSlot()).getItem();
+            final ItemStack useHand = player.getInventory().inventory.getSlot(player.packetState.getSlowedByUsingItemSlot()).getItem();
             final ItemStack mainHand = player.getInventory().getItemInHand(InteractionHand.MAIN_HAND);
             final ItemStack offHand = player.getInventory().getItemInHand(InteractionHand.OFF_HAND);
 

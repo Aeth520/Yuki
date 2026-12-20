@@ -37,11 +37,11 @@ public class PredictionEngine {
     public void guessBestMovement(float speed, PlayerData player) {
         Set<VectorData> init = fetchPossibleStartTickVectors(player);
 
-        if (player.uncertaintyHandler.influencedByBouncyBlock()) {
+        if (player.uncertaintyWindow.influencedByBouncyBlock()) {
             for (VectorData data : init) {
                 Vec3d toZeroVec = new PredictionEngine().handleStartingVelocityUncertainty(player, data, new Vec3d(0, -1000000000, 0));
 
-                player.uncertaintyHandler.nextTickSlimeBlockUncertainty = Math.max(Math.abs(toZeroVec.getY()), player.uncertaintyHandler.nextTickSlimeBlockUncertainty);
+                player.uncertaintyWindow.nextTickSlimeBlockUncertainty = Math.max(Math.abs(toZeroVec.getY()), player.uncertaintyWindow.nextTickSlimeBlockUncertainty);
             }
         }
 
@@ -108,11 +108,11 @@ public class PredictionEngine {
                 // reduceOffset takes a linear quantity, so the squared distance must be rooted first.
                 // Subtracting on the squared distance would zero out every offset below ~0.1-0.17
                 // linear, which makes knockback cheats immune while the uncertainty source is near.
-                player.checkManager.getKnockbackHandler().handlePredictionAnalysis(player.uncertaintyHandler.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkManager.getKnockbackHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if (clientVelAfterInput.isExplosion()) {
-                player.checkManager.getExplosionHandler().handlePredictionAnalysis(player.uncertaintyHandler.reduceOffset(Math.sqrt(resultAccuracy)));
+                player.checkManager.getExplosionHandler().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if ((clientVelAfterInput.isKnockback() || clientVelAfterInput.isExplosion()) && !clientVelAfterInput.isZeroPointZeroThree()) {
@@ -126,8 +126,8 @@ public class PredictionEngine {
                 }
             }
 
-            if (player.packetStateData.isSlowedByUsingItem() && !clientVelAfterInput.isFlipItem()) {
-                player.checkManager.getNoSlow().handlePredictionAnalysis(player.uncertaintyHandler.reduceOffset(Math.sqrt(resultAccuracy)));
+            if (player.packetState.isSlowedByUsingItem() && !clientVelAfterInput.isFlipItem()) {
+                player.checkManager.getNoSlow().handlePredictionAnalysis(player.uncertaintyWindow.reduceOffset(Math.sqrt(resultAccuracy)));
             }
 
             if (player.checkManager.getKnockbackHandler().shouldIgnoreForPrediction(clientVelAfterInput) ||
@@ -228,7 +228,7 @@ public class PredictionEngine {
         addJumpsToPossibilities(player, pointThreePossibilities);
         addExplosionToPossibilities(player, pointThreePossibilities);
 
-        if (player.packetStateData.tryingToRiptide) {
+        if (player.packetState.tryingToRiptide) {
             Vec3d riptideAddition = Riptide.getRiptideVelocity(player);
             pointThreePossibilities.add(new VectorData(player.clientVelocity.clone().add(riptideAddition), new VectorData(new Vec3d(), VectorData.VectorType.ZeroPointZeroThree), VectorData.VectorType.Trident));
         }
@@ -268,7 +268,7 @@ public class PredictionEngine {
 
         addExplosionToPossibilities(player, velocities);
 
-        if (player.packetStateData.tryingToRiptide) {
+        if (player.packetState.tryingToRiptide) {
             Vec3d riptideAddition = Riptide.getRiptideVelocity(player);
             velocities.add(new VectorData(player.clientVelocity.clone().add(riptideAddition), VectorData.VectorType.Trident));
         }
@@ -433,17 +433,17 @@ public class PredictionEngine {
     }
 
     public Vec3d handleStartingVelocityUncertainty(PlayerData player, VectorData vector, Vec3d targetVec) {
-        double avgColliding = Collections.max(player.uncertaintyHandler.collidingEntities);
+        double avgColliding = Collections.max(player.uncertaintyWindow.collidingEntities);
 
-        double additionHorizontal = player.uncertaintyHandler.getOffsetHorizontal(vector);
-        double additionVertical = player.uncertaintyHandler.getVerticalOffset(vector);
+        double additionHorizontal = player.uncertaintyWindow.getOffsetHorizontal(vector);
+        double additionVertical = player.uncertaintyWindow.getVerticalOffset(vector);
 
-        double pistonX = Collections.max(player.uncertaintyHandler.pistonX);
-        double pistonY = Collections.max(player.uncertaintyHandler.pistonY);
-        double pistonZ = Collections.max(player.uncertaintyHandler.pistonZ);
+        double pistonX = Collections.max(player.uncertaintyWindow.pistonX);
+        double pistonY = Collections.max(player.uncertaintyWindow.pistonY);
+        double pistonZ = Collections.max(player.uncertaintyWindow.pistonZ);
 
-        additionHorizontal += player.uncertaintyHandler.lastHorizontalOffset;
-        additionVertical += player.uncertaintyHandler.lastVerticalOffset;
+        additionHorizontal += player.uncertaintyWindow.lastHorizontalOffset;
+        additionVertical += player.uncertaintyWindow.lastVerticalOffset;
 
         VectorData originalVec = vector;
         while (originalVec.lastVector != null) {
@@ -451,16 +451,16 @@ public class PredictionEngine {
         }
 
         double bonusY = 0;
-        if (player.uncertaintyHandler.lastFlyingStatusChange.hasOccurredSince(4)) {
+        if (player.uncertaintyWindow.lastFlyingStatusChange.hasOccurredSince(4)) {
             additionHorizontal += 0.3;
             bonusY += 0.3;
         }
 
-        if (player.uncertaintyHandler.lastUnderwaterFlyingHack.hasOccurredSince(9)) {
+        if (player.uncertaintyWindow.lastUnderwaterFlyingHack.hasOccurredSince(9)) {
             bonusY += 0.2;
         }
 
-        if (player.uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(2)) {
+        if (player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(2)) {
             additionHorizontal += 0.1;
             bonusY += 0.1;
         }
@@ -476,13 +476,13 @@ public class PredictionEngine {
         final double entityFactor = entityUncertaintyFactor(player);
         Vec3d uncertainty = new Vec3d(avgColliding * 0.08 * entityFactor, additionVertical, avgColliding * 0.08 * entityFactor);
 
-        Vec3d min = new Vec3d(player.uncertaintyHandler.xNegativeUncertainty - additionHorizontal, -bonusY + player.uncertaintyHandler.yNegativeUncertainty, player.uncertaintyHandler.zNegativeUncertainty - additionHorizontal);
-        Vec3d max = new Vec3d(player.uncertaintyHandler.xPositiveUncertainty + additionHorizontal, bonusY + player.uncertaintyHandler.yPositiveUncertainty, player.uncertaintyHandler.zPositiveUncertainty + additionHorizontal);
+        Vec3d min = new Vec3d(player.uncertaintyWindow.xNegativeUncertainty - additionHorizontal, -bonusY + player.uncertaintyWindow.yNegativeUncertainty, player.uncertaintyWindow.zNegativeUncertainty - additionHorizontal);
+        Vec3d max = new Vec3d(player.uncertaintyWindow.xPositiveUncertainty + additionHorizontal, bonusY + player.uncertaintyWindow.yPositiveUncertainty, player.uncertaintyWindow.zPositiveUncertainty + additionHorizontal);
 
         Vec3d minVector = vector.vector.clone().add(min.subtract(uncertainty));
         Vec3d maxVector = vector.vector.clone().add(max.add(uncertainty));
 
-        if (player.uncertaintyHandler.onGroundUncertain && vector.vector.getY() < 0) {
+        if (player.uncertaintyWindow.onGroundUncertain && vector.vector.getY() < 0) {
             maxVector.setY(0);
         }
 
@@ -504,10 +504,10 @@ public class PredictionEngine {
             minVector.setY(minVector.getY() - player.clientEntities.self.getAttributeValue(Attributes.GRAVITY));
         }
 
-        if (player.actualMovement.getY() >= 0 && player.uncertaintyHandler.influencedByBouncyBlock()) {
-            if (player.uncertaintyHandler.thisTickSlimeBlockUncertainty != 0 && !vector.isJump()) {
-                if (player.uncertaintyHandler.thisTickSlimeBlockUncertainty > maxVector.getY()) {
-                    maxVector.setY(player.uncertaintyHandler.thisTickSlimeBlockUncertainty);
+        if (player.actualMovement.getY() >= 0 && player.uncertaintyWindow.influencedByBouncyBlock()) {
+            if (player.uncertaintyWindow.thisTickSlimeBlockUncertainty != 0 && !vector.isJump()) {
+                if (player.uncertaintyWindow.thisTickSlimeBlockUncertainty > maxVector.getY()) {
+                    maxVector.setY(player.uncertaintyWindow.thisTickSlimeBlockUncertainty);
                 }
                 if (minVector.getY() > 0) minVector.setY(0);
             }
@@ -535,33 +535,33 @@ public class PredictionEngine {
         box.maxX += sneaking.getSneakingPotentialHiddenVelocity().maxX;
         box.maxZ += sneaking.getSneakingPotentialHiddenVelocity().maxZ;
 
-        if (player.uncertaintyHandler.fireworksBox != null) {
-            double minXdiff = Math.min(0, player.uncertaintyHandler.fireworksBox.minX - originalVec.vector.getX());
-            double minYdiff = Math.min(0, player.uncertaintyHandler.fireworksBox.minY - originalVec.vector.getY());
-            double minZdiff = Math.min(0, player.uncertaintyHandler.fireworksBox.minZ - originalVec.vector.getZ());
-            double maxXdiff = Math.max(0, player.uncertaintyHandler.fireworksBox.maxX - originalVec.vector.getX());
-            double maxYdiff = Math.max(0, player.uncertaintyHandler.fireworksBox.maxY - originalVec.vector.getY());
-            double maxZdiff = Math.max(0, player.uncertaintyHandler.fireworksBox.maxZ - originalVec.vector.getZ());
+        if (player.uncertaintyWindow.fireworksBox != null) {
+            double minXdiff = Math.min(0, player.uncertaintyWindow.fireworksBox.minX - originalVec.vector.getX());
+            double minYdiff = Math.min(0, player.uncertaintyWindow.fireworksBox.minY - originalVec.vector.getY());
+            double minZdiff = Math.min(0, player.uncertaintyWindow.fireworksBox.minZ - originalVec.vector.getZ());
+            double maxXdiff = Math.max(0, player.uncertaintyWindow.fireworksBox.maxX - originalVec.vector.getX());
+            double maxYdiff = Math.max(0, player.uncertaintyWindow.fireworksBox.maxY - originalVec.vector.getY());
+            double maxZdiff = Math.max(0, player.uncertaintyWindow.fireworksBox.maxZ - originalVec.vector.getZ());
 
             box.expandMin(minXdiff, minYdiff, minZdiff);
             box.expandMax(maxXdiff, maxYdiff, maxZdiff);
         }
 
-        CuboidShape rod = player.uncertaintyHandler.fishingRodPullBox;
+        CuboidShape rod = player.uncertaintyWindow.fishingRodPullBox;
         if (rod != null) {
             box.expandMin(rod.minX, rod.minY, rod.minZ);
             box.expandMax(rod.maxX, rod.maxY, rod.maxZ);
         }
 
-        if (player.uncertaintyHandler.stuckOnEdge.hasOccurredSince(0) || player.uncertaintyHandler.isSteppingOnSlime) {
+        if (player.uncertaintyWindow.stuckOnEdge.hasOccurredSince(0) || player.uncertaintyWindow.isSteppingOnSlime) {
             box.expandToAbsoluteCoordinates(0, box.maxY, 0);
         }
 
-        if (player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0) || player.uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(3) || (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) && vector.vector.getY() > 0 && vector.isZeroPointZeroThree() && !Collisions.isEmpty(player, GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, vector.vector.getY() + player.lastY + 0.6, player.lastZ, 0.6f, 1.26f)))) {
+        if (player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0) || player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3) || (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) && vector.vector.getY() > 0 && vector.isZeroPointZeroThree() && !Collisions.isEmpty(player, GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, vector.vector.getY() + player.lastY + 0.6, player.lastZ, 0.6f, 1.26f)))) {
             box.expandToAbsoluteCoordinates(0, 0, 0);
         }
 
-        if (player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(1)) {
+        if (player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(1)) {
             double trueFriction = player.lastOnGround ? player.friction * 0.91 : 0.91;
             if (player.wasTouchingLava) trueFriction = 0.5;
             if (player.wasTouchingWater) trueFriction = 0.96;
@@ -577,7 +577,7 @@ public class PredictionEngine {
             box.expand(0.05, 0, 0.05);
         }
 
-        if (player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(10)) {
+        if (player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(10)) {
             box.expand(0.001);
         }
 
@@ -614,7 +614,7 @@ public class PredictionEngine {
         if (player.supportsEndTickPreVia()) {
             forwardMin = forwardMax = strafeMin = strafeMax = 0;
 
-            final KnownInput knownInput = player.packetStateData.knownInput;
+            final KnownInput knownInput = player.packetState.knownInput;
             if (knownInput.forward() || player.isSprinting && !player.isSwimming) {
                 forwardMax++;
                 forwardMin++;
@@ -665,7 +665,7 @@ public class PredictionEngine {
                     }
                 }
 
-                player.packetStateData.setSlowedByUsingItem(!player.packetStateData.isSlowedByUsingItem());
+                player.packetState.setSlowedByUsingItem(!player.packetState.isSlowedByUsingItem());
             }
 
             player.isSlowMovement = !player.isSlowMovement;
@@ -690,7 +690,7 @@ public class PredictionEngine {
         CuboidShape newBox = player.inVehicle() ? GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z) :
                 GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f);
 
-        return player.uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(3) || !Collisions.isEmpty(player, newBox.expand(player.clientVelocity.getX(), -1 * pointThreeToGround, player.clientVelocity.getZ()).expand(0.5, 0.03, 0.5));
+        return player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3) || !Collisions.isEmpty(player, newBox.expand(player.clientVelocity.getX(), -1 * pointThreeToGround, player.clientVelocity.getZ()).expand(0.5, 0.03, 0.5));
     }
 
     public Vec3d getMovementResultFromInput(PlayerData player, Vec3d inputVector, float speed, float yaw) {

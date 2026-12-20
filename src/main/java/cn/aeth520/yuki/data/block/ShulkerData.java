@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.data.block;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.entity.PacketEntityShulker;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.entity.TrackedEntityShulker;
 
 import com.github.retrooper.packetevents.util.Vector3i;
 
@@ -12,7 +12,7 @@ public final class ShulkerData {
     public final int lastTransactionSent;
     public final boolean isClosing;
 
-    public PacketEntity entity = null;
+    public TrackedEntity entity = null;
     public Vector3i blockPos = null;
 
     private int ticksOfOpeningClosing = 0;
@@ -23,7 +23,7 @@ public final class ShulkerData {
         this.blockPos = position;
     }
 
-    public ShulkerData(PacketEntityShulker entity, int lastTransactionSent, boolean isClosing) {
+    public ShulkerData(TrackedEntityShulker entity, int lastTransactionSent, boolean isClosing) {
         this.lastTransactionSent = lastTransactionSent;
         this.isClosing = isClosing;
         this.entity = entity;

@@ -66,8 +66,8 @@ public class GroundMath extends Check implements PostPredictionCheck {
                 ExemptType.VEHICLE_SWITCH,
                 ExemptType.VEHICLE)
                 || player.getSetbackTeleportUtil().shouldBlockMovement()
-                || player.getUncertaintyHandler().isSteppingNearScaffolding
-                || player.getUncertaintyHandler().isNearGlitchyBlock
+                || player.getUncertaintyWindow().isSteppingNearScaffolding
+                || player.getUncertaintyWindow().isNearGlitchyBlock
                 || player.exemptOnGround()
                 || TimeUtils.elapsed(player.getCancelledBlockTicks(), 10L)
         ) {

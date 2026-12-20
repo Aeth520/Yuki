@@ -17,7 +17,7 @@ import static com.github.retrooper.packetevents.protocol.player.ClientVersion.V_
 @Getter
 public enum ExemptType {
     JOIN(player -> !TimeUtils.hasExpired(player.joinTime, 10)),
-    TELEPORT(player -> player.packetStateData.lastPacketWasTeleport || System.currentTimeMillis() - player.joinTime < 5000L),
+    TELEPORT(player -> player.packetState.lastPacketWasTeleport || System.currentTimeMillis() - player.joinTime < 5000L),
     CLIENT_VERSION(player -> player.getClientVersion() == UNKNOWN || player.getClientVersion().isNewerThanOrEquals(V_1_9)),
     CLIENT_ANTICHEAT(PlayerData::isClientACUser),
 
@@ -41,18 +41,18 @@ public enum ExemptType {
     SPRINTING(player -> player.isSprinting),
     MOVING(player -> player.moving),
     PLACING(player -> player.placing),
-    ITEM(player -> player.packetStateData.isSlowedByUsingItem()),
+    ITEM(player -> player.packetState.isSlowedByUsingItem()),
 
     COMBAT(player -> player.hasAttackedSince(2000L)),
     NOT_COMBAT(player -> TimeUtils.hasExpired(player.lastAttack, 3)),
     MYTHIC_ITEM_ATTACK(player -> player.getSinceMythicMobItemAttackTicks() < 20),
     MYTHIC_MOB(player -> player.getSinceMythicMobTicks() < 50),
 
-    NEXT_FARMLAND(player -> player.uncertaintyHandler.isSteppingOnFarmland),
-    NEXT_FENCE(player -> player.uncertaintyHandler.isSteppingOnFence),
-    NEXT_HONEY(player -> player.uncertaintyHandler.isSteppingOnHoney),
-    NEXT_ICE(player -> player.uncertaintyHandler.isSteppingOnIce),
-    NEXT_SLIME(player -> player.uncertaintyHandler.isSteppingOnSlime),
+    NEXT_FARMLAND(player -> player.uncertaintyWindow.isSteppingOnFarmland),
+    NEXT_FENCE(player -> player.uncertaintyWindow.isSteppingOnFence),
+    NEXT_HONEY(player -> player.uncertaintyWindow.isSteppingOnHoney),
+    NEXT_ICE(player -> player.uncertaintyWindow.isSteppingOnIce),
+    NEXT_SLIME(player -> player.uncertaintyWindow.isSteppingOnSlime),
 
     INTERACT(player -> player.digging
             || player.basicDigging
@@ -60,7 +60,7 @@ public enum ExemptType {
             || player.dropItem
             || player.isPlacing()
             || player.hasBlockPlaceSince(250L)
-            || player.packetStateData.isSlowedByUsingItem()),
+            || player.packetState.isSlowedByUsingItem()),
 
     HIGH_C00(player -> player.getKeepAlivePing() > 250),
     HIGH_C0F(player -> player.getTransactionPing() > 160),
@@ -72,7 +72,7 @@ public enum ExemptType {
     NFPGAY(player -> Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_15_2)),
 
     VEHICLE(PlayerData::inVehicle),
-    VEHICLE_SWITCH(player -> player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(3)),
+    VEHICLE_SWITCH(player -> player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)),
     VEHICLE_DIED(player -> player.inVehicle() && player.clientEntities.getSelf().getRiding().isDead),
 
     SERVER_SENT_PULLBACK(player -> player.getSetbackTeleportUtil().isSendingSetback),

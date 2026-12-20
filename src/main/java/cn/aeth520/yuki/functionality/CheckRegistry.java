@@ -51,7 +51,7 @@ import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.functionality.*;
 import cn.aeth520.yuki.listener.packets.*;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.motion.GhostBlockDetector;
+import cn.aeth520.yuki.motion.GhostBlockScanner;
 import cn.aeth520.yuki.motion.SneakingEstimator;
 import cn.aeth520.yuki.util.client.*;
 import cn.aeth520.yuki.util.team.TeamHandler;
@@ -330,7 +330,7 @@ public final class CheckRegistry {
             declare(SprintBlindness.class, SprintBlindness::new, POST_PREDICTION),
             declare(TimerNegative.class, TimerNegative::new, POST_PREDICTION),
             declare(NoSlowBlocking.class, NoSlowBlocking::new, POST_PREDICTION),
-            declare(GhostBlockDetector.class, GhostBlockDetector::new, POST_PREDICTION),
+            declare(GhostBlockScanner.class, GhostBlockScanner::new, POST_PREDICTION),
             declare(PredictionDebugHandler.class, PredictionDebugHandler::new, POST_PREDICTION),
             declare(DebugManager.class, DebugManager::new, POST_PREDICTION),
             declare(SetbackTeleportUtil.class, SetbackTeleportUtil::new, POST_PREDICTION),

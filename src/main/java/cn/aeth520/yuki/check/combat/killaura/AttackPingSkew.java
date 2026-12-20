@@ -87,7 +87,7 @@ public final class AttackPingSkew extends Check implements PacketCheck {
                                 "\ns= " + totalInvalid
                 )) {
                     player.mitigateDamage();
-                    if (player.packetStateData.isSlowedByUsingItem()) {
+                    if (player.packetState.isSlowedByUsingItem()) {
                         resetPlayerUseItem(player.bukkitPlayer);
                     }
                     diffs = new EvictingList<>(sampleSize);

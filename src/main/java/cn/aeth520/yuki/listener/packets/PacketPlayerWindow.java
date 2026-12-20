@@ -2,7 +2,7 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.entity.PacketEntitySelf;
+import cn.aeth520.yuki.entity.TrackedEntitySelf;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
@@ -161,7 +161,7 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
     public boolean isNearNetherPortal(PlayerData player) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_1) &&
                 player.pointThreeEstimator.isNearNetherPortal) {
-            PacketEntitySelf playerEntity = player.clientEntities.getSelf();
+            TrackedEntitySelf playerEntity = player.clientEntities.getSelf();
 
             return !playerEntity.inVehicle() && playerEntity.passengers.isEmpty();
         }

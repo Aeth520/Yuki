@@ -34,9 +34,9 @@ public final class DiggingAttack extends Check implements PacketCheck {
             WrapperPlayClientInteractEntity wrapper = new WrapperPlayClientInteractEntity(event);
 
             if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (player.packetStateData.isSlowedByUsingItem()
-                        && player.packetStateData.lastSlotSelected
-                        == player.packetStateData.getSlowedByUsingItemSlot()) {
+                if (player.packetState.isSlowedByUsingItem()
+                        && player.packetState.lastSlotSelected
+                        == player.packetState.getSlowedByUsingItemSlot()) {
                     if (buffer++ > 4) {
                         if (reportViolation("")) {
                             player.mitigateDamage();

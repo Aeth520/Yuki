@@ -333,9 +333,9 @@ public class Check implements AbstractCheck {
         WrapperPlayServerHeldItemChange slotPacket = new WrapperPlayServerHeldItemChange(randomSlot);
         player.user.writePacket(slotPacket);
 
-        player.packetStateData.lastSlotSelected = randomSlot;
+        player.packetState.lastSlotSelected = randomSlot;
         player.getInventory().inventory.selected = randomSlot;
-        player.packetStateData.setSlowedByUsingItem(false);
+        player.packetState.setSlowedByUsingItem(false);
 
         if (player.getBukkitPlayer() != null) {
             player.getInventory().inventory.setHeldItem(SpigotConversionUtil.fromBukkitItemStack(player.getBukkitPlayer().getInventory().getItem(randomSlot)));
@@ -420,7 +420,7 @@ public class Check implements AbstractCheck {
     public boolean isTickPacket(PacketTypeCommon packetType) {
         if (isTickPacketIncludingNonMovement(packetType)) {
             if (isFlying(packetType)) {
-                return !player.packetStateData.lastPacketWasTeleport && !player.packetStateData.lastPacketWasOnePointSeventeenDuplicate;
+                return !player.packetState.lastPacketWasTeleport && !player.packetState.lastPacketWasOnePointSeventeenDuplicate;
             }
             return true;
         }
@@ -438,7 +438,7 @@ public class Check implements AbstractCheck {
     public boolean isTickPacketIncludingNonMovement(PacketTypeCommon packetType) {
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)
-                && !player.packetStateData.didSendMovementBeforeTickEnd) {
+                && !player.packetState.didSendMovementBeforeTickEnd) {
             if (packetType == PacketType.Play.Client.CLIENT_TICK_END) {
                 return true;
             }

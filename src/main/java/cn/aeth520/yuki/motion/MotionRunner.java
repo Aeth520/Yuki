@@ -41,13 +41,13 @@ import com.github.retrooper.packetevents.protocol.world.states.defaulttags.Block
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
 
-public class MovementCheckRunner extends Check implements PositionCheck {
+public class MotionRunner extends Check implements PositionCheck {
     public static double predictionNanos = 0.3 * 1e6;
 
     public static double longPredictionNanos = 0.3 * 1e6;
 
     // Tick-local state (overwritten each check() call, safe because check() is sequential per player)
-    private PacketEntity riding;
+    private TrackedEntity riding;
     private boolean wasChecked;
     private double offset;
     private boolean clientClaimsRiptide;
@@ -56,7 +56,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
     private boolean oldSprinting;
     private boolean oldSneaking;
 
-    public MovementCheckRunner(PlayerData player) {
+    public MotionRunner(PlayerData player) {
         super(player);
     }
 
@@ -99,7 +99,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             }
         }
 
-        player.uncertaintyHandler.lastTeleportTicks.reset();
+        player.uncertaintyWindow.lastTeleportTicks.reset();
 
         player.checkManager.getExplosionHandler().forceExempt();
         player.checkManager.getKnockbackHandler().forceExempt();
@@ -108,8 +108,8 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         PredictionComplete predictionComplete = new PredictionComplete(0, update, true);
         player.getSetbackTeleportUtil().onPredictionComplete(predictionComplete);
-        player.uncertaintyHandler.lastHorizontalOffset = 0;
-        player.uncertaintyHandler.lastVerticalOffset = 0;
+        player.uncertaintyWindow.lastHorizontalOffset = 0;
+        player.uncertaintyWindow.lastVerticalOffset = 0;
     }
 
     private void check(PositionUpdate update) {
@@ -162,20 +162,20 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             boolean isNorth = NE.getZ() != negZ || NW.getZ() != negZ;
             boolean isSouth = SE.getZ() != posZ || SW.getZ() != posZ;
 
-            if (isEast) player.uncertaintyHandler.lastStuckEast.reset();
-            if (isWest) player.uncertaintyHandler.lastStuckWest.reset();
-            if (isNorth) player.uncertaintyHandler.lastStuckNorth.reset();
-            if (isSouth) player.uncertaintyHandler.lastStuckSouth.reset();
+            if (isEast) player.uncertaintyWindow.lastStuckEast.reset();
+            if (isWest) player.uncertaintyWindow.lastStuckWest.reset();
+            if (isNorth) player.uncertaintyWindow.lastStuckNorth.reset();
+            if (isSouth) player.uncertaintyWindow.lastStuckSouth.reset();
 
             if (isEast || isWest || isSouth || isNorth) {
-                player.uncertaintyHandler.stuckOnEdge.reset();
+                player.uncertaintyWindow.stuckOnEdge.reset();
             }
         }
     }
 
     private boolean handleVehicleSwitch(PositionUpdate update) {
         if (player.vehicleData.wasVehicleSwitch || player.vehicleData.lastDummy) {
-            player.uncertaintyHandler.lastVehicleSwitch.reset();
+            player.uncertaintyWindow.lastVehicleSwitch.reset();
         }
 
         if (player.vehicleData.lastDummy) {
@@ -238,7 +238,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
             this.riding.setPositionRaw(player, new CuboidShape(player.x, player.y, player.z, player.x, player.y, player.z));
 
-            if (this.riding instanceof PacketEntityTrackYaw boat) {
+            if (this.riding instanceof TrackedEntityTrackYaw boat) {
                 boat.packetYaw = player.yaw;
                 boat.interpYaw = player.yaw;
                 boat.steps = 0;
@@ -249,7 +249,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             }
             player.hasGravity = this.riding.hasGravity;
 
-            if (this.riding instanceof PacketEntityRideable) {
+            if (this.riding instanceof TrackedEntityRideable) {
                 VehicleSaddleState control = player.checkManager.getCheck(VehicleSaddleState.class);
 
                 ItemType requiredItem = this.riding.type == EntityTypes.PIG ? ItemTypes.CARROT_ON_A_STICK : ItemTypes.WARPED_FUNGUS_ON_A_STICK;
@@ -269,7 +269,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         if (player.isFlying) {
             player.fallDistance = 0;
-            player.uncertaintyHandler.lastFlyingTicks.reset();
+            player.uncertaintyWindow.lastFlyingTicks.reset();
         }
     }
 
@@ -305,7 +305,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         }
 
         player.lastJumping = player.isJumping;
-        player.isJumping = player.packetStateData.knownInput.jump();
+        player.isJumping = player.packetState.knownInput.jump();
 
         this.oldFlying = player.isFlying;
         this.oldGliding = player.isGliding;
@@ -315,7 +315,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         if (player.inVehicle()) {
             player.isFlying = false;
             player.isGliding = false;
-            player.isSprinting &= this.riding instanceof PacketEntityCamel;
+            player.isSprinting &= this.riding instanceof TrackedEntityCamel;
             player.isSneaking = false;
 
             if (this.riding.type != EntityTypes.PIG && this.riding.type != EntityTypes.STRIDER) {
@@ -329,16 +329,16 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             player.speed += player.clientEntities.hasSprintingAttributeEnabled ? player.speed * 0.3f : 0;
         }
 
-        this.clientClaimsRiptide = player.packetStateData.tryingToRiptide;
-        if (player.packetStateData.tryingToRiptide) {
+        this.clientClaimsRiptide = player.packetState.tryingToRiptide;
+        if (player.packetState.tryingToRiptide) {
             long currentTime = System.currentTimeMillis();
             boolean isInWater = player.isInWaterOrRain();
 
-            if (currentTime - player.packetStateData.lastRiptide < 450 || !isInWater) {
-                player.packetStateData.tryingToRiptide = false;
+            if (currentTime - player.packetState.lastRiptide < 450 || !isInWater) {
+                player.packetState.tryingToRiptide = false;
             }
 
-            player.packetStateData.lastRiptide = currentTime;
+            player.packetState.lastRiptide = currentTime;
         }
     }
 
@@ -348,15 +348,15 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         Collisions.hasMaterial(player, fixedSteppingOnBB, (pair) -> {
             WrappedBlockState data = pair.first();
             if (data.getType() == StateTypes.SLIME_BLOCK && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
-                player.uncertaintyHandler.isSteppingOnSlime = true;
-                player.uncertaintyHandler.isSteppingOnBouncyBlock = true;
+                player.uncertaintyWindow.isSteppingOnSlime = true;
+                player.uncertaintyWindow.isSteppingOnBouncyBlock = true;
             }
             if (data.getType() == StateTypes.HONEY_BLOCK) {
                 if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_14)
                         && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
-                    player.uncertaintyHandler.isSteppingOnBouncyBlock = true;
+                    player.uncertaintyWindow.isSteppingOnBouncyBlock = true;
                 }
-                player.uncertaintyHandler.isSteppingOnHoney = true;
+                player.uncertaintyWindow.isSteppingOnHoney = true;
             }
             return false;
         });
@@ -364,22 +364,22 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         Collisions.hasMaterial(player, steppingOnBB, (pair) -> {
             WrappedBlockState data = pair.first();
             if (BlockTags.BEDS.contains(data.getType()) && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_12)) {
-                player.uncertaintyHandler.isSteppingOnBouncyBlock = true;
+                player.uncertaintyWindow.isSteppingOnBouncyBlock = true;
             }
             if (BlockTags.ICE.contains(data.getType())) {
-                player.uncertaintyHandler.isSteppingOnIce = true;
+                player.uncertaintyWindow.isSteppingOnIce = true;
             }
             if (data.getType() == StateTypes.BUBBLE_COLUMN && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13)) {
-                player.uncertaintyHandler.isSteppingNearBubbleColumn = true;
+                player.uncertaintyWindow.isSteppingNearBubbleColumn = true;
             }
             if (data.getType() == StateTypes.SCAFFOLDING) {
-                player.uncertaintyHandler.isSteppingNearScaffolding = true;
+                player.uncertaintyWindow.isSteppingNearScaffolding = true;
             }
             return false;
         });
 
-        player.uncertaintyHandler.thisTickSlimeBlockUncertainty = player.uncertaintyHandler.nextTickSlimeBlockUncertainty;
-        player.uncertaintyHandler.nextTickSlimeBlockUncertainty = 0;
+        player.uncertaintyWindow.thisTickSlimeBlockUncertainty = player.uncertaintyWindow.nextTickSlimeBlockUncertainty;
+        player.uncertaintyWindow.nextTickSlimeBlockUncertainty = 0;
 
         CuboidShape expandedBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.001f, 0.001f);
 
@@ -389,33 +389,33 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         expandedBB.expand(Pose.STANDING.width / 2, 0, Pose.STANDING.width / 2);
         expandedBB.expandMax(0, Pose.STANDING.height, 0);
 
-        boolean isGlitchy = player.uncertaintyHandler.isNearGlitchyBlock;
+        boolean isGlitchy = player.uncertaintyWindow.isNearGlitchyBlock;
 
-        player.uncertaintyHandler.isNearGlitchyBlock = player.getClientVersion().isOlderThan(ClientVersion.V_1_9)
+        player.uncertaintyWindow.isNearGlitchyBlock = player.getClientVersion().isOlderThan(ClientVersion.V_1_9)
                 && Collisions.hasMaterial(player, expandedBB.copy().expand(0.2),
                 checkData -> BlockTags.ANVIL.contains(checkData.first().getType())
                         || checkData.first().getType() == StateTypes.CHEST || checkData.first().getType() == StateTypes.TRAPPED_CHEST);
 
-        player.uncertaintyHandler.isOrWasNearGlitchyBlock = isGlitchy || player.uncertaintyHandler.isNearGlitchyBlock;
-        player.uncertaintyHandler.checkForHardCollision();
+        player.uncertaintyWindow.isOrWasNearGlitchyBlock = isGlitchy || player.uncertaintyWindow.isNearGlitchyBlock;
+        player.uncertaintyWindow.checkForHardCollision();
 
         if (player.isFlying != player.wasFlying)
-            player.uncertaintyHandler.lastFlyingStatusChange.reset();
+            player.uncertaintyWindow.lastFlyingStatusChange.reset();
 
         if (!player.inVehicle() && (Math.abs(player.x) == 2.9999999E7D || Math.abs(player.z) == 2.9999999E7D)) {
-            player.uncertaintyHandler.lastThirtyMillionHardBorder.reset();
+            player.uncertaintyWindow.lastThirtyMillionHardBorder.reset();
         }
 
         if (player.isFlying && player.getClientVersion().isOlderThan(ClientVersion.V_1_13) && player.clientWorld.containsLiquid(player.boundingBox)) {
-            player.uncertaintyHandler.lastUnderwaterFlyingHack.reset();
+            player.uncertaintyWindow.lastUnderwaterFlyingHack.reset();
         }
 
         boolean couldBeStuckSpeed = Collisions.checkStuckSpeed(player, player.getMovementThreshold());
         boolean couldLeaveStuckSpeed = player.isPointThree() && Collisions.checkStuckSpeed(player, -player.getMovementThreshold());
-        player.uncertaintyHandler.claimingLeftStuckSpeed = !player.inVehicle() && player.stuckSpeedMultiplier.getX() < 1 && !couldLeaveStuckSpeed;
+        player.uncertaintyWindow.claimingLeftStuckSpeed = !player.inVehicle() && player.stuckSpeedMultiplier.getX() < 1 && !couldLeaveStuckSpeed;
 
         if (couldBeStuckSpeed) {
-            player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
+            player.uncertaintyWindow.lastStuckSpeedMultiplier.reset();
         }
     }
 
@@ -442,14 +442,14 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
             player.verticalCollision = false;
 
-            if (player.lastOnGround && player.packetStateData.tryingToRiptide && !player.inVehicle()) {
+            if (player.lastOnGround && player.packetState.tryingToRiptide && !player.inVehicle()) {
                 Vec3d pushingMovement = Collisions.collide(player, 0, 1.1999999F, 0);
                 player.verticalCollision = pushingMovement.getY() != 1.1999999F;
                 double currentY = player.clientVelocity.getY();
 
                 if (likelyGroundRiptide(pushingMovement)) {
-                    player.uncertaintyHandler.thisTickSlimeBlockUncertainty = Math.abs(Riptide.getRiptideVelocity(player).getY()) + (currentY > 0 ? currentY : 0);
-                    player.uncertaintyHandler.nextTickSlimeBlockUncertainty = Math.abs(Riptide.getRiptideVelocity(player).getY()) + (currentY > 0 ? currentY : 0);
+                    player.uncertaintyWindow.thisTickSlimeBlockUncertainty = Math.abs(Riptide.getRiptideVelocity(player).getY()) + (currentY > 0 ? currentY : 0);
+                    player.uncertaintyWindow.nextTickSlimeBlockUncertainty = Math.abs(Riptide.getRiptideVelocity(player).getY()) + (currentY > 0 ? currentY : 0);
 
                     player.lastOnGround = false;
                     player.lastY += pushingMovement.getY();
@@ -473,13 +473,13 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             if (this.riding.isBoat) {
                 PlayerBaseTick.doBaseTick(player);
                 new PredictionEngineBoat(player).guessBestMovement(0.1f, player);
-            } else if (this.riding instanceof PacketEntityCamel) {
+            } else if (this.riding instanceof TrackedEntityCamel) {
                 PlayerBaseTick.doBaseTick(player);
                 new MovementTickerCamel(player).livingEntityAIStep();
-            } else if (this.riding instanceof PacketEntityHappyGhast) {
+            } else if (this.riding instanceof TrackedEntityHappyGhast) {
                 PlayerBaseTick.doBaseTick(player);
                 new MovementTickerHappyGhast(player).livingEntityAIStep();
-            } else if (this.riding instanceof PacketEntityHorse) {
+            } else if (this.riding instanceof TrackedEntityHorse) {
                 PlayerBaseTick.doBaseTick(player);
                 new MovementTickerHorse(player).livingEntityAIStep();
             } else if (this.riding.type == EntityTypes.PIG) {
@@ -501,9 +501,9 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
     private void handleOffsetAndSetbackValidation(PositionUpdate update) {
         this.offset = player.predictedVelocity.vector.distance(player.actualMovement);
-        this.offset = player.uncertaintyHandler.reduceOffset(this.offset);
+        this.offset = player.uncertaintyWindow.reduceOffset(this.offset);
 
-        if (player.packetStateData.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getConfigManager().isMitigateTridentRiptiding()) {
+        if (player.packetState.tryingToRiptide != this.clientClaimsRiptide && !player.isSwimming && !player.isGliding && PluginLoader.INSTANCE.getConfigManager().isMitigateTridentRiptiding()) {
             player.getSetbackTeleportUtil().executeForceResync();
             LogUtils.sync("&b" + player.getName() + "&7 ForceResync for use riptide into invalid ground");
         }
@@ -540,7 +540,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
                 && player.predictedVelocity.isKnockback() && !player.predictedVelocity.isSetbackKb(player);
 
         if (player.skippedTickInActualMovement || !this.wasChecked || hiddenBeforeKnockback)
-            player.uncertaintyHandler.lastPointThree.reset();
+            player.uncertaintyWindow.lastPointThree.reset();
 
         player.checkManager.onPredictionFinish(new PredictionComplete(this.offset, update, this.wasChecked));
 
@@ -568,7 +568,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.wasGliding = player.isGliding;
         player.wasSwimming = player.isSwimming;
         player.wasSneaking = player.isSneaking;
-        player.packetStateData.tryingToRiptide = false;
+        player.packetState.tryingToRiptide = false;
 
         if (player.inVehicle()) {
             player.isFlying = this.oldFlying;
@@ -583,16 +583,16 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         if (player.predictedVelocity.isTrident())
             player.riptideSpinAttackTicks = 20;
 
-        player.uncertaintyHandler.lastMovementWasZeroPointZeroThree = !player.inVehicle() && player.skippedTickInActualMovement;
-        player.uncertaintyHandler.lastMovementWasUnknown003VectorReset = !player.inVehicle() && player.couldSkipTick && player.predictedVelocity.isKnockback();
+        player.uncertaintyWindow.lastMovementWasZeroPointZeroThree = !player.inVehicle() && player.skippedTickInActualMovement;
+        player.uncertaintyWindow.lastMovementWasUnknown003VectorReset = !player.inVehicle() && player.couldSkipTick && player.predictedVelocity.isKnockback();
         player.couldSkipTick = false;
 
-        player.uncertaintyHandler.wasZeroPointThreeVertically = !player.inVehicle() &&
-                ((player.uncertaintyHandler.lastMovementWasZeroPointZeroThree && player.pointThreeEstimator.controlsVerticalMovement())
+        player.uncertaintyWindow.wasZeroPointThreeVertically = !player.inVehicle() &&
+                ((player.uncertaintyWindow.lastMovementWasZeroPointZeroThree && player.pointThreeEstimator.controlsVerticalMovement())
                         || !player.pointThreeEstimator.canPredictNextVerticalMovement() || !player.pointThreeEstimator.isWasAlwaysCertain());
 
-        player.uncertaintyHandler.lastPacketWasGroundPacket = player.uncertaintyHandler.onGroundUncertain;
-        player.uncertaintyHandler.onGroundUncertain = false;
+        player.uncertaintyWindow.lastPacketWasGroundPacket = player.uncertaintyWindow.onGroundUncertain;
+        player.uncertaintyWindow.onGroundUncertain = false;
 
         player.vehicleData.vehicleForward = (float) Math.min(0.98, Math.max(-0.98, player.vehicleData.nextVehicleForward));
         player.vehicleData.vehicleHorizontal = (float) Math.min(0.98, Math.max(-0.98, player.vehicleData.nextVehicleHorizontal));

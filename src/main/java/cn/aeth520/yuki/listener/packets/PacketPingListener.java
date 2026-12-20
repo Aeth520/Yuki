@@ -37,10 +37,10 @@ public final class PacketPingListener extends AbstractPacketListener {
 
             PlayerData data = getData(event.getUser());
             if (data == null) return;
-            data.packetStateData.lastTransactionPacketWasValid = false;
+            data.packetState.lastTransactionPacketWasValid = false;
 
             if (id <= 0 && data.addTransactionResponse(id)) {
-                data.packetStateData.lastTransactionPacketWasValid = true;
+                data.packetState.lastTransactionPacketWasValid = true;
                 event.setCancelled(true);
             }
 
@@ -57,7 +57,7 @@ public final class PacketPingListener extends AbstractPacketListener {
             WrapperPlayClientPong pong = new WrapperPlayClientPong(event);
             PlayerData data = getData(event.getUser());
             if (data == null) return;
-            data.packetStateData.lastTransactionPacketWasValid = false;
+            data.packetState.lastTransactionPacketWasValid = false;
             data.vehicleTicks = data.clientEntities.getSelf().getRiding() != null ? data.vehicleTicks + 1 : 0;
 
             int id = pong.getId();
@@ -65,7 +65,7 @@ public final class PacketPingListener extends AbstractPacketListener {
             if (id == (short) id) {
                 short shortID = ((short) id);
                 if (data.addTransactionResponse(shortID)) {
-                    data.packetStateData.lastTransactionPacketWasValid = true;
+                    data.packetState.lastTransactionPacketWasValid = true;
 
                     event.setCancelled(true);
                 }
@@ -81,11 +81,11 @@ public final class PacketPingListener extends AbstractPacketListener {
             short id = confirmation.getActionId();
             PlayerData data = getData(event.getUser());
             if (data == null) return;
-            data.packetStateData.lastServerTransWasValid = false;
+            data.packetState.lastServerTransWasValid = false;
 
             if (id <= 0) {
                 if (data.didWeSendThatTrans.remove(id)) {
-                    data.packetStateData.lastServerTransWasValid = true;
+                    data.packetState.lastServerTransWasValid = true;
                     data.transactionsSent.add(new Pair<>(id, System.nanoTime()));
                     data.lastTransactionSent.getAndIncrement();
                 }
@@ -97,12 +97,12 @@ public final class PacketPingListener extends AbstractPacketListener {
             int id = pong.getId();
             PlayerData player = getData(event.getUser());
             if (player == null) return;
-            player.packetStateData.lastServerTransWasValid = false;
+            player.packetState.lastServerTransWasValid = false;
 
             if (id == (short) id) {
                 Short shortID = ((short) id);
                 if (player.didWeSendThatTrans.remove(shortID)) {
-                    player.packetStateData.lastServerTransWasValid = true;
+                    player.packetState.lastServerTransWasValid = true;
                     player.transactionsSent.add(new Pair<>(shortID, System.nanoTime()));
                     player.lastTransactionSent.getAndIncrement();
                 }

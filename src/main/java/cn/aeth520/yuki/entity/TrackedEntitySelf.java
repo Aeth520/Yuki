@@ -22,18 +22,18 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 
-public final class PacketEntitySelf extends PacketEntity {
+public final class TrackedEntitySelf extends TrackedEntity {
     private final PlayerData player;
     @Getter
     @Setter
     public int opLevel;
 
-    public PacketEntitySelf(PlayerData player) {
+    public TrackedEntitySelf(PlayerData player) {
         super(player, EntityTypes.PLAYER);
         this.player = player;
     }
 
-    public PacketEntitySelf(PlayerData player, PacketEntitySelf old) {
+    public TrackedEntitySelf(PlayerData player, TrackedEntitySelf old) {
         super(player, EntityTypes.PLAYER);
         this.player = player;
         this.opLevel = old.opLevel;

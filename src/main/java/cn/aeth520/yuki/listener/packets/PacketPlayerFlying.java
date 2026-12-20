@@ -33,7 +33,7 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
         final PlayerData data = getData(event.getUser());
         if (data == null) return;
 
-        if (data.packetStateData.lastPacketWasTeleport || data.packetStateData.lastPacketWasOnePointSeventeenDuplicate) {
+        if (data.packetState.lastPacketWasTeleport || data.packetState.lastPacketWasOnePointSeventeenDuplicate) {
             data.totalMovePacketsSent = 0;
             data.totalFlyingPacketsSent = 0;
             return;
@@ -123,7 +123,7 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
 
         if (PluginLoader.INSTANCE.getConfigManager().isMitigatePosTeleport()
                 && data.gamemode == GameMode.SURVIVAL
-                && !data.packetStateData.lastPacketWasTeleport
+                && !data.packetState.lastPacketWasTeleport
                 && !data.isRespawn()
                 && !data.inVehicle()
                 && !data.isBypass()

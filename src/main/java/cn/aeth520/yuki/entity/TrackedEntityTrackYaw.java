@@ -6,12 +6,12 @@ import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 
 import java.util.UUID;
 
-public class PacketEntityTrackYaw extends PacketEntity {
+public class TrackedEntityTrackYaw extends TrackedEntity {
     public float packetYaw;
     public float interpYaw;
     public int steps = 0;
 
-    public PacketEntityTrackYaw(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
+    public TrackedEntityTrackYaw(PlayerData player, UUID uuid, EntityType type, double x, double y, double z, float xRot) {
         super(player, uuid, type, x, y, z);
         this.packetYaw = xRot;
         this.interpYaw = xRot;

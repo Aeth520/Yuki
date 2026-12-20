@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.tick;
 
-import cn.aeth520.yuki.entity.PacketEntityCamel;
+import cn.aeth520.yuki.entity.TrackedEntityCamel;
 import cn.aeth520.yuki.player.PlayerData;
 
 public final class MovementTickerCamel extends MovementTickerHorse {
@@ -10,7 +10,7 @@ public final class MovementTickerCamel extends MovementTickerHorse {
 
     @Override
     public float getExtraSpeed() {
-        PacketEntityCamel camel = (PacketEntityCamel) player.clientEntities.getSelf().getRiding();
+        TrackedEntityCamel camel = (TrackedEntityCamel) player.clientEntities.getSelf().getRiding();
 
         final boolean wantsToJump = player.vehicleData.horseJump > 0.0F && !player.vehicleData.horseJumping && player.lastOnGround;
         if (wantsToJump) return 0;

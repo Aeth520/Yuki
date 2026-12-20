@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.tick;
 
-import cn.aeth520.yuki.entity.PacketEntityHappyGhast;
+import cn.aeth520.yuki.entity.TrackedEntityHappyGhast;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.motion.engine.rideable.PredictionEngineHappyGhast;
@@ -11,7 +11,7 @@ public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
     public MovementTickerHappyGhast(PlayerData player) {
         super(player);
 
-        PacketEntityHappyGhast happyGhastPacket = (PacketEntityHappyGhast) player.clientEntities.self.getRiding();
+        TrackedEntityHappyGhast happyGhastPacket = (TrackedEntityHappyGhast) player.clientEntities.self.getRiding();
         if (!happyGhastPacket.isControllingPassenger()) return;
 
         player.speed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
@@ -41,21 +41,21 @@ public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
 
     @Override
     public void doNormalMove(float blockFriction) {
-        PacketEntityHappyGhast happyGhastPacket = (PacketEntityHappyGhast) player.clientEntities.self.getRiding();
+        TrackedEntityHappyGhast happyGhastPacket = (TrackedEntityHappyGhast) player.clientEntities.self.getRiding();
         float flyingSpeed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
         new PredictionEngineHappyGhast(movementInput, 0.91F).guessBestMovement(flyingSpeed, player);
     }
 
     @Override
     public void doLavaMove() {
-        PacketEntityHappyGhast happyGhastPacket = (PacketEntityHappyGhast) player.clientEntities.self.getRiding();
+        TrackedEntityHappyGhast happyGhastPacket = (TrackedEntityHappyGhast) player.clientEntities.self.getRiding();
         float flyingSpeed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
         new PredictionEngineHappyGhast(movementInput, 0.5).guessBestMovement(flyingSpeed, player);
     }
 
     @Override
     public void doWaterMove(float swimSpeed, boolean isFalling, float swimFriction) {
-        PacketEntityHappyGhast happyGhastPacket = (PacketEntityHappyGhast) player.clientEntities.self.getRiding();
+        TrackedEntityHappyGhast happyGhastPacket = (TrackedEntityHappyGhast) player.clientEntities.self.getRiding();
         float flyingSpeed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
         new PredictionEngineHappyGhast(movementInput, 0.8F).guessBestMovement(flyingSpeed, player);
     }

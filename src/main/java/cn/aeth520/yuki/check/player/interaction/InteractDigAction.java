@@ -33,13 +33,13 @@ public final class InteractDigAction extends Check implements BlockBreakCheck {
 
     @Override
     public void onBlockBreak(BlockBreak blockBreak) {
-        if (player.packetStateData.isSlowedByUsingItem()
-                && (player.packetStateData.lastSlotSelected
-                == player.packetStateData.getSlowedByUsingItemSlot()
-                || player.packetStateData.eatingHand == InteractionHand.OFF_HAND)) {
+        if (player.packetState.isSlowedByUsingItem()
+                && (player.packetState.lastSlotSelected
+                == player.packetState.getSlowedByUsingItemSlot()
+                || player.packetState.eatingHand == InteractionHand.OFF_HAND)) {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_7_10)) return;
 
-            if (player.packetStateData.getSlowedByUsingItemSlot() != player.getLastServerChangeSlot()) {
+            if (player.packetState.getSlowedByUsingItemSlot() != player.getLastServerChangeSlot()) {
                 return;
             }
 

@@ -5,11 +5,11 @@ import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import lombok.Getter;
 
 @Getter
-public abstract class TypedPacketEntity {
+public abstract class TypedTrackedEntity {
     public final EntityType type;
     public final boolean isLivingEntity, isMinecart, isHorse, isAgeable, isAnimal, isBoat, isHappyGhast;
 
-    public TypedPacketEntity(EntityType type) {
+    public TypedTrackedEntity(EntityType type) {
         this.type = type;
         this.isLivingEntity = EntityTypes.isTypeInstanceOf(type, EntityTypes.LIVINGENTITY);
         this.isMinecart = EntityTypes.isTypeInstanceOf(type, EntityTypes.MINECART_ABSTRACT);

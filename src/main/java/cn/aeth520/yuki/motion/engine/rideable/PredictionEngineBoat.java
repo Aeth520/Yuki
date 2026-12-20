@@ -30,7 +30,7 @@ import java.util.Set;
 public class PredictionEngineBoat extends PredictionEngine {
 
     public PredictionEngineBoat(PlayerData player) {
-        player.uncertaintyHandler.collidingEntities.add(0);
+        player.uncertaintyWindow.collidingEntities.add(0);
         player.vehicleData.midTickY = 0;
 
         player.vehicleData.oldStatus = player.vehicleData.status;

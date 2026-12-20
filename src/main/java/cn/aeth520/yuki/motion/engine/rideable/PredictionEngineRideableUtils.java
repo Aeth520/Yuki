@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.motion.engine.rideable;
 
 import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.entity.PacketEntityCamel;
-import cn.aeth520.yuki.entity.PacketEntityHorse;
+import cn.aeth520.yuki.entity.TrackedEntityCamel;
+import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.motion.engine.PredictionEngine;
@@ -24,10 +24,10 @@ import java.util.Set;
 @UtilityClass
 public final class PredictionEngineRideableUtils {
     public static Set<VectorData> handleJumps(PlayerData player, Set<VectorData> possibleVectors) {
-        if (!(player.clientEntities.self.getRiding() instanceof PacketEntityHorse horse))
+        if (!(player.clientEntities.self.getRiding() instanceof TrackedEntityHorse horse))
             return possibleVectors;
 
-        if (horse instanceof PacketEntityCamel camel) {
+        if (horse instanceof TrackedEntityCamel camel) {
             handleCamelDash(player, possibleVectors, camel);
         } else {
             handleHorseJumping(player, possibleVectors, horse);
@@ -41,7 +41,7 @@ public final class PredictionEngineRideableUtils {
         return possibleVectors;
     }
 
-    private static void handleCamelDash(PlayerData player, Set<VectorData> possibleVectors, PacketEntityCamel camel) {
+    private static void handleCamelDash(PlayerData player, Set<VectorData> possibleVectors, TrackedEntityCamel camel) {
         final boolean wantsToJump = player.vehicleData.horseJump > 0.0F && !player.vehicleData.horseJumping && player.lastOnGround;
         if (!wantsToJump) return;
 
@@ -67,7 +67,7 @@ public final class PredictionEngineRideableUtils {
         player.vehicleData.camelDashCooldown = 55;
     }
 
-    private static void handleHorseJumping(PlayerData player, Set<VectorData> possibleVectors, PacketEntityHorse horse) {
+    private static void handleHorseJumping(PlayerData player, Set<VectorData> possibleVectors, TrackedEntityHorse horse) {
 
         final boolean wantsToJump = player.vehicleData.horseJump > 0.0F && !player.vehicleData.horseJumping && player.lastOnGround;
         if (!wantsToJump) return;

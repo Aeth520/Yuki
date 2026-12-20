@@ -238,12 +238,12 @@ public final class ClientInventory extends Check implements PacketCheck {
                     }
                 }
                 inventory.setHeldItem(heldItem);
-                inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetStateData.lastSlotSelected);
+                inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetState.lastSlotSelected);
             }
 
             if (dig.getAction() == DiggingAction.DROP_ITEM_STACK) {
                 inventory.setHeldItem(null);
-                inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetStateData.lastSlotSelected);
+                inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetState.lastSlotSelected);
             }
         }
 
@@ -301,7 +301,7 @@ public final class ClientInventory extends Check implements PacketCheck {
 
     public void markSlotAsResyncing(BlockPlace place) {
         if (place.hand == InteractionHand.MAIN_HAND) {
-            inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetStateData.lastSlotSelected);
+            inventory.getInventoryStorage().handleClientClaimedSlotSet(Inventory.HOTBAR_OFFSET + player.packetState.lastSlotSelected);
         } else {
             inventory.getInventoryStorage().handleServerCorrectSlot(Inventory.SLOT_OFFHAND);
         }

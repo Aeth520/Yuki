@@ -42,19 +42,19 @@ public final class SneakingEstimator extends Check implements PostPredictionChec
         if (player.wasTouchingWater) trueFriction = 0.96;
         if (player.isGliding) trueFriction = 0.99;
 
-        if (!player.uncertaintyHandler.stuckOnEdge.hasOccurredSince(0)) {
+        if (!player.uncertaintyWindow.stuckOnEdge.hasOccurredSince(0)) {
             sneakingPotentialHiddenVelocity = new CuboidShape();
             return;
         }
 
         for (VectorData data : possible) {
             if (data.isJump() == player.predictedVelocity.isJump() && data.isKnockback() == player.predictedVelocity.isKnockback() && data.isExplosion() == player.predictedVelocity.isExplosion()) {
-                if (player.uncertaintyHandler.lastStuckWest.hasOccurredSince(0) || player.uncertaintyHandler.lastStuckNorth.hasOccurredSince(0)) {
+                if (player.uncertaintyWindow.lastStuckWest.hasOccurredSince(0) || player.uncertaintyWindow.lastStuckNorth.hasOccurredSince(0)) {
                     sneakingPotentialHiddenVelocity.minX = Math.min(sneakingPotentialHiddenVelocity.minX, data.vector.getX());
                     sneakingPotentialHiddenVelocity.minZ = Math.min(sneakingPotentialHiddenVelocity.minZ, data.vector.getZ());
                 }
 
-                if (player.uncertaintyHandler.lastStuckEast.hasOccurredSince(0) || player.uncertaintyHandler.lastStuckSouth.hasOccurredSince(0)) {
+                if (player.uncertaintyWindow.lastStuckEast.hasOccurredSince(0) || player.uncertaintyWindow.lastStuckSouth.hasOccurredSince(0)) {
                     sneakingPotentialHiddenVelocity.maxX = Math.max(sneakingPotentialHiddenVelocity.maxX, data.vector.getX());
                     sneakingPotentialHiddenVelocity.maxZ = Math.max(sneakingPotentialHiddenVelocity.maxZ, data.vector.getZ());
                 }
@@ -71,16 +71,16 @@ public final class SneakingEstimator extends Check implements PostPredictionChec
         sneakingPotentialHiddenVelocity.maxX = Math.max(0.15, sneakingPotentialHiddenVelocity.maxX);
         sneakingPotentialHiddenVelocity.maxZ = Math.max(0.15, sneakingPotentialHiddenVelocity.maxZ);
 
-        if (!player.uncertaintyHandler.lastStuckEast.hasOccurredSince(0)) {
+        if (!player.uncertaintyWindow.lastStuckEast.hasOccurredSince(0)) {
             sneakingPotentialHiddenVelocity.maxX = 0;
         }
-        if (!player.uncertaintyHandler.lastStuckWest.hasOccurredSince(0)) {
+        if (!player.uncertaintyWindow.lastStuckWest.hasOccurredSince(0)) {
             sneakingPotentialHiddenVelocity.minX = 0;
         }
-        if (!player.uncertaintyHandler.lastStuckNorth.hasOccurredSince(0)) {
+        if (!player.uncertaintyWindow.lastStuckNorth.hasOccurredSince(0)) {
             sneakingPotentialHiddenVelocity.minZ = 0;
         }
-        if (!player.uncertaintyHandler.lastStuckSouth.hasOccurredSince(0)) {
+        if (!player.uncertaintyWindow.lastStuckSouth.hasOccurredSince(0)) {
             sneakingPotentialHiddenVelocity.maxZ = 0;
         }
     }

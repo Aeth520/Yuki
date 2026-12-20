@@ -21,15 +21,15 @@ import lombok.Getter;
 import java.util.*;
 
 /* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
-public class PacketEntity extends TypedPacketEntity {
+public class TrackedEntity extends TypedTrackedEntity {
     public final TrackedPosition trackedServerPosition;
     protected final Map<Attribute, ValuedAttribute> attributeMap = new IdentityHashMap<>();
 
     @Getter
     private final UUID uuid;
     @Getter
-    public PacketEntity riding;
-    public List<PacketEntity> passengers = new ArrayList<>(0);
+    public TrackedEntity riding;
+    public List<TrackedEntity> passengers = new ArrayList<>(0);
     public boolean isDead = false;
     public boolean isBaby = false;
     public boolean hasGravity = true;
@@ -39,14 +39,14 @@ public class PacketEntity extends TypedPacketEntity {
     protected Object2IntMap<PotionType> potionsMap = null;
     protected EnumMap<EquipmentSlot, ItemStack> equipment = null;
 
-    public PacketEntity(PlayerData player, EntityType type) {
+    public TrackedEntity(PlayerData player, EntityType type) {
         super(type);
         this.uuid = null;
         initAttributes(player);
         this.trackedServerPosition = new TrackedPosition();
     }
 
-    public PacketEntity(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
+    public TrackedEntity(PlayerData player, UUID uuid, EntityType type, double x, double y, double z) {
         super(type);
         this.uuid = uuid;
         initAttributes(player);
@@ -152,11 +152,11 @@ public class PacketEntity extends TypedPacketEntity {
         }
     }
 
-    public boolean hasPassenger(PacketEntity entity) {
+    public boolean hasPassenger(TrackedEntity entity) {
         return passengers.contains(entity);
     }
 
-    public void mount(PacketEntity vehicle) {
+    public void mount(TrackedEntity vehicle) {
         if (riding != null) eject();
         vehicle.passengers.add(this);
         riding = vehicle;

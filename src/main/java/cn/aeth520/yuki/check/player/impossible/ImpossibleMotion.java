@@ -52,7 +52,7 @@ public final class ImpossibleMotion extends Check implements PacketCheck {
 
             if (player.predictedVelocity.isKnockback()) return;
 
-            if (player.uncertaintyHandler.isNearGlitchyBlock) return;
+            if (player.uncertaintyWindow.isNearGlitchyBlock) return;
 
             if (player.getSetbackTeleportUtil().insideUnloadedChunk()) return;
 

@@ -95,7 +95,7 @@ public final class PacketSneakState extends Check implements PostPredictionCheck
             return;
         }
 
-        if (player.isTickingReliablyFor(3) && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)) {
+        if (player.isTickingReliablyFor(3) && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)) {
             invalid *= 0.05f;
         }
 

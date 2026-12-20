@@ -42,7 +42,7 @@ public final class ScaffoldExpand extends BlockPlaceCheck {
             maxEyeHeight = Math.max(maxEyeHeight, height);
         }
 
-        double movementThreshold = !player.packetStateData.didLastMovementIncludePosition
+        double movementThreshold = !player.packetState.didLastMovementIncludePosition
                 || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
                 ? player.getMovementThreshold() : 0;
 

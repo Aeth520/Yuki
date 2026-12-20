@@ -142,7 +142,7 @@ public class ReachUtils {
     }
 
     public static double getMinReachToBox(PlayerData player, CuboidShape targetBox) {
-        boolean giveMovementThresholdLenience = !player.packetStateData.didLastMovementIncludePosition || player.canSkipTicks();
+        boolean giveMovementThresholdLenience = !player.packetState.didLastMovementIncludePosition || player.canSkipTicks();
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8))
             targetBox.expand(0.1);
 

@@ -45,7 +45,7 @@ public final class RotationYawAccel extends Check implements RotationCheck {
             return;
         }
 
-        if (player.getRespawnTick() < 10 || player.getSinceRiptideSpinTick() < 60 || player.packetStateData.horseInteractCausedForcedRotation) {
+        if (player.getRespawnTick() < 10 || player.getSinceRiptideSpinTick() < 60 || player.packetState.horseInteractCausedForcedRotation) {
             return;
         }
 

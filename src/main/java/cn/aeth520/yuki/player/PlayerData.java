@@ -20,12 +20,12 @@ import cn.aeth520.yuki.data.movement.TrackerData;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.movement.VehicleData;
 import cn.aeth520.yuki.data.movement.VelocityData;
-import cn.aeth520.yuki.data.player.PacketStateData;
+import cn.aeth520.yuki.data.player.PacketState;
 import cn.aeth520.yuki.data.player.RotationData;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.entity.PacketEntityHappyGhast;
-import cn.aeth520.yuki.entity.PacketEntitySelf;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.entity.TrackedEntityHappyGhast;
+import cn.aeth520.yuki.entity.TrackedEntitySelf;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
 import cn.aeth520.yuki.functionality.CheckManager;
 import cn.aeth520.yuki.functionality.LastInstanceManager;
@@ -36,9 +36,9 @@ import cn.aeth520.yuki.listener.packets.CheckManagerListener;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.TrigHandler;
 import cn.aeth520.yuki.math.vector.Vec3d;
-import cn.aeth520.yuki.motion.MovementCheckRunner;
+import cn.aeth520.yuki.motion.MotionRunner;
 import cn.aeth520.yuki.motion.PointThreeEstimator;
-import cn.aeth520.yuki.motion.UncertaintyHandler;
+import cn.aeth520.yuki.motion.UncertaintyWindow;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
@@ -113,7 +113,7 @@ public class PlayerData implements PlayerAPI {
     // ~~~ Session resources ~~~
     public final CheckManager checkManager;
     public final PunishmentManager punishmentManager;
-    public final MovementCheckRunner movementCheckRunner;
+    public final MotionRunner motionRunner;
     public final SyncedTags tagManager;
     public final PacketActionProcessor packetActionProcessor;
     public final Set<Short> didWeSendThatTrans = ConcurrentHashMap.newKeySet();
@@ -122,14 +122,14 @@ public class PlayerData implements PlayerAPI {
     public final AtomicInteger lastTransactionReceived = new AtomicInteger(0);
     public final ClickProcessor clickProcessor;
     public final long joinTime = System.currentTimeMillis();
-    public final UncertaintyHandler uncertaintyHandler;
+    public final UncertaintyWindow uncertaintyWindow;
     public final VehicleData vehicleData = new VehicleData();
     public final ClientWorld clientWorld;
     public final ClientEntities clientEntities;
     public final LatencyUtils latencyUtils = new LatencyUtils(this);
     public final PointThreeEstimator pointThreeEstimator;
     public final TrigHandler trigHandler = new TrigHandler(this);
-    public final PacketStateData packetStateData = new PacketStateData();
+    public final PacketState packetState = new PacketState();
     public final AtomicInteger cancelledPackets = new AtomicInteger(0);
 
     public final double[][] possibleEyeHeights = new double[3][];
@@ -290,8 +290,8 @@ public class PlayerData implements PlayerAPI {
     public boolean lagging;
     public long lastFlyingDelay;
     public long lastDelayedFlyingPacket;
-    public PacketEntity target;
-    public PacketEntity lastTarget;
+    public TrackedEntity target;
+    public TrackedEntity lastTarget;
     public String teamName;
     public int moveTick;
     public boolean moving;
@@ -405,12 +405,12 @@ public class PlayerData implements PlayerAPI {
         checkManager = new CheckManager(this);
         rotateProcessor = getCheckManager().getRotationCheck(RotateProcessor.class);
         punishmentManager = new PunishmentManager(this);
-        movementCheckRunner = new MovementCheckRunner(this);
+        motionRunner = new MotionRunner(this);
         tagManager = new SyncedTags(this);
 
         clientWorld = new ClientWorld(this);
         clientEntities = new ClientEntities(this);
-        uncertaintyHandler = new UncertaintyHandler(this);
+        uncertaintyWindow = new UncertaintyWindow(this);
         pointThreeEstimator = new PointThreeEstimator(this);
 
         if (getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)) {
@@ -470,7 +470,7 @@ public class PlayerData implements PlayerAPI {
             possibleMovements.add(new VectorData(clientVelocity.clone().setY(0.3f), VectorData.VectorType.Swimhop));
         }
 
-        if (riptideSpinAttackTicks >= 0 && Collections.max(uncertaintyHandler.riptideEntities) > 0) {
+        if (riptideSpinAttackTicks >= 0 && Collections.max(uncertaintyWindow.riptideEntities) > 0) {
             possibleMovements.add(new VectorData(clientVelocity.clone().multiply(-0.2), VectorData.VectorType.Trident));
         }
 
@@ -479,7 +479,7 @@ public class PlayerData implements PlayerAPI {
         }
 
         for (VectorData data : new HashSet<>(possibleMovements)) {
-            for (BlockFace direction : uncertaintyHandler.slimePistonBounces) {
+            for (BlockFace direction : uncertaintyWindow.slimePistonBounces) {
                 if (direction.getModX() != 0) {
                     possibleMovements.add(data.returnNewModified(data.vector.clone().setX(direction.getModX()), VectorData.VectorType.SlimePistonBounce));
                 } else if (direction.getModY() != 0) {
@@ -687,8 +687,8 @@ public class PlayerData implements PlayerAPI {
     }
 
     public float getMaxUpStep() {
-        final PacketEntitySelf self = clientEntities.self;
-        final PacketEntity riding = self.getRiding();
+        final TrackedEntitySelf self = clientEntities.self;
+        final TrackedEntity riding = self.getRiding();
         if (riding == null) return (float) self.getAttributeValue(Attributes.STEP_HEIGHT);
 
         if (riding.isBoat) {
@@ -697,7 +697,7 @@ public class PlayerData implements PlayerAPI {
 
         float value = (float) riding.getAttributeValue(Attributes.STEP_HEIGHT);
         if (riding.isHappyGhast) {
-            return ((PacketEntityHappyGhast) riding).isControllingPassenger() ? Math.max(value, 1.0F) : value;
+            return ((TrackedEntityHappyGhast) riding).isControllingPassenger() ? Math.max(value, 1.0F) : value;
         }
 
         return value;
@@ -776,7 +776,7 @@ public class PlayerData implements PlayerAPI {
         checkManager.getExplosionHandler().setPointThree(explosionPointThree);
 
         if (kbPointThree || explosionPointThree) {
-            uncertaintyHandler.lastPointThree.reset();
+            uncertaintyWindow.lastPointThree.reset();
         }
     }
 
@@ -795,8 +795,8 @@ public class PlayerData implements PlayerAPI {
     public boolean isTickingReliablyFor(int ticks) {
 
         return !canSkipTicks() || (inVehicle()
-                || !uncertaintyHandler.lastPointThree.hasOccurredSince(ticks))
-                && !uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(1);
+                || !uncertaintyWindow.lastPointThree.hasOccurredSince(ticks))
+                && !uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(1);
     }
 
     @Override
@@ -878,20 +878,20 @@ public class PlayerData implements PlayerAPI {
 
     public boolean exemptOnGround() {
         return inVehicle()
-                || Collections.max(uncertaintyHandler.pistonX) != 0
-                || Collections.max(uncertaintyHandler.pistonY) != 0
-                || Collections.max(uncertaintyHandler.pistonZ) != 0
-                || uncertaintyHandler.isStepMovement
+                || Collections.max(uncertaintyWindow.pistonX) != 0
+                || Collections.max(uncertaintyWindow.pistonY) != 0
+                || Collections.max(uncertaintyWindow.pistonZ) != 0
+                || uncertaintyWindow.isStepMovement
                 || isFlying
                 || canFly
-                || uncertaintyHandler.isSteppingNearShulker
-                || uncertaintyHandler.isSteppingOnFence
+                || uncertaintyWindow.isSteppingNearShulker
+                || uncertaintyWindow.isSteppingOnFence
                 || clientEntities.getSelf().isDead
                 || isInBed
                 || lastInBed
-                || uncertaintyHandler.lastFlyingStatusChange.hasOccurredSince(30)
-                || uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(3)
-                || uncertaintyHandler.isOrWasNearGlitchyBlock;
+                || uncertaintyWindow.lastFlyingStatusChange.hasOccurredSince(30)
+                || uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3)
+                || uncertaintyWindow.isOrWasNearGlitchyBlock;
     }
 
     public SetbackTeleportUtil getSetbackTeleportUtil() {
@@ -1064,7 +1064,7 @@ public class PlayerData implements PlayerAPI {
 
     @Override
     public boolean isTeleporting() {
-        return packetStateData.lastPacketWasTeleport;
+        return packetState.lastPacketWasTeleport;
     }
 
     @Override
@@ -1113,7 +1113,7 @@ public class PlayerData implements PlayerAPI {
     @Override
     public boolean isMoveLagging() {
         long now = System.currentTimeMillis();
-        return now - lastDelayedMovePacket < 220L || packetStateData.lastPacketWasTeleport;
+        return now - lastDelayedMovePacket < 220L || packetState.lastPacketWasTeleport;
     }
 
     @Override
@@ -1193,7 +1193,7 @@ public class PlayerData implements PlayerAPI {
         return -1;
     }
 
-    public PacketEntity getVehicle() {
+    public TrackedEntity getVehicle() {
         return clientEntities.self.riding;
     }
 

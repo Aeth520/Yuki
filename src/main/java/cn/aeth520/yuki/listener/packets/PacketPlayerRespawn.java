@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.movement.elytra.ElytraFrequency;
 import cn.aeth520.yuki.data.movement.TrackerData;
 import cn.aeth520.yuki.data.player.KnownInput;
-import cn.aeth520.yuki.entity.PacketEntitySelf;
+import cn.aeth520.yuki.entity.TrackedEntitySelf;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -55,15 +55,15 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
 
             PlayerData player = getData(event.getUser());
             if (player == null) return;
-            if (player.packetStateData.lastFood == health.getFood()
-                    && player.packetStateData.lastHealth == health.getHealth()
-                    && player.packetStateData.lastSaturation == health.getFoodSaturation()
+            if (player.packetState.lastFood == health.getFood()
+                    && player.packetState.lastHealth == health.getHealth()
+                    && player.packetState.lastSaturation == health.getFoodSaturation()
                     && Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
                 return;
 
-            player.packetStateData.lastFood = health.getFood();
-            player.packetStateData.lastHealth = health.getHealth();
-            player.packetStateData.lastSaturation = health.getFoodSaturation();
+            player.packetState.lastFood = health.getFood();
+            player.packetState.lastHealth = health.getHealth();
+            player.packetState.lastSaturation = health.getFoodSaturation();
 
             player.sendTransaction();
 
@@ -125,9 +125,9 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 player.clientClaimsLastOnGround = false;
                 player.onGround = false;
                 player.isInBed = false;
-                player.packetStateData.setSlowedByUsingItem(false);
-                player.packetStateData.packetPlayerOnGround = false;
-                player.packetStateData.lastClaimedPosition = new Vector3d();
+                player.packetState.setSlowedByUsingItem(false);
+                player.packetState.packetPlayerOnGround = false;
+                player.packetState.lastClaimedPosition = new Vector3d();
                 player.filterMojangStupidityOnMojangStupidity = new Vector3d();
                 player.isAttacking = false;
                 player.respawn = true;
@@ -140,7 +140,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                     player.powderSnowFrozenTicks = 0;
                     player.clientEntities.self.hasGravity = true;
                     player.playerEntityHasGravity = true;
-                    player.packetStateData.knownInput = new KnownInput(false, false, false, false, false, false, false);
+                    player.packetState.knownInput = new KnownInput(false, false, false, false, false, false, false);
                     player.checkManager.getCheck(ElytraFrequency.class).exempt = true;
 
                     if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19_4)) {
@@ -161,7 +161,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 player.worldName = respawn.getWorldName().orElse(null);
 
                 player.clientEntities.serverPlayerVehicle = null;
-                player.clientEntities.self = new PacketEntitySelf(player, player.clientEntities.self);
+                player.clientEntities.self = new TrackedEntitySelf(player, player.clientEntities.self);
                 player.clientEntities.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
 
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) {

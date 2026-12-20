@@ -158,7 +158,7 @@ public final class RotationModuleFusion extends Check implements RotationCheck {
                 ExemptType.SERVER_SENT_ROTATE,
                 ExemptType.ELYTRA_FLYING,
                 ExemptType.VEHICLE
-        ) || player.packetStateData.horseInteractCausedForcedRotation ||
+        ) || player.packetState.horseInteractCausedForcedRotation ||
                 player.getTarget().getType() != EntityTypes.PLAYER
                 || (player.getLastTarget() != null && !player.getTarget().getUuid().equals(player.getLastTarget().getUuid()));
     }

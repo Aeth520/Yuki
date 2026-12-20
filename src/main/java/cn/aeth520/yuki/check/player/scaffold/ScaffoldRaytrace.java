@@ -61,9 +61,9 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
 
         if (player.isDigging() || player.isBasicDigging() || player.isFinishDigging()) return;
 
-        if (Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0) {
+        if (Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0) {
             return;
         }
 
@@ -91,9 +91,9 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
         }
         if (player.gamemode == GameMode.SPECTATOR) return;
 
-        if (Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0) {
+        if (Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0) {
             return;
         }
 

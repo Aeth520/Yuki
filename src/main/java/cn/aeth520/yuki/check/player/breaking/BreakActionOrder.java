@@ -42,9 +42,9 @@ public final class BreakActionOrder extends Check implements BlockBreakCheck {
                 || blockBreak.block.getType().getName().contains("flower")
         ) return;
 
-        if (Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0) {
+        if (Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0) {
             return;
         }
 
@@ -58,7 +58,7 @@ public final class BreakActionOrder extends Check implements BlockBreakCheck {
             maxEyeHeight = Math.max(maxEyeHeight, height);
         }
 
-        double movementThreshold = !player.packetStateData.didLastMovementIncludePosition || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) ? player.getMovementThreshold() : 0;
+        double movementThreshold = !player.packetState.didLastMovementIncludePosition || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) ? player.getMovementThreshold() : 0;
 
         CuboidShape eyePositions = new CuboidShape(player.x, player.y + minEyeHeight, player.z, player.x, player.y + maxEyeHeight, player.z);
         eyePositions.expand(movementThreshold);

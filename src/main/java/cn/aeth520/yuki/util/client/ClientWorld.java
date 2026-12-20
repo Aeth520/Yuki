@@ -9,8 +9,8 @@ import cn.aeth520.yuki.data.block.BlockPrediction;
 import cn.aeth520.yuki.data.block.PistonData;
 import cn.aeth520.yuki.data.block.ShulkerData;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.entity.PacketEntityShulker;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.entity.TrackedEntityShulker;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -204,7 +204,7 @@ public class ClientWorld {
     }
 
     public boolean isNearHardEntity(CuboidShape playerBox) {
-        for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+        for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
             if ((entity.isBoat || entity.type == EntityTypes.SHULKER || entity.isHappyGhast) && player.clientEntities.self.getRiding() != entity) {
                 CuboidShape box = entity.getPossibleCollisionBoxes();
                 if (box.isIntersected(playerBox)) {
@@ -309,7 +309,7 @@ public class ClientWorld {
     }
 
     public void tickPlayerInPistonPushingArea() {
-        player.uncertaintyHandler.tick();
+        player.uncertaintyWindow.tick();
 
         if (player.boundingBox == null) return;
 
@@ -332,7 +332,7 @@ public class ClientWorld {
                     playerBox.expandMin(modX * -1, modY * -1, modZ * -1);
 
                     if (data.hasSlimeBlock || (data.hasHoneyBlock && player.getClientVersion().isOlderThan(ClientVersion.V_1_15_2))) {
-                        player.uncertaintyHandler.slimePistonBounces.add(data.direction);
+                        player.uncertaintyWindow.slimePistonBounces.add(data.direction);
                     }
 
                     break;
@@ -348,7 +348,7 @@ public class ClientWorld {
                 WrappedBlockState state = getBlock(data.blockPos.getX(), data.blockPos.getY(), data.blockPos.getZ());
                 direction = state.getFacing();
             } else {
-                direction = ((PacketEntityShulker) data.entity).facing.getOppositeFace();
+                direction = ((TrackedEntityShulker) data.entity).facing.getOppositeFace();
             }
 
             if (direction == null) direction = BlockFace.UP;
@@ -367,13 +367,13 @@ public class ClientWorld {
                 playerBox.expandMax(modX, modY, modZ);
                 playerBox.expandMin(modX, modY, modZ);
 
-                player.uncertaintyHandler.isSteppingNearShulker = true;
+                player.uncertaintyWindow.isSteppingNearShulker = true;
             }
         }
 
-        player.uncertaintyHandler.pistonX.add(modX);
-        player.uncertaintyHandler.pistonY.add(modY);
-        player.uncertaintyHandler.pistonZ.add(modZ);
+        player.uncertaintyWindow.pistonX.add(modX);
+        player.uncertaintyWindow.pistonY.add(modY);
+        player.uncertaintyWindow.pistonZ.add(modZ);
 
         removeInvalidPistonLikeStuff(0);
     }

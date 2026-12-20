@@ -39,7 +39,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             int needTick = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) ? 20 : 19;
             if (done++ >= needTick) {
-                if (isExempt(ExemptType.LAGGING, ExemptType.TELEPORT) || player.getPacketStateData().lastPacketWasOnePointSeventeenDuplicate) {
+                if (isExempt(ExemptType.LAGGING, ExemptType.TELEPORT) || player.getPacketState().lastPacketWasOnePointSeventeenDuplicate) {
                     done = 0;
                     swings = 0;
                 }

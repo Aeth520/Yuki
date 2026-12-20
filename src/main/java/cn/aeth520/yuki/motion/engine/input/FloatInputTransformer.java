@@ -25,7 +25,7 @@ public class FloatInputTransformer implements InputTransformer {
             bestPossibleZ = Math.min(Math.max(-1f, Math.round(theoreticalInput.getZ())), 1f);
         }
 
-        if (player.packetStateData.isSlowedByUsingItem()) {
+        if (player.packetState.isSlowedByUsingItem()) {
             bestPossibleX *= 0.2F;
             bestPossibleZ *= 0.2F;
         }

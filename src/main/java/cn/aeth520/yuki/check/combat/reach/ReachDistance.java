@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.entity.PacketEntity;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.listener.packets.dragon.PacketEntityEnderDragonPart;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -82,7 +82,7 @@ public final class ReachDistance extends Check implements PacketCheck {
                 return;
             }
 
-            PacketEntity entity = player.clientEntities.entityMap.get(action.getEntityId());
+            TrackedEntity entity = player.clientEntities.entityMap.get(action.getEntityId());
 
             if (entity == null || entity instanceof PacketEntityEnderDragonPart) {
                 if (shouldModifyPackets() && cancelImpossibleHits && player.clientEntities.serverPositionsMap.containsKey(action.getEntityId())) {
@@ -131,7 +131,7 @@ public final class ReachDistance extends Check implements PacketCheck {
         }
     }
 
-    private boolean isKnownInvalid(PacketEntity reachEntity) {
+    private boolean isKnownInvalid(TrackedEntity reachEntity) {
         if ((blacklisted.contains(reachEntity.getType().getName().toString()) || !reachEntity.isLivingEntity()) && reachEntity.getType() != EntityTypes.END_CRYSTAL)
             return false;
         if (isExempt(ExemptType.MYTHIC_ITEM_ATTACK)) return false;
@@ -151,7 +151,7 @@ public final class ReachDistance extends Check implements PacketCheck {
 
     private void tickBetterReachCheckWithAngle() {
         for (Int2ObjectMap.Entry<Vector3d> attack : playerAttackQueue.int2ObjectEntrySet()) {
-            final PacketEntity reachEntity = player.clientEntities.entityMap.get(attack.getIntKey());
+            final TrackedEntity reachEntity = player.clientEntities.entityMap.get(attack.getIntKey());
             if (reachEntity == null) continue;
 
             final CheckResult result = checkReach(reachEntity, attack.getValue(), false);
@@ -182,7 +182,7 @@ public final class ReachDistance extends Check implements PacketCheck {
     }
 
     @NotNull
-    private CheckResult checkReach(PacketEntity reachEntity, Vector3d from, boolean isPrediction) {
+    private CheckResult checkReach(TrackedEntity reachEntity, Vector3d from, boolean isPrediction) {
         CuboidShape targetBox = reachEntity.getPossibleCollisionBoxes();
 
         if (reachEntity.getType() == EntityTypes.END_CRYSTAL) {
@@ -197,7 +197,7 @@ public final class ReachDistance extends Check implements PacketCheck {
 
         targetBox.expand(reachThreshold);
 
-        if (!player.packetStateData.didLastLastMovementIncludePosition || player.canSkipTicks())
+        if (!player.packetState.didLastLastMovementIncludePosition || player.canSkipTicks())
             targetBox.expand(player.getMovementThreshold());
 
         double minDistance = Double.MAX_VALUE;

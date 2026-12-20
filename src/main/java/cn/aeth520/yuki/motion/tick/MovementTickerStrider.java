@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.motion.tick;
 
-import cn.aeth520.yuki.entity.PacketEntityStrider;
+import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
@@ -46,7 +46,7 @@ public final class MovementTickerStrider extends MovementTickerRideable {
         StateType posMaterial = player.clientWorld.getBlockType(player.x, player.y, player.z);
         StateType belowMaterial = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
 
-        final PacketEntityStrider strider = (PacketEntityStrider) player.clientEntities.getSelf().getRiding();
+        final TrackedEntityStrider strider = (TrackedEntityStrider) player.clientEntities.getSelf().getRiding();
         strider.isShaking = !BlockTags.STRIDER_WARM_BLOCKS.contains(posMaterial) &&
                 !BlockTags.STRIDER_WARM_BLOCKS.contains(belowMaterial) &&
                 !player.wasTouchingLava;
@@ -54,7 +54,7 @@ public final class MovementTickerStrider extends MovementTickerRideable {
 
     @Override
     public float getSteeringSpeed() {
-        PacketEntityStrider strider = (PacketEntityStrider) player.clientEntities.getSelf().getRiding();
+        TrackedEntityStrider strider = (TrackedEntityStrider) player.clientEntities.getSelf().getRiding();
         final boolean newSpeed = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20);
         final float coldSpeed = newSpeed ? 0.35F : 0.23F;
 
