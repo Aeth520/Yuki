@@ -10,6 +10,7 @@ public enum CheckType {
     GROUNDSPOOF,
     NOSLOW,
     MOVEMENT_VALIDATION,
+    PHASE,
     SPRINT,
     VEHICLE,
 
@@ -45,7 +46,7 @@ public enum CheckType {
     CHAT;
 
     public static final CheckType[] MOVEMENT = {
-            ELYTRA, GROUNDSPOOF, NOSLOW, MOVEMENT_VALIDATION, SPRINT, VEHICLE
+            ELYTRA, GROUNDSPOOF, NOSLOW, MOVEMENT_VALIDATION, PHASE, SPRINT, VEHICLE
     };
 
     public static final CheckType[] COMBAT = {

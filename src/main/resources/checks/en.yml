@@ -31,6 +31,21 @@ MovementValidation:
   # Default: 0.85
   decay: 0.85
 
+# Phase check: Detects a player moving into a solid block during movement prediction (phase / NoClip).
+Phase:
+  # ignore-ghost-block: Whether to ignore ghost blocks. When enabled, detection still runs even if nearby blocks are out of sync with the server.
+  # Default: false
+  ignore-ghost-block: false
+  # ignore-vehicle: Whether to ignore players riding a vehicle. Boats/minecarts can squeeze the player into blocks, so they are exempt by default.
+  # Default: true
+  ignore-vehicle: true
+  # join-wait-time: Wait time after player joins, in seconds.
+  # Default: 3
+  join-wait-time: 3
+  # decay: Decay coefficient, used for buffer decay.
+  # Default: 0.005
+  decay: 0.005
+
 # NoSlowBlocking check: Used to detect player no-slow behavior.
 NoSlowBlocking:
   # threshold: Detection threshold, below which detection may be triggered.

@@ -20,6 +20,7 @@ import cn.aeth520.yuki.check.misc.visual.*;
 import cn.aeth520.yuki.check.movement.elytra.*;
 import cn.aeth520.yuki.check.movement.ground.*;
 import cn.aeth520.yuki.check.movement.noslow.*;
+import cn.aeth520.yuki.check.movement.phase.Phase;
 import cn.aeth520.yuki.check.movement.sprint.SprintBlindness;
 import cn.aeth520.yuki.check.movement.sprint.SprintGliding;
 import cn.aeth520.yuki.check.movement.sprint.SprintWall;
@@ -324,6 +325,7 @@ public final class CheckRegistry {
             declare(GroundStats.class, GroundStats::new, POST_PREDICTION),
             declare(GroundMath.class, GroundMath::new, POST_PREDICTION),
             declare(MovementValidation.class, MovementValidation::new, POST_PREDICTION),
+            declare(Phase.class, Phase::new, POST_PREDICTION),
             declare(SprintWater.class, SprintWater::new, POST_PREDICTION),
             declare(SprintWall.class, SprintWall::new, POST_PREDICTION),
             declare(SprintGliding.class, SprintGliding::new, POST_PREDICTION),
