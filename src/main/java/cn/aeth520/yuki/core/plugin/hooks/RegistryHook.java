@@ -2,8 +2,8 @@ package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.BlockShapes;
-import cn.aeth520.yuki.block.collision.HitboxData;
-import cn.aeth520.yuki.block.collision.RaycastData;
+import cn.aeth520.yuki.block.collision.BlockHitboxes;
+import cn.aeth520.yuki.block.collision.RaycastShapes;
 import cn.aeth520.yuki.block.collision.shape.OffsetShape;
 import cn.aeth520.yuki.block.place.BlockPlaceResult;
 import cn.aeth520.yuki.check.misc.visual.MetaDataManager;
@@ -21,9 +21,9 @@ public final class RegistryHook extends AbstractHook {
     @Override
     public void hook() {
         BlockShapes.register();
-        HitboxData.register();
+        BlockHitboxes.register();
         OffsetShape.register();
-        RaycastData.register();
+        RaycastShapes.register();
         BlockPlaceResult.register();
         MetaDataManager.register();
         LegacyFastMath.register();

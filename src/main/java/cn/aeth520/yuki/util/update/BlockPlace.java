@@ -3,7 +3,7 @@ package cn.aeth520.yuki.util.update;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.AxisSelect;
 import cn.aeth520.yuki.block.collision.BlockShapes;
-import cn.aeth520.yuki.block.collision.behaviour.DoorHandler;
+import cn.aeth520.yuki.block.collision.behaviour.DoorShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
@@ -269,7 +269,7 @@ public class BlockPlace {
         } else if (BlockTags.DOORS.contains(blockMaterial)) {
             BlockShapes data = BlockShapes.getData(blockMaterial);
 
-            if (data.dynamic instanceof DoorHandler doorHandler) {
+            if (data.dynamic instanceof DoorShapes doorHandler) {
                 return doorHandler.fetchDirection(
                         player, player.getClientVersion(), state,
                         position.x, position.y, position.z

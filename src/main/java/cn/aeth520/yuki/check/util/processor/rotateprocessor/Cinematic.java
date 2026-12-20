@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.data.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.graphing.GraphUtil;
+import cn.aeth520.yuki.util.graphing.GraphRenderer;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -84,8 +84,8 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
                         !shannonYaw.iterator().next().equals(shannonPitch.iterator().next())) {
                     this.isTotallyNotCinematic = 20;
                 }
-                GraphUtil.GraphResult resultsYaw = GraphUtil.getGraph(this.yawSamples);
-                GraphUtil.GraphResult resultsPitch = GraphUtil.getGraph(this.pitchSamples);
+                GraphRenderer.GraphResult resultsYaw = GraphRenderer.getGraph(this.yawSamples);
+                GraphRenderer.GraphResult resultsPitch = GraphRenderer.getGraph(this.pitchSamples);
                 if (resultsYaw.positives() > resultsYaw.negatives() || resultsPitch.positives() > resultsPitch.negatives()) {
                     this.lastSmooth = now;
                 }

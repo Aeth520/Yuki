@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.update;
 
-import cn.aeth520.yuki.block.collision.HitboxData;
+import cn.aeth520.yuki.block.collision.BlockHitboxes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.player.PlayerData;
@@ -42,7 +42,7 @@ public final class BlockBreak {
     }
 
     public CuboidShape getCombinedBox() {
-        VoxelShape placedOn = HitboxData.getBlockHitbox(player, player.getInventory().getHeldItem().getType().getPlacedType(), player.getClientVersion(), block, true, position.x, position.y, position.z);
+        VoxelShape placedOn = BlockHitboxes.getBlockHitbox(player, player.getInventory().getHeldItem().getType().getPlacedType(), player.getClientVersion(), block, true, position.x, position.y, position.z);
 
         List<CuboidShape> boxes = new ArrayList<>();
         placedOn.downCast(boxes);

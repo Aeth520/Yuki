@@ -173,7 +173,7 @@ public enum BlockShapes implements ShapeFactory {
         };
     }, StateTypes.PIGLIN_WALL_HEAD),
 
-    DOOR(new DoorHandler(), BlockTags.DOORS.getStates().toArray(new StateType[0])),
+    DOOR(new DoorShapes(), BlockTags.DOORS.getStates().toArray(new StateType[0])),
 
     HOPPER((player, version, data, x, y, z) -> {
         if (version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
@@ -638,7 +638,7 @@ public enum BlockShapes implements ShapeFactory {
         return baseBox;
     }, BlockTags.BEDS.getStates().toArray(new StateType[0])),
 
-    TRAPDOOR(new TrapDoorHandler(), BlockTags.TRAPDOORS.getStates().toArray(new StateType[0])),
+    TRAPDOOR(new TrapdoorShapes(), BlockTags.TRAPDOORS.getStates().toArray(new StateType[0])),
 
     DIODES(new CuboidShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F, false),
             StateTypes.REPEATER, StateTypes.COMPARATOR),

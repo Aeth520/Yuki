@@ -10,7 +10,7 @@ import cn.aeth520.yuki.check.player.packet.PacketTransactionOrder;
 import cn.aeth520.yuki.check.player.packet.processor.PacketActionProcessor;
 import cn.aeth520.yuki.check.util.exempts.ExemptProcessor;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.check.util.handler.PayloadHandler;
+import cn.aeth520.yuki.check.util.handler.PayloadValidator;
 import cn.aeth520.yuki.check.util.processor.clickprocessor.ClickProcessor;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
@@ -34,7 +34,7 @@ import cn.aeth520.yuki.functionality.SetbackTeleportUtil;
 import cn.aeth520.yuki.listener.bukkit.PlayerAttackListener;
 import cn.aeth520.yuki.listener.packets.CheckManagerListener;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.TrigHandler;
+import cn.aeth520.yuki.math.TrigMath;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.motion.MotionRunner;
 import cn.aeth520.yuki.motion.PointThreeEstimator;
@@ -128,7 +128,7 @@ public class PlayerData implements PlayerAPI {
     public final ClientEntities clientEntities;
     public final LatencyUtils latencyUtils = new LatencyUtils(this);
     public final PointThreeEstimator pointThreeEstimator;
-    public final TrigHandler trigHandler = new TrigHandler(this);
+    public final TrigMath trigHandler = new TrigMath(this);
     public final PacketState packetState = new PacketState();
     public final AtomicInteger cancelledPackets = new AtomicInteger(0);
 
@@ -1034,7 +1034,7 @@ public class PlayerData implements PlayerAPI {
 
     @Override
     public String getBrand() {
-        return getCheckManager().getCheck(PayloadHandler.class).getBrand();
+        return getCheckManager().getCheck(PayloadValidator.class).getBrand();
     }
 
     @Override
@@ -1131,7 +1131,7 @@ public class PlayerData implements PlayerAPI {
 
     @Override
     public String getChannel() {
-        return getCheckManager().getCheck(PayloadHandler.class).getChannel();
+        return getCheckManager().getCheck(PayloadValidator.class).getChannel();
     }
 
     public void randomiseAim(Player player, Location location) {

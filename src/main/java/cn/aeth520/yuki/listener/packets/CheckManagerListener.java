@@ -7,7 +7,7 @@ import cn.aeth520.yuki.block.place.ConsumesBlockPlace;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.data.block.PendingPlace;
 import cn.aeth520.yuki.data.player.BlockHit;
-import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
+import cn.aeth520.yuki.listener.packets.patch.WorldResync;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.WorldRayTrace;
@@ -403,8 +403,8 @@ public final class CheckManagerListener extends PacketListenerAbstract {
                     if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
                         HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerAcknowledgeBlockChanges(packet.getSequence()));
                     } else {
-                        ResyncWorldUtil.resyncPosition(player, packet.getBlockPosition());
-                        ResyncWorldUtil.resyncPosition(player, facePos);
+                        WorldResync.resyncPosition(player, packet.getBlockPosition());
+                        WorldResync.resyncPosition(player, facePos);
                     }
 
                     if (player.bukkitPlayer != null) {

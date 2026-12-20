@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -106,7 +106,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (GhostBlockUtil.isGhostBlock(player) && ignoreGhostBlock) {
+        if (GhostBlocks.isGhostBlock(player) && ignoreGhostBlock) {
             return;
         }
 

@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class TeleportAcceptData {
+public class TeleportAcceptance {
     private boolean isTeleport;
     private SetbackRecord setback;
     private TeleportSnapshot teleportSnapshot;

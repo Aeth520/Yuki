@@ -11,7 +11,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockUtils;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -66,7 +66,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
                         ExemptType.CLIENT_ANTICHEAT))
                     return;
 
-                if (GhostBlockUtil.isGhostBlock(player) && !isIgnoreGhostBlock) return;
+                if (GhostBlocks.isGhostBlock(player) && !isIgnoreGhostBlock) return;
 
                 if (buffer++ > 4) {
                     if (reportAndSetback("g= " + player.clientClaimsLastOnGround

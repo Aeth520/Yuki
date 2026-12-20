@@ -22,7 +22,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
         utilityClass = true,
         description = "Emits rotation diagnostics for debugging"
 )
-public class RotationDebugHandler extends Check implements RotationCheck {
+public class RotationDebugOverlay extends Check implements RotationCheck {
     private static final String GOLD = "§6";
     private static final String GRAY = "§7";
 
@@ -36,7 +36,7 @@ public class RotationDebugHandler extends Check implements RotationCheck {
     private EvictingQueue<String> pitchHistory = new EvictingQueue<>(3);
     private EvictingQueue<String> divisorHistory = new EvictingQueue<>(3);
 
-    public RotationDebugHandler(PlayerData player) {
+    public RotationDebugOverlay(PlayerData player) {
         super(player);
     }
 

@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 import com.github.retrooper.packetevents.protocol.world.states.enums.Half;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Hinge;
 
-public final class DoorHandler implements ShapeFactory {
+public final class DoorShapes implements ShapeFactory {
     private static final VoxelShape SOUTH_AABB = new SixteenthShape(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 3.0D);
     private static final VoxelShape NORTH_AABB = new SixteenthShape(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape WEST_AABB = new SixteenthShape(13.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);

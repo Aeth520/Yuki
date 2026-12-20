@@ -13,8 +13,8 @@ import cn.aeth520.yuki.util.update.PositionUpdate;
         utilityClass = true,
         description = "Runs the movement prediction pipeline for incoming packets"
 )
-public final class PredictionHandler extends Check implements PositionCheck {
-    public PredictionHandler(PlayerData playerData) {
+public final class PredictionDriver extends Check implements PositionCheck {
+    public PredictionDriver(PlayerData playerData) {
         super(playerData);
     }
 

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.check.type;
 
-import cn.aeth520.yuki.block.collision.HitboxData;
+import cn.aeth520.yuki.block.collision.BlockHitboxes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
@@ -77,7 +77,7 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
 
     protected CuboidShape getCombinedBox(BlockPlace place) {
         Vector3i clicked = place.position;
-        VoxelShape placedOn = HitboxData.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), player.clientWorld.getBlock(clicked), true, clicked.getX(), clicked.getY(), clicked.getZ());
+        VoxelShape placedOn = BlockHitboxes.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), player.clientWorld.getBlock(clicked), true, clicked.getX(), clicked.getY(), clicked.getZ());
 
         int size = placedOn.downCast(boxes);
 

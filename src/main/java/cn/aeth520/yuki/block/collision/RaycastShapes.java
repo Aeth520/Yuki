@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public enum RaycastData {
+public enum RaycastShapes {
     HOPPER((player, item, version, data, isTarget, x, y, z) -> {
         SixteenthShape insideShape = new SixteenthShape(2.0, 11.0, 2.0, 14.0, 16.0, 14.0);
         switch (data.getFacing()) {
@@ -38,33 +38,33 @@ public enum RaycastData {
         return new CuboidShape(0, 0, 0, 1, 1, 1, true);
     }, StateTypes.COMPOSTER, StateTypes.SCAFFOLDING);
 
-    public static final Map<StateType, RaycastData> lookup = new ConcurrentHashMap<>();
+    public static final Map<StateType, RaycastShapes> lookup = new ConcurrentHashMap<>();
 
     public final StateType[] materials;
     public VoxelShape box;
     public HitboxResolver dynamic;
 
-    RaycastData(VoxelShape box, StateType... materials) {
+    RaycastShapes(VoxelShape box, StateType... materials) {
         this.box = box;
         Set<StateType> mList = new HashSet<>(Arrays.asList(materials));
         mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    RaycastData(HitboxResolver dynamic, StateType... materials) {
+    RaycastShapes(HitboxResolver dynamic, StateType... materials) {
         this.dynamic = dynamic;
         Set<StateType> mList = new HashSet<>(Arrays.asList(materials));
         mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    public static RaycastData getData(StateType material) {
+    public static RaycastShapes getData(StateType material) {
         return lookup.get(material);
     }
 
     @Nullable
     public static VoxelShape getBlockHitbox(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
-        RaycastData data = getData(block.getType());
+        RaycastShapes data = getData(block.getType());
 
         if (data == null) {
 
@@ -81,7 +81,7 @@ public enum RaycastData {
     }
 
     public static void register() {
-        for (RaycastData data : values()) {
+        for (RaycastShapes data : values()) {
             for (StateType type : data.materials) {
                 lookup.put(type, data);
             }

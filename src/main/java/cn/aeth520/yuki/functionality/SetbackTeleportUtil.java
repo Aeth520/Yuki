@@ -11,12 +11,12 @@ import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.data.movement.SetbackRecord;
-import cn.aeth520.yuki.data.movement.TeleportAcceptData;
+import cn.aeth520.yuki.data.movement.TeleportAcceptance;
 import cn.aeth520.yuki.data.movement.TeleportSnapshot;
 import cn.aeth520.yuki.data.movement.MovementFrame;
 import cn.aeth520.yuki.data.movement.VelocityUpdate;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
+import cn.aeth520.yuki.listener.packets.patch.WorldResync;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.math.vector.Vec3d;
@@ -255,7 +255,7 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         if (isPendingSetback()) return;
 
         if (System.currentTimeMillis() - lastWorldResync > 5 * 1000) {
-            ResyncWorldUtil.resyncPositions(player, player.boundingBox.copy().expand(1));
+            WorldResync.resyncPositions(player, player.boundingBox.copy().expand(1));
             lastWorldResync = System.currentTimeMillis();
         }
 
@@ -364,9 +364,9 @@ public final class SetbackTeleportUtil extends Check implements PostPredictionCh
         }
     }
 
-    public TeleportAcceptData checkTeleportQueue(double x, double y, double z) {
+    public TeleportAcceptance checkTeleportQueue(double x, double y, double z) {
 
-        TeleportAcceptData teleportSnapshot = new TeleportAcceptData();
+        TeleportAcceptance teleportSnapshot = new TeleportAcceptance();
 
         TeleportSnapshot teleportPos;
         while ((teleportPos = pendingTeleports.peek()) != null) {

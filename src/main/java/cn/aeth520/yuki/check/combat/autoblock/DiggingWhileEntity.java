@@ -15,7 +15,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import java.util.ArrayList;
 import java.util.List;
 
-import static cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil.resyncPosition;
+import static cn.aeth520.yuki.listener.packets.patch.WorldResync.resyncPosition;
 
 /**
  * Block break while an entity occupies the targeted position.

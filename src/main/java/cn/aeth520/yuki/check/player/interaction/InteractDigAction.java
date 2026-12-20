@@ -11,7 +11,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 
-import static cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil.resyncPosition;
+import static cn.aeth520.yuki.listener.packets.patch.WorldResync.resyncPosition;
 
 /**
  * Invalid Dig Action.

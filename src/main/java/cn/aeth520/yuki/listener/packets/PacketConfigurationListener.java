@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.listener.packets;
 
-import cn.aeth520.yuki.check.util.handler.PayloadHandler;
+import cn.aeth520.yuki.check.util.handler.PayloadValidator;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -24,7 +24,7 @@ public final class PacketConfigurationListener extends AbstractPacketListener {
             String channelName = wrapper.getChannelName();
             byte[] data = wrapper.getData();
             if (channelName.equalsIgnoreCase("minecraft:brand") || channelName.equals("MC|Brand")) {
-                player.checkManager.getCheck(PayloadHandler.class).handle(channelName, data);
+                player.checkManager.getCheck(PayloadValidator.class).handle(channelName, data);
             }
         }
     }

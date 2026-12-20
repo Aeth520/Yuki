@@ -14,8 +14,8 @@ import cn.aeth520.yuki.util.update.VehiclePositionUpdate;
         utilityClass = true,
         description = "Runs the vehicle prediction pipeline for incoming packets"
 )
-public final class VehiclePredictionHandler extends Check implements VehicleCheck {
-    public VehiclePredictionHandler(PlayerData playerData) {
+public final class VehiclePredictionDriver extends Check implements VehicleCheck {
+    public VehiclePredictionDriver(PlayerData playerData) {
         super(playerData);
     }
 

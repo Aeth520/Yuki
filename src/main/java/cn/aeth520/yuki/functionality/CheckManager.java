@@ -169,12 +169,12 @@ public final class CheckManager {
         return getCheck(SetbackTeleportUtil.class);
     }
 
-    public PredictionDebugHandler getMotionDebugHandler() {
-        return getCheck(PredictionDebugHandler.class);
+    public PredictionDebugOverlay getMotionDebugHandler() {
+        return getCheck(PredictionDebugOverlay.class);
     }
 
-    public RotationDebugHandler getRotationDebugHandler() {
-        return getRotationCheck(RotationDebugHandler.class);
+    public RotationDebugOverlay getRotationDebugHandler() {
+        return getRotationCheck(RotationDebugOverlay.class);
     }
 
     public MovementValidation getMovementValidation() {

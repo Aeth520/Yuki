@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.BlockShapes;
-import cn.aeth520.yuki.block.collision.behaviour.DoorHandler;
+import cn.aeth520.yuki.block.collision.behaviour.DoorShapes;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -123,8 +123,8 @@ public final class FluidTypeFlowing {
             } else if (BlockTags.DOORS.contains(type)) {
                 BlockShapes blockShapes = BlockShapes.getData(type);
 
-                if (blockShapes.dynamic instanceof DoorHandler) {
-                    BlockFace dir = ((DoorHandler) blockShapes.dynamic).fetchDirection(player, player.getClientVersion(), data, x, y, z);
+                if (blockShapes.dynamic instanceof DoorShapes) {
+                    BlockFace dir = ((DoorShapes) blockShapes.dynamic).fetchDirection(player, player.getClientVersion(), data, x, y, z);
                     return dir.getOppositeFace() == direction;
                 }
             }

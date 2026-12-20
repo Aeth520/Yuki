@@ -25,7 +25,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
         utilityClass = true,
         description = "Emits prediction diagnostics for debugging"
 )
-public final class PredictionDebugHandler extends Check implements PostPredictionCheck {
+public final class PredictionDebugOverlay extends Check implements PostPredictionCheck {
     private static final String GRAY = "§7";
     private static final String GREEN = "§a";
     private static final String DARK_GREEN = "§2";
@@ -43,7 +43,7 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
     private EvictingQueue<String> actually = new EvictingQueue<>(5);
     private EvictingQueue<String> offset = new EvictingQueue<>(5);
 
-    public PredictionDebugHandler(PlayerData player) {
+    public PredictionDebugOverlay(PlayerData player) {
         super(player);
     }
 

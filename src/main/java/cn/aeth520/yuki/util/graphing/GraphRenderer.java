@@ -2,7 +2,7 @@ package cn.aeth520.yuki.util.graphing;
 
 import java.util.List;
 
-public class GraphUtil {
+public class GraphRenderer {
     public static GraphResult getGraph(List<Double> values) {
         StringBuilder graph = new StringBuilder();
 

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import java.io.*;
 import java.util.logging.Level;
 
-public class LoggerUtil {
+public class LogFile {
 
     public static void log(String playerName, String log) {
         String dataFolder = Yuki.getInstance().getDataFolder().getAbsolutePath();

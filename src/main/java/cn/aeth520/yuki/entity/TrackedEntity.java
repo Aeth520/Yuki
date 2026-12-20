@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
-import cn.aeth520.yuki.data.movement.ReachInterpolationData;
+import cn.aeth520.yuki.data.movement.ReachInterpolation;
 import cn.aeth520.yuki.data.movement.PackedPosition;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.player.PlayerData;
@@ -34,8 +34,8 @@ public class TrackedEntity extends TypedTrackedEntity {
     public boolean isBaby = false;
     public boolean hasGravity = true;
     public boolean trackEntityEquipment = false;
-    protected ReachInterpolationData oldPacketLocation;
-    protected ReachInterpolationData newPacketLocation;
+    protected ReachInterpolation oldPacketLocation;
+    protected ReachInterpolation newPacketLocation;
     protected Object2IntMap<PotionType> potionsMap = null;
     protected EnumMap<EquipmentSlot, ItemStack> equipment = null;
 
@@ -56,7 +56,7 @@ public class TrackedEntity extends TypedTrackedEntity {
             trackedServerPosition.setPos(new Vector3d(((int) (x * 32)) / 32d, ((int) (y * 32)) / 32d, ((int) (z * 32)) / 32d));
         }
         final Vector3d pos = trackedServerPosition.getPos();
-        this.newPacketLocation = new ReachInterpolationData(player, new CuboidShape(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false), trackedServerPosition, this);
+        this.newPacketLocation = new ReachInterpolation(player, new CuboidShape(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false), trackedServerPosition, this);
     }
 
     protected void trackAttribute(ValuedAttribute valuedAttribute) {
@@ -120,7 +120,7 @@ public class TrackedEntity extends TypedTrackedEntity {
             }
         }
         this.oldPacketLocation = newPacketLocation;
-        this.newPacketLocation = new ReachInterpolationData(player, oldPacketLocation.getPossibleLocationCombined(), trackedServerPosition, this);
+        this.newPacketLocation = new ReachInterpolation(player, oldPacketLocation.getPossibleLocationCombined(), trackedServerPosition, this);
 
         if (!hasPos &&
                 (player.getClientVersion().isNewerThan(ClientVersion.V_1_21_4) ||
@@ -173,7 +173,7 @@ public class TrackedEntity extends TypedTrackedEntity {
 
         this.trackedServerPosition.setPos(new Vector3d((box.maxX - box.minX) / 2 + box.minX, box.minY, (box.maxZ - box.minZ) / 2 + box.minZ));
 
-        this.newPacketLocation = new ReachInterpolationData(player, box, this);
+        this.newPacketLocation = new ReachInterpolation(player, box, this);
     }
 
     public CuboidShape getPossibleLocationBoxes() {
@@ -181,7 +181,7 @@ public class TrackedEntity extends TypedTrackedEntity {
             return newPacketLocation.getPossibleLocationCombined();
         }
 
-        return ReachInterpolationData.combineCollisionBox(oldPacketLocation.getPossibleLocationCombined(), newPacketLocation.getPossibleLocationCombined());
+        return ReachInterpolation.combineCollisionBox(oldPacketLocation.getPossibleLocationCombined(), newPacketLocation.getPossibleLocationCombined());
     }
 
     public CuboidShape getPossibleCollisionBoxes() {
@@ -189,7 +189,7 @@ public class TrackedEntity extends TypedTrackedEntity {
             return newPacketLocation.getPossibleHitboxCombined();
         }
 
-        return ReachInterpolationData.combineCollisionBox(oldPacketLocation.getPossibleHitboxCombined(), newPacketLocation.getPossibleHitboxCombined());
+        return ReachInterpolation.combineCollisionBox(oldPacketLocation.getPossibleHitboxCombined(), newPacketLocation.getPossibleHitboxCombined());
     }
 
     public OptionalInt getPotionEffectLevel(PotionType effect) {

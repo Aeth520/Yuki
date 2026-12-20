@@ -22,7 +22,7 @@ import lombok.ToString;
 
 /* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
 @ToString
-public final class ReachInterpolationData {
+public final class ReachInterpolation {
     private final CuboidShape targetLocation;
     private final PlayerData player;
     private final TrackedEntity entity;
@@ -33,7 +33,7 @@ public final class ReachInterpolationData {
     private boolean expandNonRelative = false;
     private int cancelledLerpInterpolationStepsLowBound = Integer.MAX_VALUE;
 
-    public ReachInterpolationData(PlayerData player, CuboidShape startingLocation, PackedPosition position, TrackedEntity entity) {
+    public ReachInterpolation(PlayerData player, CuboidShape startingLocation, PackedPosition position, TrackedEntity entity) {
         final boolean isPointNine = !player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9);
 
         this.startingLocation = startingLocation;
@@ -61,7 +61,7 @@ public final class ReachInterpolationData {
         if (isPointNine) interpolationStepsHighBound = getInterpolationSteps();
     }
 
-    public ReachInterpolationData(PlayerData player, CuboidShape finishedLoc, TrackedEntity entity) {
+    public ReachInterpolation(PlayerData player, CuboidShape finishedLoc, TrackedEntity entity) {
         this.startingLocation = finishedLoc;
         this.targetLocation = finishedLoc;
         this.entity = entity;

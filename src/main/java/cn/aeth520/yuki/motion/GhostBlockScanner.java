@@ -4,7 +4,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -31,7 +31,7 @@ public final class GhostBlockScanner extends Check implements PostPredictionChec
             return;
         }
 
-        boolean shouldResync = GhostBlockUtil.isGhostBlock(player);
+        boolean shouldResync = GhostBlocks.isGhostBlock(player);
 
         if (shouldResync) {
             if (player.clientClaimsLastOnGround != player.onGround) {

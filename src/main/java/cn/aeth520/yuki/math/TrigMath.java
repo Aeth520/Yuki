@@ -6,13 +6,13 @@ import cn.aeth520.yuki.player.PlayerData;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import lombok.Getter;
 
-public class TrigHandler {
+public class TrigMath {
     private PlayerData player;
     private double buffer = 0;
     @Getter
     private boolean isVanillaMath = true;
 
-    public TrigHandler(PlayerData player) {
+    public TrigMath(PlayerData player) {
         this.player = player;
     }
 

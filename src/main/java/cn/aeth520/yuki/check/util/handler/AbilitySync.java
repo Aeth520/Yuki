@@ -19,11 +19,11 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPl
         utilityClass = true,
         description = "Applies client ability packets to the server-side player state"
 )
-public final class AbilitiesHandler extends Check implements PacketCheck {
+public final class AbilitySync extends Check implements PacketCheck {
     private boolean lastSentPlayerCanFly = false;
     private int maxFlyingPing = 1000;
 
-    public AbilitiesHandler(PlayerData player) {
+    public AbilitySync(PlayerData player) {
         super(player);
     }
 

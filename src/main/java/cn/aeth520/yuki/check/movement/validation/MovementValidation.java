@@ -10,7 +10,7 @@ import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -98,7 +98,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             return;
         }
 
-        if (!ignoreGhostBlock && GhostBlockUtil.isGhostBlock(player)) {
+        if (!ignoreGhostBlock && GhostBlocks.isGhostBlock(player)) {
             decayViolations();
             return;
         }
@@ -280,7 +280,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("InsideUnloadedChunk");
         }
 
-        if (GhostBlockUtil.isGhostBlock(player) && !ignoreGhostBlock) {
+        if (GhostBlocks.isGhostBlock(player) && !ignoreGhostBlock) {
             addedTags.add("GhostBlock");
         }
         if (player.packetState.isSlowedByUsingItem()) {

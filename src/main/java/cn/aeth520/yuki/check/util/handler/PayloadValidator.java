@@ -29,7 +29,7 @@ import java.util.List;
         utilityClass = true,
         description = "Validates custom payload packets against the declared channel"
 )
-public final class PayloadHandler extends Check implements PacketCheck {
+public final class PayloadValidator extends Check implements PacketCheck {
     public static final String clientChannel = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) ? "minecraft:brand" : "MC|Brand";
     @Getter
     private String brand = "Vanilla";
@@ -37,7 +37,7 @@ public final class PayloadHandler extends Check implements PacketCheck {
     private String channel = "Vanilla";
     private boolean hasBrand = false;
 
-    public PayloadHandler(PlayerData player) {
+    public PayloadValidator(PlayerData player) {
         super(player);
     }
 

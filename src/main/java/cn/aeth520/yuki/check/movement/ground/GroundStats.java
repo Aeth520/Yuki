@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -47,7 +47,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
 
         if (predictionComplete.getData().isTeleport()) return;
 
-        if (GhostBlockUtil.isGhostBlock(player) && !isIgnoreGhostBlock) {
+        if (GhostBlocks.isGhostBlock(player) && !isIgnoreGhostBlock) {
             decayBufferOrViolations();
             return;
         }

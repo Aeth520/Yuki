@@ -20,7 +20,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
         utilityClass = true,
         description = "Cancels or rewrites packets a check marked as invalid"
 )
-public final class CancelHandler extends Check implements PacketCheck {
+public final class PacketCanceller extends Check implements PacketCheck {
     private final boolean hasPrem;
 
     private boolean enableSync;
@@ -33,7 +33,7 @@ public final class CancelHandler extends Check implements PacketCheck {
     private boolean enableMovementDiedBukkit;
     private boolean enableMovementDiedPacket;
 
-    public CancelHandler(PlayerData playerData) {
+    public PacketCanceller(PlayerData playerData) {
         super(playerData);
         hasPrem = playerData.getBukkitPlayer() != null && playerData.getBukkitPlayer().hasPermission("yuki.exempt.cancel");
     }

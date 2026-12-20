@@ -10,7 +10,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Half;
 
-public final class TrapDoorHandler implements ShapeFactory {
+public final class TrapdoorShapes implements ShapeFactory {
     @Override
     public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         double trapHeight = 0.1875;

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.block.collision.BlockShapes;
-import cn.aeth520.yuki.block.collision.HitboxData;
+import cn.aeth520.yuki.block.collision.BlockHitboxes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.data.player.BlockHit;
@@ -37,7 +37,7 @@ public class WorldRayTrace {
                 return null;
             }
 
-            VoxelShape data = HitboxData.getBlockHitbox(player, heldItem, player.getClientVersion(), block, false, vector3i.getX(), vector3i.getY(), vector3i.getZ());
+            VoxelShape data = BlockHitboxes.getBlockHitbox(player, heldItem, player.getClientVersion(), block, false, vector3i.getX(), vector3i.getY(), vector3i.getZ());
             List<CuboidShape> boxes = new LinkedList<>();
             data.downCast(boxes);
 

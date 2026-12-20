@@ -24,7 +24,7 @@ import org.bukkit.block.Block;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class ResyncWorldUtil {
+public final class WorldResync {
     /** Block state string to global id cache. Unused below 1.13, so keys stay String to avoid loading the BlockData class. */
     static Map<String, Integer> blockDataToId = new ConcurrentHashMap<>();
 

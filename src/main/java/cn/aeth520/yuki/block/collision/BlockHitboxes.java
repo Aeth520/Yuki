@@ -20,7 +20,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateValue;
 
 import java.util.*;
 
-public enum HitboxData implements HitboxResolver {
+public enum BlockHitboxes implements HitboxResolver {
     VINE((player, item, version, data, isTargetBlock, x, y, z) -> {
         CompositeShape boxes = new CompositeShape(5);
 
@@ -613,7 +613,7 @@ public enum HitboxData implements HitboxResolver {
 
     SCULK_SHRIEKER(new CuboidShape(0, 0, 0, 1, 1, 1, true), StateTypes.SCULK_SHRIEKER);
 
-    public static final Map<StateType, HitboxData> lookup = new HashMap<>();
+    public static final Map<StateType, BlockHitboxes> lookup = new HashMap<>();
 
     private final static SixteenthShape[] flowerBedHitboxes = new SixteenthShape[]{
             new SixteenthShape(8, 0, 8, 16, 3, 16),
@@ -625,26 +625,26 @@ public enum HitboxData implements HitboxResolver {
     private VoxelShape box;
     private HitboxResolver dynamic;
 
-    HitboxData(VoxelShape box, StateType... materials) {
+    BlockHitboxes(VoxelShape box, StateType... materials) {
         this.box = box;
         Set<StateType> mList = new HashSet<>(Arrays.asList(materials));
         mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    HitboxData(HitboxResolver dynamic, StateType... materials) {
+    BlockHitboxes(HitboxResolver dynamic, StateType... materials) {
         this.dynamic = dynamic;
         Set<StateType> mList = new HashSet<>(Arrays.asList(materials));
         mList.remove(null);
         this.materials = mList.toArray(new StateType[0]);
     }
 
-    public static HitboxData getData(StateType material) {
+    public static BlockHitboxes getData(StateType material) {
         return lookup.get(material);
     }
 
     public static VoxelShape getBlockHitbox(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
-        HitboxData data = getData(block.getType());
+        BlockHitboxes data = getData(block.getType());
 
         if (data == null) {
             return BlockShapes.getRawData(block.getType()).getMovementCollisionBox(player, version, block, x, y, z);
@@ -691,7 +691,7 @@ public enum HitboxData implements HitboxResolver {
     }
 
     public static void register() {
-        for (HitboxData data : values()) {
+        for (BlockHitboxes data : values()) {
             for (StateType type : data.materials) {
                 lookup.put(type, data);
             }

@@ -2,7 +2,7 @@ package cn.aeth520.yuki.util.message;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.util.file.LoggerUtil;
+import cn.aeth520.yuki.util.file.LogFile;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -110,7 +110,7 @@ public final class LogUtils {
             info = ColorUtils.stripColor(info);
             String cleanInfo = info.replace("&7", "").replace("&b", "");
             String logType = parseLogTypeFromPrefix(prefix);
-            LoggerUtil.log(player.getName(), cleanInfo, logType);
+            LogFile.log(player.getName(), cleanInfo, logType);
         }
     }
 
@@ -129,7 +129,7 @@ public final class LogUtils {
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (info.contains(player.getName())) {
-                LoggerUtil.log(player.getName(), info.replace("&7", "").replace("&b", ""), logType);
+                LogFile.log(player.getName(), info.replace("&7", "").replace("&b", ""), logType);
             }
         }
     }

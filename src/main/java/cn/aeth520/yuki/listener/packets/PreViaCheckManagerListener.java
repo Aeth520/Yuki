@@ -2,11 +2,11 @@ package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.data.movement.TeleportAcceptData;
+import cn.aeth520.yuki.data.movement.TeleportAcceptance;
 import cn.aeth520.yuki.data.movement.VelocityUpdate;
 import cn.aeth520.yuki.data.player.HeadAngle;
 import cn.aeth520.yuki.data.player.AimSample;
-import cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil;
+import cn.aeth520.yuki.listener.packets.patch.WorldResync;
 import cn.aeth520.yuki.math.VectorUtils;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockBreakSpeed;
@@ -58,7 +58,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
             player.packetState.lastPacketWasTeleport = player.getSetbackTeleportUtil().checkVehicleTeleportQueue(position.getX(), position.getY(), position.getZ());
         }
 
-        TeleportAcceptData teleportSnapshot = null;
+        TeleportAcceptance teleportSnapshot = null;
 
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             player.serverOpenedInventoryThisTick = false;
@@ -67,7 +67,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
 
             Vector3d position = VectorUtils.clampVector(flying.getLocation().getPosition());
 
-            teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleportUtil().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptData();
+            teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleportUtil().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptance();
             player.packetState.lastPacketWasTeleport = teleportSnapshot.isTeleport();
 
             if (flying.hasRotationChanged() && !flying.hasPositionChanged() && !flying.isOnGround() && !flying.isHorizontalCollision()) {
@@ -220,7 +220,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
         return false;
     }
 
-    private void handleFlying(PlayerData player, double x, double y, double z, float yaw, float pitch, boolean hasPosition, boolean hasLook, boolean onGround, TeleportAcceptData teleportSnapshot, PacketReceiveEvent event) {
+    private void handleFlying(PlayerData player, double x, double y, double z, float yaw, float pitch, boolean hasPosition, boolean hasLook, boolean onGround, TeleportAcceptance teleportSnapshot, PacketReceiveEvent event) {
         long now = System.currentTimeMillis();
 
         if (!hasPosition) {
@@ -323,7 +323,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
         if (blockBreak.isCancelled()) {
             event.setCancelled(true);
             player.onPacketCancel();
-            ResyncWorldUtil.resyncPosition(player, blockBreak.position, packet.getSequence());
+            WorldResync.resyncPosition(player, blockBreak.position, packet.getSequence());
             return;
         }
 
