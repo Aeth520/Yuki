@@ -21,7 +21,7 @@ public class LegacyMultiBlockChangeHandler implements VersionedMultiBlockChangeH
 
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             for (WrapperPlayServerMultiBlockChange.EncodedBlock blockChange : blocks) {
-                player.compensatedWorld.updateBlock(blockChange.getX(), blockChange.getY(), blockChange.getZ(), blockChange.getBlockId());
+                player.clientWorld.updateBlock(blockChange.getX(), blockChange.getY(), blockChange.getZ(), blockChange.getBlockId());
             }
         });
     }

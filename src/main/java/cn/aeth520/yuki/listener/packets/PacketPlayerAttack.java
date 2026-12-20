@@ -37,9 +37,9 @@ public class PacketPlayerAttack extends AbstractPacketListener {
 
             if (player == null) return;
 
-            if (!player.compensatedEntities.entityMap.containsKey(interact.getEntityId()) && !player.compensatedEntities.serverPositionsMap.containsKey(interact.getEntityId())
+            if (!player.clientEntities.entityMap.containsKey(interact.getEntityId()) && !player.clientEntities.serverPositionsMap.containsKey(interact.getEntityId())
 
-                    && (!player.compensatedEntities.entitiesRemovedThisTick.contains(interact.getEntityId()) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14))) {
+                    && (!player.clientEntities.entitiesRemovedThisTick.contains(interact.getEntityId()) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14))) {
                 final PacketEntityExistence badPacketsN = player.checkManager.getCheck(PacketEntityExistence.class);
                 if (badPacketsN.buffer++ > 2) {
                     if (badPacketsN.reportViolation("(DSync?)\ne= " + interact.getEntityId() + "\nserver= false")) {
@@ -61,7 +61,7 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                 player.isAttacking = true;
                 player.lastAttack = event.getTimestamp();
                 player.dropItem = false;
-                PacketEntity entity = player.compensatedEntities.getEntity(interact.getEntityId());
+                PacketEntity entity = player.clientEntities.getEntity(interact.getEntityId());
                 if (entity == null) {
                     return;
                 }
@@ -86,7 +86,7 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                     }
                 }
 
-                if (player.compensatedEntities.self.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 0) return;
+                if (player.clientEntities.self.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 0) return;
 
                 ItemStack heldItem = player.getInventory().getHeldItem();
 
@@ -117,7 +117,7 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                     } else if (!isLegacyPlayer && player.lastSprinting) {
                         if (player.maxAttackSlow > 0
                                 && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)
-                                && player.compensatedEntities.self.getAttributeValue(Attributes.ATTACK_SPEED) < 16) {
+                                && player.clientEntities.self.getAttributeValue(Attributes.ATTACK_SPEED) < 16) {
                             return;
                         }
 
@@ -126,7 +126,7 @@ public class PacketPlayerAttack extends AbstractPacketListener {
                 }
             } else if (interact.getAction() == WrapperPlayClientInteractEntity.InteractAction.INTERACT) {
 
-                if (player.compensatedEntities.getEntity(interact.getEntityId()) instanceof PacketEntityHorse
+                if (player.clientEntities.getEntity(interact.getEntityId()) instanceof PacketEntityHorse
                         && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_13)) {
                     player.packetStateData.horseInteractCausedForcedRotation = true;
                 }

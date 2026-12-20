@@ -6,7 +6,7 @@ import cn.aeth520.yuki.data.movement.TrackerData;
 import cn.aeth520.yuki.data.player.KnownInput;
 import cn.aeth520.yuki.entity.PacketEntitySelf;
 import cn.aeth520.yuki.listener.packets.abstracts.AbstractPacketListener;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.enums.Pose;
 
@@ -77,9 +77,9 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
             }
 
             if (health.getHealth() <= 0) {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.compensatedEntities.self.isDead = true);
+                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.clientEntities.self.isDead = true);
             } else {
-                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.compensatedEntities.self.isDead = false);
+                player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> player.clientEntities.self.isDead = false);
             }
 
             event.getTasksAfterSend().add(player::sendTransaction);
@@ -97,7 +97,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
 
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_17))
                 return;
-            player.compensatedWorld.setDimension(joinGame.getDimensionType());
+            player.clientWorld.setDimension(joinGame.getDimensionType());
         }
 
         if (event.getPacketType() == PacketType.Play.Server.RESPAWN) {
@@ -113,7 +113,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
             player.getSetbackTeleportUtil().lastKnownGoodPosition = null;
 
             if (isWorldChange(player, respawn)) {
-                player.compensatedEntities.serverPositionsMap.clear();
+                player.clientEntities.serverPositionsMap.clear();
             }
 
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get() + 1, () -> {
@@ -138,7 +138,7 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
 
                 if (!keepTrackedData) {
                     player.powderSnowFrozenTicks = 0;
-                    player.compensatedEntities.self.hasGravity = true;
+                    player.clientEntities.self.hasGravity = true;
                     player.playerEntityHasGravity = true;
                     player.packetStateData.knownInput = new KnownInput(false, false, false, false, false, false, false);
                     player.checkManager.getCheck(ElytraFrequency.class).exempt = true;
@@ -151,34 +151,34 @@ public class PacketPlayerRespawn extends AbstractPacketListener {
                 }
 
                 if (isWorldChange(player, respawn)) {
-                    player.compensatedEntities.entityMap.clear();
-                    player.compensatedWorld.activePistons.clear();
-                    player.compensatedWorld.openShulkerBoxes.clear();
-                    player.compensatedWorld.chunks.clear();
-                    player.compensatedWorld.isRaining = false;
+                    player.clientEntities.entityMap.clear();
+                    player.clientWorld.activePistons.clear();
+                    player.clientWorld.openShulkerBoxes.clear();
+                    player.clientWorld.chunks.clear();
+                    player.clientWorld.isRaining = false;
                 }
                 player.dimensionType = respawn.getDimensionType();
                 player.worldName = respawn.getWorldName().orElse(null);
 
-                player.compensatedEntities.serverPlayerVehicle = null;
-                player.compensatedEntities.self = new PacketEntitySelf(player, player.compensatedEntities.self);
-                player.compensatedEntities.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
+                player.clientEntities.serverPlayerVehicle = null;
+                player.clientEntities.self = new PacketEntitySelf(player, player.clientEntities.self);
+                player.clientEntities.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
 
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) {
                     player.isSprinting = false;
 
-                    player.compensatedEntities.hasSprintingAttributeEnabled = false;
+                    player.clientEntities.hasSprintingAttributeEnabled = false;
                 }
                 player.pose = Pose.STANDING;
-                player.clientVelocity = new Vector3dm();
+                player.clientVelocity = new Vec3d();
                 player.gamemode = respawn.getGameMode();
                 if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                    player.compensatedWorld.setDimension(respawn.getDimensionType());
+                    player.clientWorld.setDimension(respawn.getDimensionType());
                 }
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && !this.hasFlag(respawn, KEEP_ATTRIBUTES)) {
-                    player.compensatedEntities.self.resetAttributes();
-                    player.compensatedEntities.hasSprintingAttributeEnabled = false;
+                    player.clientEntities.self.resetAttributes();
+                    player.clientEntities.hasSprintingAttributeEnabled = false;
                 }
             });
         }

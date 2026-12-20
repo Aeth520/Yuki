@@ -8,7 +8,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
 import java.util.HashSet;
 
-public class OffsetCollisionBox extends SimpleCollisionBox {
+public class OffsetShape extends CuboidShape {
     private static final HashSet<StateType> XZ_OFFSET_BLOCKSTATES = new HashSet<>();
     private static final HashSet<StateType> XYZ_OFFSET_BLOCKSTATES = new HashSet<>();
     float maxHorizontalModelOffset = 0.25F;
@@ -18,7 +18,7 @@ public class OffsetCollisionBox extends SimpleCollisionBox {
     double offsetZ = 0;
     protected OffsetType offsetType;
 
-    public OffsetCollisionBox(StateType block, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+    public OffsetShape(StateType block, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         super(minX, minY, minZ, maxX, maxY, maxZ);
         if (block.equals(StateTypes.POINTED_DRIPSTONE)) {
             maxHorizontalModelOffset = 0.125F;
@@ -44,7 +44,7 @@ public class OffsetCollisionBox extends SimpleCollisionBox {
     }
 
     @Override
-    public SimpleCollisionBox offset(double x, double y, double z) {
+    public CuboidShape offset(double x, double y, double z) {
         resetBlockStateOffSet();
         long l;
         switch (offsetType) {

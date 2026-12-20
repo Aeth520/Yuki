@@ -30,14 +30,14 @@ public final class PacketBlockAction extends AbstractPacketListener {
         Vector3i pos = action.getBlockPosition();
 
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
-            WrappedBlockState state = player.compensatedWorld.getBlock(pos);
+            WrappedBlockState state = player.clientWorld.getBlock(pos);
             if (!Materials.isShulker(state.getType())) return;
 
             boolean closing = action.getActionData() < 1;
             ShulkerData data = new ShulkerData(pos, player.lastTransactionSent.get(), closing);
 
-            player.compensatedWorld.openShulkerBoxes.remove(data);
-            player.compensatedWorld.openShulkerBoxes.add(data);
+            player.clientWorld.openShulkerBoxes.remove(data);
+            player.clientWorld.openShulkerBoxes.add(data);
         });
     }
 }

@@ -16,13 +16,13 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.South;
 import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 
-public final class DynamicCollisionWall extends DynamicConnecting implements CollisionFactory {
+public final class DynamicCollisionWall extends DynamicConnecting implements ShapeFactory {
 
-    private final CollisionBox[] COLLISION_BOXES = makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, false, 1);
+    private final VoxelShape[] COLLISION_BOXES = makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F, false, 1);
     private final boolean isNewServer = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_12_2);
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         boolean isNewClient = version.isNewerThan(ClientVersion.V_1_12_2);
 
         if (isNewServer && isNewClient) {
@@ -32,7 +32,7 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Col
             boolean east = block.getEast() != East.NONE;
 
             return block.isUp()
-                    ? COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy().union(new HexCollisionBox(4, 0, 4, 12, 24, 12))
+                    ? COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy().union(new SixteenthShape(4, 0, 4, 12, 24, 12))
                     : COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy();
         }
 
@@ -45,18 +45,18 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Col
             boolean up = connectsTo(player, version, x, y, z, BlockFace.UP);
 
             if (!up) {
-                WrappedBlockState currBlock = player.compensatedWorld.getBlock(x, y, z);
+                WrappedBlockState currBlock = player.clientWorld.getBlock(x, y, z);
                 StateType currType = currBlock.getType();
 
-                boolean selfNorth = currType == player.compensatedWorld.getBlock(x, y, z + 1).getType();
-                boolean selfSouth = currType == player.compensatedWorld.getBlock(x, y, z - 1).getType();
-                boolean selfWest = currType == player.compensatedWorld.getBlock(x - 1, y, z).getType();
-                boolean selfEast = currType == player.compensatedWorld.getBlock(x + 1, y, z).getType();
+                boolean selfNorth = currType == player.clientWorld.getBlock(x, y, z + 1).getType();
+                boolean selfSouth = currType == player.clientWorld.getBlock(x, y, z - 1).getType();
+                boolean selfWest = currType == player.clientWorld.getBlock(x - 1, y, z).getType();
+                boolean selfEast = currType == player.clientWorld.getBlock(x + 1, y, z).getType();
 
                 up = (!selfNorth || !selfSouth || selfWest || selfEast) &&
                         (!selfWest || !selfEast || selfNorth || selfSouth);
                 return up
-                        ? COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy().union(new HexCollisionBox(4, 0, 4, 12, 24, 12))
+                        ? COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy().union(new SixteenthShape(4, 0, 4, 12, 24, 12))
                         : COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy();
             }
         }
@@ -79,7 +79,7 @@ public final class DynamicCollisionWall extends DynamicConnecting implements Col
             maxZ = 0.6875F;
         }
 
-        return new SimpleCollisionBox(minX, 0.0F, minZ, maxX, 1.5, maxZ);
+        return new CuboidShape(minX, 0.0F, minZ, maxX, 1.5, maxZ);
     }
 
     @Override

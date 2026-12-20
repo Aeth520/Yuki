@@ -3,7 +3,7 @@ package cn.aeth520.yuki.predictionengine.predictions.rideable;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.entity.PacketEntityCamel;
 import cn.aeth520.yuki.entity.PacketEntityHorse;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
@@ -24,7 +24,7 @@ import java.util.Set;
 @UtilityClass
 public final class PredictionEngineRideableUtils {
     public static Set<VectorData> handleJumps(PlayerData player, Set<VectorData> possibleVectors) {
-        if (!(player.compensatedEntities.self.getRiding() instanceof PacketEntityHorse horse))
+        if (!(player.clientEntities.self.getRiding() instanceof PacketEntityHorse horse))
             return possibleVectors;
 
         if (horse instanceof PacketEntityCamel camel) {
@@ -49,7 +49,7 @@ public final class PredictionEngineRideableUtils {
 
         double jumpYVelocity;
 
-        final OptionalInt jumpBoost = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
+        final OptionalInt jumpBoost = player.clientEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
         if (jumpBoost.isPresent()) {
             jumpYVelocity = jumpFactor + ((jumpBoost.getAsInt() + 1) * 0.1F);
         } else {
@@ -57,7 +57,7 @@ public final class PredictionEngineRideableUtils {
         }
 
         final double multiplier = (double) (22.2222F * player.vehicleData.horseJump) * camel.getAttributeValue(Attributes.MOVEMENT_SPEED) * (double) BlockProperties.getBlockSpeedFactor(player, player.mainSupportingBlockData, new Vector3d(player.lastX, player.lastY, player.lastZ));
-        Vector3dm jumpVelocity = ReachUtils.getLook(player, player.yaw, player.pitch).multiply(new Vector3dm(1.0, 0.0, 1.0)).normalize().multiply(multiplier).add(new Vector3dm(0, (double) (1.4285F * player.vehicleData.horseJump) * jumpYVelocity, 0));
+        Vec3d jumpVelocity = ReachUtils.getLook(player, player.yaw, player.pitch).multiply(new Vec3d(1.0, 0.0, 1.0)).normalize().multiply(multiplier).add(new Vec3d(0, (double) (1.4285F * player.vehicleData.horseJump) * jumpYVelocity, 0));
 
         for (VectorData vectorData : possibleVectors) {
             vectorData.vector.add(jumpVelocity);
@@ -81,7 +81,7 @@ public final class PredictionEngineRideableUtils {
         double jumpFactor = (float) horse.getAttributeValue(Attributes.JUMP_STRENGTH) * player.vehicleData.horseJump * JumpPower.getPlayerJumpFactor(player);
         double jumpVelocity;
 
-        final OptionalInt jumpBoost = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
+        final OptionalInt jumpBoost = player.clientEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
         if (jumpBoost.isPresent()) {
             jumpVelocity = jumpFactor + ((jumpBoost.getAsInt() + 1) * 0.1F);
         } else {
@@ -96,18 +96,18 @@ public final class PredictionEngineRideableUtils {
         for (VectorData vectorData : possibleVectors) {
             vectorData.vector.setY(jumpVelocity);
             if (forwardInput > 0.0F) {
-                vectorData.vector.add(new Vector3dm(-0.4F * sinYaw * player.vehicleData.horseJump, 0.0D, 0.4F * cosYaw * player.vehicleData.horseJump));
+                vectorData.vector.add(new Vec3d(-0.4F * sinYaw * player.vehicleData.horseJump, 0.0D, 0.4F * cosYaw * player.vehicleData.horseJump));
             }
         }
 
         player.vehicleData.horseJump = 0.0F;
     }
 
-    public static List<VectorData> applyInputsToVelocityPossibilities(Vector3dm movementVector, PlayerData player, Set<VectorData> possibleVectors, float speed) {
+    public static List<VectorData> applyInputsToVelocityPossibilities(Vec3d movementVector, PlayerData player, Set<VectorData> possibleVectors, float speed) {
         return applyInputsToVelocityPossibilities(new PredictionEngine(), movementVector, player, possibleVectors, speed);
     }
 
-    public static List<VectorData> applyInputsToVelocityPossibilities(PredictionEngine predictionEngine, Vector3dm movementVector, PlayerData player, Set<VectorData> possibleVectors, float speed) {
+    public static List<VectorData> applyInputsToVelocityPossibilities(PredictionEngine predictionEngine, Vec3d movementVector, PlayerData player, Set<VectorData> possibleVectors, float speed) {
         List<VectorData> returnVectors = new ArrayList<>();
 
         for (VectorData possibleLastTickOutput : possibleVectors) {
@@ -115,15 +115,15 @@ public final class PredictionEngineRideableUtils {
                 if (applyStuckSpeed == 0 && player.isForceStuckSpeed()) break;
 
                 VectorData result = new VectorData(possibleLastTickOutput.vector.clone().add(predictionEngine.getMovementResultFromInput(player, movementVector, speed, player.yaw)), possibleLastTickOutput, VectorData.VectorType.InputResult);
-                result.input = new Vector3dm(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
-                Vector3dm vector = result.vector.clone();
+                result.input = new Vec3d(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
+                Vec3d vector = result.vector.clone();
                 if (applyStuckSpeed != 0) vector.multiply(player.stuckSpeedMultiplier);
                 result = result.returnNewModified(vector, VectorData.VectorType.StuckMultiplier);
                 result = result.returnNewModified(new PredictionEngineNormal().handleOnClimbable(result.vector.clone(), player), VectorData.VectorType.Climbable);
                 returnVectors.add(result);
 
                 result = new VectorData(possibleLastTickOutput.vector.clone(), possibleLastTickOutput, VectorData.VectorType.InputResult);
-                result.input = new Vector3dm(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
+                result.input = new Vec3d(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
                 vector = result.vector.clone();
                 if (applyStuckSpeed != 0) vector.multiply(player.stuckSpeedMultiplier);
                 result = result.returnNewModified(vector, VectorData.VectorType.StuckMultiplier);

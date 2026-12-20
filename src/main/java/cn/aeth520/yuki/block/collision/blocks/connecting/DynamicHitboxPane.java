@@ -2,9 +2,9 @@ package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.HitBoxFactory;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.HitboxResolver;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -19,11 +19,11 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
-public final class DynamicHitboxPane extends DynamicConnecting implements HitBoxFactory {
-    private final CollisionBox[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
+public final class DynamicHitboxPane extends DynamicConnecting implements HitboxResolver {
+    private final VoxelShape[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
 
     @Override
-    public CollisionBox fetch(PlayerData player, StateType item, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, StateType item, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
         boolean east, north, south, west;
 
         if (isModernVersion(version)) {
@@ -59,11 +59,11 @@ public final class DynamicHitboxPane extends DynamicConnecting implements HitBox
                                 version.isNewerThanOrEquals(ClientVersion.V_1_13)));
     }
 
-    private CollisionBox getModernCollisionBox(boolean north, boolean east, boolean south, boolean west) {
+    private VoxelShape getModernCollisionBox(boolean north, boolean east, boolean south, boolean west) {
         return COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy();
     }
 
-    private CollisionBox getLegacyCollisionBox(boolean north, boolean east, boolean south, boolean west) {
+    private VoxelShape getLegacyCollisionBox(boolean north, boolean east, boolean south, boolean west) {
         float minX = 0.4375F;
         float maxX = 0.5625F;
         float minZ = 0.4375F;
@@ -91,7 +91,7 @@ public final class DynamicHitboxPane extends DynamicConnecting implements HitBox
             maxZ = 1.0F;
         }
 
-        return new SimpleCollisionBox(minX, 0.0F, minZ, maxX, 1.0F, maxZ);
+        return new CuboidShape(minX, 0.0F, minZ, maxX, 1.0F, maxZ);
     }
 
     @Override

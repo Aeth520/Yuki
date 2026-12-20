@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.entity;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.movement.noslow.NoSlowBlindness;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
 import cn.aeth520.yuki.math.MathUtil;
@@ -162,7 +162,7 @@ public final class PacketEntitySelf extends PacketEntity {
     }
 
     @Override
-    public SimpleCollisionBox getPossibleCollisionBoxes() {
+    public CuboidShape getPossibleCollisionBoxes() {
         return player.boundingBox.copy();
     }
 }

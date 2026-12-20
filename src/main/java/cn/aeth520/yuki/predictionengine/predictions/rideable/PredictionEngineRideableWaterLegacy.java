@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
 import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineWaterLegacy;
 
@@ -12,7 +12,7 @@ import java.util.Set;
 
 @RequiredArgsConstructor
 public class PredictionEngineRideableWaterLegacy extends PredictionEngineWaterLegacy {
-    private final Vector3dm movementVector;
+    private final Vec3d movementVector;
 
     @Override
     public void addJumpsToPossibilities(PlayerData player, Set<VectorData> existingVelocities) {

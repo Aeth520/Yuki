@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.movement.elytra;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
@@ -55,12 +55,12 @@ public final class ElytraMotionChange extends Check implements PostPredictionChe
             return;
         }
 
-        final SimpleCollisionBox box = player.getBoundingBox().copy().expand(0.0, 0.5, 0.0);
+        final CuboidShape box = player.getBoundingBox().copy().expand(0.0, 0.5, 0.0);
         final int blockX = NumberConversions.floor(box.maxX);
         final int blockY = NumberConversions.floor(box.maxY);
         final int blockZ = NumberConversions.floor(box.maxZ);
 
-        if (!player.getCompensatedWorld().getBlock(blockX, blockY, blockZ).getType().isAir()) {
+        if (!player.getClientWorld().getBlock(blockX, blockY, blockZ).getType().isAir()) {
             return;
         }
 

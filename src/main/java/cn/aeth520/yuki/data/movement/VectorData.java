@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.data.movement;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 
 import lombok.Getter;
@@ -12,13 +12,13 @@ public class VectorData {
     public VectorType vectorType;
     public VectorData lastVector;
     public VectorData preUncertainty;
-    public Vector3dm vector;
-    public @MonotonicNonNull Vector3dm input;
+    public Vec3d vector;
+    public @MonotonicNonNull Vec3d input;
 
     @Getter
     protected boolean isKnockback, firstBreadKb, isExplosion, firstBreadExplosion, isTrident, isZeroPointZeroThree, isSwimHop, isFlipSneaking, isFlipItem, isJump, isAttackSlow = false, isWithInput;
 
-    public VectorData(Vector3dm vector, VectorData lastVector, VectorType vectorType) {
+    public VectorData(Vec3d vector, VectorData lastVector, VectorType vectorType) {
         this.vector = vector;
         this.lastVector = lastVector;
         this.vectorType = vectorType;
@@ -43,7 +43,7 @@ public class VectorData {
         addVectorType(vectorType);
     }
 
-    public VectorData(Vector3dm vector, VectorType vectorType) {
+    public VectorData(Vec3d vector, VectorType vectorType) {
         this.vector = vector;
         this.vectorType = vectorType;
         addVectorType(vectorType);
@@ -68,7 +68,7 @@ public class VectorData {
         return new VectorData(vector, this, type);
     }
 
-    public VectorData returnNewModified(Vector3dm newVec, VectorType type) {
+    public VectorData returnNewModified(Vec3d newVec, VectorType type) {
         return new VectorData(newVec, this, type);
     }
 
@@ -146,7 +146,7 @@ public class VectorData {
         public int x;
         public int z;
 
-        public MoveVectorData(Vector3dm vector, VectorData lastVector, VectorType vectorType, int x, int z) {
+        public MoveVectorData(Vec3d vector, VectorData lastVector, VectorType vectorType, int x, int z) {
             super(vector, lastVector, vectorType);
             this.x = x;
             this.z = z;
@@ -156,7 +156,7 @@ public class VectorData {
             }
         }
 
-        public MoveVectorData(Vector3dm vector, VectorType vectorType, int x, int z) {
+        public MoveVectorData(Vec3d vector, VectorType vectorType, int x, int z) {
             super(vector, vectorType);
             this.x = x;
             this.z = z;

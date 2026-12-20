@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 
@@ -14,7 +14,7 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
     public MovementTickerNautilus(PlayerData player) {
         super(player);
 
-        player.speed = (float) player.compensatedEntities.getSelf().getRiding().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        player.speed = (float) player.clientEntities.getSelf().getRiding().getAttributeValue(Attributes.MOVEMENT_SPEED);
 
         float horizInput = player.vehicleData.vehicleHorizontal * 0.5F;
         float forwardsInput = player.vehicleData.vehicleForward;
@@ -23,7 +23,7 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
             forwardsInput *= 0.25F;
         }
 
-        this.movementInput = new Vector3dm(horizInput, 0, forwardsInput);
+        this.movementInput = new Vec3d(horizInput, 0, forwardsInput);
         if (movementInput.lengthSquared() > 1) movementInput.normalize();
     }
 
@@ -32,7 +32,7 @@ public final class MovementTickerNautilus extends MovementTickerLivingVehicle {
             if (isAboveWaterSurface(player)) {
                 player.onGround = true;
             } else {
-                player.clientVelocity.multiply(WATER_DRAG).add(new Vector3dm(0, WATER_BUOYANCY, 0));
+                player.clientVelocity.multiply(WATER_DRAG).add(new Vec3d(0, WATER_BUOYANCY, 0));
             }
         }
     }

@@ -24,9 +24,9 @@ public final class PacketPlayerCooldown extends AbstractPacketListener {
             int lastTransactionSent = player.lastTransactionSent.get();
 
             if (cooldown.getCooldownTicks() == 0) {
-                player.latencyUtils.addRealTimeTask(lastTransactionSent + 1, () -> player.checkManager.getCompensatedCooldown().removeCooldown(cooldown.getCooldownGroup()));
+                player.latencyUtils.addRealTimeTask(lastTransactionSent + 1, () -> player.checkManager.getCooldownTimeline().removeCooldown(cooldown.getCooldownGroup()));
             } else {
-                player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> player.checkManager.getCompensatedCooldown().addCooldown(cooldown.getCooldownGroup(),
+                player.latencyUtils.addRealTimeTask(lastTransactionSent, () -> player.checkManager.getCooldownTimeline().addCooldown(cooldown.getCooldownGroup(),
                         cooldown.getCooldownTicks(), lastTransactionSent));
             }
         }

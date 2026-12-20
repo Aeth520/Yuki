@@ -169,7 +169,7 @@ public final class BlinkSync extends Check implements PacketCheck {
             return;
         }
 
-        if (player.getCompensatedEntities().getSelf().isDead) {
+        if (player.getClientEntities().getSelf().isDead) {
             decayViolations();
             updateBlinkTimestamps();
             return;
@@ -202,7 +202,7 @@ public final class BlinkSync extends Check implements PacketCheck {
         final double dis = player.deltaXZ;
 
         if (timeDiff > cancelThreshold && shouldCancelPacket && shouldModifyPackets()) {
-            player.compensatedEntities.entitiesRemovedThisTick.clear();
+            player.clientEntities.entitiesRemovedThisTick.clear();
             event.setCancelled(true);
         }
 
@@ -242,7 +242,7 @@ public final class BlinkSync extends Check implements PacketCheck {
         }
         updateBlinkTimestamps();
         if (needClean) {
-            player.compensatedEntities.entitiesRemovedThisTick.clear();
+            player.clientEntities.entitiesRemovedThisTick.clear();
             needClean = false;
         }
     }
@@ -282,7 +282,7 @@ public final class BlinkSync extends Check implements PacketCheck {
         // otherwise only the player's own block is ever inspected.
         final int minY = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? -70 : 0;
         for (int y = loc.getBlockY(); y >= minY; y--) {
-            final StateType type = player.getCompensatedWorld().getBlock(loc.getBlockX(), y, loc.getBlockZ()).getType();
+            final StateType type = player.getClientWorld().getBlock(loc.getBlockX(), y, loc.getBlockZ()).getType();
             if (!type.isAir()) {
                 return false;
             }

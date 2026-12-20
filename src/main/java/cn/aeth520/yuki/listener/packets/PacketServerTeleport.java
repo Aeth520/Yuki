@@ -109,7 +109,7 @@ public final class PacketServerTeleport extends AbstractPacketListener {
             event.getTasksAfterSend().add(player::sendTransaction);
 
             if (teleport.isDismountVehicle()) {
-                event.getTasksAfterSend().add(() -> player.compensatedEntities.self.eject());
+                event.getTasksAfterSend().add(() -> player.clientEntities.self.eject());
             }
 
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_8))

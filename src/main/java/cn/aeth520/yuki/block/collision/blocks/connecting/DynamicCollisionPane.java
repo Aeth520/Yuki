@@ -2,10 +2,10 @@ package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
-import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.ShapeFactory;
+import cn.aeth520.yuki.block.collision.datatypes.CompositeShape;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -20,14 +20,14 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
-public final class DynamicCollisionPane extends DynamicConnecting implements CollisionFactory {
-    private final CollisionBox[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
+public final class DynamicCollisionPane extends DynamicConnecting implements ShapeFactory {
+    private final VoxelShape[] COLLISION_BOXES = makeShapes(1.0F, 1.0F, 16.0F, 0.0F, 16.0F, true, 1);
 
     public DynamicCollisionPane() {
     }
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         boolean east;
         boolean north;
         boolean south;
@@ -53,25 +53,25 @@ public final class DynamicCollisionPane extends DynamicConnecting implements Col
         if (version.isNewerThanOrEquals(ClientVersion.V_1_9)) {
             return COLLISION_BOXES[getAABBIndex(north, east, south, west)].copy();
         } else {
-            ComplexCollisionBox boxes = new ComplexCollisionBox(2);
+            CompositeShape boxes = new CompositeShape(2);
             if ((!west || !east) && (west || east || north || south)) {
                 if (west) {
-                    boxes.add(new SimpleCollisionBox(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F));
+                    boxes.add(new CuboidShape(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F));
                 } else if (east) {
-                    boxes.add(new SimpleCollisionBox(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F));
+                    boxes.add(new CuboidShape(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F));
                 }
             } else {
-                boxes.add(new SimpleCollisionBox(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F));
+                boxes.add(new CuboidShape(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F));
             }
 
             if ((!north || !south) && (west || east || north || south)) {
                 if (north) {
-                    boxes.add(new SimpleCollisionBox(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F));
+                    boxes.add(new CuboidShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F));
                 } else if (south) {
-                    boxes.add(new SimpleCollisionBox(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F));
+                    boxes.add(new CuboidShape(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F));
                 }
             } else {
-                boxes.add(new SimpleCollisionBox(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F));
+                boxes.add(new CuboidShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F));
             }
 
             return boxes;

@@ -94,7 +94,7 @@ public final class CheckRegistry {
             declare(PacketEntityReplication.class, PacketEntityReplication::new, PACKET),
             declare(PayloadHandler.class, PayloadHandler::new, PACKET),
             declare(PacketChangeGameState.class, PacketChangeGameState::new, PACKET),
-            declare(CompensatedInventory.class, CompensatedInventory::new, PACKET),
+            declare(ClientInventory.class, ClientInventory::new, PACKET),
             declare(AbilitiesHandler.class, AbilitiesHandler::new, PACKET),
             declare(PacketWorldBorder.class, PacketWorldBorder::new, PACKET),
             declare(TeamHandler.class, TeamHandler::new, PACKET),
@@ -244,7 +244,7 @@ public final class CheckRegistry {
             declare(PacketActionFlood.class, PacketActionFlood::new, PRE_PREDICTION),
             // --- POSITION ---
             declare(PredictionHandler.class, PredictionHandler::new, POSITION),
-            declare(CompensatedCooldown.class, CompensatedCooldown::new, POSITION),
+            declare(CooldownTimeline.class, CooldownTimeline::new, POSITION),
             declare(NoSlowWeb.class, NoSlowWeb::new, POSITION),
             // --- ROTATION ---
             declare(RotateProcessor.class, RotateProcessor::new, ROTATION),
@@ -335,7 +335,7 @@ public final class CheckRegistry {
             declare(DebugManager.class, DebugManager::new, POST_PREDICTION),
             declare(SetbackTeleportUtil.class, SetbackTeleportUtil::new, POST_PREDICTION),
             declare(SneakingEstimator.class, SneakingEstimator::new, POST_PREDICTION),
-            declare(CompensatedFireworks.class, player -> player.compensatedFireworks, POST_PREDICTION),
+            declare(FireworkTracker.class, player -> player.fireworkTracker, POST_PREDICTION),
             declare(LastInstanceManager.class, player -> player.lastInstanceManager, POST_PREDICTION),
             // --- BLOCK_PLACE ---
             declare(GhostBlockMitigation.class, GhostBlockMitigation::new, BLOCK_PLACE),

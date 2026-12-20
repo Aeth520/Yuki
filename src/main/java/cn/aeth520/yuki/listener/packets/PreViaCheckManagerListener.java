@@ -12,7 +12,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockBreakSpeed;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.util.change.BlockModification;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.util.latency.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.update.*;
@@ -244,7 +244,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
         if (!hasPosition && onGround != player.packetStateData.packetPlayerOnGround && !player.inVehicle()) {
 
             boolean canFeasiblyPointThree = Collisions.slowCouldPointThreeHitGround(player, player.x, player.y, player.z);
-            if (!canFeasiblyPointThree && !player.compensatedWorld.isNearHardEntity(player.boundingBox.copy().expand(4))
+            if (!canFeasiblyPointThree && !player.clientWorld.isNearHardEntity(player.boundingBox.copy().expand(4))
                     || player.clientVelocity.getY() > 0.06 && !player.uncertaintyHandler.wasAffectedByStuckSpeed()) {
                 player.getSetbackTeleportUtil().executeForceResync();
                 LogUtils.sync("&b" + player.getName() + "&7 ForceResync for ghost block &7(&b0.03&7)");
@@ -316,7 +316,7 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
             return;
         }
 
-        final BlockBreak blockBreak = new BlockBreak(player, packet.getBlockPosition(), packet.getBlockFace(), packet.getBlockFaceId(), action, packet.getSequence(), player.compensatedWorld.getBlock(packet.getBlockPosition()));
+        final BlockBreak blockBreak = new BlockBreak(player, packet.getBlockPosition(), packet.getBlockFace(), packet.getBlockFaceId(), action, packet.getSequence(), player.clientWorld.getBlock(packet.getBlockPosition()));
 
         player.checkManager.onBlockBreak(blockBreak);
 
@@ -330,19 +330,19 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
         player.queuedBreaks.add(blockBreak);
 
         if (action == DiggingAction.FINISHED_DIGGING && BREAKABLE.apply(blockBreak.block.getType())) {
-            player.compensatedWorld.startPredicting();
-            player.compensatedWorld.updateBlock(blockBreak.position.x, blockBreak.position.y, blockBreak.position.z, 0);
-            player.compensatedWorld.stopPredicting(packet);
+            player.clientWorld.startPredicting();
+            player.clientWorld.updateBlock(blockBreak.position.x, blockBreak.position.y, blockBreak.position.z, 0);
+            player.clientWorld.stopPredicting(packet);
         }
 
         if (action == DiggingAction.START_DIGGING) {
             double damage = BlockBreakSpeed.getBlockDamage(player, blockBreak.block);
 
             if (damage >= 1) {
-                player.compensatedWorld.startPredicting();
+                player.clientWorld.startPredicting();
                 player.blockHistory.add(
                         new BlockModification(
-                                player.compensatedWorld.getBlock(blockBreak.position),
+                                player.clientWorld.getBlock(blockBreak.position),
                                 WrappedBlockState.getByGlobalId(0),
                                 blockBreak.position,
                                 PluginLoader.INSTANCE.getTickManager().currentTick,
@@ -351,14 +351,14 @@ public class PreViaCheckManagerListener extends PacketListenerAbstract {
                 );
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) && Materials.isWaterSource(player.getClientVersion(), blockBreak.block)) {
 
-                    player.compensatedWorld.updateBlock(blockBreak.position, StateTypes.WATER.createBlockState(CompensatedWorld.blockVersion));
+                    player.clientWorld.updateBlock(blockBreak.position, StateTypes.WATER.createBlockState(ClientWorld.blockVersion));
                 } else {
-                    player.compensatedWorld.updateBlock(blockBreak.position.x, blockBreak.position.y, blockBreak.position.z, 0);
+                    player.clientWorld.updateBlock(blockBreak.position.x, blockBreak.position.y, blockBreak.position.z, 0);
                 }
-                player.compensatedWorld.stopPredicting(packet);
+                player.clientWorld.stopPredicting(packet);
             }
         }
 
-        player.compensatedWorld.handleBlockBreakPrediction(packet);
+        player.clientWorld.handleBlockBreakPrediction(packet);
     }
 }

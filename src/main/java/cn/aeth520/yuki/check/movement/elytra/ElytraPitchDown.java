@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.check.movement.elytra;
 
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -32,7 +32,7 @@ public final class ElytraPitchDown extends Check implements PostPredictionCheck 
     @Override
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (player.pitch > -30) {
-            ObjectArrayList<SimpleCollisionBox> boxes = new ObjectArrayList<>(9);
+            ObjectArrayList<CuboidShape> boxes = new ObjectArrayList<>(9);
             Collisions.getCollisionBoxes(player, player.boundingBox, boxes, false);
 
             if (isRising(player.predictedVelocity.vector, boxes)) {
@@ -45,12 +45,12 @@ public final class ElytraPitchDown extends Check implements PostPredictionCheck 
         }
     }
 
-    private boolean isRising(Vector3dm vector, ObjectArrayList<SimpleCollisionBox> boxes) {
-        for (SimpleCollisionBox box : boxes) {
+    private boolean isRising(Vec3d vector, ObjectArrayList<CuboidShape> boxes) {
+        for (CuboidShape box : boxes) {
             if (box.isIntersected(player.boundingBox)) {
                 return false;
             }
         }
-        return player.isGliding && player.compensatedFireworks.getMaxFireworksAppliedPossible() > 0 && vector.getY() > 1.6 && vector.getY() > vector.clone().setY(0).length();
+        return player.isGliding && player.fireworkTracker.getMaxFireworksAppliedPossible() > 0 && vector.getY() > 1.6 && vector.getY() > vector.clone().setY(0).length();
     }
 }

@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.block.collision.datatypes;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 
-public final class BoundingBox {
+public final class FloatBounds {
     public final float minX, minY, minZ, maxX, maxY, maxZ;
 
-    public BoundingBox(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+    public FloatBounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
         this.minX = minX;
         this.minY = minY;
         this.minZ = minZ;
@@ -14,7 +14,7 @@ public final class BoundingBox {
         this.maxZ = maxZ;
     }
 
-    public BoundingBox(Vector3dm min, Vector3dm max) {
+    public FloatBounds(Vec3d min, Vec3d max) {
         this.minX = (float) Math.min(min.getX(), max.getX());
         this.minY = (float) Math.min(min.getY(), max.getY());
         this.minZ = (float) Math.min(min.getZ(), max.getZ());
@@ -23,7 +23,7 @@ public final class BoundingBox {
         this.maxZ = (float) Math.max(min.getZ(), max.getZ());
     }
 
-    public BoundingBox(BoundingBox one, BoundingBox two) {
+    public FloatBounds(FloatBounds one, FloatBounds two) {
         this.minX = Math.min(one.minX, two.minX);
         this.minY = Math.min(one.minY, two.minY);
         this.minZ = Math.min(one.minZ, two.minZ);
@@ -32,7 +32,7 @@ public final class BoundingBox {
         this.maxZ = Math.max(one.maxZ, two.maxZ);
     }
 
-    public BoundingBox add(float x, float y, float z) {
+    public FloatBounds add(float x, float y, float z) {
         float newMinX = minX + x;
         float newMaxX = maxX + x;
         float newMinY = minY + y;
@@ -40,10 +40,10 @@ public final class BoundingBox {
         float newMinZ = minZ + z;
         float newMaxZ = maxZ + z;
 
-        return new BoundingBox(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
+        return new FloatBounds(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
     }
 
-    public BoundingBox add(Vector3dm vector) {
+    public FloatBounds add(Vec3d vector) {
         float x = (float) vector.getX(), y = (float) vector.getY(), z = (float) vector.getZ();
 
         float newMinX = minX + x;
@@ -53,10 +53,10 @@ public final class BoundingBox {
         float newMinZ = minZ + z;
         float newMaxZ = maxZ + z;
 
-        return new BoundingBox(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
+        return new FloatBounds(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
     }
 
-    public BoundingBox grow(float x, float y, float z) {
+    public FloatBounds grow(float x, float y, float z) {
         float newMinX = minX - x;
         float newMaxX = maxX + x;
         float newMinY = minY - y;
@@ -64,10 +64,10 @@ public final class BoundingBox {
         float newMinZ = minZ - z;
         float newMaxZ = maxZ + z;
 
-        return new BoundingBox(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
+        return new FloatBounds(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
     }
 
-    public BoundingBox shrink(float x, float y, float z) {
+    public FloatBounds shrink(float x, float y, float z) {
         float newMinX = minX + x;
         float newMaxX = maxX - x;
         float newMinY = minY + y;
@@ -75,42 +75,42 @@ public final class BoundingBox {
         float newMinZ = minZ + z;
         float newMaxZ = maxZ - z;
 
-        return new BoundingBox(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
+        return new FloatBounds(newMinX, newMinY, newMinZ, newMaxX, newMaxY, newMaxZ);
     }
 
-    public BoundingBox add(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        return new BoundingBox(this.minX + minX, this.minY + minY, this.minZ + minZ, this.maxX + maxX, this.maxY + maxY, this.maxZ + maxZ);
+    public FloatBounds add(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        return new FloatBounds(this.minX + minX, this.minY + minY, this.minZ + minZ, this.maxX + maxX, this.maxY + maxY, this.maxZ + maxZ);
     }
 
-    public BoundingBox subtract(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        return new BoundingBox(this.minX - minX, this.minY - minY, this.minZ - minZ, this.maxX - maxX, this.maxY - maxY, this.maxZ - maxZ);
+    public FloatBounds subtract(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        return new FloatBounds(this.minX - minX, this.minY - minY, this.minZ - minZ, this.maxX - maxX, this.maxY - maxY, this.maxZ - maxZ);
     }
 
-    public boolean intersectsWithBox(Vector3dm vector) {
+    public boolean intersectsWithBox(Vec3d vector) {
         return (vector.getX() > this.minX && vector.getX() < this.maxX) && ((vector.getY() > this.minY && vector.getY() < this.maxY) && (vector.getZ() > this.minZ && vector.getZ() < this.maxZ));
     }
 
-    public Vector3dm getMinimum() {
-        return new Vector3dm(minX, minY, minZ);
+    public Vec3d getMinimum() {
+        return new Vec3d(minX, minY, minZ);
     }
 
-    public Vector3dm getMaximum() {
-        return new Vector3dm(maxX, maxY, maxZ);
+    public Vec3d getMaximum() {
+        return new Vec3d(maxX, maxY, maxZ);
     }
 
-    public boolean collides(Vector3dm vector) {
+    public boolean collides(Vec3d vector) {
         return (vector.getX() >= this.minX && vector.getX() <= this.maxX) && ((vector.getY() >= this.minY && vector.getY() <= this.maxY) && (vector.getZ() >= this.minZ && vector.getZ() <= this.maxZ));
     }
 
-    public boolean collidesHorizontally(Vector3dm vector) {
+    public boolean collidesHorizontally(Vec3d vector) {
         return (vector.getX() >= this.minX && vector.getX() <= this.maxX) && ((vector.getY() > this.minY && vector.getY() < this.maxY) && (vector.getZ() >= this.minZ && vector.getZ() <= this.maxZ));
     }
 
-    public boolean collidesVertically(Vector3dm vector) {
+    public boolean collidesVertically(Vec3d vector) {
         return (vector.getX() > this.minX && vector.getX() < this.maxX) && ((vector.getY() >= this.minY && vector.getY() <= this.maxY) && (vector.getZ() > this.minZ && vector.getZ() < this.maxZ));
     }
 
-    public double calculateXOffset(BoundingBox other, double offsetX) {
+    public double calculateXOffset(FloatBounds other, double offsetX) {
         if (other.maxY > this.minY && other.minY < this.maxY && other.maxZ > this.minZ && other.minZ < this.maxZ) {
             if (offsetX > 0.0D && other.maxX <= this.minX) {
                 double minDistance = this.minX - other.maxX;
@@ -132,7 +132,7 @@ public final class BoundingBox {
         }
     }
 
-    public double calculateYOffset(BoundingBox other, double offsetY) {
+    public double calculateYOffset(FloatBounds other, double offsetY) {
         if (other.maxX > this.minX && other.minX < this.maxX && other.maxZ > this.minZ && other.minZ < this.maxZ) {
             if (offsetY > 0.0D && other.maxY <= this.minY) {
                 double minDistance = this.minY - other.maxY;
@@ -152,7 +152,7 @@ public final class BoundingBox {
         return offsetY;
     }
 
-    public double calculateZOffset(BoundingBox other, double offsetZ) {
+    public double calculateZOffset(FloatBounds other, double offsetZ) {
         if (other.maxX > this.minX && other.minX < this.maxX && other.maxY > this.minY && other.minY < this.maxY) {
             if (offsetZ > 0.0D && other.maxZ <= this.minZ) {
                 double minDistance = this.minZ - other.maxZ;
@@ -172,7 +172,7 @@ public final class BoundingBox {
         return offsetZ;
     }
 
-    public BoundingBox addCoord(float x, float y, float z) {
+    public FloatBounds addCoord(float x, float y, float z) {
         float lowX = this.minX;
         float lowY = this.minY;
         float lowZ = this.minZ;
@@ -198,11 +198,11 @@ public final class BoundingBox {
             highZ += z;
         }
 
-        return new BoundingBox(lowX, lowY, lowZ, highX, highY, highZ);
+        return new FloatBounds(lowX, lowY, lowZ, highX, highY, highZ);
     }
 
-    public SimpleCollisionBox toCollisionBox() {
-        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
+    public CuboidShape toCollisionBox() {
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public String toString() {

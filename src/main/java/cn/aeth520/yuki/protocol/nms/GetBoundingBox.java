@@ -1,49 +1,49 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 
 public final class GetBoundingBox {
-    public static SimpleCollisionBox getCollisionBoxForPlayer(PlayerData player, double centerX, double centerY, double centerZ) {
+    public static CuboidShape getCollisionBoxForPlayer(PlayerData player, double centerX, double centerY, double centerZ) {
         if (player.inVehicle()) {
-            return getPacketEntityBoundingBox(player, centerX, centerY, centerZ, player.compensatedEntities.self.getRiding());
+            return getPacketEntityBoundingBox(player, centerX, centerY, centerZ, player.clientEntities.self.getRiding());
         }
 
         return getPlayerBoundingBox(player, centerX, centerY, centerZ);
     }
 
-    public static SimpleCollisionBox getPacketEntityBoundingBox(PlayerData player, double centerX, double minY, double centerZ, PacketEntity entity) {
+    public static CuboidShape getPacketEntityBoundingBox(PlayerData player, double centerX, double minY, double centerZ, PacketEntity entity) {
         float width = BoundingBoxSize.getWidth(player, entity);
         float height = BoundingBoxSize.getHeight(player, entity);
         return getBoundingBoxFromPosAndSize(entity, centerX, minY, centerZ, width, height);
     }
 
-    public static SimpleCollisionBox getPlayerBoundingBox(PlayerData player, double centerX, double minY, double centerZ) {
+    public static CuboidShape getPlayerBoundingBox(PlayerData player, double centerX, double minY, double centerZ) {
         float width = player.pose.width;
         float height = player.pose.height;
         return getBoundingBoxFromPosAndSize(player, centerX, minY, centerZ, width, height);
     }
 
-    public static SimpleCollisionBox getBoundingBoxFromPosAndSize(PlayerData player, double centerX, double minY, double centerZ, float width, float height) {
-        return getBoundingBoxFromPosAndSize(player.compensatedEntities.self, centerX, minY, centerZ, width, height);
+    public static CuboidShape getBoundingBoxFromPosAndSize(PlayerData player, double centerX, double minY, double centerZ, float width, float height) {
+        return getBoundingBoxFromPosAndSize(player.clientEntities.self, centerX, minY, centerZ, width, height);
     }
 
-    public static SimpleCollisionBox getBoundingBoxFromPosAndSize(PacketEntity entity, double centerX, double minY, double centerZ, float width, float height) {
+    public static CuboidShape getBoundingBoxFromPosAndSize(PacketEntity entity, double centerX, double minY, double centerZ, float width, float height) {
         final float scale = (float) entity.getAttributeValue(Attributes.SCALE);
         return getBoundingBoxFromPosAndSizeRaw(centerX, minY, centerZ, width * scale, height * scale);
     }
 
-    public static SimpleCollisionBox getBoundingBoxFromPosAndSizeRaw(double centerX, double minY, double centerZ, float width, float height) {
+    public static CuboidShape getBoundingBoxFromPosAndSizeRaw(double centerX, double minY, double centerZ, float width, float height) {
         double minX = centerX - (width / 2f);
         double maxX = centerX + (width / 2f);
         double maxY = minY + height;
         double minZ = centerZ - (width / 2f);
         double maxZ = centerZ + (width / 2f);
 
-        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ, false);
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ, false);
     }
 
     public static double[] getEntityDimensions(PlayerData player, PacketEntity entity) {
@@ -53,7 +53,7 @@ public final class GetBoundingBox {
         return new double[]{width, height, width};
     }
 
-    public static void expandBoundingBoxByEntityDimensions(SimpleCollisionBox box, PlayerData player, PacketEntity entity) {
+    public static void expandBoundingBoxByEntityDimensions(CuboidShape box, PlayerData player, PacketEntity entity) {
         double[] dimensions = getEntityDimensions(player, entity);
         double halfWidth = dimensions[0] / 2.0;
         double height = dimensions[1];

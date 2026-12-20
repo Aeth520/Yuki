@@ -64,7 +64,7 @@ public final class SprintBlindness extends Check implements PostPredictionCheck 
         if (isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK,
                 ExemptType.SERVER_SENT_ROTATE, ExemptType.CLIENT_ANTICHEAT)) return;
 
-        final boolean blind = player.compensatedEntities.getSelf().hasPotionEffect(BLINDNESS);
+        final boolean blind = player.clientEntities.getSelf().hasPotionEffect(BLINDNESS);
 
         if (!blind || !player.isSprinting) {
             sprintTicks = 0;

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.data.block;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
@@ -15,9 +15,9 @@ public final class PistonData {
 
     public int ticksOfPistonBeingAlive = 0;
 
-    public List<SimpleCollisionBox> boxes;
+    public List<CuboidShape> boxes;
 
-    public PistonData(BlockFace direction, List<SimpleCollisionBox> pushedBlocks, int lastTransactionSent, boolean isPush, boolean hasSlimeBlock, boolean hasHoneyBlock) {
+    public PistonData(BlockFace direction, List<CuboidShape> pushedBlocks, int lastTransactionSent, boolean isPush, boolean hasSlimeBlock, boolean hasHoneyBlock) {
         this.direction = direction;
         this.boxes = pushedBlocks;
         this.lastTransactionSent = lastTransactionSent;

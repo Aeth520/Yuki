@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.movement.VelocityData;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -88,9 +88,9 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
         player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
             for (Vector3i record : explosion.getRecords()) {
                 if (blockInteraction != WrapperPlayServerExplosion.BlockInteraction.TRIGGER_BLOCKS) {
-                    player.compensatedWorld.updateBlock(record.x, record.y, record.z, 0);
+                    player.clientWorld.updateBlock(record.x, record.y, record.z, 0);
                 } else {
-                    WrappedBlockState state = player.compensatedWorld.getBlock(record);
+                    WrappedBlockState state = player.clientWorld.getBlock(record);
                     StateType type = state.getType();
                     if (BlockTags.CANDLES.contains(type) || BlockTags.CANDLE_CAKES.contains(type)) {
                         state.setLit(false);
@@ -102,7 +102,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
                     Object poweredValue = state.getInternalData().get(StateValue.POWERED);
                     boolean canFlip = (poweredValue != null && !(Boolean) poweredValue) || type == StateTypes.LEVER;
                     if (canFlip) {
-                        player.compensatedWorld.tickOpenable(record.x, record.y, record.z);
+                        player.clientWorld.tickOpenable(record.x, record.y, record.z);
                     }
                 }
             }
@@ -138,7 +138,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
     }
 
     public void addPlayerExplosion(int breadOne, Vector3d explosion) {
-        firstBreadMap.add(new VelocityData(-1, breadOne, player.getSetbackTeleportUtil().isSendingSetback, new Vector3dm(explosion.getX(), explosion.getY(), explosion.getZ())));
+        firstBreadMap.add(new VelocityData(-1, breadOne, player.getSetbackTeleportUtil().isSendingSetback, new Vec3d(explosion.getX(), explosion.getY(), explosion.getZ())));
     }
 
     public void setPointThree(boolean isPointThree) {
@@ -198,7 +198,7 @@ public final class VelocityExplosion extends Check implements PostPredictionChec
             }
         }
 
-        if (player.likelyExplosions != null && !player.compensatedEntities.getSelf().isDead) {
+        if (player.likelyExplosions != null && !player.clientEntities.getSelf().isDead) {
             if (player.likelyExplosions.offset > offsetToFlag) {
                 if (buffer++ > 2) {
                     if (reportWithSetback()) {

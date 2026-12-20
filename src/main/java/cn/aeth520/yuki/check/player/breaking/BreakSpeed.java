@@ -131,7 +131,7 @@ public final class BreakSpeed extends Check implements BlockBreakCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
 
         if ((player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) ? event.getPacketType() == PacketType.Play.Client.ANIMATION : WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) && targetBlockPosition != null) {
-            maximumBlockDamage = Math.max(maximumBlockDamage, BlockBreakSpeed.getBlockDamage(player, player.compensatedWorld.getBlock(targetBlockPosition)));
+            maximumBlockDamage = Math.max(maximumBlockDamage, BlockBreakSpeed.getBlockDamage(player, player.clientWorld.getBlock(targetBlockPosition)));
         }
     }
 

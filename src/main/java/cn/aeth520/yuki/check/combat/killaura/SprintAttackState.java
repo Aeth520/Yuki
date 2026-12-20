@@ -128,14 +128,14 @@ public final class SprintAttackState extends Check implements PacketCheck {
     }
 
     private float getSpeed() {
-        double attributeSpeed = player.getCompensatedEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
-        if (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).isPresent()
-                && player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() > 0) {
-            attributeSpeed *= 1 + (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() * 0.2);
+        double attributeSpeed = player.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        if (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).isPresent()
+                && player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() > 0) {
+            attributeSpeed *= 1 + (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() * 0.2);
         }
-        if (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).isPresent()
-                && player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() > 0) {
-            attributeSpeed *= 1 - (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() * 0.15);
+        if (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).isPresent()
+                && player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() > 0) {
+            attributeSpeed *= 1 - (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() * 0.15);
         }
         return (float) attributeSpeed;
     }

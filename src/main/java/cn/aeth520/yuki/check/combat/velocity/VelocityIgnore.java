@@ -9,7 +9,7 @@ import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.movement.VelocityData;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -64,10 +64,10 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             PlayerData player = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(event.getUser());
             if (player == null) return;
 
-            if (player.compensatedEntities.serverPlayerVehicle != null && entityId != player.compensatedEntities.serverPlayerVehicle) {
+            if (player.clientEntities.serverPlayerVehicle != null && entityId != player.clientEntities.serverPlayerVehicle) {
                 return;
             }
-            if (player.compensatedEntities.serverPlayerVehicle == null && entityId != player.entityID) {
+            if (player.clientEntities.serverPlayerVehicle == null && entityId != player.entityID) {
                 return;
             }
 
@@ -80,13 +80,13 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             }
 
             player.sendTransaction();
-            addPlayerKnockback(entityId, player.lastTransactionSent.get(), new Vector3dm(playerVelocity.getX(), playerVelocity.getY(), playerVelocity.getZ()));
+            addPlayerKnockback(entityId, player.lastTransactionSent.get(), new Vec3d(playerVelocity.getX(), playerVelocity.getY(), playerVelocity.getZ()));
             event.getTasksAfterSend().add(player::sendTransaction);
         }
     }
 
     @NotNull
-    public Pair<VelocityData, Vector3dm> getFutureKnockback() {
+    public Pair<VelocityData, Vec3d> getFutureKnockback() {
         if (!firstBreadMap.isEmpty()) {
             VelocityData data = firstBreadMap.peek();
             return new Pair<>(data, data != null ? data.vector : null);
@@ -107,7 +107,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
         return new Pair<>(null, null);
     }
 
-    private void addPlayerKnockback(int entityID, int breadOne, Vector3dm knockback) {
+    private void addPlayerKnockback(int entityID, int breadOne, Vec3d knockback) {
         firstBreadMap.add(new VelocityData(entityID, breadOne, player.getSetbackTeleportUtil().isSendingSetback, knockback));
     }
 
@@ -204,7 +204,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             }
         }
 
-        if (EntityTypes.isTypeInstanceOf(player.compensatedEntities.getSelf().getType(), EntityTypes.CAMEL)) return;
+        if (EntityTypes.isTypeInstanceOf(player.clientEntities.getSelf().getType(), EntityTypes.CAMEL)) return;
 
         if (player.likelyKB != null) {
             final double offsetKnockBack = player.likelyKB.offset;

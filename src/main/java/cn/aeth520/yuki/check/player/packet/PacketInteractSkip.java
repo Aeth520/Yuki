@@ -47,7 +47,7 @@ public final class PacketInteractSkip extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             final WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
 
-            final PacketEntity entity = player.compensatedEntities.entityMap.get(packet.getEntityId());
+            final PacketEntity entity = player.clientEntities.entityMap.get(packet.getEntityId());
 
             if (entity == null) {
                 return;

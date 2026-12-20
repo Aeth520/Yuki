@@ -2,7 +2,7 @@ package cn.aeth520.yuki.predictionengine.movementtick;
 
 import cn.aeth520.yuki.entity.PacketEntityStrider;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
 
@@ -22,15 +22,15 @@ public final class MovementTickerStrider extends MovementTickerRideable {
 
     public MovementTickerStrider(PlayerData player) {
         super(player);
-        movementInput = new Vector3dm(0, 0, 1);
+        movementInput = new Vec3d(0, 0, 1);
     }
 
     public static void floatStrider(PlayerData player) {
         if (player.wasTouchingLava) {
-            if (isAbove(player) && player.compensatedWorld.getLavaFluidLevelAt((int) Math.floor(player.x), (int) Math.floor(player.y + 1), (int) Math.floor(player.z)) == 0) {
+            if (isAbove(player) && player.clientWorld.getLavaFluidLevelAt((int) Math.floor(player.x), (int) Math.floor(player.y + 1), (int) Math.floor(player.z)) == 0) {
                 player.onGround = true;
             } else {
-                player.clientVelocity.multiply(0.5).add(new Vector3dm(0, 0.05, 0));
+                player.clientVelocity.multiply(0.5).add(new Vec3d(0, 0.05, 0));
             }
         }
     }
@@ -43,10 +43,10 @@ public final class MovementTickerStrider extends MovementTickerRideable {
     public void livingEntityAIStep() {
         super.livingEntityAIStep();
 
-        StateType posMaterial = player.compensatedWorld.getBlockType(player.x, player.y, player.z);
+        StateType posMaterial = player.clientWorld.getBlockType(player.x, player.y, player.z);
         StateType belowMaterial = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
 
-        final PacketEntityStrider strider = (PacketEntityStrider) player.compensatedEntities.getSelf().getRiding();
+        final PacketEntityStrider strider = (PacketEntityStrider) player.clientEntities.getSelf().getRiding();
         strider.isShaking = !BlockTags.STRIDER_WARM_BLOCKS.contains(posMaterial) &&
                 !BlockTags.STRIDER_WARM_BLOCKS.contains(belowMaterial) &&
                 !player.wasTouchingLava;
@@ -54,7 +54,7 @@ public final class MovementTickerStrider extends MovementTickerRideable {
 
     @Override
     public float getSteeringSpeed() {
-        PacketEntityStrider strider = (PacketEntityStrider) player.compensatedEntities.getSelf().getRiding();
+        PacketEntityStrider strider = (PacketEntityStrider) player.clientEntities.getSelf().getRiding();
         final boolean newSpeed = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20);
         final float coldSpeed = newSpeed ? 0.35F : 0.23F;
 

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
@@ -140,7 +140,7 @@ public final class BoundingBoxSize {
     }
 
     public static Vector3d getRidingOffsetFromVehicle(PacketEntity entity, PlayerData player) {
-        SimpleCollisionBox box = entity.getPossibleCollisionBoxes();
+        CuboidShape box = entity.getPossibleCollisionBoxes();
         double x = (box.maxX + box.minX) / 2d;
         double y = box.minY;
         double z = (box.maxZ + box.minZ) / 2d;
@@ -152,7 +152,7 @@ public final class BoundingBoxSize {
                 float ridingOffset = (float) (getPassengerRidingOffset(player, entity) - 0.35f);
 
                 if (!entity.passengers.isEmpty()) {
-                    int seatIndex = entity.passengers.indexOf(player.compensatedEntities.getSelf());
+                    int seatIndex = entity.passengers.indexOf(player.clientEntities.getSelf());
                     if (seatIndex == 0) {
                         seatOffset = 0.2f;
                     } else if (seatIndex == 1) {

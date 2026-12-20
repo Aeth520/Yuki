@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
 import cn.aeth520.yuki.entity.PacketEntityHorse;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 
@@ -12,7 +12,7 @@ public class MovementTickerHorse extends MovementTickerLivingVehicle {
     public MovementTickerHorse(PlayerData player) {
         super(player);
 
-        PacketEntityHorse horsePacket = (PacketEntityHorse) player.compensatedEntities.getSelf().getRiding();
+        PacketEntityHorse horsePacket = (PacketEntityHorse) player.clientEntities.getSelf().getRiding();
 
         if (!horsePacket.hasSaddle) return;
 
@@ -25,7 +25,7 @@ public class MovementTickerHorse extends MovementTickerLivingVehicle {
             forwardsInput *= 0.25F;
         }
 
-        this.movementInput = new Vector3dm(horizInput, 0, forwardsInput);
+        this.movementInput = new Vec3d(horizInput, 0, forwardsInput);
         if (movementInput.lengthSquared() > 1) movementInput.normalize();
     }
 

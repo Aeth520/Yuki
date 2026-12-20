@@ -67,7 +67,7 @@ public final class PacketPlayerFlying extends AbstractPacketListener {
         data.fireworkBoostTicks++;
         data.outRidingTicks = data.inVehicle() ? 0 : data.outRidingTicks + 1;
         data.sinceChangeGamemodeTick = (data.gamemode != GameMode.SURVIVAL && data.gamemode != GameMode.ADVENTURE) ? 0 : data.sinceChangeGamemodeTick + 1;
-        data.vehicleTicks = data.compensatedEntities.getSelf().getRiding() != null ? data.vehicleTicks + 1 : 0;
+        data.vehicleTicks = data.clientEntities.getSelf().getRiding() != null ? data.vehicleTicks + 1 : 0;
         if (data.fireworkBoost) data.fireworkBoostTicks = 0;
         if (data.isGliding()) data.elytraTicks = 0;
         if (data.isRiptidePose()) data.sinceRiptideSpinTick = 0;

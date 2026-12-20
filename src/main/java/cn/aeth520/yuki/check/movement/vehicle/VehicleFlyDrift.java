@@ -67,9 +67,9 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
                 return;
             }
 
-            final OptionalInt levitation = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
-            final OptionalInt speed = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.SPEED);
-            final OptionalInt jump = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
+            final OptionalInt levitation = player.clientEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
+            final OptionalInt speed = player.clientEntities.getPotionLevelForPlayer(PotionTypes.SPEED);
+            final OptionalInt jump = player.clientEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
 
             if (speed.isPresent() && speed.getAsInt() < 2) {
                 return;
@@ -159,7 +159,7 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
                 || player.canFly
                 || player.uncertaintyHandler.isSteppingNearShulker
                 || player.uncertaintyHandler.isSteppingOnFence
-                || player.compensatedEntities.getSelf().isDead
+                || player.clientEntities.getSelf().isDead
                 || player.isInBed
                 || player.lastInBed
                 || player.uncertaintyHandler.lastFlyingStatusChange.hasOccurredSince(30);

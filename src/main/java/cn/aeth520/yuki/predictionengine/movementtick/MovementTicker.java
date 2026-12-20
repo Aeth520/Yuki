@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityStrider;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.PlayerBaseTick;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
@@ -47,14 +47,14 @@ public class MovementTicker {
         int possibleRiptideEntities = 0;
 
         if (!player.inVehicle() && player.gamemode != GameMode.SPECTATOR) {
-            SimpleCollisionBox playerBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.6f, 1.8f);
+            CuboidShape playerBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.6f, 1.8f);
             playerBox.encompass(GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f).expand(player.getMovementThreshold()));
             playerBox.expand(0.2);
 
             final TeamHandler teamHandler = player.checkManager.getPacketCheck(TeamHandler.class);
             final EntityTeam playerTeam = teamHandler != null ? teamHandler.getPlayerTeam() : null;
-            for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
-                SimpleCollisionBox entityBox = entity.getPossibleCollisionBoxes();
+            for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+                CuboidShape entityBox = entity.getPossibleCollisionBoxes();
                 if (!playerBox.isCollided(entityBox)) continue;
 
                 possibleRiptideEntities++;
@@ -81,7 +81,7 @@ public class MovementTicker {
         player.uncertaintyHandler.collidingEntities.add(possibleCollidingEntities);
     }
 
-    private boolean isHorizontalCollisionSoft(Vector3dm collide) {
+    private boolean isHorizontalCollisionSoft(Vec3d collide) {
         double horizontalLengthSquared = collide.getX() * collide.getX() + collide.getZ() * collide.getZ();
         if (horizontalLengthSquared < 1E-5F) return false;
 
@@ -97,9 +97,9 @@ public class MovementTicker {
         return i >= 1E-5F && Math.acos((g * collide.getX() + h * collide.getZ()) / Math.sqrt(i * horizontalLengthSquared)) < 0.13962634F;
     }
 
-    public void move(Vector3dm inputVel, Vector3dm collide) {
+    public void move(Vec3d inputVel, Vec3d collide) {
         if (player.stuckSpeedMultiplier.getX() < 0.99) {
-            player.clientVelocity = new Vector3dm();
+            player.clientVelocity = new Vec3d();
         }
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2)) {
@@ -132,7 +132,7 @@ public class MovementTicker {
 
         boolean calculatedOnGround = (player.verticalCollision && inputVel.getY() < 0.0D);
 
-        if (inputVel.getY() == -SimpleCollisionBox.COLLISION_EPSILON && collide.getY() > -SimpleCollisionBox.COLLISION_EPSILON && collide.getY() <= 0 && !player.inVehicle())
+        if (inputVel.getY() == -CuboidShape.COLLISION_EPSILON && collide.getY() > -CuboidShape.COLLISION_EPSILON && collide.getY() <= 0 && !player.inVehicle())
             calculatedOnGround = player.onGround;
         player.clientClaimsLastOnGround = player.onGround;
 
@@ -147,7 +147,7 @@ public class MovementTicker {
 
         player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z);
 
-        final PacketEntity riding = player.compensatedEntities.self.getRiding();
+        final PacketEntity riding = player.clientEntities.self.getRiding();
 
         if (player.getClientVersion() != ClientVersion.V_1_21_4 && (!player.wasTouchingWater && (riding == null || (!riding.isBoat && !riding.isHappyGhast)))) {
             PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing(player);
@@ -194,7 +194,7 @@ public class MovementTicker {
         if (collide.lengthSquared() <= 1e-7
 
                 && (player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2) || inputVel.lengthSquared() - collide.lengthSquared() >= 1e-7)) {
-            collide = new Vector3dm();
+            collide = new Vec3d();
         } else if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5)) {
             Vector3d from = new Vector3d(player.lastX, player.lastY, player.lastZ);
             Vector3d to = new Vector3d(player.x, player.y, player.z);
@@ -205,7 +205,7 @@ public class MovementTicker {
         player.predictedVelocity = new VectorData(collide.clone(), player.predictedVelocity.lastVector, player.predictedVelocity.vectorType);
 
         float f = BlockProperties.getBlockSpeedFactor(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
-        player.clientVelocity.multiply(new Vector3dm(f, 1, f));
+        player.clientVelocity.multiply(new Vec3d(f, 1, f));
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)) {
             return;
@@ -215,7 +215,7 @@ public class MovementTicker {
             player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
         }
 
-        player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
+        player.stuckSpeedMultiplier = new Vec3d(1, 1, 1);
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_16))
             player.wasTouchingLava = false;
@@ -227,14 +227,14 @@ public class MovementTicker {
         }
 
         if (player.isFlying) {
-            player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
+            player.stuckSpeedMultiplier = new Vec3d(1, 1, 1);
         }
     }
 
     public void livingEntityAIStep() {
         handleEntityCollisions(player);
 
-        SimpleCollisionBox oldBB = player.boundingBox.copy();
+        CuboidShape oldBB = player.boundingBox.copy();
 
         if (!player.inVehicle()) {
             playerEntityTravel();
@@ -254,7 +254,7 @@ public class MovementTicker {
         }
 
         if (player.isFlying) {
-            SimpleCollisionBox playerBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
+            CuboidShape playerBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
             if (!Collisions.isEmpty(player, playerBox.copy().offset(0, 0.1, 0))) {
                 player.uncertaintyHandler.yPositiveUncertainty = player.flySpeed * 5;
             }
@@ -267,12 +267,12 @@ public class MovementTicker {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14) || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_18_2))
             return;
 
-        oldBB.expand(-SimpleCollisionBox.COLLISION_EPSILON);
+        oldBB.expand(-CuboidShape.COLLISION_EPSILON);
 
-        double posX = Math.max(0, player.predictedVelocity.vector.getX()) + SimpleCollisionBox.COLLISION_EPSILON;
-        double negX = Math.min(0, player.predictedVelocity.vector.getX()) - SimpleCollisionBox.COLLISION_EPSILON;
-        double posZ = Math.max(0, player.predictedVelocity.vector.getZ()) + SimpleCollisionBox.COLLISION_EPSILON;
-        double negZ = Math.min(0, player.predictedVelocity.vector.getZ()) - SimpleCollisionBox.COLLISION_EPSILON;
+        double posX = Math.max(0, player.predictedVelocity.vector.getX()) + CuboidShape.COLLISION_EPSILON;
+        double negX = Math.min(0, player.predictedVelocity.vector.getX()) - CuboidShape.COLLISION_EPSILON;
+        double posZ = Math.max(0, player.predictedVelocity.vector.getZ()) + CuboidShape.COLLISION_EPSILON;
+        double negZ = Math.min(0, player.predictedVelocity.vector.getZ()) - CuboidShape.COLLISION_EPSILON;
 
         boolean xAxisCollision = !Collisions.isEmpty(player, oldBB.expandMin(negX, 0, 0).expandMax(posX, 0, 0));
         boolean zAxisCollision = !Collisions.isEmpty(player, oldBB.expandMin(0, 0, negZ).expandMax(0, 0, posZ));
@@ -333,11 +333,11 @@ public class MovementTicker {
 
     public void livingEntityTravel() {
         double playerGravity = !player.inVehicle()
-                ? player.compensatedEntities.self.getAttributeValue(Attributes.GRAVITY)
-                : player.compensatedEntities.self.getRiding().getAttributeValue(Attributes.GRAVITY);
+                ? player.clientEntities.self.getAttributeValue(Attributes.GRAVITY)
+                : player.clientEntities.self.getRiding().getAttributeValue(Attributes.GRAVITY);
 
         boolean isFalling = player.actualMovement.getY() <= 0.0;
-        if (isFalling && player.compensatedEntities.getSlowFallingAmplifier().isPresent()) {
+        if (isFalling && player.clientEntities.getSlowFallingAmplifier().isPresent()) {
             playerGravity = player.getClientVersion().isOlderThan(ClientVersion.V_1_20_5) ? 0.01 : Math.min(playerGravity, 0.01);
 
             player.fallDistance = 0;
@@ -349,11 +349,11 @@ public class MovementTicker {
 
         double lavaLevel = 0;
         if (canStandOnLava())
-            lavaLevel = player.compensatedWorld.getLavaFluidLevelAt(MathUtil.floor(player.lastX), MathUtil.floor(player.lastY), MathUtil.floor(player.lastZ));
+            lavaLevel = player.clientWorld.getLavaFluidLevelAt(MathUtil.floor(player.lastX), MathUtil.floor(player.lastY), MathUtil.floor(player.lastZ));
 
         if (player.wasTouchingWater && !player.isFlying) {
 
-            boolean isSkeletonHorse = player.inVehicle() && player.compensatedEntities.self.getRiding().type == EntityTypes.SKELETON_HORSE && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13);
+            boolean isSkeletonHorse = player.inVehicle() && player.clientEntities.self.getRiding().type == EntityTypes.SKELETON_HORSE && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13);
             swimFriction = player.isSprinting && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) ? 0.9F : (isSkeletonHorse ? 0.96F : 0.8F);
             float swimSpeed = 0.02F;
 
@@ -371,7 +371,7 @@ public class MovementTicker {
                 swimSpeed += (float) ((player.speed - swimSpeed) * player.depthStriderLevel / divisor);
             }
 
-            if (player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.DOLPHINS_GRACE).isPresent()) {
+            if (player.clientEntities.getPotionLevelForPlayer(PotionTypes.DOLPHINS_GRACE).isPresent()) {
                 swimFriction = 0.96F;
             }
 
@@ -391,14 +391,14 @@ public class MovementTicker {
                 doLavaMove();
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && player.slightlyTouchingLava) {
-                    player.clientVelocity = player.clientVelocity.multiply(new Vector3dm(0.5D, 0.800000011920929D, 0.5D));
+                    player.clientVelocity = player.clientVelocity.multiply(new Vec3d(0.5D, 0.800000011920929D, 0.5D));
                     player.clientVelocity = FluidFallingAdjustedMovement.getFluidFallingAdjustedMovement(player, playerGravity, isFalling, player.clientVelocity);
                 } else {
                     player.clientVelocity.multiply(0.5D);
                 }
 
                 if (player.hasGravity)
-                    player.clientVelocity.add(new Vector3dm(0.0D, -playerGravity / 4.0D, 0.0D));
+                    player.clientVelocity.add(new Vec3d(0.0D, -playerGravity / 4.0D, 0.0D));
 
             } else if (player.isGliding) {
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5) && Collisions.onClimbable(player, player.lastX, player.lastY, player.lastZ)) {
@@ -431,7 +431,7 @@ public class MovementTicker {
                 player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
             }
 
-            player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
+            player.stuckSpeedMultiplier = new Vec3d(1, 1, 1);
             player.finalMovementsThisTick.clear();
 
             Vector3d from = new Vector3d(player.lastX, player.lastY, player.lastZ);
@@ -458,7 +458,7 @@ public class MovementTicker {
             }
 
             if (player.isFlying) {
-                player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
+                player.stuckSpeedMultiplier = new Vec3d(1, 1, 1);
             }
         }
     }

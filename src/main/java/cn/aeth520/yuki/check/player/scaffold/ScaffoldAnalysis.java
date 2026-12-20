@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.check.player.scaffold;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.time.Watch;
 import cn.aeth520.yuki.util.update.BlockPlace;
@@ -42,7 +42,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
     private final List<Long> failed = new ArrayList<>();
     private final List<Integer> sneakTimer = new ArrayList<>();
     private final List<Integer> placeTimer = new ArrayList<>();
-    private final List<Vector3dm> hitLocations = new ArrayList<>();
+    private final List<Vec3d> hitLocations = new ArrayList<>();
     private boolean checkingScaffold = false;
     private double rotationBuffer = 0;
     private double autoPlaceBuffer = 0;
@@ -79,7 +79,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
         if (!place.isBlock()) {
             return;
         }
-        Vector3dm blockPos;
+        Vec3d blockPos;
         if (place.getHitData() != null) {
             blockPos = player.getLocationData().toVector().subtract(place.getHitData().getBlockHitLocation());
         } else {
@@ -97,7 +97,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             double XMean = 0;
             double YMean = 0;
             double ZMean = 0;
-            for (Vector3dm loc : hitLocations) {
+            for (Vec3d loc : hitLocations) {
                 XMean += loc.getX();
                 YMean += loc.getY();
                 ZMean += loc.getZ();
@@ -109,7 +109,7 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             double XStd = 0;
             double YStd = 0;
             double ZStd = 0;
-            for (Vector3dm loc : hitLocations) {
+            for (Vec3d loc : hitLocations) {
                 XStd += MathUtil.square(loc.getBlockX() - XMean);
                 YStd += MathUtil.square(loc.getBlockY() - YMean);
                 ZStd += MathUtil.square(loc.getBlockZ() - ZMean);
@@ -153,13 +153,13 @@ public final class ScaffoldAnalysis extends BlockPlaceCheck {
             lastSneak++;
             sneakTick++;
             placeTick++;
-            final SimpleCollisionBox box = player.getBoundingBox().copy();
+            final CuboidShape box = player.getBoundingBox().copy();
 
             final int blockX = NumberConversions.floor((box.maxX + box.minX) / 2);
             final int blockY = NumberConversions.floor(box.minY - 0.5);
             final int blockZ = NumberConversions.floor((box.maxZ + box.minZ) / 2);
-            boolean underAir = player.getCompensatedWorld().getBlock(
-                    new Vector3dm(
+            boolean underAir = player.getClientWorld().getBlock(
+                    new Vec3d(
                             blockX,
                             blockY,
                             blockZ

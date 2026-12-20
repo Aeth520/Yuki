@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.predictionengine;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
@@ -22,7 +22,7 @@ import java.util.List;
 )
 public final class SneakingEstimator extends Check implements PostPredictionCheck {
     @Getter
-    private SimpleCollisionBox sneakingPotentialHiddenVelocity = new SimpleCollisionBox();
+    private CuboidShape sneakingPotentialHiddenVelocity = new CuboidShape();
     private List<VectorData> possible = new LinkedList<>();
 
     public SneakingEstimator(PlayerData player) {
@@ -43,7 +43,7 @@ public final class SneakingEstimator extends Check implements PostPredictionChec
         if (player.isGliding) trueFriction = 0.99;
 
         if (!player.uncertaintyHandler.stuckOnEdge.hasOccurredSince(0)) {
-            sneakingPotentialHiddenVelocity = new SimpleCollisionBox();
+            sneakingPotentialHiddenVelocity = new CuboidShape();
             return;
         }
 

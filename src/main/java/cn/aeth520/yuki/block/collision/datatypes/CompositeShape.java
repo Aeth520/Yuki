@@ -3,40 +3,40 @@ package cn.aeth520.yuki.block.collision.datatypes;
 import java.util.Arrays;
 import java.util.List;
 
-public final class ComplexCollisionBox implements CollisionBox {
+public final class CompositeShape implements VoxelShape {
 
-    public static int DEFAULT_MAX_COLLISION_BOX_SIZE = 15;
-    private final SimpleCollisionBox[] boxes;
+    public static int DEFAULT_MAX_SHAPES = 15;
+    private final CuboidShape[] boxes;
     private int currentLength;
 
-    public ComplexCollisionBox(SimpleCollisionBox... boxes) {
-        this(DEFAULT_MAX_COLLISION_BOX_SIZE, boxes);
+    public CompositeShape(CuboidShape... boxes) {
+        this(DEFAULT_MAX_SHAPES, boxes);
     }
 
-    public ComplexCollisionBox(int maxIndex) {
-        this.boxes = new SimpleCollisionBox[maxIndex];
+    public CompositeShape(int maxIndex) {
+        this.boxes = new CuboidShape[maxIndex];
     }
 
-    public ComplexCollisionBox(int maxIndex, SimpleCollisionBox... boxes) {
-        this.boxes = new SimpleCollisionBox[maxIndex];
+    public CompositeShape(int maxIndex, CuboidShape... boxes) {
+        this.boxes = new CuboidShape[maxIndex];
         currentLength = Math.min(maxIndex, boxes.length);
         System.arraycopy(boxes, 0, this.boxes, 0, this.currentLength);
     }
 
-    public boolean add(SimpleCollisionBox collisionBox) {
+    public boolean add(CuboidShape collisionBox) {
         boxes[currentLength] = collisionBox;
         currentLength++;
         return currentLength <= boxes.length;
     }
 
     @Override
-    public CollisionBox union(SimpleCollisionBox other) {
+    public VoxelShape union(CuboidShape other) {
         add(other);
         return this;
     }
 
     @Override
-    public boolean isCollided(SimpleCollisionBox other) {
+    public boolean isCollided(CuboidShape other) {
         for (int i = 0; i < currentLength; i++) {
             if (boxes[i].isCollided(other)) return true;
         }
@@ -44,7 +44,7 @@ public final class ComplexCollisionBox implements CollisionBox {
     }
 
     @Override
-    public boolean isIntersected(SimpleCollisionBox other) {
+    public boolean isIntersected(CuboidShape other) {
         for (int i = 0; i < currentLength; i++) {
             if (boxes[i].isIntersected(other)) return true;
         }
@@ -52,8 +52,8 @@ public final class ComplexCollisionBox implements CollisionBox {
     }
 
     @Override
-    public CollisionBox copy() {
-        ComplexCollisionBox copy = new ComplexCollisionBox(boxes.length);
+    public VoxelShape copy() {
+        CompositeShape copy = new CompositeShape(boxes.length);
         for (int i = 0; i < currentLength; i++) {
             copy.boxes[i] = boxes[i].copy();
         }
@@ -62,7 +62,7 @@ public final class ComplexCollisionBox implements CollisionBox {
     }
 
     @Override
-    public CollisionBox offset(double x, double y, double z) {
+    public VoxelShape offset(double x, double y, double z) {
         for (int i = 0; i < currentLength; i++) {
             boxes[i].offset(x, y, z);
         }
@@ -70,12 +70,12 @@ public final class ComplexCollisionBox implements CollisionBox {
     }
 
     @Override
-    public void downCast(List<SimpleCollisionBox> list) {
+    public void downCast(List<CuboidShape> list) {
         list.addAll(Arrays.asList(boxes).subList(0, currentLength));
     }
 
     @Override
-    public int downCast(SimpleCollisionBox[] list) {
+    public int downCast(CuboidShape[] list) {
         System.arraycopy(boxes, 0, list, 0, currentLength);
         return currentLength;
     }
@@ -90,7 +90,7 @@ public final class ComplexCollisionBox implements CollisionBox {
 
     public int size() {
         int size = 0;
-        for (SimpleCollisionBox box : boxes) {
+        for (CuboidShape box : boxes) {
             if (box != null) ++size;
         }
         return size;

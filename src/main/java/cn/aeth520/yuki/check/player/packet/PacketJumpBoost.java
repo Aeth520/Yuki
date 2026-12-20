@@ -33,7 +33,7 @@ public final class PacketJumpBoost extends Check implements PacketCheck {
             WrapperPlayClientEntityAction wrapper = new WrapperPlayClientEntityAction(event);
 
             if (wrapper.getJumpBoost() < 0
-                    && player.compensatedEntities.getSelf().getRiding().getType() == EntityTypes.CAMEL) return;
+                    && player.clientEntities.getSelf().getRiding().getType() == EntityTypes.CAMEL) return;
 
             if (isExempt(ExemptType.JOIN)) return;
 

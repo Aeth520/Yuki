@@ -14,28 +14,28 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
 public class DynamicConnecting {
-    public static CollisionBox[] makeShapes(float armWidth, float armDepth, float postHeight, float armMinY, float armMaxY, boolean includeCenter, int additionalMaxIndex) {
+    public static VoxelShape[] makeShapes(float armWidth, float armDepth, float postHeight, float armMinY, float armMaxY, boolean includeCenter, int additionalMaxIndex) {
         float middleMin = 8.0F - armWidth;
         float middleMax = 8.0F + armWidth;
         float armMin = 8.0F - armDepth;
         float armMax = 8.0F + armDepth;
-        SimpleCollisionBox post = new HexCollisionBox(middleMin, 0.0D, middleMin, middleMax, postHeight, middleMax);
-        SimpleCollisionBox northArm = new HexCollisionBox(armMin, armMinY, 0.0D, armMax, armMaxY, armMax);
-        SimpleCollisionBox southArm = new HexCollisionBox(armMin, armMinY, armMin, armMax, armMaxY, 16.0D);
-        SimpleCollisionBox westArm = new HexCollisionBox(0.0D, armMinY, armMin, armMax, armMaxY, armMax);
-        SimpleCollisionBox eastArm = new HexCollisionBox(armMin, armMinY, armMin, 16.0D, armMaxY, armMax);
+        CuboidShape post = new SixteenthShape(middleMin, 0.0D, middleMin, middleMax, postHeight, middleMax);
+        CuboidShape northArm = new SixteenthShape(armMin, armMinY, 0.0D, armMax, armMaxY, armMax);
+        CuboidShape southArm = new SixteenthShape(armMin, armMinY, armMin, armMax, armMaxY, 16.0D);
+        CuboidShape westArm = new SixteenthShape(0.0D, armMinY, armMin, armMax, armMaxY, armMax);
+        CuboidShape eastArm = new SixteenthShape(armMin, armMinY, armMin, 16.0D, armMaxY, armMax);
 
-        ComplexCollisionBox northEastArms = new ComplexCollisionBox(2 + additionalMaxIndex, northArm, eastArm);
-        ComplexCollisionBox southWestArms = new ComplexCollisionBox(2 + additionalMaxIndex, southArm, westArm);
+        CompositeShape northEastArms = new CompositeShape(2 + additionalMaxIndex, northArm, eastArm);
+        CompositeShape southWestArms = new CompositeShape(2 + additionalMaxIndex, southArm, westArm);
 
-        CollisionBox[] shapes = new CollisionBox[]{
-                NoCollisionBox.INSTANCE, southArm, westArm, southWestArms, northArm,
-                new ComplexCollisionBox(2 + additionalMaxIndex, southArm, northArm), new ComplexCollisionBox(2 + additionalMaxIndex, westArm, northArm),
-                new ComplexCollisionBox(3 + additionalMaxIndex, southArm, westArm, northArm), eastArm,
-                new ComplexCollisionBox(2 + additionalMaxIndex, southArm, eastArm), new ComplexCollisionBox(2 + additionalMaxIndex, westArm, eastArm),
-                new ComplexCollisionBox(3 + additionalMaxIndex, southArm, westArm, eastArm), northEastArms,
-                new ComplexCollisionBox(3 + additionalMaxIndex, southArm, northArm, eastArm), new ComplexCollisionBox(3 + additionalMaxIndex, westArm, northArm, eastArm),
-                new ComplexCollisionBox(4 + additionalMaxIndex, northArm, southArm, westArm, eastArm)};
+        VoxelShape[] shapes = new VoxelShape[]{
+                EmptyShape.INSTANCE, southArm, westArm, southWestArms, northArm,
+                new CompositeShape(2 + additionalMaxIndex, southArm, northArm), new CompositeShape(2 + additionalMaxIndex, westArm, northArm),
+                new CompositeShape(3 + additionalMaxIndex, southArm, westArm, northArm), eastArm,
+                new CompositeShape(2 + additionalMaxIndex, southArm, eastArm), new CompositeShape(2 + additionalMaxIndex, westArm, eastArm),
+                new CompositeShape(3 + additionalMaxIndex, southArm, westArm, eastArm), northEastArms,
+                new CompositeShape(3 + additionalMaxIndex, southArm, northArm, eastArm), new CompositeShape(3 + additionalMaxIndex, westArm, northArm, eastArm),
+                new CompositeShape(4 + additionalMaxIndex, northArm, southArm, westArm, eastArm)};
 
         if (includeCenter) {
             for (int i = 0; i < 16; ++i) {
@@ -47,8 +47,8 @@ public class DynamicConnecting {
     }
 
     public boolean connectsTo(PlayerData player, ClientVersion v, int currX, int currY, int currZ, BlockFace direction) {
-        WrappedBlockState targetBlock = player.compensatedWorld.getBlock(currX + direction.getModX(), currY + direction.getModY(), currZ + direction.getModZ());
-        WrappedBlockState currBlock = player.compensatedWorld.getBlock(currX, currY, currZ);
+        WrappedBlockState targetBlock = player.clientWorld.getBlock(currX + direction.getModX(), currY + direction.getModY(), currZ + direction.getModZ());
+        WrappedBlockState currBlock = player.clientWorld.getBlock(currX, currY, currZ);
         StateType target = targetBlock.getType();
         StateType fence = currBlock.getType();
 

@@ -43,7 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
         utilityClass = true,
         description = "Compensates inventory transaction timing for the player latency"
 )
-public final class CompensatedInventory extends Check implements PacketCheck {
+public final class ClientInventory extends Check implements PacketCheck {
     private static final int PLAYER_INVENTORY_CASE = -1;
     private static final int UNSUPPORTED_INVENTORY_CASE = -2;
 
@@ -58,7 +58,7 @@ public final class CompensatedInventory extends Check implements PacketCheck {
 
     private int packetSendingInventorySize = PLAYER_INVENTORY_CASE;
 
-    public CompensatedInventory(PlayerData playerData) {
+    public ClientInventory(PlayerData playerData) {
         super(playerData);
 
         CorrectingPlayerInventoryStorage storage = new CorrectingPlayerInventoryStorage(player, 46);

@@ -12,7 +12,7 @@ public class MovementTickerRideable extends MovementTickerLivingVehicle {
 
         float f = getSteeringSpeed();
 
-        PacketEntityRideable boost = ((PacketEntityRideable) player.compensatedEntities.getSelf().getRiding());
+        PacketEntityRideable boost = ((PacketEntityRideable) player.clientEntities.getSelf().getRiding());
 
         if (boost.currentBoostTime++ < boost.boostTimeMax) {
             f += f * 1.15F * player.trigHandler.sin((float) boost.currentBoostTime / (float) boost.boostTimeMax * (float) Math.PI);

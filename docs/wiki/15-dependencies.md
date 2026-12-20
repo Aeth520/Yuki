@@ -51,7 +51,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 | `net.kyori:adventure-text-serializer-plain` | 4.23.0 | 纯文本序列化 | 消息输出 |
 | `net.kyori:adventure-text-serializer-legacy` | 4.23.0 | `§` 传统颜色码序列化 | 告警/日志文本 |
 | `org.apache.commons:commons-lang3` | 3.18.0 | 字符串/校验工具（`Validate`、`StringUtils`） | `Yuki.java`、全局 |
-| `it.unimi.dsi:fastutil-core` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等）；core 只含常用类型族 | `CompensatedWorld`、缓存结构 |
+| `it.unimi.dsi:fastutil-core` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等）；core 只含常用类型族 | `ClientWorld`、缓存结构 |
 | `commons-lang:commons-lang` | 2.6 | 旧版 commons-lang（部分历史代码引用） | 少量遗留调用 |
 | `org.apache.commons:commons-math3` | 3.6.1 | 统计/分布计算 | 数学与检测统计 |
 | `com.zaxxer:HikariCP` | 6.3.0 | JDBC 连接池 | `OrmLiteDatabaseManager` |
@@ -396,7 +396,7 @@ cn.aeth520.yuki
 | PacketEvents | 包结构在 2.x 内部有变动，`io.github.retrooper` 与 `com.github.retrooper` 两套重定位都必须保留 | 升级后全量回归包监听器 |
 | Configuralize | `DynamicConfig` API 变动会影响 5 个配置源 | 升级后校验 `ConfigManager.reload()` |
 | ORMLite / HikariCP | 表结构与连接池参数兼容性 | 只在次要版本内升级 |
-| fastutil | 影响 `CompensatedWorld` 的 `Long2ObjectMap` 行为 | 锁版本，避免隐式升级 |
+| fastutil | 影响 `ClientWorld` 的 `Long2ObjectMap` 行为 | 锁版本，避免隐式升级 |
 | Manifold | 编译器与运行时 `-rt` 版本必须严格一致 | 四个坐标统一版本号 |
 | Paper API | 跨版本 API 增删 | 跟随服务端主版本，勿随意跳大版本 |
 | ViaVersion | 本地 jar，需与目标 Via 版本匹配 | 升级时同步替换根目录 jar |

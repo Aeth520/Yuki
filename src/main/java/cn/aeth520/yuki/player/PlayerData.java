@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.api.PlayerAPI;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.player.packet.PacketTransactionOrder;
 import cn.aeth520.yuki.check.player.packet.processor.PacketActionProcessor;
@@ -35,7 +35,7 @@ import cn.aeth520.yuki.listener.bukkit.PlayerAttackListener;
 import cn.aeth520.yuki.listener.packets.CheckManagerListener;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.TrigHandler;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.predictionengine.MovementCheckRunner;
 import cn.aeth520.yuki.predictionengine.PointThreeEstimator;
 import cn.aeth520.yuki.predictionengine.UncertaintyHandler;
@@ -124,8 +124,8 @@ public class PlayerData implements PlayerAPI {
     public final long joinTime = System.currentTimeMillis();
     public final UncertaintyHandler uncertaintyHandler;
     public final VehicleData vehicleData = new VehicleData();
-    public final CompensatedWorld compensatedWorld;
-    public final CompensatedEntities compensatedEntities;
+    public final ClientWorld clientWorld;
+    public final ClientEntities clientEntities;
     public final LatencyUtils latencyUtils = new LatencyUtils(this);
     public final PointThreeEstimator pointThreeEstimator;
     public final TrigHandler trigHandler = new TrigHandler(this);
@@ -194,7 +194,7 @@ public class PlayerData implements PlayerAPI {
     public volatile Player bukkitPlayer;
     public int lastServerChangeSlot;
 
-    public Vector3dm clientVelocity = new Vector3dm();
+    public Vec3d clientVelocity = new Vec3d();
     public Pose pose = Pose.STANDING;
     public Pose lastPose = Pose.STANDING;
     public int vehicleTicks;
@@ -204,13 +204,13 @@ public class PlayerData implements PlayerAPI {
     public long lastBlockDig;
     public int windchargeAttackTick;
     public int respawnTick;
-    public VectorData predictedVelocity = new VectorData(new Vector3dm(), VectorData.VectorType.Normal);
+    public VectorData predictedVelocity = new VectorData(new Vec3d(), VectorData.VectorType.Normal);
     public int food = 20;
     public long cancelledBlockTicks;
     public float depthStriderLevel;
     public float sneakingSpeedMultiplier = 0.3f;
     public float flySpeed;
-    public Vector3dm actualMovement = new Vector3dm();
+    public Vec3d actualMovement = new Vec3d();
 
     public boolean clientClaimsLastOnGround;
 
@@ -223,7 +223,7 @@ public class PlayerData implements PlayerAPI {
     public boolean slightlyTouchingWater = false;
     public boolean wasEyeInWater = false;
     public FluidTag fluidOnEyes;
-    public Vector3dm stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
+    public Vec3d stuckSpeedMultiplier = new Vec3d(1, 1, 1);
 
     public boolean lastSprintingForSpeed;
     public boolean worldChange;
@@ -235,8 +235,8 @@ public class PlayerData implements PlayerAPI {
 
     public boolean skippedTickInActualMovement = false;
     public boolean placing;
-    public CompensatedFireworks compensatedFireworks;
-    public SimpleCollisionBox boundingBox = GetBoundingBox.getBoundingBoxFromPosAndSizeRaw(x, y, z, 0.6f, 1.8f);
+    public FireworkTracker fireworkTracker;
+    public CuboidShape boundingBox = GetBoundingBox.getBoundingBoxFromPosAndSizeRaw(x, y, z, 0.6f, 1.8f);
 
     public boolean isSlowMovement = false;
     public boolean isAttacking;
@@ -267,9 +267,9 @@ public class PlayerData implements PlayerAPI {
     public LastInstanceManager lastInstanceManager;
     public int totalFlyingPacketsSent;
 
-    public Vector3dm baseTickAddition = new Vector3dm();
-    public Vector3dm baseTickWaterPushing = new Vector3dm();
-    public Vector3dm startTickClientVel = new Vector3dm();
+    public Vec3d baseTickAddition = new Vec3d();
+    public Vec3d baseTickWaterPushing = new Vec3d();
+    public Vec3d startTickClientVel = new Vec3d();
     public long lastAttack = 0;
     public @Nullable String worldName;
     public int totalMovePacketsSent;
@@ -396,7 +396,7 @@ public class PlayerData implements PlayerAPI {
 
         boundingBox = GetBoundingBox.getBoundingBoxFromPosAndSizeRaw(x, y, z, 0.6f, 1.8f);
 
-        compensatedFireworks = new CompensatedFireworks(this);
+        fireworkTracker = new FireworkTracker(this);
 
         lastInstanceManager = new LastInstanceManager(this);
         exemptProcessor = new ExemptProcessor(this);
@@ -408,13 +408,13 @@ public class PlayerData implements PlayerAPI {
         movementCheckRunner = new MovementCheckRunner(this);
         tagManager = new SyncedTags(this);
 
-        compensatedWorld = new CompensatedWorld(this);
-        compensatedEntities = new CompensatedEntities(this);
+        clientWorld = new ClientWorld(this);
+        clientEntities = new ClientEntities(this);
         uncertaintyHandler = new UncertaintyHandler(this);
         pointThreeEstimator = new PointThreeEstimator(this);
 
         if (getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)) {
-            final float scale = (float) compensatedEntities.getSelf().getAttributeValue(Attributes.SCALE);
+            final float scale = (float) clientEntities.getSelf().getAttributeValue(Attributes.SCALE);
             possibleEyeHeights[2] = new double[]{0.4 * scale, 1.62 * scale, 1.27 * scale};
             possibleEyeHeights[1] = new double[]{1.27 * scale, 1.62 * scale, 0.4 * scale};
             possibleEyeHeights[0] = new double[]{1.62 * scale, 1.27 * scale, 0.4 * scale};
@@ -493,15 +493,15 @@ public class PlayerData implements PlayerAPI {
         return possibleMovements;
     }
 
-    public void baseTickAddWaterPushing(Vector3dm vector) {
+    public void baseTickAddWaterPushing(Vec3d vector) {
         baseTickWaterPushing.add(vector);
     }
 
-    public void baseTickAddVector(Vector3dm vector) {
+    public void baseTickAddVector(Vec3d vector) {
         clientVelocity.add(vector);
     }
 
-    public void trackBaseTickAddition(Vector3dm vector) {
+    public void trackBaseTickAddition(Vec3d vector) {
         baseTickAddition.add(vector);
     }
 
@@ -687,7 +687,7 @@ public class PlayerData implements PlayerAPI {
     }
 
     public float getMaxUpStep() {
-        final PacketEntitySelf self = compensatedEntities.self;
+        final PacketEntitySelf self = clientEntities.self;
         final PacketEntity riding = self.getRiding();
         if (riding == null) return (float) self.getAttributeValue(Attributes.STEP_HEIGHT);
 
@@ -815,10 +815,10 @@ public class PlayerData implements PlayerAPI {
     }
 
     public boolean inVehicle() {
-        return compensatedEntities.self.inVehicle();
+        return clientEntities.self.inVehicle();
     }
 
-    public CompensatedInventory getInventory() {
+    public ClientInventory getInventory() {
         return checkManager.getInventory();
     }
 
@@ -870,7 +870,7 @@ public class PlayerData implements PlayerAPI {
 
         if (exemptOnGround()) return false;
 
-        if (inputY == -SimpleCollisionBox.COLLISION_EPSILON && collisionY > -SimpleCollisionBox.COLLISION_EPSILON && collisionY <= 0)
+        if (inputY == -CuboidShape.COLLISION_EPSILON && collisionY > -CuboidShape.COLLISION_EPSILON && collisionY <= 0)
             return false;
 
         return calculatedOnGround != onGround;
@@ -886,7 +886,7 @@ public class PlayerData implements PlayerAPI {
                 || canFly
                 || uncertaintyHandler.isSteppingNearShulker
                 || uncertaintyHandler.isSteppingOnFence
-                || compensatedEntities.getSelf().isDead
+                || clientEntities.getSelf().isDead
                 || isInBed
                 || lastInBed
                 || uncertaintyHandler.lastFlyingStatusChange.hasOccurredSince(30)
@@ -899,8 +899,8 @@ public class PlayerData implements PlayerAPI {
     }
 
     public void handleMountVehicle(int vehicleID) {
-        compensatedEntities.serverPlayerVehicle = vehicleID;
-        TrackerData data = compensatedEntities.getTrackedEntity(vehicleID);
+        clientEntities.serverPlayerVehicle = vehicleID;
+        TrackerData data = clientEntities.getTrackedEntity(vehicleID);
 
         if (data != null) {
             if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) && getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
@@ -922,7 +922,7 @@ public class PlayerData implements PlayerAPI {
     }
 
     public int getRidingVehicleId() {
-        return compensatedEntities.getPacketEntityID(compensatedEntities.self.getRiding());
+        return clientEntities.getPacketEntityID(clientEntities.self.getRiding());
     }
 
     public void handleDismountVehicle(PacketSendEvent event) {
@@ -930,11 +930,11 @@ public class PlayerData implements PlayerAPI {
 
         sendTransaction();
 
-        compensatedEntities.serverPlayerVehicle = null;
+        clientEntities.serverPlayerVehicle = null;
         event.getTasksAfterSend().add(() -> {
             if (inVehicle()) {
                 int ridingId = getRidingVehicleId();
-                TrackerData data = compensatedEntities.serverPositionsMap.get(ridingId);
+                TrackerData data = clientEntities.serverPositionsMap.get(ridingId);
                 if (data != null) {
                     user.writePacket(new WrapperPlayServerEntityTeleport(ridingId, new Vector3d(data.getX(), data.getY(), data.getZ()), data.getYaw(), data.getPitch(), false));
                 }
@@ -947,7 +947,7 @@ public class PlayerData implements PlayerAPI {
             if (getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_14) ||
                     (getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5)
                             && EntityTypes.MINECART == entityType)) {
-                compensatedEntities.hasSprintingAttributeEnabled = false;
+                clientEntities.hasSprintingAttributeEnabled = false;
             }
         });
     }
@@ -959,7 +959,7 @@ public class PlayerData implements PlayerAPI {
             return chestPlate.getType() == ItemTypes.ELYTRA && chestPlate.getDamageValue() < chestPlate.getMaxDamage() - 1;
         }
 
-        final CompensatedInventory inventory = getInventory();
+        final ClientInventory inventory = getInventory();
 
         return isGlider(inventory.getHelmet(), EquipmentSlot.CHEST_PLATE)
                 || isGlider(inventory.getChestplate(), EquipmentSlot.LEGGINGS)
@@ -975,11 +975,11 @@ public class PlayerData implements PlayerAPI {
 
     public boolean canUseGameMasterBlocks() {
 
-        return getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_10) || (gamemode == GameMode.CREATIVE && compensatedEntities.self.opLevel >= 2);
+        return getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_10) || (gamemode == GameMode.CREATIVE && clientEntities.self.opLevel >= 2);
     }
 
     public boolean isInWaterOrRain() {
-        return compensatedWorld.isRaining || Collisions.hasMaterial(this, boundingBox.copy().expand(0.1f), (block) -> Materials.isWater(CompensatedWorld.blockVersion, block.first()));
+        return clientWorld.isRaining || Collisions.hasMaterial(this, boundingBox.copy().expand(0.1f), (block) -> Materials.isWater(ClientWorld.blockVersion, block.first()));
     }
 
     @Contract(pure = true)
@@ -1194,7 +1194,7 @@ public class PlayerData implements PlayerAPI {
     }
 
     public PacketEntity getVehicle() {
-        return compensatedEntities.self.riding;
+        return clientEntities.self.riding;
     }
 
     public EntityType getVehicleType() {

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.entity;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.movement.ReachInterpolationData;
 import cn.aeth520.yuki.data.movement.TrackedPosition;
 import cn.aeth520.yuki.entity.attribute.ValuedAttribute;
@@ -56,7 +56,7 @@ public class PacketEntity extends TypedPacketEntity {
             trackedServerPosition.setPos(new Vector3d(((int) (x * 32)) / 32d, ((int) (y * 32)) / 32d, ((int) (z * 32)) / 32d));
         }
         final Vector3d pos = trackedServerPosition.getPos();
-        this.newPacketLocation = new ReachInterpolationData(player, new SimpleCollisionBox(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false), trackedServerPosition, this);
+        this.newPacketLocation = new ReachInterpolationData(player, new CuboidShape(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false), trackedServerPosition, this);
     }
 
     protected void trackAttribute(ValuedAttribute valuedAttribute) {
@@ -130,7 +130,7 @@ public class PacketEntity extends TypedPacketEntity {
         }
 
         if (hasPos && !relative && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_1)) {
-            SimpleCollisionBox clientArea = newPacketLocation.getPossibleLocationCombined();
+            CuboidShape clientArea = newPacketLocation.getPossibleLocationCombined();
             if (clientArea.distanceX(relX) < 0.03125D
                     && clientArea.distanceY(relY) < 0.015625D
                     && clientArea.distanceZ(relZ) < 0.03125D) {
@@ -169,14 +169,14 @@ public class PacketEntity extends TypedPacketEntity {
         this.riding = null;
     }
 
-    public void setPositionRaw(PlayerData player, SimpleCollisionBox box) {
+    public void setPositionRaw(PlayerData player, CuboidShape box) {
 
         this.trackedServerPosition.setPos(new Vector3d((box.maxX - box.minX) / 2 + box.minX, box.minY, (box.maxZ - box.minZ) / 2 + box.minZ));
 
         this.newPacketLocation = new ReachInterpolationData(player, box, this);
     }
 
-    public SimpleCollisionBox getPossibleLocationBoxes() {
+    public CuboidShape getPossibleLocationBoxes() {
         if (oldPacketLocation == null) {
             return newPacketLocation.getPossibleLocationCombined();
         }
@@ -184,7 +184,7 @@ public class PacketEntity extends TypedPacketEntity {
         return ReachInterpolationData.combineCollisionBox(oldPacketLocation.getPossibleLocationCombined(), newPacketLocation.getPossibleLocationCombined());
     }
 
-    public SimpleCollisionBox getPossibleCollisionBoxes() {
+    public CuboidShape getPossibleCollisionBoxes() {
         if (oldPacketLocation == null) {
             return newPacketLocation.getPossibleHitboxCombined();
         }

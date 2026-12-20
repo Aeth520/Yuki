@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.collision.datatypes;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.protocol.nms.Ray;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
@@ -17,18 +17,18 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class SimpleCollisionBox implements CollisionBox {
+public class CuboidShape implements VoxelShape {
     public static final double COLLISION_EPSILON = 1.0E-7;
 
     public double minX, minY, minZ, maxX, maxY, maxZ;
-    protected SimpleCollisionBox[] boxes = new SimpleCollisionBox[ComplexCollisionBox.DEFAULT_MAX_COLLISION_BOX_SIZE];
+    protected CuboidShape[] boxes = new CuboidShape[CompositeShape.DEFAULT_MAX_SHAPES];
     protected boolean isFullBlock = false;
 
-    public SimpleCollisionBox() {
+    public CuboidShape() {
         this(0, 0, 0, 0, 0, 0, false);
     }
 
-    public SimpleCollisionBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, boolean fullBlock) {
+    public CuboidShape(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, boolean fullBlock) {
         this.minX = minX;
         this.maxX = maxX;
         this.minY = minY;
@@ -38,19 +38,19 @@ public class SimpleCollisionBox implements CollisionBox {
         isFullBlock = fullBlock;
     }
 
-    public SimpleCollisionBox(Vector3dm min, Vector3dm max) {
+    public CuboidShape(Vec3d min, Vec3d max) {
         this(min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ());
     }
 
-    public SimpleCollisionBox(Vector3i pos) {
+    public CuboidShape(Vector3i pos) {
         this(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
     }
 
-    public SimpleCollisionBox(double minX, double minY, double minZ) {
+    public CuboidShape(double minX, double minY, double minZ) {
         this(minX, minY, minZ, minX + 1, minY + 1, minZ + 1, true);
     }
 
-    public SimpleCollisionBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+    public CuboidShape(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         this.minX = minX;
         this.maxX = maxX;
         this.minY = minY;
@@ -61,26 +61,26 @@ public class SimpleCollisionBox implements CollisionBox {
             isFullBlock = true;
     }
 
-    public SimpleCollisionBox(Vector3d min, Vector3d max) {
+    public CuboidShape(Vector3d min, Vector3d max) {
         this(min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ());
     }
 
-    public SimpleCollisionBox(PacketLocation loc, double width, double height) {
+    public CuboidShape(PacketLocation loc, double width, double height) {
         this(loc.toVector(), width, height);
     }
 
-    public SimpleCollisionBox(Vector3dm vec, double width, double height) {
+    public CuboidShape(Vec3d vec, double width, double height) {
         this(vec.getX(), vec.getY(), vec.getZ(), vec.getX(), vec.getY(), vec.getZ());
 
         expand(width / 2, 0, width / 2);
         maxY += height;
     }
 
-    public SimpleCollisionBox(BoundingBox box) {
+    public CuboidShape(FloatBounds box) {
         this(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
 
-    public static Iterable<Vector3i> betweenClosed(SimpleCollisionBox box) {
+    public static Iterable<Vector3i> betweenClosed(CuboidShape box) {
         Vector3i startBlockPos = containing(box.minX, box.minY, box.minZ);
         Vector3i endBlockPos = containing(box.maxX, box.maxY, box.maxZ);
         return betweenClosed(startBlockPos, endBlockPos);
@@ -125,7 +125,7 @@ public class SimpleCollisionBox implements CollisionBox {
         };
     }
 
-    public SimpleCollisionBox expand(double x, double y, double z) {
+    public CuboidShape expand(double x, double y, double z) {
         this.minX -= x;
         this.minY -= y;
         this.minZ -= z;
@@ -135,7 +135,7 @@ public class SimpleCollisionBox implements CollisionBox {
         return sort();
     }
 
-    public SimpleCollisionBox sort() {
+    public CuboidShape sort() {
         double minX = Math.min(this.minX, this.maxX);
         double minY = Math.min(this.minY, this.maxY);
         double minZ = Math.min(this.minZ, this.maxZ);
@@ -153,21 +153,21 @@ public class SimpleCollisionBox implements CollisionBox {
         return this;
     }
 
-    public SimpleCollisionBox expandMin(double x, double y, double z) {
+    public CuboidShape expandMin(double x, double y, double z) {
         this.minX += x;
         this.minY += y;
         this.minZ += z;
         return this;
     }
 
-    public SimpleCollisionBox expandMax(double x, double y, double z) {
+    public CuboidShape expandMax(double x, double y, double z) {
         this.maxX += x;
         this.maxY += y;
         this.maxZ += z;
         return this;
     }
 
-    public SimpleCollisionBox expand(double value) {
+    public CuboidShape expand(double value) {
         this.minX -= value;
         this.minY -= value;
         this.minZ -= value;
@@ -177,20 +177,20 @@ public class SimpleCollisionBox implements CollisionBox {
         return this;
     }
 
-    public Vector3dm[] corners() {
-        Vector3dm[] vectors = new Vector3dm[8];
-        vectors[0] = new Vector3dm(minX, minY, minZ);
-        vectors[1] = new Vector3dm(minX, minY, maxZ);
-        vectors[2] = new Vector3dm(maxX, minY, minZ);
-        vectors[3] = new Vector3dm(maxX, minY, maxZ);
-        vectors[4] = new Vector3dm(minX, maxY, minZ);
-        vectors[5] = new Vector3dm(minX, maxY, maxZ);
-        vectors[6] = new Vector3dm(maxX, maxY, minZ);
-        vectors[7] = new Vector3dm(maxX, maxY, maxZ);
+    public Vec3d[] corners() {
+        Vec3d[] vectors = new Vec3d[8];
+        vectors[0] = new Vec3d(minX, minY, minZ);
+        vectors[1] = new Vec3d(minX, minY, maxZ);
+        vectors[2] = new Vec3d(maxX, minY, minZ);
+        vectors[3] = new Vec3d(maxX, minY, maxZ);
+        vectors[4] = new Vec3d(minX, maxY, minZ);
+        vectors[5] = new Vec3d(minX, maxY, maxZ);
+        vectors[6] = new Vec3d(maxX, maxY, minZ);
+        vectors[7] = new Vec3d(maxX, maxY, maxZ);
         return vectors;
     }
 
-    public CollisionBox encompass(SimpleCollisionBox other) {
+    public VoxelShape encompass(CuboidShape other) {
         this.minX = Math.min(this.minX, other.minX);
         this.minY = Math.min(this.minY, other.minY);
         this.minZ = Math.min(this.minZ, other.minZ);
@@ -200,11 +200,11 @@ public class SimpleCollisionBox implements CollisionBox {
         return this;
     }
 
-    public SimpleCollisionBox expandToAbsoluteCoordinates(double x, double y, double z) {
+    public CuboidShape expandToAbsoluteCoordinates(double x, double y, double z) {
         return expandToCoordinate(x - ((minX + maxX) / 2), y - ((minY + maxY) / 2), z - ((minZ + maxZ) / 2));
     }
 
-    public SimpleCollisionBox expandToCoordinate(double x, double y, double z) {
+    public CuboidShape expandToCoordinate(double x, double y, double z) {
         if (x < 0.0D) {
             minX += x;
         } else {
@@ -226,7 +226,7 @@ public class SimpleCollisionBox implements CollisionBox {
         return this;
     }
 
-    public SimpleCollisionBox combineToMinimum(double x, double y, double z) {
+    public CuboidShape combineToMinimum(double x, double y, double z) {
         minX = Math.min(minX, x);
         maxX = Math.max(maxX, x);
 
@@ -240,27 +240,27 @@ public class SimpleCollisionBox implements CollisionBox {
     }
 
     @Override
-    public CollisionBox union(SimpleCollisionBox other) {
-        return new ComplexCollisionBox(2, this, other);
+    public VoxelShape union(CuboidShape other) {
+        return new CompositeShape(2, this, other);
     }
 
     @Override
-    public boolean isCollided(SimpleCollisionBox other) {
+    public boolean isCollided(CuboidShape other) {
         return other.maxX >= this.minX && other.minX <= this.maxX
                 && other.maxY >= this.minY && other.minY <= this.maxY
                 && other.maxZ >= this.minZ && other.minZ <= this.maxZ;
     }
 
     @Override
-    public boolean isIntersected(SimpleCollisionBox other) {
-        return other.maxX - SimpleCollisionBox.COLLISION_EPSILON > this.minX && other.minX + SimpleCollisionBox.COLLISION_EPSILON < this.maxX
-                && other.maxY - SimpleCollisionBox.COLLISION_EPSILON > this.minY && other.minY + SimpleCollisionBox.COLLISION_EPSILON < this.maxY
-                && other.maxZ - SimpleCollisionBox.COLLISION_EPSILON > this.minZ && other.minZ + SimpleCollisionBox.COLLISION_EPSILON < this.maxZ;
+    public boolean isIntersected(CuboidShape other) {
+        return other.maxX - CuboidShape.COLLISION_EPSILON > this.minX && other.minX + CuboidShape.COLLISION_EPSILON < this.maxX
+                && other.maxY - CuboidShape.COLLISION_EPSILON > this.minY && other.minY + CuboidShape.COLLISION_EPSILON < this.maxY
+                && other.maxZ - CuboidShape.COLLISION_EPSILON > this.minZ && other.minZ + CuboidShape.COLLISION_EPSILON < this.maxZ;
     }
 
-    public boolean isIntersected(CollisionBox other) {
-        if (other instanceof SimpleCollisionBox) {
-            return isIntersected((SimpleCollisionBox) other);
+    public boolean isIntersected(VoxelShape other) {
+        if (other instanceof CuboidShape) {
+            return isIntersected((CuboidShape) other);
         }
 
         int size = other.downCast(boxes);
@@ -272,17 +272,17 @@ public class SimpleCollisionBox implements CollisionBox {
         return false;
     }
 
-    public boolean collidesVertically(SimpleCollisionBox other) {
+    public boolean collidesVertically(CuboidShape other) {
         return other.maxX > this.minX && other.minX < this.maxX
                 && other.maxY >= this.minY && other.minY <= this.maxY
                 && other.maxZ > this.minZ && other.minZ < this.maxZ;
     }
 
-    public SimpleCollisionBox copy() {
-        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ, isFullBlock);
+    public CuboidShape copy() {
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ, isFullBlock);
     }
 
-    public SimpleCollisionBox offset(double x, double y, double z) {
+    public CuboidShape offset(double x, double y, double z) {
         this.minX += x;
         this.minY += y;
         this.minZ += z;
@@ -293,12 +293,12 @@ public class SimpleCollisionBox implements CollisionBox {
     }
 
     @Override
-    public void downCast(List<SimpleCollisionBox> list) {
+    public void downCast(List<CuboidShape> list) {
         list.add(this);
     }
 
     @Override
-    public int downCast(SimpleCollisionBox[] list) {
+    public int downCast(CuboidShape[] list) {
         list[0] = this;
         return 1;
     }
@@ -333,7 +333,7 @@ public class SimpleCollisionBox implements CollisionBox {
         return minX == 0 && minY == 0 && minZ == 0 && maxX == 1 && maxY == 1 && maxZ == 1;
     }
 
-    public double distance(SimpleCollisionBox box) {
+    public double distance(CuboidShape box) {
         double xwidth = (maxX - minX) / 2, zwidth = (maxZ - minZ) / 2;
         double bxwidth = (box.maxX - box.minX) / 2, bzwidth = (box.maxZ - box.minZ) / 2;
         double hxz = Math.hypot(minX - box.minX, minZ - box.minZ);
@@ -353,12 +353,12 @@ public class SimpleCollisionBox implements CollisionBox {
         return z >= this.minZ && z <= this.maxZ ? 0.0 : Math.min(Math.abs(z - this.minZ), Math.abs(z - this.maxZ));
     }
 
-    public Vector3dm max() {
-        return new Vector3dm(maxX, maxY, maxZ);
+    public Vec3d max() {
+        return new Vec3d(maxX, maxY, maxZ);
     }
 
-    public Vector3dm min() {
-        return new Vector3dm(minX, minY, minZ);
+    public Vec3d min() {
+        return new Vec3d(minX, minY, minZ);
     }
 
     public DoubleList getYPointPositions() {
@@ -422,7 +422,7 @@ public class SimpleCollisionBox implements CollisionBox {
         return maxZ - minZ;
     }
 
-    public double collideX(SimpleCollisionBox other, double offsetX) {
+    public double collideX(CuboidShape other, double offsetX) {
         if (offsetX != 0 && (other.minY - maxY) < -COLLISION_EPSILON && (other.maxY - minY) > COLLISION_EPSILON &&
                 (other.minZ - maxZ) < -COLLISION_EPSILON && (other.maxZ - minZ) > COLLISION_EPSILON) {
             if (offsetX >= 0.0) {
@@ -436,7 +436,7 @@ public class SimpleCollisionBox implements CollisionBox {
         return offsetX;
     }
 
-    public double collideY(SimpleCollisionBox other, double offsetY) {
+    public double collideY(CuboidShape other, double offsetY) {
         if (offsetY != 0 && (other.minX - maxX) < -COLLISION_EPSILON && (other.maxX - minX) > COLLISION_EPSILON &&
                 (other.minZ - maxZ) < -COLLISION_EPSILON && (other.maxZ - minZ) > COLLISION_EPSILON) {
             if (offsetY >= 0.0) {
@@ -450,7 +450,7 @@ public class SimpleCollisionBox implements CollisionBox {
         return offsetY;
     }
 
-    public double collideZ(SimpleCollisionBox other, double offsetZ) {
+    public double collideZ(CuboidShape other, double offsetZ) {
         if (offsetZ != 0 && (other.minX - maxX) < -COLLISION_EPSILON && (other.maxX - minX) > COLLISION_EPSILON &&
                 (other.minY - maxY) < -COLLISION_EPSILON && (other.maxY - minY) > COLLISION_EPSILON) {
             if (offsetZ >= 0.0) {
@@ -464,8 +464,8 @@ public class SimpleCollisionBox implements CollisionBox {
         return offsetZ;
     }
 
-    public Vector3dm intersectsRay(Ray ray, float minDist, float maxDist) {
-        Vector3dm invDir = new Vector3dm(1f / ray.getDirection().getX(), 1f / ray.getDirection().getY(), 1f / ray.getDirection().getZ());
+    public Vec3d intersectsRay(Ray ray, float minDist, float maxDist) {
+        Vec3d invDir = new Vec3d(1f / ray.getDirection().getX(), 1f / ray.getDirection().getY(), 1f / ray.getDirection().getZ());
 
         boolean signDirX = invDir.getX() < 0;
         boolean signDirY = invDir.getY() < 0;
@@ -498,7 +498,7 @@ public class SimpleCollisionBox implements CollisionBox {
 
     @Override
     public String toString() {
-        return "SimpleCollisionBox{" +
+        return "CuboidShape{" +
                 "minX=" + minX +
                 ", minY=" + minY +
                 ", minZ=" + minZ +

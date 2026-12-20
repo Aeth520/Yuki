@@ -59,7 +59,7 @@ public final class NoSlowBlindness extends Check implements PostPredictionCheck 
             return;
         }
 
-        if (player.compensatedEntities.getSelf().hasPotionEffect(BLINDNESS)) {
+        if (player.clientEntities.getSelf().hasPotionEffect(BLINDNESS)) {
             if (player.isSprinting && !startedSprintingBeforeBlind) {
                 if (reportViolation("")) applySetbackIfOverThreshold();
             } else decayViolations();

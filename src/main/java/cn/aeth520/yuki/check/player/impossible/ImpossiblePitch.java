@@ -97,7 +97,7 @@ public final class ImpossiblePitch extends Check implements PacketCheck {
             if (shouldModifyPackets()) {
                 final float pitch = tp.getPitch();
                 if (pitch > 90F || pitch < -90F) {
-                    int vehicleId = player.compensatedEntities.getPacketEntityID(player.compensatedEntities.getSelf().getRiding());
+                    int vehicleId = player.clientEntities.getPacketEntityID(player.clientEntities.getSelf().getRiding());
                     HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerEntityTeleport(vehicleId, tp.getPosition(), player.yaw % 360, 0, false));
                     buffer = 0;
                 }

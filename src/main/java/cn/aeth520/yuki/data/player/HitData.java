@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.data.player;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -15,13 +15,13 @@ import lombok.ToString;
 @ToString
 public final class HitData {
     private final Vector3i position;
-    private final Vector3dm blockHitLocation;
+    private final Vec3d blockHitLocation;
     private final BlockFace closestDirection;
     private final WrappedBlockState state;
 
     public HitData(
             Vector3i position,
-            Vector3dm blockHitLocation,
+            Vec3d blockHitLocation,
             BlockFace closestDirection,
             WrappedBlockState state
     ) {
@@ -39,7 +39,7 @@ public final class HitData {
         return position;
     }
 
-    public Vector3dm blockHitLocation() {
+    public Vec3d blockHitLocation() {
         return blockHitLocation;
     }
 

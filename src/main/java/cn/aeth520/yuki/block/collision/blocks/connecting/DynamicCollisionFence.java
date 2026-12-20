@@ -2,8 +2,8 @@ package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.ShapeFactory;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -18,11 +18,11 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
-public final class DynamicCollisionFence extends DynamicConnecting implements CollisionFactory {
-    private static final CollisionBox[] COLLISION_BOXES = makeShapes(2.0F, 2.0F, 24.0F, 0.0F, 24.0F, true, 1);
+public final class DynamicCollisionFence extends DynamicConnecting implements ShapeFactory {
+    private static final VoxelShape[] COLLISION_BOXES = makeShapes(2.0F, 2.0F, 24.0F, 0.0F, 24.0F, true, 1);
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         boolean east;
         boolean north;
         boolean south;

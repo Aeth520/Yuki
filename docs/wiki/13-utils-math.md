@@ -20,7 +20,7 @@
 ### 向量体系（`math/vector/`）
 
 ```
-Vector3dm                      // 对外统一向量类型（Cloneable / Serializable）
+Vec3d                      // 对外统一向量类型（Cloneable / Serializable）
   └─ IVector                   // 向量操作接口
        ├─ CompatibleVector3    // 纯 Java 实现
        └─ SimdVector3          // jdk.incubator.vector 实现
@@ -28,7 +28,7 @@ VecFactory                     // 运行时选择实现（DoubleVectorBridge.isC
 DoubleVectorBridge             // SIMD 可用性探测与桥接
 ```
 
-`Vector3dm` 的构造与运算统一走 `VecFactory`，因此同一套检查代码可以在支持 SIMD 的 JVM 上获得加速，在旧环境自动回退。
+`Vec3d` 的构造与运算统一走 `VecFactory`，因此同一套检查代码可以在支持 SIMD 的 JVM 上获得加速，在旧环境自动回退。
 
 > 构建时通过 `--add-modules jdk.incubator.vector` 启用 SIMD（见 [14-build-run-deploy.md](14-build-run-deploy.md)）。
 
@@ -38,11 +38,11 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| [CompensatedWorld](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
-| [CompensatedEntities](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedEntities.java) | 实体镜像（位置、尺寸、载具、self） |
-| [CompensatedInventory](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedInventory.java) | 背包镜像（物品、附魔、槽位） |
-| [CompensatedCooldown](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedCooldown.java) | 物品冷却补偿 |
-| [CompensatedFireworks](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedFireworks.java) | 烟花推进补偿 |
+| [ClientWorld](../../src/main/java/cn/aeth520/yuki/util/latency/ClientWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
+| [ClientEntities](../../src/main/java/cn/aeth520/yuki/util/latency/ClientEntities.java) | 实体镜像（位置、尺寸、载具、self） |
+| [ClientInventory](../../src/main/java/cn/aeth520/yuki/util/latency/ClientInventory.java) | 背包镜像（物品、附魔、槽位） |
+| [CooldownTimeline](../../src/main/java/cn/aeth520/yuki/util/latency/CooldownTimeline.java) | 物品冷却补偿 |
+| [FireworkTracker](../../src/main/java/cn/aeth520/yuki/util/latency/FireworkTracker.java) | 烟花推进补偿 |
 | `ILatencyUtils` / `LatencyUtils` | 延迟工具接口与实现 |
 
 这些对象每个玩家一份，挂在 `PlayerData` 上（见 [03-player-data.md](03-player-data.md)）。
@@ -169,7 +169,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 1. **不要重复实现已有工具**：颜色、日志、向量、碰撞箱、YAML 都已有实现。
 2. **数学走 `MathUtil`**：`clamp`、`radians`、`hypot` 等避免手写误差。
-3. **向量优先 `Vector3dm`**：自动获得 SIMD 加速；与 PacketEvents 的 `Vector3d` 转换在边界处进行。
+3. **向量优先 `Vec3d`**：自动获得 SIMD 加速；与 PacketEvents 的 `Vector3d` 转换在边界处进行。
 4. **历史采样用 `EvictingList`**：带均值/方差，适合统计类检查（Aim、AutoClicker）。
 5. **日志用 `LogUtils`**：统一前缀，方便 `/yuki dump` 与日志分析。
 6. **材质判断用 `Materials`**：内部已处理 1.8–1.21 的注册名差异。

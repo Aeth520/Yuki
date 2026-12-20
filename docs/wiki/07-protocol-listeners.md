@@ -152,7 +152,7 @@ onPacketReceive(event)
 
 ## 5. 世界镜像读取器
 
-三个世界读取器负责把服务端区块/方块数据写入 `CompensatedWorld`：
+三个世界读取器负责把服务端区块/方块数据写入 `ClientWorld`：
 
 | 类 | 适用版本 | 说明 |
 |----|----------|------|
@@ -226,7 +226,7 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 Netty I/O 线程
   ├─ PreViaCheckManagerListener
   ├─ CheckManagerListener → CheckManager → 各检查 / MovementCheckRunner
-  └─ 世界读取器 → CompensatedWorld
+  └─ 世界读取器 → ClientWorld
 
 主线程（Bukkit）
   ├─ Bukkit 监听器（放置、破坏、聊天、命令、活塞…）

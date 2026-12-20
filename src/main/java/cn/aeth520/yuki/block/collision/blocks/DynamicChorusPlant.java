@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.block.collision.blocks;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
-import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.ShapeFactory;
+import cn.aeth520.yuki.block.collision.datatypes.CompositeShape;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -21,25 +21,25 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import java.util.HashSet;
 import java.util.Set;
 
-public final class DynamicChorusPlant implements CollisionFactory {
+public final class DynamicChorusPlant implements ShapeFactory {
     private static final BlockFace[] directions = new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN};
-    private static final CollisionBox[] modernShapes = makeShapes();
+    private static final VoxelShape[] modernShapes = makeShapes();
 
-    private static CollisionBox[] makeShapes() {
+    private static VoxelShape[] makeShapes() {
         float min = 0.5F - 0.3125F;
         float max = 0.5F + 0.3125F;
-        SimpleCollisionBox baseShape = new SimpleCollisionBox(min, min, min, max, max, max, false);
-        SimpleCollisionBox[] avoxelshape = new SimpleCollisionBox[directions.length];
+        CuboidShape baseShape = new CuboidShape(min, min, min, max, max, max, false);
+        CuboidShape[] avoxelshape = new CuboidShape[directions.length];
 
         for (int i = 0; i < directions.length; ++i) {
             BlockFace direction = directions[i];
-            avoxelshape[i] = new SimpleCollisionBox(0.5D + Math.min(-(float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModZ() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModZ() * 0.5D), false);
+            avoxelshape[i] = new CuboidShape(0.5D + Math.min(-(float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModZ() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModZ() * 0.5D), false);
         }
 
-        CollisionBox[] directionalShapes = new CollisionBox[64];
+        VoxelShape[] directionalShapes = new VoxelShape[64];
 
         for (int k = 0; k < 64; ++k) {
-            ComplexCollisionBox directionalShape = new ComplexCollisionBox(7, baseShape);
+            CompositeShape directionalShape = new CompositeShape(7, baseShape);
 
             for (int j = 0; j < directions.length; ++j) {
                 if ((k & 1 << j) != 0) {
@@ -54,9 +54,9 @@ public final class DynamicChorusPlant implements CollisionFactory {
     }
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
-            return new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true);
+            return new CuboidShape(0, 0, 0, 1, 1, 1, true);
 
         if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             return getLegacyBoundingBox(player, version, x, y, z);
@@ -79,7 +79,7 @@ public final class DynamicChorusPlant implements CollisionFactory {
         return modernShapes[getAABBIndex(directions)].copy();
     }
 
-    public CollisionBox getLegacyBoundingBox(PlayerData player, ClientVersion version, int x, int y, int z) {
+    public VoxelShape getLegacyBoundingBox(PlayerData player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = getLegacyStates(player, version, x, y, z);
 
         float minX = faces.contains(BlockFace.WEST) ? 0.0F : 0.1875F;
@@ -89,7 +89,7 @@ public final class DynamicChorusPlant implements CollisionFactory {
         float maxY = faces.contains(BlockFace.UP) ? 1.0F : 0.8125F;
         float maxZ = faces.contains(BlockFace.SOUTH) ? 1.0F : 0.8125F;
 
-        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public Set<BlockFace> getLegacyStates(PlayerData player, ClientVersion version, int x, int y, int z) {
@@ -97,12 +97,12 @@ public final class DynamicChorusPlant implements CollisionFactory {
 
         StateType versionFlower = version.isOlderThanOrEquals(ClientVersion.V_1_12_2) ? StateTypes.CHORUS_FLOWER : null;
 
-        StateType downBlock = player.compensatedWorld.getBlockType(x, y - 1, z);
-        StateType upBlock = player.compensatedWorld.getBlockType(x, y + 1, z);
-        StateType northBlock = player.compensatedWorld.getBlockType(x, y, z - 1);
-        StateType eastBlock = player.compensatedWorld.getBlockType(x + 1, y, z);
-        StateType southBlock = player.compensatedWorld.getBlockType(x, y, z + 1);
-        StateType westBlock = player.compensatedWorld.getBlockType(x - 1, y, z);
+        StateType downBlock = player.clientWorld.getBlockType(x, y - 1, z);
+        StateType upBlock = player.clientWorld.getBlockType(x, y + 1, z);
+        StateType northBlock = player.clientWorld.getBlockType(x, y, z - 1);
+        StateType eastBlock = player.clientWorld.getBlockType(x + 1, y, z);
+        StateType southBlock = player.clientWorld.getBlockType(x, y, z + 1);
+        StateType westBlock = player.clientWorld.getBlockType(x - 1, y, z);
 
         if (downBlock == StateTypes.CHORUS_PLANT || downBlock == versionFlower || downBlock == StateTypes.END_STONE) {
             faces.add(BlockFace.DOWN);

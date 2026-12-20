@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.data.block;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityShulker;
 
@@ -33,9 +33,9 @@ public final class ShulkerData {
         return isClosing && ++ticksOfOpeningClosing >= 25;
     }
 
-    public SimpleCollisionBox getCollision() {
+    public CuboidShape getCollision() {
         if (blockPos != null) {
-            return new SimpleCollisionBox(blockPos);
+            return new CuboidShape(blockPos);
         }
         return entity.getPossibleCollisionBoxes();
     }

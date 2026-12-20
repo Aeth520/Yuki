@@ -2,7 +2,7 @@ package cn.aeth520.yuki.predictionengine;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
 import cn.aeth520.yuki.check.movement.validation.MovementValidation;
@@ -14,7 +14,7 @@ import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.functionality.SetbackTeleportUtil;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.movementtick.*;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
@@ -123,8 +123,8 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         handleEdgeStuckDetection();
 
-        player.compensatedWorld.tickPlayerInPistonPushingArea();
-        player.compensatedEntities.tick();
+        player.clientWorld.tickPlayerInPistonPushingArea();
+        player.clientEntities.tick();
 
         if (handleVehicleSwitch(update)) return;
 
@@ -152,10 +152,10 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             double negX = Math.min(-0.05, MathUtil.clamp(player.actualMovement.getX(), -16, 16) - 0.05);
             double negZ = Math.min(-0.05, MathUtil.clamp(player.actualMovement.getZ(), -16, 16) - 0.05);
 
-            Vector3dm NE = Collisions.maybeBackOffFromEdge(new Vector3dm(posX, 0, negZ), player, true);
-            Vector3dm NW = Collisions.maybeBackOffFromEdge(new Vector3dm(negX, 0, negZ), player, true);
-            Vector3dm SE = Collisions.maybeBackOffFromEdge(new Vector3dm(posX, 0, posZ), player, true);
-            Vector3dm SW = Collisions.maybeBackOffFromEdge(new Vector3dm(negX, 0, posZ), player, true);
+            Vec3d NE = Collisions.maybeBackOffFromEdge(new Vec3d(posX, 0, negZ), player, true);
+            Vec3d NW = Collisions.maybeBackOffFromEdge(new Vec3d(negX, 0, negZ), player, true);
+            Vec3d SE = Collisions.maybeBackOffFromEdge(new Vec3d(posX, 0, posZ), player, true);
+            Vec3d SW = Collisions.maybeBackOffFromEdge(new Vec3d(negX, 0, posZ), player, true);
 
             boolean isEast = NE.getX() != posX || SE.getX() != posX;
             boolean isWest = NW.getX() != negX || SW.getX() != negX;
@@ -182,7 +182,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             player.clientVelocity.multiply(0.98);
         }
 
-        this.riding = player.compensatedEntities.self.getRiding();
+        this.riding = player.clientEntities.self.getRiding();
         if (player.vehicleData.wasVehicleSwitch || player.vehicleData.lastDummy) {
             update.setTeleport(true);
 
@@ -190,8 +190,8 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             player.vehicleData.wasVehicleSwitch = false;
 
             if (this.riding != null) {
-                Vector3dm pos = new Vector3dm(player.x, player.y, player.z);
-                SimpleCollisionBox interTruePositions = this.riding.getPossibleCollisionBoxes();
+                Vec3d pos = new Vec3d(player.x, player.y, player.z);
+                CuboidShape interTruePositions = this.riding.getPossibleCollisionBoxes();
 
                 final float scale = (float) this.riding.getAttributeValue(Attributes.SCALE);
                 float width = BoundingBoxSize.getWidth(player, this.riding) * scale;
@@ -199,7 +199,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
                 interTruePositions.expand(-width, 0, -width);
                 interTruePositions.expandMax(0, -height, 0);
 
-                Vector3dm cutTo = VectorUtils.cutBoxToVector(pos, interTruePositions);
+                Vec3d cutTo = VectorUtils.cutBoxToVector(pos, interTruePositions);
 
                 player.lastX = cutTo.getX();
                 player.lastY = cutTo.getY();
@@ -207,14 +207,14 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
                 player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
             } else {
-                if (new Vector3dm(player.lastX, player.lastY, player.lastZ).distance(new Vector3dm(player.x, player.y, player.z)) > 3) {
+                if (new Vec3d(player.lastX, player.lastY, player.lastZ).distance(new Vec3d(player.x, player.y, player.z)) > 3) {
                     player.getSetbackTeleportUtil().executeForceResync();
                 }
 
                 handleTeleport(update);
 
                 if (player.isClimbing) {
-                    Vector3dm ladder = player.clientVelocity.clone().setY(0.2);
+                    Vec3d ladder = player.clientVelocity.clone().setY(0.2);
                     PredictionEngineNormal.staticVectorEndOfTick(player, ladder);
                     player.lastWasClimbing = ladder.getY();
                 }
@@ -226,7 +226,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
     private void setupPreMovementState() {
         if (!player.inVehicle()) {
-            player.speed = player.compensatedEntities.self.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            player.speed = player.clientEntities.self.getAttributeValue(Attributes.MOVEMENT_SPEED);
             if (player.hasGravity != player.playerEntityHasGravity) {
                 player.pointThreeEstimator.updatePlayerGravity();
             }
@@ -236,7 +236,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         if (player.inVehicle()) {
             player.checkManager.getExplosionHandler().forceExempt();
 
-            this.riding.setPositionRaw(player, new SimpleCollisionBox(player.x, player.y, player.z, player.x, player.y, player.z));
+            this.riding.setPositionRaw(player, new CuboidShape(player.x, player.y, player.z, player.x, player.y, player.z));
 
             if (this.riding instanceof PacketEntityTrackYaw boat) {
                 boat.packetYaw = player.yaw;
@@ -278,7 +278,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         player.clientControlledVerticalCollision = Math.abs(player.y % (1 / 64D)) < 0.00001;
 
-        player.actualMovement = new Vector3dm(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
+        player.actualMovement = new Vec3d(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
 
         final double deltaX = player.x - player.lastX;
         final double deltaY = player.y - player.lastY;
@@ -301,7 +301,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
     private void trackStateChanges() {
         if (player.isSprinting != player.lastSprinting) {
-            player.compensatedEntities.hasSprintingAttributeEnabled = player.isSprinting;
+            player.clientEntities.hasSprintingAttributeEnabled = player.isSprinting;
         }
 
         player.lastJumping = player.isJumping;
@@ -326,7 +326,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
     private void handleRiptide() {
         if (!player.inVehicle()) {
-            player.speed += player.compensatedEntities.hasSprintingAttributeEnabled ? player.speed * 0.3f : 0;
+            player.speed += player.clientEntities.hasSprintingAttributeEnabled ? player.speed * 0.3f : 0;
         }
 
         this.clientClaimsRiptide = player.packetStateData.tryingToRiptide;
@@ -343,8 +343,8 @@ public class MovementCheckRunner extends Check implements PositionCheck {
     }
 
     private void scanBlockMaterialsAndUncertainty() {
-        SimpleCollisionBox steppingOnBB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).copy().expand(player.getMovementThreshold()).offset(0, -1, 0);
-        SimpleCollisionBox fixedSteppingOnBB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).copy().expand(player.getMovementThreshold() + 0.15).offset(0, -1, 0);
+        CuboidShape steppingOnBB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).copy().expand(player.getMovementThreshold()).offset(0, -1, 0);
+        CuboidShape fixedSteppingOnBB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).copy().expand(player.getMovementThreshold() + 0.15).offset(0, -1, 0);
         Collisions.hasMaterial(player, fixedSteppingOnBB, (pair) -> {
             WrappedBlockState data = pair.first();
             if (data.getType() == StateTypes.SLIME_BLOCK && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
@@ -381,7 +381,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.uncertaintyHandler.thisTickSlimeBlockUncertainty = player.uncertaintyHandler.nextTickSlimeBlockUncertainty;
         player.uncertaintyHandler.nextTickSlimeBlockUncertainty = 0;
 
-        SimpleCollisionBox expandedBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.001f, 0.001f);
+        CuboidShape expandedBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.001f, 0.001f);
 
         if (player.actualMovement.lengthSquared() < 2500)
             expandedBB.expandToAbsoluteCoordinates(player.x, player.y, player.z);
@@ -406,7 +406,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             player.uncertaintyHandler.lastThirtyMillionHardBorder.reset();
         }
 
-        if (player.isFlying && player.getClientVersion().isOlderThan(ClientVersion.V_1_13) && player.compensatedWorld.containsLiquid(player.boundingBox)) {
+        if (player.isFlying && player.getClientVersion().isOlderThan(ClientVersion.V_1_13) && player.clientWorld.containsLiquid(player.boundingBox)) {
             player.uncertaintyHandler.lastUnderwaterFlyingHack.reset();
         }
 
@@ -424,9 +424,9 @@ public class MovementCheckRunner extends Check implements PositionCheck {
 
         this.wasChecked = false;
 
-        if (player.compensatedEntities.self.isDead || (this.riding != null && this.riding.isDead)) {
-            player.predictedVelocity = new VectorData(new Vector3dm(), VectorData.VectorType.Dead);
-            player.clientVelocity = new Vector3dm();
+        if (player.clientEntities.self.isDead || (this.riding != null && this.riding.isDead)) {
+            player.predictedVelocity = new VectorData(new Vec3d(), VectorData.VectorType.Dead);
+            player.clientVelocity = new Vec3d();
 
         } else if (player.bypass || (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR) || player.isFlying) {
             player.predictedVelocity = new VectorData(player.actualMovement, VectorData.VectorType.Spectator);
@@ -437,13 +437,13 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         } else if (this.riding == null) {
             this.wasChecked = true;
 
-            player.depthStriderLevel = (float) player.compensatedEntities.self.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY);
-            player.sneakingSpeedMultiplier = (float) player.compensatedEntities.self.getAttributeValue(Attributes.SNEAKING_SPEED);
+            player.depthStriderLevel = (float) player.clientEntities.self.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY);
+            player.sneakingSpeedMultiplier = (float) player.clientEntities.self.getAttributeValue(Attributes.SNEAKING_SPEED);
 
             player.verticalCollision = false;
 
             if (player.lastOnGround && player.packetStateData.tryingToRiptide && !player.inVehicle()) {
-                Vector3dm pushingMovement = Collisions.collide(player, 0, 1.1999999F, 0);
+                Vec3d pushingMovement = Collisions.collide(player, 0, 1.1999999F, 0);
                 player.verticalCollision = pushingMovement.getY() != 1.1999999F;
                 double currentY = player.clientVelocity.getY();
 
@@ -455,7 +455,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
                     player.lastY += pushingMovement.getY();
                     PlayerBaseTick.updatePlayerPose(player);
                     player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, player.lastX, player.lastY, player.lastZ);
-                    player.actualMovement = new Vector3dm(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
+                    player.actualMovement = new Vec3d(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
 
                     player.couldSkipTick = true;
 
@@ -509,7 +509,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         }
 
         if (player.getSetbackTeleportUtil().getRequiredSetBack() != null && player.getSetbackTeleportUtil().getRequiredSetBack().getTicksComplete() == 1) {
-            Vector3dm setbackVel = player.getSetbackTeleportUtil().getRequiredSetBack().getVelocity();
+            Vec3d setbackVel = player.getSetbackTeleportUtil().getRequiredSetBack().getVelocity();
 
             if (player.predictedVelocity.isJump()
                     && !player.wasTouchingLava && !player.wasTouchingWater
@@ -549,7 +549,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         if (player.bukkitPlayer != null && player.isGliding && player.predictedVelocity.isJump() && player.isSprinting
                 && PluginLoader.INSTANCE.getConfigManager().isMitigateElytraSprint()) {
             SetbackTeleportUtil.SetbackPosWithVector lastKnownGoodPosition = player.getSetbackTeleportUtil().lastKnownGoodPosition;
-            lastKnownGoodPosition.setVector(lastKnownGoodPosition.getVector().multiply(new Vector3dm(0.6 * 0.91, 1, 0.6 * 0.91)));
+            lastKnownGoodPosition.setVector(lastKnownGoodPosition.getVector().multiply(new Vec3d(0.6 * 0.91, 1, 0.6 * 0.91)));
             player.getSetbackTeleportUtil().executeNonSimulatingSetback();
             LogUtils.sync("&b" + player.getName() + "&7 ForceResync for invalid eltra motion");
         }
@@ -615,7 +615,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.pointThreeEstimator.endOfTickTick();
     }
 
-    private boolean likelyGroundRiptide(Vector3dm pushingMovement) {
+    private boolean likelyGroundRiptide(Vec3d pushingMovement) {
         double riptideYResult = Riptide.getRiptideVelocity(player).getY();
 
         double riptideDiffToBase = Math.abs(player.actualMovement.getY() - riptideYResult);

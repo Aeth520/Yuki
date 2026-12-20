@@ -26,11 +26,11 @@ public final class BlockProperties {
         }
 
         if (player.inVehicle()) {
-            if (player.compensatedEntities.self.getRiding().type == EntityTypes.PIG || player.compensatedEntities.self.getRiding() instanceof PacketEntityHorse) {
+            if (player.clientEntities.self.getRiding().type == EntityTypes.PIG || player.clientEntities.self.getRiding() instanceof PacketEntityHorse) {
                 return (float) (player.speed * 0.1f);
             }
 
-            if (player.compensatedEntities.self.getRiding() instanceof PacketEntityStrider strider) {
+            if (player.clientEntities.self.getRiding() instanceof PacketEntityStrider strider) {
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20)) {
                     return (float) player.speed * 0.1f;
                 }
@@ -56,7 +56,7 @@ public final class BlockProperties {
         }
 
         Vector3i pos = getOnPos(player, playerPos, mainSupportingBlockData, 0.2F);
-        return player.compensatedWorld.getBlockType(pos.x, pos.y, pos.z);
+        return player.clientWorld.getBlockType(pos.x, pos.y, pos.z);
     }
 
     public static float getFriction(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
@@ -66,7 +66,7 @@ public final class BlockProperties {
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_15))
                 searchBelowAmount = 1;
 
-            StateType type = player.compensatedWorld.getBlockType(playerPos.getX(), playerPos.getY() - searchBelowAmount, playerPos.getZ());
+            StateType type = player.clientWorld.getBlockType(playerPos.getX(), playerPos.getY() - searchBelowAmount, playerPos.getZ());
             return getMaterialFriction(player, type);
         }
 
@@ -82,7 +82,7 @@ public final class BlockProperties {
             return getBlockSpeedFactorLegacy(player, playerPos);
         }
 
-        WrappedBlockState inBlock = player.compensatedWorld.getBlock(playerPos.getX(), playerPos.getY(), playerPos.getZ());
+        WrappedBlockState inBlock = player.clientWorld.getBlock(playerPos.getX(), playerPos.getY(), playerPos.getZ());
         float inBlockSpeedFactor = getBlockSpeedFactor(player, inBlock.getType());
         if (inBlockSpeedFactor != 1.0f || inBlock.getType() == StateTypes.WATER || inBlock.getType() == StateTypes.BUBBLE_COLUMN) {
             return getModernVelocityMultiplier(player, inBlockSpeedFactor);
@@ -95,7 +95,7 @@ public final class BlockProperties {
     public static boolean onHoneyBlock(PlayerData player, MainSupportingBlockData mainSupportingBlockData, Vector3d playerPos) {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) return false;
 
-        StateType inBlock = player.compensatedWorld.getBlockType(playerPos.getX(), playerPos.getY(), playerPos.getZ());
+        StateType inBlock = player.clientWorld.getBlockType(playerPos.getX(), playerPos.getY(), playerPos.getZ());
         return inBlock == StateTypes.HONEY_BLOCK || getBlockPosBelowThatAffectsMyMovement(player, mainSupportingBlockData, playerPos) == StateTypes.HONEY_BLOCK;
     }
 
@@ -103,13 +103,13 @@ public final class BlockProperties {
         Vector3i pos = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_19_4)
                 ? new Vector3i(MathUtil.floor(playerPos.getX()), MathUtil.floor(playerPos.getY() - 0.5000001), MathUtil.floor(playerPos.getZ()))
                 : getOnPos(player, playerPos, mainSupportingBlockData, 0.500001F);
-        return player.compensatedWorld.getBlockType(pos.x, pos.y, pos.z);
+        return player.clientWorld.getBlockType(pos.x, pos.y, pos.z);
     }
 
     private static Vector3i getOnPos(PlayerData player, Vector3d playerPos, MainSupportingBlockData mainSupportingBlockData, float searchBelowPlayer) {
         Vector3i mainBlockPos = mainSupportingBlockData.getBlockPos();
         if (mainBlockPos != null) {
-            StateType stateType = player.compensatedWorld.getBlockType(mainBlockPos.x, mainBlockPos.y, mainBlockPos.z);
+            StateType stateType = player.clientWorld.getBlockType(mainBlockPos.x, mainBlockPos.y, mainBlockPos.z);
 
             boolean shouldReturn = (!((double) searchBelowPlayer <= 0.5D) || !BlockTags.FENCES.contains(stateType)) &&
                     !BlockTags.WALLS.contains(stateType) &&
@@ -142,10 +142,10 @@ public final class BlockProperties {
     }
 
     private static StateType getOnBlock(PlayerData player, double x, double y, double z) {
-        StateType blockBelow = player.compensatedWorld.getBlockType(MathUtil.floor(x), MathUtil.floor(y - 0.2F), MathUtil.floor(z));
+        StateType blockBelow = player.clientWorld.getBlockType(MathUtil.floor(x), MathUtil.floor(y - 0.2F), MathUtil.floor(z));
 
         if (blockBelow.isAir()) {
-            StateType deeperBlock = player.compensatedWorld.getBlockType(MathUtil.floor(x), MathUtil.floor(y - 1.2F), MathUtil.floor(z));
+            StateType deeperBlock = player.clientWorld.getBlockType(MathUtil.floor(x), MathUtil.floor(y - 1.2F), MathUtil.floor(z));
 
             if (Materials.isFence(deeperBlock) || Materials.isWall(deeperBlock) || Materials.isGate(deeperBlock)) {
                 return deeperBlock;
@@ -156,7 +156,7 @@ public final class BlockProperties {
     }
 
     private static float getBlockSpeedFactorLegacy(PlayerData player, Vector3d pos) {
-        StateType block = player.compensatedWorld.getBlockType(pos.getX(), pos.getY(), pos.getZ());
+        StateType block = player.clientWorld.getBlockType(pos.getX(), pos.getY(), pos.getZ());
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_1)) {
             StateType onBlock = BlockProperties.getOnBlock(player, pos.getX(), pos.getY(), pos.getZ());
@@ -168,7 +168,7 @@ public final class BlockProperties {
         if (speed != 1.0f || block == StateTypes.SOUL_SAND || block == StateTypes.WATER || block == StateTypes.BUBBLE_COLUMN)
             return speed;
 
-        StateType deeperBlock = player.compensatedWorld.getBlockType(pos.getX(), pos.getY() - 0.5000001, pos.getZ());
+        StateType deeperBlock = player.clientWorld.getBlockType(pos.getX(), pos.getY() - 0.5000001, pos.getZ());
         return getBlockSpeedFactor(player, deeperBlock);
     }
 
@@ -187,6 +187,6 @@ public final class BlockProperties {
 
     private static float getModernVelocityMultiplier(PlayerData player, float blockSpeedFactor) {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21)) return blockSpeedFactor;
-        return (float) MathUtil.lerp((float) player.compensatedEntities.self.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), blockSpeedFactor, 1.0F);
+        return (float) MathUtil.lerp((float) player.clientEntities.self.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), blockSpeedFactor, 1.0F);
     }
 }

@@ -76,13 +76,13 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
     }
 
     public float getAttributeSpeed(PlayerData data) {
-        double attributeSpeed = data.getCompensatedEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
-        OptionalInt speed = data.getCompensatedEntities().getPotionLevelForPlayer(PotionTypes.SPEED);
+        double attributeSpeed = data.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        OptionalInt speed = data.getClientEntities().getPotionLevelForPlayer(PotionTypes.SPEED);
         if (speed.isPresent()) {
             attributeSpeed *= 1.0f + 0.2f * (speed.getAsInt() + 1);
         }
 
-        OptionalInt slowness = data.getCompensatedEntities().getPotionLevelForPlayer(PotionTypes.SLOWNESS);
+        OptionalInt slowness = data.getClientEntities().getPotionLevelForPlayer(PotionTypes.SLOWNESS);
         if (slowness.isPresent()) {
             attributeSpeed *= 1.0f - 0.15f * (slowness.getAsInt() + 1);
         }
@@ -120,7 +120,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
                     ExemptType.VEHICLE,
                     ExemptType.VEHICLE_SWITCH,
                     ExemptType.FLYING) ||
-                    player.getCompensatedEntities().hasPotionEffect(PotionTypes.LEVITATION)) {
+                    player.getClientEntities().hasPotionEffect(PotionTypes.LEVITATION)) {
                 resetState();
             }
             if (!(kbX == 0 || kbZ == 0)) {

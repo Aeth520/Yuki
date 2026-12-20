@@ -2,7 +2,7 @@ package cn.aeth520.yuki.entity.attribute;
 
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.CompensatedEntities;
+import cn.aeth520.yuki.util.latency.ClientEntities;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -98,7 +98,7 @@ public final class ValuedAttribute {
 
         List<WrapperPlayServerUpdateAttributes.PropertyModifier> modifiers =
                 property.getModifiers();
-        modifiers.removeIf(modifier -> modifier.getUUID().equals(CompensatedEntities.SPRINTING_MODIFIER_UUID) ||
+        modifiers.removeIf(modifier -> modifier.getUUID().equals(ClientEntities.SPRINTING_MODIFIER_UUID) ||
                 modifier.getName().getKey().equals("sprinting"));
 
         for (WrapperPlayServerUpdateAttributes.PropertyModifier modifier : modifiers) {

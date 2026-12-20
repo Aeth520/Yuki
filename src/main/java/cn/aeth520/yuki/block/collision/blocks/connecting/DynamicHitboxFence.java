@@ -2,10 +2,10 @@ package cn.aeth520.yuki.block.collision.blocks.connecting;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.HitBoxFactory;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.CompositeShape;
+import cn.aeth520.yuki.block.collision.datatypes.HitboxResolver;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -20,17 +20,17 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 
-public final class DynamicHitboxFence extends DynamicConnecting implements HitBoxFactory {
-    private static final CollisionBox[] MODERN_HITBOXES = makeShapes(2.0F, 2.0F, 24.0F, 0.0F, 24.0F, true, 1);
+public final class DynamicHitboxFence extends DynamicConnecting implements HitboxResolver {
+    private static final VoxelShape[] MODERN_HITBOXES = makeShapes(2.0F, 2.0F, 24.0F, 0.0F, 24.0F, true, 1);
 
     private static final int MAX_MODERN_HITBOX_COMPLEX_COLLISION_BOX_SIZE = 5;
-    public static SimpleCollisionBox[] LEGACY_HITBOXES = new SimpleCollisionBox[]{new SimpleCollisionBox(0.375D, 0.0D, 0.375D, 0.625D, 1.0D, 0.625D), new SimpleCollisionBox(0.375D, 0.0D, 0.375D, 0.625D, 1.0D, 1.0D), new SimpleCollisionBox(0.0D, 0.0D, 0.375D, 0.625D, 1.0D, 0.625D), new SimpleCollisionBox(0.0D, 0.0D, 0.375D, 0.625D, 1.0D, 1.0D), new SimpleCollisionBox(0.375D, 0.0D, 0.0D, 0.625D, 1.0D, 0.625D), new SimpleCollisionBox(0.375D, 0.0D, 0.0D, 0.625D, 1.0D, 1.0D), new SimpleCollisionBox(0.0D, 0.0D, 0.0D, 0.625D, 1.0D, 0.625D), new SimpleCollisionBox(0.0D, 0.0D, 0.0D, 0.625D, 1.0D, 1.0D), new SimpleCollisionBox(0.375D, 0.0D, 0.375D, 1.0D, 1.0D, 0.625D), new SimpleCollisionBox(0.375D, 0.0D, 0.375D, 1.0D, 1.0D, 1.0D), new SimpleCollisionBox(0.0D, 0.0D, 0.375D, 1.0D, 1.0D, 0.625D), new SimpleCollisionBox(0.0D, 0.0D, 0.375D, 1.0D, 1.0D, 1.0D), new SimpleCollisionBox(0.375D, 0.0D, 0.0D, 1.0D, 1.0D, 0.625D), new SimpleCollisionBox(0.375D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D), new SimpleCollisionBox(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.625D), new SimpleCollisionBox(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D)};
+    public static CuboidShape[] LEGACY_HITBOXES = new CuboidShape[]{new CuboidShape(0.375D, 0.0D, 0.375D, 0.625D, 1.0D, 0.625D), new CuboidShape(0.375D, 0.0D, 0.375D, 0.625D, 1.0D, 1.0D), new CuboidShape(0.0D, 0.0D, 0.375D, 0.625D, 1.0D, 0.625D), new CuboidShape(0.0D, 0.0D, 0.375D, 0.625D, 1.0D, 1.0D), new CuboidShape(0.375D, 0.0D, 0.0D, 0.625D, 1.0D, 0.625D), new CuboidShape(0.375D, 0.0D, 0.0D, 0.625D, 1.0D, 1.0D), new CuboidShape(0.0D, 0.0D, 0.0D, 0.625D, 1.0D, 0.625D), new CuboidShape(0.0D, 0.0D, 0.0D, 0.625D, 1.0D, 1.0D), new CuboidShape(0.375D, 0.0D, 0.375D, 1.0D, 1.0D, 0.625D), new CuboidShape(0.375D, 0.0D, 0.375D, 1.0D, 1.0D, 1.0D), new CuboidShape(0.0D, 0.0D, 0.375D, 1.0D, 1.0D, 0.625D), new CuboidShape(0.0D, 0.0D, 0.375D, 1.0D, 1.0D, 1.0D), new CuboidShape(0.375D, 0.0D, 0.0D, 1.0D, 1.0D, 0.625D), new CuboidShape(0.375D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D), new CuboidShape(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.625D), new CuboidShape(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D)};
 
     public static void register() {
-        SimpleCollisionBox[] boxes = new SimpleCollisionBox[MAX_MODERN_HITBOX_COMPLEX_COLLISION_BOX_SIZE];
+        CuboidShape[] boxes = new CuboidShape[MAX_MODERN_HITBOX_COMPLEX_COLLISION_BOX_SIZE];
 
         for (int i = 1; i < MODERN_HITBOXES.length; i++) {
-            CollisionBox collisionBox = MODERN_HITBOXES[i];
+            VoxelShape collisionBox = MODERN_HITBOXES[i];
             int size = collisionBox.downCast(boxes);
 
             for (int j = 0; j < size; j++) {
@@ -39,12 +39,12 @@ public final class DynamicHitboxFence extends DynamicConnecting implements HitBo
                 }
             }
 
-            MODERN_HITBOXES[i] = size == 1 ? boxes[0] : new ComplexCollisionBox(size, boxes);
+            MODERN_HITBOXES[i] = size == 1 ? boxes[0] : new CompositeShape(size, boxes);
         }
     }
 
     @Override
-    public CollisionBox fetch(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState block, boolean isTargetBlock, int x, int y, int z) {
         boolean east;
         boolean north;
         boolean south;
@@ -69,11 +69,11 @@ public final class DynamicHitboxFence extends DynamicConnecting implements HitBo
 
     }
 
-    private CollisionBox getLegacyCollisionBox(boolean north, boolean east, boolean south, boolean west) {
+    private VoxelShape getLegacyCollisionBox(boolean north, boolean east, boolean south, boolean west) {
         return LEGACY_HITBOXES[getAABBIndex(north, east, south, west)].copy();
     }
 
-    private CollisionBox getModernCollisionBox(boolean north, boolean east, boolean south, boolean west) {
+    private VoxelShape getModernCollisionBox(boolean north, boolean east, boolean south, boolean west) {
         return MODERN_HITBOXES[getAABBIndex(north, east, south, west)].copy();
     }
 

@@ -12,7 +12,7 @@ import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.WorldRayTrace;
 import cn.aeth520.yuki.util.inventory.Inventory;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.util.latency.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockBreak;
 import cn.aeth520.yuki.util.update.BlockPlace;
@@ -97,7 +97,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
             player.isSneaking = snapshot.isSneaking();
 
             if (player.inVehicle()) {
-                Vector3d posFromVehicle = BoundingBoxSize.getRidingOffsetFromVehicle(player.compensatedEntities.self.getRiding(), player);
+                Vector3d posFromVehicle = BoundingBoxSize.getRidingOffsetFromVehicle(player.clientEntities.self.getRiding(), player);
                 player.x = posFromVehicle.getX();
                 player.y = posFromVehicle.getY();
                 player.z = posFromVehicle.getZ();
@@ -108,9 +108,9 @@ public final class CheckManagerListener extends PacketListenerAbstract {
                 player.pitch = pitch;
             }
 
-            player.compensatedWorld.startPredicting();
+            player.clientWorld.startPredicting();
             handleBlockPlaceOrUseItem(snapshot.getWrapper(), player);
-            player.compensatedWorld.stopPredicting(snapshot.getWrapper());
+            player.clientWorld.stopPredicting(snapshot.getWrapper());
 
             player.x = lastX;
             player.y = lastY;
@@ -131,7 +131,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
             player.z = player.packetStateData.lastClaimedPosition.getZ();
 
             if (player.inVehicle()) {
-                Vector3d posFromVehicle = BoundingBoxSize.getRidingOffsetFromVehicle(player.compensatedEntities.self.getRiding(), player);
+                Vector3d posFromVehicle = BoundingBoxSize.getRidingOffsetFromVehicle(player.clientEntities.self.getRiding(), player);
                 player.x = posFromVehicle.getX();
                 player.y = posFromVehicle.getY();
                 player.z = posFromVehicle.getZ();
@@ -212,11 +212,11 @@ public final class CheckManagerListener extends PacketListenerAbstract {
                         || Materials.isClientSideInteractable(placedAgainst)) {
                     player.checkManager.onPostFlyingBlockPlace(blockPlace);
                     Vector3i location = blockPlace.position;
-                    player.compensatedWorld.tickOpenable(location.x, location.y, location.z);
+                    player.clientWorld.tickOpenable(location.x, location.y, location.z);
                     return;
                 }
 
-                if (ConsumesBlockPlace.consumesPlace(player, player.compensatedWorld.getBlock(blockPlace.position), blockPlace)) {
+                if (ConsumesBlockPlace.consumesPlace(player, player.clientWorld.getBlock(blockPlace.position), blockPlace)) {
                     player.checkManager.onPostFlyingBlockPlace(blockPlace);
                     return;
                 }
@@ -268,7 +268,7 @@ public final class CheckManagerListener extends PacketListenerAbstract {
                 placed = true;
             }
 
-            if (!placed && !player.compensatedWorld.isWaterSourceBlock(data.position().getX(), data.position().getY(), data.position().getZ()))
+            if (!placed && !player.clientWorld.isWaterSourceBlock(data.position().getX(), data.position().getY(), data.position().getZ()))
                 return;
 
             if (data.state().getType() == StateTypes.KELP || data.state().getType() == StateTypes.SEAGRASS || data.state().getType() == StateTypes.TALL_SEAGRASS) {
@@ -325,18 +325,18 @@ public final class CheckManagerListener extends PacketListenerAbstract {
         HitData data = WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
 
         if (data != null) {
-            if (player.compensatedWorld.getFluidLevelAt(data.position().getX(), data.position().getY() + 1, data.position().getZ()) > 0)
+            if (player.clientWorld.getFluidLevelAt(data.position().getX(), data.position().getY() + 1, data.position().getZ()) > 0)
                 return;
 
             BlockPlace blockPlace = new BlockPlace(player, hand, data.position(), data.closestDirection().getFaceValue(), data.closestDirection(), ItemStack.EMPTY, data, sequence);
             blockPlace.replaceClicked = false;
 
-            if (player.compensatedWorld.getWaterFluidLevelAt(data.position().getX(), data.position().getY(), data.position().getZ()) > 0
+            if (player.clientWorld.getWaterFluidLevelAt(data.position().getX(), data.position().getY(), data.position().getZ()) > 0
                     || data.state().getType() == StateTypes.ICE || data.state().getType() == StateTypes.FROSTED_ICE) {
                 Vector3i pos = data.position();
                 pos = pos.add(0, 1, 0);
 
-                blockPlace.set(pos, StateTypes.LILY_PAD.createBlockState(CompensatedWorld.blockVersion));
+                blockPlace.set(pos, StateTypes.LILY_PAD.createBlockState(ClientWorld.blockVersion));
 
                 if (player.gamemode != GameMode.CREATIVE) {
                     player.getInventory().markSlotAsResyncing(blockPlace);

@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.predictionengine;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.util.LastInstance;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityRideable;
 import cn.aeth520.yuki.entity.PacketEntityStrider;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
@@ -75,8 +75,8 @@ public final class UncertaintyHandler {
     public EvictingQueue<Integer> riptideEntities = new EvictingQueue<>(3);
 
     public List<Integer> fishingRodPulls = new ArrayList<>();
-    public SimpleCollisionBox fireworksBox = null;
-    public SimpleCollisionBox fishingRodPullBox = null;
+    public CuboidShape fireworksBox = null;
+    public CuboidShape fishingRodPullBox = null;
 
     public LastInstance lastFlyingTicks;
     public LastInstance lastFlyingStatusChange;
@@ -146,14 +146,14 @@ public final class UncertaintyHandler {
     }
 
     public void tickFireworksBox() {
-        fishingRodPullBox = fishingRodPulls.isEmpty() ? null : new SimpleCollisionBox();
+        fishingRodPullBox = fishingRodPulls.isEmpty() ? null : new CuboidShape();
         fireworksBox = null;
 
         for (int owner : fishingRodPulls) {
-            PacketEntity entity = player.compensatedEntities.getEntity(owner);
+            PacketEntity entity = player.clientEntities.getEntity(owner);
             if (entity == null) continue;
 
-            SimpleCollisionBox entityBox = entity.getPossibleCollisionBoxes();
+            CuboidShape entityBox = entity.getPossibleCollisionBoxes();
             final float scale = (float) entity.getAttributeValue(Attributes.SCALE);
             float width = BoundingBoxSize.getWidth(player, entity) * scale;
             float height = BoundingBoxSize.getHeight(player, entity) * scale;
@@ -161,15 +161,15 @@ public final class UncertaintyHandler {
             entityBox.maxY -= height;
             entityBox.expand(-width / 2, 0, -width / 2);
 
-            Vector3dm maxLocation = new Vector3dm(entityBox.maxX, entityBox.maxY, entityBox.maxZ);
-            Vector3dm minLocation = new Vector3dm(entityBox.minX, entityBox.minY, entityBox.minZ);
+            Vec3d maxLocation = new Vec3d(entityBox.maxX, entityBox.maxY, entityBox.maxZ);
+            Vec3d minLocation = new Vec3d(entityBox.minX, entityBox.minY, entityBox.minZ);
 
-            Vector3dm diff = minLocation.subtract(new Vector3dm(player.lastX, player.lastY + 0.8 * 1.8, player.lastZ)).multiply(0.1);
+            Vec3d diff = minLocation.subtract(new Vec3d(player.lastX, player.lastY + 0.8 * 1.8, player.lastZ)).multiply(0.1);
             fishingRodPullBox.minX = Math.min(0, diff.getX());
             fishingRodPullBox.minY = Math.min(0, diff.getY());
             fishingRodPullBox.minZ = Math.min(0, diff.getZ());
 
-            diff = maxLocation.subtract(new Vector3dm(player.lastX, player.lastY + 0.8 * 1.8, player.lastZ)).multiply(0.1);
+            diff = maxLocation.subtract(new Vec3d(player.lastX, player.lastY + 0.8 * 1.8, player.lastZ)).multiply(0.1);
             fishingRodPullBox.maxX = Math.max(0, diff.getX());
             fishingRodPullBox.maxY = Math.max(0, diff.getY());
             fishingRodPullBox.maxZ = Math.max(0, diff.getZ());
@@ -177,15 +177,15 @@ public final class UncertaintyHandler {
 
         fishingRodPulls.clear();
 
-        int maxFireworks = player.compensatedFireworks.getMaxFireworksAppliedPossible() * 2;
+        int maxFireworks = player.fireworkTracker.getMaxFireworksAppliedPossible() * 2;
         if (maxFireworks <= 0 || (!player.isGliding && !player.wasGliding)) {
             return;
         }
 
-        fireworksBox = new SimpleCollisionBox();
+        fireworksBox = new CuboidShape();
 
-        Vector3dm currentLook = ReachUtils.getLook(player, player.yaw, player.pitch);
-        Vector3dm lastLook = ReachUtils.getLook(player, player.lastYaw, player.lastPitch);
+        Vec3d currentLook = ReachUtils.getLook(player, player.yaw, player.pitch);
+        Vec3d lastLook = ReachUtils.getLook(player, player.lastYaw, player.lastPitch);
         double antiTickSkipping = player.isPointThree() ? 0 : 0.05;
 
         double minX = Math.min(-antiTickSkipping, currentLook.getX()) + Math.min(-antiTickSkipping, lastLook.getX());
@@ -209,7 +209,7 @@ public final class UncertaintyHandler {
         maxY = Math.min(1.7, maxY);
         maxZ = Math.min(1.7, maxZ);
 
-        fireworksBox = new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
+        fireworksBox = new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public double getOffsetHorizontal(VectorData data) {
@@ -309,7 +309,7 @@ public final class UncertaintyHandler {
             offset -= 0.09;
         }
 
-        if (player.compensatedEntities.self.getRiding() instanceof PacketEntityRideable vehicle) {
+        if (player.clientEntities.self.getRiding() instanceof PacketEntityRideable vehicle) {
             if (vehicle.currentBoostTime < vehicle.boostTimeMax + 20)
                 offset -= 0.01;
         }
@@ -335,13 +335,13 @@ public final class UncertaintyHandler {
 
     private boolean hasHardCollision() {
 
-        SimpleCollisionBox expandedBB = player.boundingBox.copy().expand(1);
+        CuboidShape expandedBB = player.boundingBox.copy().expand(1);
         return isSteppingNearShulker || regularHardCollision(expandedBB) || striderCollision(expandedBB) || boatCollision(expandedBB);
     }
 
-    private boolean regularHardCollision(SimpleCollisionBox expandedBB) {
-        final PacketEntity riding = player.compensatedEntities.self.getRiding();
-        for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
+    private boolean regularHardCollision(CuboidShape expandedBB) {
+        final PacketEntity riding = player.clientEntities.self.getRiding();
+        for (PacketEntity entity : player.clientEntities.entityMap.values()) {
             if ((entity.isBoat || entity.type == EntityTypes.SHULKER || entity.isHappyGhast) && entity != riding
                     && entity.getPossibleCollisionBoxes().isIntersected(expandedBB)) {
                 return true;
@@ -351,10 +351,10 @@ public final class UncertaintyHandler {
         return false;
     }
 
-    private boolean striderCollision(SimpleCollisionBox expandedBB) {
-        if (player.compensatedEntities.self.getRiding() instanceof PacketEntityStrider) {
-            for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
-                if (entity.type == EntityTypes.STRIDER && entity != player.compensatedEntities.self.getRiding()
+    private boolean striderCollision(CuboidShape expandedBB) {
+        if (player.clientEntities.self.getRiding() instanceof PacketEntityStrider) {
+            for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+                if (entity.type == EntityTypes.STRIDER && entity != player.clientEntities.self.getRiding()
                         && !entity.hasPassenger(entity) && entity.getPossibleCollisionBoxes().isIntersected(expandedBB)) {
                     return true;
                 }
@@ -364,11 +364,11 @@ public final class UncertaintyHandler {
         return false;
     }
 
-    private boolean boatCollision(SimpleCollisionBox expandedBB) {
-        final PacketEntity riding = player.compensatedEntities.self.getRiding();
+    private boolean boatCollision(CuboidShape expandedBB) {
+        final PacketEntity riding = player.clientEntities.self.getRiding();
         if (riding == null || !riding.isBoat) return false;
 
-        for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
+        for (PacketEntity entity : player.clientEntities.entityMap.values()) {
             if (entity != riding && entity.isPushable() && !riding.hasPassenger(entity)
                     && entity.getPossibleCollisionBoxes().isIntersected(expandedBB)) {
                 return true;

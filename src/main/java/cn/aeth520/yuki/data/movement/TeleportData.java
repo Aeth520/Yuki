@@ -19,7 +19,7 @@ public class TeleportData {
     @Setter
     int teleportId;
 
-    public void modifyVector(PlayerData player, cn.aeth520.yuki.math.vector.Vector3dm vector) {
+    public void modifyVector(PlayerData player, cn.aeth520.yuki.math.vector.Vec3d vector) {
         final boolean isStupidTeleportSystem = player.supportsEndTick();
         if (!isStupidTeleportSystem) {
             if (!isRelativeX()) {

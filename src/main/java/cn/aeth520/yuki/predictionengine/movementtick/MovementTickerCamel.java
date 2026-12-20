@@ -10,7 +10,7 @@ public final class MovementTickerCamel extends MovementTickerHorse {
 
     @Override
     public float getExtraSpeed() {
-        PacketEntityCamel camel = (PacketEntityCamel) player.compensatedEntities.getSelf().getRiding();
+        PacketEntityCamel camel = (PacketEntityCamel) player.clientEntities.getSelf().getRiding();
 
         final boolean wantsToJump = player.vehicleData.horseJump > 0.0F && !player.vehicleData.horseJumping && player.lastOnGround;
         if (wantsToJump) return 0;

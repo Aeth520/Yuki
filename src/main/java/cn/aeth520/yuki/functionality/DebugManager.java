@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.location.PacketLocation;
@@ -38,11 +38,11 @@ public final class DebugManager extends Check implements PostPredictionCheck {
     @Setter
     private static boolean enable;
     private final List<VectorData> predicted = new EvictingQueue<>(60);
-    private final List<Vector3dm> actually = new EvictingQueue<>(60);
+    private final List<Vec3d> actually = new EvictingQueue<>(60);
     private final List<PacketLocation> locations = new EvictingQueue<>(60);
-    private final List<Vector3dm> startTickClientVel = new EvictingQueue<>(60);
-    private final List<Vector3dm> baseTickAddition = new EvictingQueue<>(60);
-    private final List<Vector3dm> baseTickWater = new EvictingQueue<>(60);
+    private final List<Vec3d> startTickClientVel = new EvictingQueue<>(60);
+    private final List<Vec3d> baseTickAddition = new EvictingQueue<>(60);
+    private final List<Vec3d> baseTickWater = new EvictingQueue<>(60);
     private final Object2IntMap<StringBuilder> continuedDebug = new Object2IntOpenHashMap<>();
 
     public DebugManager(PlayerData player) {
@@ -141,8 +141,8 @@ public final class DebugManager extends Check implements PostPredictionCheck {
                 .append("\n");
     }
 
-    private void appendMovementDiff(StringBuilder sb, VectorData predict, Vector3dm actual, PacketLocation location) {
-        Vector3dm offset = actual.clone().subtract(predict.vector);
+    private void appendMovementDiff(StringBuilder sb, VectorData predict, Vec3d actual, PacketLocation location) {
+        Vec3d offset = actual.clone().subtract(predict.vector);
         sb.append(LABEL_COLOR).append("Tick: ").append(VALUE_COLOR)
                 .append(String.format("Predicted: %s | Actual: %s\nOffset: %s (%.2f blocks)\nLocation: %s\n",
                         vectorToString(predict.vector), vectorToString(actual), vectorToString(offset), offset.length(), location));
@@ -153,7 +153,7 @@ public final class DebugManager extends Check implements PostPredictionCheck {
 
         appendMovementDiff(sb, player.predictedVelocity, player.actualMovement, location);
 
-        Vector3dm offset = player.actualMovement.clone().subtract(player.predictedVelocity.vector);
+        Vec3d offset = player.actualMovement.clone().subtract(player.predictedVelocity.vector);
         sb.append(LABEL_COLOR).append("Offset: ").append(VALUE_COLOR).append(vectorToString(offset))
                 .append(" (Distance: ").append(String.format("%.3f", offset.length())).append(")\n");
 
@@ -219,7 +219,7 @@ public final class DebugManager extends Check implements PostPredictionCheck {
         }
     }
 
-    private String vectorToString(Vector3dm vec) {
+    private String vectorToString(Vec3d vec) {
         return String.format("(%.5f, %.5f, %.5f)", vec.getX(), vec.getY(), vec.getZ());
     }
 }

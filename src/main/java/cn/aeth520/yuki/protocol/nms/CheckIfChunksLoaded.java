@@ -5,7 +5,7 @@ import cn.aeth520.yuki.player.PlayerData;
 public final class CheckIfChunksLoaded {
 
     public static boolean isChunksUnloadedAt(PlayerData player, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        if (maxY < player.compensatedWorld.getMinHeight() || minY >= player.compensatedWorld.getMaxHeight()) {
+        if (maxY < player.clientWorld.getMinHeight() || minY >= player.clientWorld.getMaxHeight()) {
             return true;
         }
 
@@ -16,7 +16,7 @@ public final class CheckIfChunksLoaded {
 
         for (int x = chunkMinX; x <= chunkMaxX; x++) {
             for (int z = chunkMinZ; z <= chunkMaxZ; z++) {
-                if (player.compensatedWorld.getChunk(x, z) == null) {
+                if (player.clientWorld.getChunk(x, z) == null) {
                     return true;
                 }
             }

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.listener.packets;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.player.KnownInput;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityHorse;
@@ -83,12 +83,12 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
     }
 
     private void tickPlayerWorld(PlayerData player) {
-        PacketEntity riding = player.compensatedEntities.self.getRiding();
+        PacketEntity riding = player.clientEntities.self.getRiding();
 
         if (player.packetStateData.receivedSteerVehicle && riding != null) {
 
             if ((riding.isBoat || riding.isHappyGhast || (riding instanceof PacketEntityHorse horse && horse.hasSaddle())) &&
-                    riding.passengers.get(0) == player.compensatedEntities.self &&
+                    riding.passengers.get(0) == player.clientEntities.self &&
 
                     player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) &&
 
@@ -96,8 +96,8 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
                 return;
             }
 
-            player.compensatedWorld.tickPlayerInPistonPushingArea();
-            player.compensatedEntities.tick();
+            player.clientWorld.tickPlayerInPistonPushingArea();
+            player.clientEntities.tick();
 
             player.vehicleData.lastDummy = true;
 
@@ -122,14 +122,14 @@ public final class PacketPlayerSteer extends AbstractPacketListener {
             player.lastY = player.y;
             player.lastZ = player.z;
 
-            SimpleCollisionBox vehiclePos = player.compensatedEntities.self.getRiding().getPossibleCollisionBoxes();
+            CuboidShape vehiclePos = player.clientEntities.self.getRiding().getPossibleCollisionBoxes();
 
             player.x = (vehiclePos.minX + vehiclePos.maxX) / 2;
             player.y = (vehiclePos.minY + vehiclePos.maxY) / 2;
             player.z = (vehiclePos.minZ + vehiclePos.maxZ) / 2;
 
             if (player.isSprinting != player.lastSprinting) {
-                player.compensatedEntities.hasSprintingAttributeEnabled = player.isSprinting;
+                player.clientEntities.hasSprintingAttributeEnabled = player.isSprinting;
             }
             player.lastSprinting = player.isSprinting;
         }

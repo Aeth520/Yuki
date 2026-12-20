@@ -25,7 +25,7 @@ public enum ExemptType {
     RIPTIDE(player -> player.getSinceRiptideSpinTick() < 60L),
     BREWERRY_PUSH(player -> player.getSinceBreweryPushTicks() < 12),
     GSIT_ACTION(player -> player.getSinceGSitActionTick() < 35),
-    DIED(player -> player.compensatedEntities.getSelf().isDead),
+    DIED(player -> player.clientEntities.getSelf().isDead),
     RESPAWN(player -> player.getRespawnTick() < 5),
     FLYING(player -> player.isFlying || player.canFly),
     ELYTRA_FLYING(player -> player.isGliding),
@@ -73,7 +73,7 @@ public enum ExemptType {
 
     VEHICLE(PlayerData::inVehicle),
     VEHICLE_SWITCH(player -> player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(3)),
-    VEHICLE_DIED(player -> player.inVehicle() && player.compensatedEntities.getSelf().getRiding().isDead),
+    VEHICLE_DIED(player -> player.inVehicle() && player.clientEntities.getSelf().getRiding().isDead),
 
     SERVER_SENT_PULLBACK(player -> player.getSetbackTeleportUtil().isSendingSetback),
     SERVER_SENT_ROTATE(player -> player.isSentRotate),

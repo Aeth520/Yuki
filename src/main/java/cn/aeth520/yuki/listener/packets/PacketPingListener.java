@@ -58,7 +58,7 @@ public final class PacketPingListener extends AbstractPacketListener {
             PlayerData data = getData(event.getUser());
             if (data == null) return;
             data.packetStateData.lastTransactionPacketWasValid = false;
-            data.vehicleTicks = data.compensatedEntities.getSelf().getRiding() != null ? data.vehicleTicks + 1 : 0;
+            data.vehicleTicks = data.clientEntities.getSelf().getRiding() != null ? data.vehicleTicks + 1 : 0;
 
             int id = pong.getId();
 

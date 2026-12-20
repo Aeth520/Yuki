@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.combat.killaura;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
@@ -39,7 +39,7 @@ public class AttackLatencyPattern extends Check implements PacketCheck {
     private boolean inited = false;
     private long avgPing;
     private long avgPingDistance = -1;
-    private SimpleCollisionBox targetLastPos = null;
+    private CuboidShape targetLastPos = null;
 
     private double pingOffset;
     private double bufferOffset;

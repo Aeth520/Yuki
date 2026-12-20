@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.functionality.DebugManager;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.message.LogUtils;
@@ -59,8 +59,8 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
 
         String color = pickColor(offset, offset);
 
-        Vector3dm predicted = player.predictedVelocity.vector;
-        Vector3dm actually = player.actualMovement;
+        Vec3d predicted = player.predictedVelocity.vector;
+        Vec3d actually = player.actualMovement;
 
         String xColor = pickColor(Math.abs(predicted.getX() - actually.getX()), offset);
         String yColor = pickColor(Math.abs(predicted.getY() - actually.getY()), offset);
@@ -68,7 +68,7 @@ public final class PredictionDebugHandler extends Check implements PostPredictio
 
         String p = color + "Predicted XYZ: " + xColor + String.format("%.10f", predicted.getX()) + " " + yColor + String.format("%.10f", predicted.getY()) + " " + zColor + String.format("%.10f", predicted.getZ());
         String a = color + "Actually XYZ: " + xColor + String.format("%.10f", actually.getX()) + " " + yColor + String.format("%.10f", actually.getY()) + " " + zColor + String.format("%.10f", actually.getZ());
-        String c = color + "Movement Speed: " + player.getCompensatedEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        String c = color + "Movement Speed: " + player.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
         String canSkipTick = (player.couldSkipTick + " ").substring(0, 1);
         String actualMovementSkip = (player.skippedTickInActualMovement + " ").substring(0, 1);
         String o = GRAY + canSkipTick + "→ 0.03 →" + actualMovementSkip + color + " Offset: " + String.format("%.5f", offset);

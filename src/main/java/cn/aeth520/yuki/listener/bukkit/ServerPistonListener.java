@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.listener.bukkit;
 
 import cn.aeth520.yuki.PluginLoader;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
 import cn.aeth520.yuki.data.block.PistonData;
 import cn.aeth520.yuki.listener.bukkit.abstracts.AbstractListener;
@@ -43,13 +43,13 @@ public final class ServerPistonListener extends AbstractListener {
         boolean hasSlimeBlock = false;
         boolean hasHoneyBlock = false;
 
-        final List<SimpleCollisionBox> boxes = new LinkedList<>();
+        final List<CuboidShape> boxes = new LinkedList<>();
         for (Block block : event.getBlocks()) {
-            boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
+            boxes.add(new CuboidShape(0, 0, 0, 1, 1, 1, true)
                     .offset(block.getX(),
                             block.getY(),
                             block.getZ()));
-            boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
+            boxes.add(new CuboidShape(0, 0, 0, 1, 1, 1, true)
                     .offset(block.getX() + event.getDirection().getModX(),
                             block.getY() + event.getDirection().getModY(),
                             block.getZ() + event.getDirection().getModZ()));
@@ -65,7 +65,7 @@ public final class ServerPistonListener extends AbstractListener {
 
         Block piston = event.getBlock();
 
-        boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
+        boxes.add(new CuboidShape(0, 0, 0, 1, 1, 1, true)
                 .offset(piston.getX() + event.getDirection().getModX(),
                         piston.getY() + event.getDirection().getModY(),
                         piston.getZ() + event.getDirection().getModZ()));
@@ -76,10 +76,10 @@ public final class ServerPistonListener extends AbstractListener {
         final Vector3i sourcePos = new Vector3i(piston.getX(), piston.getY(), piston.getZ());
 
         for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
-            if (player.compensatedWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.compensatedEntities.self.trackedServerPosition.getPos())) {
+            if (player.clientWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.clientEntities.self.trackedServerPosition.getPos())) {
                 final int lastTrans = player.lastTransactionSent.get();
                 PistonData data = new PistonData(blockFace, boxes, lastTrans, true, hasSlimeBlock, hasHoneyBlock);
-                player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.compensatedWorld.activePistons.add(data));
+                player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
             }
         }
     }
@@ -89,22 +89,22 @@ public final class ServerPistonListener extends AbstractListener {
         boolean hasSlimeBlock = false;
         boolean hasHoneyBlock = false;
 
-        List<SimpleCollisionBox> boxes = new ArrayList<>();
+        List<CuboidShape> boxes = new ArrayList<>();
         BlockFace face = BlockFaceHelper.fromBukkitFace(event.getDirection());
 
         if (event.getBlocks().isEmpty()) {
             Block piston = event.getBlock();
 
-            boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
+            boxes.add(new CuboidShape(0, 0, 0, 1, 1, 1, true)
                     .offset(piston.getX() + face.getModX(),
                             piston.getY() + face.getModY(),
                             piston.getZ() + face.getModZ()));
         }
 
         for (Block block : event.getBlocks()) {
-            boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
+            boxes.add(new CuboidShape(0, 0, 0, 1, 1, 1, true)
                     .offset(block.getX(), block.getY(), block.getZ()));
-            boxes.add(new SimpleCollisionBox(0, 0, 0, 1, 1, 1, true)
+            boxes.add(new CuboidShape(0, 0, 0, 1, 1, 1, true)
                     .offset(block.getX() + face.getModX(), block.getY() + face.getModY(), block.getZ() + face.getModZ()));
 
             if (block.getType() == SLIME_BLOCK) {
@@ -121,10 +121,10 @@ public final class ServerPistonListener extends AbstractListener {
         Vector3i sourcePos = new Vector3i(event.getBlock().getX(), event.getBlock().getY(), event.getBlock().getZ());
 
         for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
-            if (player.compensatedWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.compensatedEntities.self.trackedServerPosition.getPos())) {
+            if (player.clientWorld.isChunkLoaded(chunkX, chunkZ) && isCloseEnough(sourcePos, player.clientEntities.self.trackedServerPosition.getPos())) {
                 int lastTrans = player.lastTransactionSent.get();
                 PistonData data = new PistonData(face, boxes, lastTrans, false, hasSlimeBlock, hasHoneyBlock);
-                player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.compensatedWorld.activePistons.add(data));
+                player.latencyUtils.addRealTimeTaskAsync(lastTrans, () -> player.clientWorld.activePistons.add(data));
             }
         }
     }

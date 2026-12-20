@@ -2,7 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 
 import lombok.Getter;
@@ -13,24 +13,24 @@ import java.util.logging.Level;
 @Getter
 @ToString
 public final class Ray implements Cloneable {
-    private Vector3dm origin;
-    private Vector3dm direction;
+    private Vec3d origin;
+    private Vec3d direction;
 
-    public Ray(Vector3dm origin, Vector3dm direction) {
+    public Ray(Vec3d origin, Vec3d direction) {
         this.origin = origin;
         this.direction = direction;
     }
 
     public Ray(PlayerData player, double x, double y, double z, float xRot, float yRot) {
-        this.origin = new Vector3dm(x, y, z);
+        this.origin = new Vec3d(x, y, z);
         this.direction = calculateDirection(player, xRot, yRot);
     }
 
-    public static Vector3dm calculateDirection(PlayerData player, float xRot, float yRot) {
+    public static Vec3d calculateDirection(PlayerData player, float xRot, float yRot) {
         float radX = (float) Math.toRadians(xRot);
         float radY = (float) Math.toRadians(yRot);
         double cosY = player.trigHandler.cos(radY);
-        Vector3dm vector = new Vector3dm();
+        Vec3d vector = new Vec3d();
         vector.setY(-player.trigHandler.sin(radY));
         vector.setX(-cosY * player.trigHandler.sin(radX));
         vector.setZ(cosY * player.trigHandler.cos(radX));
@@ -50,21 +50,21 @@ public final class Ray implements Cloneable {
         return null;
     }
 
-    public Vector3dm getPointAtDistance(double distance) {
-        Vector3dm scaledDirection = direction.clone().multiply(distance);
+    public Vec3d getPointAtDistance(double distance) {
+        Vec3d scaledDirection = direction.clone().multiply(distance);
         return origin.clone().add(scaledDirection);
     }
 
-    public Pair<Vector3dm, Vector3dm> closestPointsBetweenLines(Ray other) {
-        Vector3dm normalA = direction.clone().crossProduct(other.direction.clone().crossProduct(direction));
-        Vector3dm normalB = other.direction.clone().crossProduct(direction.clone().crossProduct(other.direction));
+    public Pair<Vec3d, Vec3d> closestPointsBetweenLines(Ray other) {
+        Vec3d normalA = direction.clone().crossProduct(other.direction.clone().crossProduct(direction));
+        Vec3d normalB = other.direction.clone().crossProduct(direction.clone().crossProduct(other.direction));
 
-        Vector3dm diff = other.origin.clone().subtract(origin);
+        Vec3d diff = other.origin.clone().subtract(origin);
         double factorA = diff.dot(normalB) / direction.dot(normalB);
-        Vector3dm closestA = origin.clone().add(direction.clone().multiply(factorA));
-        Vector3dm originDelta = origin.clone().subtract(other.origin);
+        Vec3d closestA = origin.clone().add(direction.clone().multiply(factorA));
+        Vec3d originDelta = origin.clone().subtract(other.origin);
         double factorB = originDelta.dot(normalA) / other.direction.dot(normalA);
-        Vector3dm closestB = other.origin.clone().add(other.direction.clone().multiply(factorB));
+        Vec3d closestB = other.origin.clone().add(other.direction.clone().multiply(factorB));
 
         return new Pair<>(closestA, closestB);
     }

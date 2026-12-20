@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
 import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngineNormal;
 
@@ -12,7 +12,7 @@ import java.util.Set;
 
 @RequiredArgsConstructor
 public class PredictionEngineHappyGhast extends PredictionEngineNormal {
-    private final Vector3dm movementVector;
+    private final Vec3d movementVector;
     private final double multiplier;
 
     @Override
@@ -30,14 +30,14 @@ public class PredictionEngineHappyGhast extends PredictionEngineNormal {
     }
 
     @Override
-    public Vector3dm getMovementResultFromInput(PlayerData player, Vector3dm inputVector, float flyingSpeed, float pitch) {
+    public Vec3d getMovementResultFromInput(PlayerData player, Vec3d inputVector, float flyingSpeed, float pitch) {
         float sin = player.trigHandler.sin(pitch * 0.017453292f);
         float cos = player.trigHandler.cos(pitch * 0.017453292f);
 
         double xResult = inputVector.getX() * cos - inputVector.getZ() * sin;
         double zResult = inputVector.getZ() * cos + inputVector.getX() * sin;
 
-        return new Vector3dm(xResult * flyingSpeed, inputVector.getY() * flyingSpeed, zResult * flyingSpeed);
+        return new Vec3d(xResult * flyingSpeed, inputVector.getY() * flyingSpeed, zResult * flyingSpeed);
     }
 
 }

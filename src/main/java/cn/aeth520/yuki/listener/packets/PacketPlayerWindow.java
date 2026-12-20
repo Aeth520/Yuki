@@ -161,7 +161,7 @@ public final class PacketPlayerWindow extends AbstractPacketListener {
     public boolean isNearNetherPortal(PlayerData player) {
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_12_1) &&
                 player.pointThreeEstimator.isNearNetherPortal) {
-            PacketEntitySelf playerEntity = player.compensatedEntities.getSelf();
+            PacketEntitySelf playerEntity = player.clientEntities.getSelf();
 
             return !playerEntity.inVehicle() && playerEntity.passengers.isEmpty();
         }

@@ -16,9 +16,9 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.South;
 import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 
-public final class DynamicHitboxWall extends DynamicConnecting implements HitBoxFactory {
+public final class DynamicHitboxWall extends DynamicConnecting implements HitboxResolver {
     @Override
-    public CollisionBox fetch(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState state, boolean isTargetBlock, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, StateType heldItem, ClientVersion version, WrappedBlockState state, boolean isTargetBlock, int x, int y, int z) {
         int[] connections = getConnections(player, version, state, x, y, z);
         int north = connections[0], south = connections[1], west = connections[2], east = connections[3], up = connections[4];
 
@@ -65,10 +65,10 @@ public final class DynamicHitboxWall extends DynamicConnecting implements HitBox
         return (direction == North.LOW || direction == East.LOW || direction == South.LOW || direction == West.LOW || sixteen) ? 1 : 2;
     }
 
-    private CollisionBox getModernHitBox(int north, int south, int west, int east, int up) {
-        ComplexCollisionBox box = new ComplexCollisionBox(5);
+    private VoxelShape getModernHitBox(int north, int south, int west, int east, int up) {
+        CompositeShape box = new CompositeShape(5);
         if (up == 1) {
-            box.add(new HexCollisionBox(4, 0, 4, 12, 16, 12));
+            box.add(new SixteenthShape(4, 0, 4, 12, 16, 12));
         }
 
         addDirectionalBox(box, north, 5, 0.0D, 11, 14, 11);
@@ -79,15 +79,15 @@ public final class DynamicHitboxWall extends DynamicConnecting implements HitBox
         return box;
     }
 
-    private void addDirectionalBox(ComplexCollisionBox box, int direction, double minX, double minZ, double maxX, double maxY, double maxZ) {
+    private void addDirectionalBox(CompositeShape box, int direction, double minX, double minZ, double maxX, double maxY, double maxZ) {
         if (direction == 1) {
-            box.add(new HexCollisionBox(minX, 0, minZ, maxX, maxY, maxZ));
+            box.add(new SixteenthShape(minX, 0, minZ, maxX, maxY, maxZ));
         } else if (direction == 2) {
-            box.add(new HexCollisionBox(minX, 0, minZ, maxX, 16, maxZ));
+            box.add(new SixteenthShape(minX, 0, minZ, maxX, 16, maxZ));
         }
     }
 
-    private CollisionBox getLegacyHitBox(int north, int south, int west, int east) {
+    private VoxelShape getLegacyHitBox(int north, int south, int west, int east) {
         float minX = 0.25F, maxX = 0.75F, minZ = 0.25F, maxZ = 0.75F;
         float maxY = 1.0F;
 
@@ -106,7 +106,7 @@ public final class DynamicHitboxWall extends DynamicConnecting implements HitBox
             maxZ = 0.6875F;
         }
 
-        return new SimpleCollisionBox(minX, 0.0F, minZ, maxX, maxY, maxZ);
+        return new CuboidShape(minX, 0.0F, minZ, maxX, maxY, maxZ);
     }
 
     @Override

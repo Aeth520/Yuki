@@ -45,7 +45,7 @@ public final class PacketEntityTarget extends Check implements PacketCheck {
 
         Vector3f targetVector = wrapper.getTarget().get();
 
-        PacketEntity packetEntity = player.compensatedEntities.getEntity(wrapper.getEntityId());
+        PacketEntity packetEntity = player.clientEntities.getEntity(wrapper.getEntityId());
 
         if (packetEntity == null) return;
 

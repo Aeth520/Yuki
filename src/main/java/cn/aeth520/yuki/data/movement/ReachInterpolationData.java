@@ -7,9 +7,9 @@
 package cn.aeth520.yuki.data.movement;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.NoCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.EmptyShape;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
@@ -23,22 +23,22 @@ import lombok.ToString;
 /* 本文件以 GPL-3.0 授权，完整许可证文本见仓库根目录的 LICENSE 文件。 */
 @ToString
 public final class ReachInterpolationData {
-    private final SimpleCollisionBox targetLocation;
+    private final CuboidShape targetLocation;
     private final PlayerData player;
     private final PacketEntity entity;
-    private SimpleCollisionBox startingLocation;
+    private CuboidShape startingLocation;
     private int interpolationStepsLowBound = 0;
     private int interpolationStepsHighBound = 0;
     private int interpolationSteps = 1;
     private boolean expandNonRelative = false;
     private int cancelledLerpInterpolationStepsLowBound = Integer.MAX_VALUE;
 
-    public ReachInterpolationData(PlayerData player, SimpleCollisionBox startingLocation, TrackedPosition position, PacketEntity entity) {
+    public ReachInterpolationData(PlayerData player, CuboidShape startingLocation, TrackedPosition position, PacketEntity entity) {
         final boolean isPointNine = !player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9);
 
         this.startingLocation = startingLocation;
         final Vector3d pos = position.getPos();
-        this.targetLocation = new SimpleCollisionBox(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false);
+        this.targetLocation = new CuboidShape(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false);
         this.player = player;
         this.entity = entity;
 
@@ -61,14 +61,14 @@ public final class ReachInterpolationData {
         if (isPointNine) interpolationStepsHighBound = getInterpolationSteps();
     }
 
-    public ReachInterpolationData(PlayerData player, SimpleCollisionBox finishedLoc, PacketEntity entity) {
+    public ReachInterpolationData(PlayerData player, CuboidShape finishedLoc, PacketEntity entity) {
         this.startingLocation = finishedLoc;
         this.targetLocation = finishedLoc;
         this.entity = entity;
         this.player = player;
     }
 
-    public static SimpleCollisionBox combineCollisionBox(SimpleCollisionBox one, SimpleCollisionBox two) {
+    public static CuboidShape combineCollisionBox(CuboidShape one, CuboidShape two) {
         double minX = Math.min(one.minX, two.minX);
         double maxX = Math.max(one.maxX, two.maxX);
         double minY = Math.min(one.minY, two.minY);
@@ -76,18 +76,18 @@ public final class ReachInterpolationData {
         double minZ = Math.min(one.minZ, two.minZ);
         double maxZ = Math.max(one.maxZ, two.maxZ);
 
-        return new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public static CollisionBox getOverlapHitbox(CollisionBox first, CollisionBox second) {
-        if (first == NoCollisionBox.INSTANCE || second == NoCollisionBox.INSTANCE) {
-            return NoCollisionBox.INSTANCE;
-        } else if (!(first instanceof SimpleCollisionBox) || !(second instanceof SimpleCollisionBox)) {
-            throw new IllegalArgumentException("Both hitboxes must be SimpleCollisionBox instances");
+    public static VoxelShape getOverlapHitbox(VoxelShape first, VoxelShape second) {
+        if (first == EmptyShape.INSTANCE || second == EmptyShape.INSTANCE) {
+            return EmptyShape.INSTANCE;
+        } else if (!(first instanceof CuboidShape) || !(second instanceof CuboidShape)) {
+            throw new IllegalArgumentException("Both hitboxes must be CuboidShape instances");
         }
 
-        SimpleCollisionBox firstBox = (SimpleCollisionBox) first;
-        SimpleCollisionBox secondBox = (SimpleCollisionBox) second;
+        CuboidShape firstBox = (CuboidShape) first;
+        CuboidShape secondBox = (CuboidShape) second;
 
         double overlapMinX = Math.max(firstBox.minX, secondBox.minX);
         double overlapMaxX = Math.min(firstBox.maxX, secondBox.maxX);
@@ -97,17 +97,17 @@ public final class ReachInterpolationData {
         double overlapMaxZ = Math.min(firstBox.maxZ, secondBox.maxZ);
 
         if (overlapMinX > overlapMaxX || overlapMinY > overlapMaxY || overlapMinZ > overlapMaxZ) {
-            return NoCollisionBox.INSTANCE;
+            return EmptyShape.INSTANCE;
         }
 
-        return new SimpleCollisionBox(overlapMinX, overlapMinY, overlapMinZ, overlapMaxX, overlapMaxY, overlapMaxZ);
+        return new CuboidShape(overlapMinX, overlapMinY, overlapMinZ, overlapMaxX, overlapMaxY, overlapMaxZ);
     }
 
     private int getInterpolationSteps() {
         return interpolationSteps;
     }
 
-    public SimpleCollisionBox getPossibleLocationCombined() {
+    public CuboidShape getPossibleLocationCombined() {
         int interpSteps = getInterpolationSteps();
 
         int interpolationStepsLowBound = Math.min(this.interpolationStepsLowBound, this.cancelledLerpInterpolationStepsLowBound);
@@ -119,7 +119,7 @@ public final class ReachInterpolationData {
         double stepMinZ = (targetLocation.minZ - startingLocation.minZ) / (double) interpSteps;
         double stepMaxZ = (targetLocation.maxZ - startingLocation.maxZ) / (double) interpSteps;
 
-        SimpleCollisionBox minimumInterpLocation = new SimpleCollisionBox(
+        CuboidShape minimumInterpLocation = new CuboidShape(
                 startingLocation.minX + (interpolationStepsLowBound * stepMinX),
                 startingLocation.minY + (interpolationStepsLowBound * stepMinY),
                 startingLocation.minZ + (interpolationStepsLowBound * stepMinZ),
@@ -128,7 +128,7 @@ public final class ReachInterpolationData {
                 startingLocation.maxZ + (interpolationStepsLowBound * stepMaxZ));
 
         for (int step = interpolationStepsLowBound + 1; step <= interpolationStepsHighBound; step++) {
-            minimumInterpLocation = combineCollisionBox(minimumInterpLocation, new SimpleCollisionBox(
+            minimumInterpLocation = combineCollisionBox(minimumInterpLocation, new CuboidShape(
                     startingLocation.minX + (step * stepMinX),
                     startingLocation.minY + (step * stepMinY),
                     startingLocation.minZ + (step * stepMinZ),
@@ -140,8 +140,8 @@ public final class ReachInterpolationData {
         return minimumInterpLocation;
     }
 
-    public SimpleCollisionBox getPossibleHitboxCombined() {
-        SimpleCollisionBox minimumInterpLocation = getPossibleLocationCombined();
+    public CuboidShape getPossibleHitboxCombined() {
+        CuboidShape minimumInterpLocation = getPossibleLocationCombined();
 
         if (expandNonRelative)
             minimumInterpLocation.expand(0.03125D, 0.015625D, 0.03125D);
@@ -151,7 +151,7 @@ public final class ReachInterpolationData {
         return minimumInterpLocation;
     }
 
-    public void updatePossibleStartingLocation(SimpleCollisionBox possibleLocationCombined) {
+    public void updatePossibleStartingLocation(CuboidShape possibleLocationCombined) {
         this.startingLocation = combineCollisionBox(startingLocation, possibleLocationCombined);
     }
 

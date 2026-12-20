@@ -1,12 +1,12 @@
 package cn.aeth520.yuki.predictionengine;
 
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.data.movement.VelocityData;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.Collisions;
@@ -63,24 +63,24 @@ public final class PointThreeEstimator {
 
     public void handleChangeBlock(int x, int y, int z, WrappedBlockState state) {
         final StateType stateType = state.getType();
-        CollisionBox data = CollisionData.getData(stateType).getMovementCollisionBox(player, player.getClientVersion(), state, x, y, z);
-        SimpleCollisionBox normalBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f);
+        VoxelShape data = CollisionData.getData(stateType).getMovementCollisionBox(player, player.getClientVersion(), state, x, y, z);
+        CuboidShape normalBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 1.8f);
 
         final double movementThreshold = player.getMovementThreshold();
-        SimpleCollisionBox slightlyExpanded = normalBox.copy().expand(movementThreshold, 0, movementThreshold);
+        CuboidShape slightlyExpanded = normalBox.copy().expand(movementThreshold, 0, movementThreshold);
         if (!slightlyExpanded.isIntersected(data) && slightlyExpanded.offset(0, movementThreshold, 0).isIntersected(data)) {
             headHitter = true;
         }
 
         final float collisionBoxThreshold = (float) (movementThreshold * 2.f);
-        SimpleCollisionBox pointThreeBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y - movementThreshold, player.z, 0.6f + collisionBoxThreshold, 1.8f + collisionBoxThreshold);
+        CuboidShape pointThreeBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y - movementThreshold, player.z, 0.6f + collisionBoxThreshold, 1.8f + collisionBoxThreshold);
         if ((Materials.isWater(player.getClientVersion(), state) || stateType == StateTypes.LAVA) &&
-                pointThreeBox.isIntersected(new SimpleCollisionBox(x, y, z))) {
+                pointThreeBox.isIntersected(new CuboidShape(x, y, z))) {
             if (stateType == StateTypes.BUBBLE_COLUMN && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13)) {
                 isNearBubbleColumn = true;
             }
 
-            Vector3dm fluidVector = FluidTypeFlowing.getFlow(player, x, y, z);
+            Vec3d fluidVector = FluidTypeFlowing.getFlow(player, x, y, z);
             if (fluidVector.getX() != 0 || fluidVector.getZ() != 0) {
                 isNearHorizontalFlowingLiquid = true;
             }
@@ -91,7 +91,7 @@ public final class PointThreeEstimator {
             isNearFluid = true;
         }
 
-        if (pointThreeBox.isIntersected(new SimpleCollisionBox(x, y, z))) {
+        if (pointThreeBox.isIntersected(new CuboidShape(x, y, z))) {
             int controllingEntityId = player.inVehicle() ? player.getRidingVehicleId() : player.entityID;
 
             final VelocityData oldFirstBreadKB = player.firstBreadKB;
@@ -119,7 +119,7 @@ public final class PointThreeEstimator {
         }
 
         if (!player.inVehicle() && ((stateType == StateTypes.POWDER_SNOW && player.getInventory().getBoots().getType() == ItemTypes.LEATHER_BOOTS)
-                || player.tagManager.block(SyncedTags.CLIMBABLE).contains(stateType)) && pointThreeBox.isIntersected(new SimpleCollisionBox(x, y, z))) {
+                || player.tagManager.block(SyncedTags.CLIMBABLE).contains(stateType)) && pointThreeBox.isIntersected(new CuboidShape(x, y, z))) {
             isNearClimbable = true;
         }
     }
@@ -161,9 +161,9 @@ public final class PointThreeEstimator {
     public void endOfTickTick() {
         double movementThreshold = player.getMovementThreshold();
         float collisionBoxThreshold = player.isPointThree() ? 0.06f : 0.0004f;
-        SimpleCollisionBox pointThreeBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y - movementThreshold, player.z, 0.6f + collisionBoxThreshold, 1.8f + collisionBoxThreshold);
+        CuboidShape pointThreeBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y - movementThreshold, player.z, 0.6f + collisionBoxThreshold, 1.8f + collisionBoxThreshold);
 
-        SimpleCollisionBox oldBB = player.boundingBox;
+        CuboidShape oldBB = player.boundingBox;
 
         headHitter = false;
 
@@ -185,7 +185,7 @@ public final class PointThreeEstimator {
         isPushing = false;
     }
 
-    private void checkNearbyBlocks(SimpleCollisionBox pointThreeBox) {
+    private void checkNearbyBlocks(CuboidShape pointThreeBox) {
         isNearHorizontalFlowingLiquid = false;
         isNearVerticalFlowingLiquid = false;
         isNearClimbable = false;
@@ -231,12 +231,12 @@ public final class PointThreeEstimator {
     }
 
     private boolean checkForGround(double y) {
-        SimpleCollisionBox playerBox = player.boundingBox;
+        CuboidShape playerBox = player.boundingBox;
         double threshold = player.getMovementThreshold();
         player.boundingBox = player.boundingBox.copy().expand(threshold, 0, threshold).offset(0, threshold, 0);
 
         double searchDistance = -0.2 + Math.min(0, y);
-        Vector3dm collisionResult = Collisions.collide(player, 0, searchDistance, 0);
+        Vec3d collisionResult = Collisions.collide(player, 0, searchDistance, 0);
         player.boundingBox = playerBox;
         return collisionResult.getY() != searchDistance;
     }
@@ -257,16 +257,16 @@ public final class PointThreeEstimator {
             return false;
         }
 
-        if (isNearClimbable() || isPushing || player.uncertaintyHandler.wasAffectedByStuckSpeed() || player.compensatedFireworks.getMaxFireworksAppliedPossible() > 0) {
+        if (isNearClimbable() || isPushing || player.uncertaintyHandler.wasAffectedByStuckSpeed() || player.fireworkTracker.getMaxFireworksAppliedPossible() > 0) {
             return true;
         }
 
         boolean couldStep = player.isPointThree() && checkForGround(player.clientVelocity.getY());
 
         for (VectorData data : init) {
-            Vector3dm toZeroVec = new PredictionEngine().handleStartingVelocityUncertainty(player, data, new Vector3dm());
+            Vec3d toZeroVec = new PredictionEngine().handleStartingVelocityUncertainty(player, data, new Vec3d());
 
-            Vector3dm collisionResult = Collisions.collide(player, toZeroVec.getX(), toZeroVec.getY(), toZeroVec.getZ(), Integer.MIN_VALUE, null);
+            Vec3d collisionResult = Collisions.collide(player, toZeroVec.getX(), toZeroVec.getY(), toZeroVec.getZ(), Integer.MIN_VALUE, null);
 
             boolean likelyStepSkip = player.isPointThree() && (data.vector.getY() > -0.08 && data.vector.getY() < 0.06) && couldStep;
 
@@ -346,7 +346,7 @@ public final class PointThreeEstimator {
     }
 
     private double iterateGravity(PlayerData player, double y) {
-        final OptionalInt levitation = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
+        final OptionalInt levitation = player.clientEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
         if (levitation.isPresent()) {
             y += (0.05 * (levitation.getAsInt() + 1) - y * 0.2);
         } else if (player.hasGravity) {

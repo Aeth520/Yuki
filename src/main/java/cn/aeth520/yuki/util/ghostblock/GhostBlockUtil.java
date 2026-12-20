@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.ghostblock;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -13,9 +13,9 @@ public final class GhostBlockUtil {
         }
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
-            SimpleCollisionBox largeExpandedBB = player.boundingBox.copy().expand(12, 0.5, 12);
+            CuboidShape largeExpandedBB = player.boundingBox.copy().expand(12, 0.5, 12);
 
-            for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
+            for (PacketEntity entity : player.clientEntities.entityMap.values()) {
                 if (entity.isBoat()) {
                     if (entity.getPossibleCollisionBoxes().isIntersected(largeExpandedBB)) {
                         return true;

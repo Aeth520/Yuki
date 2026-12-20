@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.predictionengine.predictions.input;
 
 import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
 
@@ -14,7 +14,7 @@ public interface InputTransformer {
     /**
      * Transform raw theoretical input into best possible movement vector.
      */
-    Vector3dm transform(PlayerData player, Vector3dm theoreticalInput);
+    Vec3d transform(PlayerData player, Vec3d theoreticalInput);
 
     /**
      * Modify input vector based on player state (sneaking, using item, etc.)

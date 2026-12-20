@@ -75,7 +75,7 @@ public final class XRayHeuristic extends Check implements PacketCheck {
         }
         boolean havingCheck = false;
         lastMiningPos = digging.getBlockPosition();
-        StateType blockType = player.getCompensatedWorld().getBlockType(digging.getBlockPosition().x, digging.getBlockPosition().y, digging.getBlockPosition().z);
+        StateType blockType = player.getClientWorld().getBlockType(digging.getBlockPosition().x, digging.getBlockPosition().y, digging.getBlockPosition().z);
         if (checkBlocks.contains(blockType.getName())) {
             if (miningOresPos.contains(digging.getBlockPosition())) {
                 return;

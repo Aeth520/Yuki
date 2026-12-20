@@ -132,7 +132,7 @@ flowchart TD
 
 - `ClickProcessor`、`PacketActionProcessor` 的工厂取 `player.getClickProcessor()`
   等已有对象，声明在 `PACKET`；
-- `CompensatedFireworks`、`LastInstanceManager` 的工厂取 `player.compensatedFireworks` 等字段，
+- `FireworkTracker`、`LastInstanceManager` 的工厂取 `player.fireworkTracker` 等字段，
   声明在 `POST_PREDICTION`。
 
 ### 5.3 `CheckManager` 分发 API
@@ -154,7 +154,7 @@ flowchart TD
 > `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
 > 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
-`CheckManager` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCompensatedCooldown()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
+`CheckManager` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCooldownTimeline()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
 
 ### 5.4 权限注册
 

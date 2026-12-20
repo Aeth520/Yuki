@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.latency;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.block.ShulkerData;
 import cn.aeth520.yuki.data.movement.TrackerData;
 import cn.aeth520.yuki.entity.*;
@@ -34,7 +34,7 @@ import lombok.Getter;
 
 import java.util.*;
 
-public final class CompensatedEntities {
+public final class ClientEntities {
     public static final UUID SPRINTING_MODIFIER_UUID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
     public static final UUID SNOW_MODIFIER_UUID = UUID.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
 
@@ -49,7 +49,7 @@ public final class CompensatedEntities {
     @Getter
     public PacketEntitySelf self;
 
-    public CompensatedEntities(PlayerData player) {
+    public ClientEntities(PlayerData player) {
         this.player = player;
         this.self = new PacketEntitySelf(player);
         this.selfTrackedEntity = new TrackerData(0, 0, 0, 0, 0, EntityTypes.PLAYER, player.lastTransactionSent.get());
@@ -65,7 +65,7 @@ public final class CompensatedEntities {
     }
 
     public void tick() {
-        this.self.setPositionRaw(player, new SimpleCollisionBox(player.x, player.y, player.z, player.x, player.y, player.z));
+        this.self.setPositionRaw(player, new CuboidShape(player.x, player.y, player.z, player.x, player.y, player.z));
         for (PacketEntity vehicle : entityMap.values()) {
             for (PacketEntity passenger : vehicle.passengers) {
                 tickPassenger(vehicle, passenger);
@@ -125,7 +125,7 @@ public final class CompensatedEntities {
             }
         }
 
-        PacketEntity entity = player.compensatedEntities.getEntity(entityID);
+        PacketEntity entity = player.clientEntities.getEntity(entityID);
         if (entity == null) return;
 
         for (WrapperPlayServerUpdateAttributes.Property snapshotWrapper : objects) {
@@ -222,7 +222,7 @@ public final class CompensatedEntities {
     }
 
     public void updateEntityMetadata(int entityID, List<EntityData<?>> watchableObjects) {
-        PacketEntity entity = player.compensatedEntities.getEntity(entityID);
+        PacketEntity entity = player.clientEntities.getEntity(entityID);
         if (entity == null) return;
 
         if (entity.isAgeable) {
@@ -305,12 +305,12 @@ public final class CompensatedEntities {
             if (height != null) {
                 if ((byte) height.getValue() == 0) {
                     ShulkerData data = new ShulkerData(shulker, player.lastTransactionSent.get(), true);
-                    player.compensatedWorld.openShulkerBoxes.remove(data);
-                    player.compensatedWorld.openShulkerBoxes.add(data);
+                    player.clientWorld.openShulkerBoxes.remove(data);
+                    player.clientWorld.openShulkerBoxes.add(data);
                 } else {
                     ShulkerData data = new ShulkerData(shulker, player.lastTransactionSent.get(), false);
-                    player.compensatedWorld.openShulkerBoxes.remove(data);
-                    player.compensatedWorld.openShulkerBoxes.add(data);
+                    player.clientWorld.openShulkerBoxes.remove(data);
+                    player.clientWorld.openShulkerBoxes.add(data);
                 }
             }
         }
@@ -440,13 +440,13 @@ public final class CompensatedEntities {
             if (fireworkWatchableObject.getValue() instanceof Integer) {
                 int attachedEntityID = (Integer) fireworkWatchableObject.getValue();
                 if (attachedEntityID == player.entityID) {
-                    player.compensatedFireworks.addNewFirework(entityID);
+                    player.fireworkTracker.addNewFirework(entityID);
                 }
             } else {
                 Optional<Integer> attachedEntityID = (Optional<Integer>) fireworkWatchableObject.getValue();
 
                 if (attachedEntityID.isPresent() && attachedEntityID.get().equals(player.entityID)) {
-                    player.compensatedFireworks.addNewFirework(entityID);
+                    player.fireworkTracker.addNewFirework(entityID);
                 }
             }
         }
@@ -516,7 +516,7 @@ public final class CompensatedEntities {
     }
 
     public void updateEntityEquipment(int entityId, List<Equipment> equipment) {
-        PacketEntity entity = player.compensatedEntities.getEntity(entityId);
+        PacketEntity entity = player.clientEntities.getEntity(entityId);
         if (entity == null || !entity.trackEntityEquipment) return;
 
         for (Equipment equipmentItem : equipment) {

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.block.BlockPrediction;
 import cn.aeth520.yuki.data.block.PistonData;
 import cn.aeth520.yuki.data.block.ShulkerData;
@@ -12,7 +12,7 @@ import cn.aeth520.yuki.data.util.Pair;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.entity.PacketEntityShulker;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
@@ -55,7 +55,7 @@ import org.bukkit.Bukkit;
 
 import java.util.*;
 
-public class CompensatedWorld {
+public class ClientWorld {
     public static final ClientVersion blockVersion = Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion();
     private static final WrappedBlockState airData = WrappedBlockState.getByGlobalId(blockVersion, 0);
     public final PlayerData player;
@@ -78,7 +78,7 @@ public class CompensatedWorld {
     private final boolean noNegativeBlocks;
     public boolean isRaining = false;
 
-    public CompensatedWorld(PlayerData player) {
+    public ClientWorld(PlayerData player) {
         this.player = player;
         chunks = new Long2ObjectOpenHashMap<>(81, 0.5f);
         noNegativeBlocks = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_4);
@@ -203,10 +203,10 @@ public class CompensatedWorld {
         }
     }
 
-    public boolean isNearHardEntity(SimpleCollisionBox playerBox) {
-        for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
-            if ((entity.isBoat || entity.type == EntityTypes.SHULKER || entity.isHappyGhast) && player.compensatedEntities.self.getRiding() != entity) {
-                SimpleCollisionBox box = entity.getPossibleCollisionBoxes();
+    public boolean isNearHardEntity(CuboidShape playerBox) {
+        for (PacketEntity entity : player.clientEntities.entityMap.values()) {
+            if ((entity.isBoat || entity.type == EntityTypes.SHULKER || entity.isHappyGhast) && player.clientEntities.self.getRiding() != entity) {
+                CuboidShape box = entity.getPossibleCollisionBoxes();
                 if (box.isIntersected(playerBox)) {
                     return true;
                 }
@@ -214,14 +214,14 @@ public class CompensatedWorld {
         }
 
         for (ShulkerData data : openShulkerBoxes) {
-            SimpleCollisionBox shulkerCollision = data.getCollision();
+            CuboidShape shulkerCollision = data.getCollision();
             if (playerBox.isCollided(shulkerCollision)) {
                 return true;
             }
         }
 
         for (PistonData data : activePistons) {
-            for (SimpleCollisionBox box : data.boxes) {
+            for (CuboidShape box : data.boxes) {
                 if (playerBox.isCollided(box)) {
                     return true;
                 }
@@ -313,16 +313,16 @@ public class CompensatedWorld {
 
         if (player.boundingBox == null) return;
 
-        SimpleCollisionBox expandedBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.001f, 0.001f);
+        CuboidShape expandedBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.001f, 0.001f);
         expandedBB.expandToAbsoluteCoordinates(player.x, player.y, player.z);
-        SimpleCollisionBox playerBox = expandedBB.copy().expand(1);
+        CuboidShape playerBox = expandedBB.copy().expand(1);
 
         double modX = 0;
         double modY = 0;
         double modZ = 0;
 
         for (PistonData data : activePistons) {
-            for (SimpleCollisionBox box : data.boxes) {
+            for (CuboidShape box : data.boxes) {
                 if (playerBox.isCollided(box)) {
                     modX = Math.max(modX, Math.abs(data.direction.getModX() * 0.51D));
                     modY = Math.max(modY, Math.abs(data.direction.getModY() * 0.51D));
@@ -341,7 +341,7 @@ public class CompensatedWorld {
         }
 
         for (ShulkerData data : openShulkerBoxes) {
-            SimpleCollisionBox shulkerCollision = data.getCollision();
+            CuboidShape shulkerCollision = data.getCollision();
 
             BlockFace direction;
             if (data.entity == null) {
@@ -391,7 +391,7 @@ public class CompensatedWorld {
             if (box.blockPos != null) {
                 return !Materials.isShulker(getBlock(box.blockPos).getType());
             } else {
-                return !player.compensatedEntities.entityMap.containsValue(box.entity);
+                return !player.clientEntities.entityMap.containsValue(box.entity);
             }
         });
     }
@@ -580,7 +580,7 @@ public class CompensatedWorld {
         return Materials.isWaterSource(player.getClientVersion(), bukkitBlock);
     }
 
-    public boolean containsLiquid(SimpleCollisionBox box) {
+    public boolean containsLiquid(CuboidShape box) {
         return Collisions.hasMaterial(player, box, data -> Materials.isWater(player.getClientVersion(), data.first()) || data.first().getType() == StateTypes.LAVA);
     }
 
@@ -600,7 +600,7 @@ public class CompensatedWorld {
         return (8 - level) / 9f;
     }
 
-    public boolean containsLava(SimpleCollisionBox box) {
+    public boolean containsLava(CuboidShape box) {
         return Collisions.hasMaterial(player, box, data -> data.first().getType() == StateTypes.LAVA);
     }
 
@@ -642,7 +642,7 @@ public class CompensatedWorld {
         maxHeight = minHeight + dimension.getHeight();
     }
 
-    public WrappedBlockState getBlock(Vector3dm aboveCCWPos) {
+    public WrappedBlockState getBlock(Vec3d aboveCCWPos) {
         return getBlock(aboveCCWPos.getX(), aboveCCWPos.getY(), aboveCCWPos.getZ());
     }
 }

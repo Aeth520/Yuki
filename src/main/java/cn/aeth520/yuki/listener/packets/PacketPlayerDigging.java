@@ -44,7 +44,7 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
             return;
         }
 
-        if (player.checkManager.getCompensatedCooldown().hasItem(item)) {
+        if (player.checkManager.getCooldownTimeline().hasItem(item)) {
             player.packetStateData.setSlowedByUsingItem(false);
             return;
         }
@@ -54,7 +54,7 @@ public final class PacketPlayerDigging extends AbstractPacketListener {
         if (RELIABLE_COMPONENT_SYSTEM && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_4)) {
             ItemBehaviour itemBehaviour = ItemBehaviourRegistry.getItemBehaviour(material);
 
-            if (itemBehaviour.canUse(item, player.compensatedWorld, player, hand)) {
+            if (itemBehaviour.canUse(item, player.clientWorld, player, hand)) {
                 player.packetStateData.setSlowedByUsingItem(true);
                 player.packetStateData.eatingHand = hand;
             } else {

@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.check.movement.ground;
 
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.validation.MovementValidation;
@@ -114,23 +114,23 @@ public final class GroundNoFall extends Check implements PacketCheck {
     }
 
     private boolean isNearGround() {
-        SimpleCollisionBox feetBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 0.001f);
+        CuboidShape feetBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 0.001f);
         feetBB.expand(player.getMovementThreshold());
 
         return checkForBoxes(feetBB);
     }
 
-    private boolean checkForBoxes(SimpleCollisionBox playerBB) {
-        List<SimpleCollisionBox> boxes = new ArrayList<>();
+    private boolean checkForBoxes(CuboidShape playerBB) {
+        List<CuboidShape> boxes = new ArrayList<>();
         Collisions.getCollisionBoxes(player, playerBB, boxes, false);
 
-        for (SimpleCollisionBox box : boxes) {
+        for (CuboidShape box : boxes) {
             if (playerBB.collidesVertically(box)) {
                 return true;
             }
         }
 
-        return player.compensatedWorld.isNearHardEntity(playerBB.copy().expand(4));
+        return player.clientWorld.isNearHardEntity(playerBB.copy().expand(4));
     }
 
     @Override

@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.predictionengine.predictions.rideable;
 
 import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.movement.VectorData;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.predictions.PredictionEngine;
 import cn.aeth520.yuki.protocol.nms.BlockProperties;
@@ -56,7 +56,7 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     private static @Nullable BoatEntityStatus findSubmergedStatus(@NotNull PlayerData player) {
-        SimpleCollisionBox boatBox = player.boundingBox;
+        CuboidShape boatBox = player.boundingBox;
         double waterTop = boatBox.maxY + 0.001D;
 
         int xMin = MathUtil.floor(boatBox.minX);
@@ -71,9 +71,9 @@ public class PredictionEngineBoat extends PredictionEngine {
         for (int x = xMin; x < xMax; x++) {
             for (int y = yMin; y < yMax; y++) {
                 for (int z = zMin; z < zMax; z++) {
-                    double level = player.compensatedWorld.getWaterFluidLevelAt(x, y, z);
+                    double level = player.clientWorld.getWaterFluidLevelAt(x, y, z);
                     if (waterTop < y + level) {
-                        if (!player.compensatedWorld.isWaterSourceBlock(x, y, z)) {
+                        if (!player.clientWorld.isWaterSourceBlock(x, y, z)) {
                             return BoatEntityStatus.UNDER_FLOWING_WATER;
                         }
                         submerged = true;
@@ -86,7 +86,7 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     private static boolean checkInWater(PlayerData player) {
-        SimpleCollisionBox boatBox = player.boundingBox;
+        CuboidShape boatBox = player.boundingBox;
 
         int xMin = MathUtil.floor(boatBox.minX);
         int xMax = MathUtil.ceil(boatBox.maxX);
@@ -101,7 +101,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         for (int x = xMin; x < xMax; x++) {
             for (int y = yMin; y < yMax; y++) {
                 for (int z = zMin; z < zMax; z++) {
-                    double level = player.compensatedWorld.getWaterFluidLevelAt(x, y, z);
+                    double level = player.clientWorld.getWaterFluidLevelAt(x, y, z);
                     if (level > 0) {
                         float surface = (float) (y + level);
                         player.vehicleData.waterLevel = Math.max(surface, player.vehicleData.waterLevel);
@@ -115,8 +115,8 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     public static float getGroundFriction(PlayerData player) {
-        SimpleCollisionBox boatBox = player.boundingBox;
-        SimpleCollisionBox probe = new SimpleCollisionBox(boatBox.minX, boatBox.minY - 0.001D, boatBox.minZ,
+        CuboidShape boatBox = player.boundingBox;
+        CuboidShape probe = new CuboidShape(boatBox.minX, boatBox.minY - 0.001D, boatBox.minZ,
                 boatBox.maxX, boatBox.minY, boatBox.maxZ, false);
 
         int xMin = (int) (Math.floor(probe.minX) - 1);
@@ -137,7 +137,7 @@ public class PredictionEngineBoat extends PredictionEngine {
 
                 for (int y = yMin; y < yMax; y++) {
                     if (edges <= 0 || y != yMin && y != yMax - 1) {
-                        WrappedBlockState blockData = player.compensatedWorld.getBlock(x, y, z);
+                        WrappedBlockState blockData = player.clientWorld.getBlock(x, y, z);
                         StateType blockMaterial = blockData.getType();
 
                         boolean collides = CollisionData.getData(blockMaterial)
@@ -160,13 +160,13 @@ public class PredictionEngineBoat extends PredictionEngine {
         List<VectorData> vectors = new ArrayList<>();
 
         for (VectorData data : possibleVectors) {
-            data.input = new Vector3dm(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
+            data.input = new Vec3d(player.vehicleData.vehicleForward, 0, player.vehicleData.vehicleHorizontal);
 
             for (int stuckPass = 1; stuckPass >= 0; stuckPass--) {
                 if (stuckPass == 0 && player.isForceStuckSpeed()) break;
 
                 if (player.vehicleData.vehicleForward == 0) {
-                    Vector3dm sideways = data.vector.clone();
+                    Vec3d sideways = data.vector.clone();
                     steer(player, sideways, true);
                     if (stuckPass != 0) sideways.multiply(player.stuckSpeedMultiplier);
                     vectors.add(data.returnNewModified(sideways, VectorData.VectorType.InputResult));
@@ -204,7 +204,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         return false;
     }
 
-    private void floatBoat(PlayerData player, Vector3dm vector) {
+    private void floatBoat(PlayerData player, Vec3d vector) {
         double gravity = player.hasGravity ? -0.04f : 0;
         double buoyancy = 0.0D;
         float friction = 0.05F;
@@ -218,7 +218,7 @@ public class PredictionEngineBoat extends PredictionEngine {
 
             player.lastY = getWaterLevelAbove(player) - 0.5625F + 0.101D;
             player.boundingBox = GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ);
-            player.actualMovement = new Vector3dm(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
+            player.actualMovement = new Vec3d(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
             vector.setY(0);
 
             player.vehicleData.lastYd = 0.0D;
@@ -253,7 +253,7 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     public float getWaterLevelAbove(PlayerData player) {
-        SimpleCollisionBox boatBox = player.boundingBox;
+        CuboidShape boatBox = player.boundingBox;
 
         int xMin = (int) Math.floor(boatBox.minX);
         int xMax = (int) Math.ceil(boatBox.maxX);
@@ -267,7 +267,7 @@ public class PredictionEngineBoat extends PredictionEngine {
 
             for (int x = xMin; x < xMax; x++) {
                 for (int z = zMin; z < zMax; z++) {
-                    highest = (float) Math.max(highest, player.compensatedWorld.getWaterFluidLevelAt(x, y, z));
+                    highest = (float) Math.max(highest, player.clientWorld.getWaterFluidLevelAt(x, y, z));
                     if (highest >= 1.0F) {
                         // This layer is a full water block, keep looking one layer up.
                         break;
@@ -284,7 +284,7 @@ public class PredictionEngineBoat extends PredictionEngine {
         return (float) (yMax + 1);
     }
 
-    private void steer(PlayerData player, Vector3dm vector, boolean intermediate) {
+    private void steer(PlayerData player, Vec3d vector, boolean intermediate) {
         float push = 0.0F;
         if (player.vehicleData.vehicleHorizontal != 0 && (!intermediate && player.vehicleData.vehicleForward == 0)) {
             push += 0.005F;
@@ -299,6 +299,6 @@ public class PredictionEngineBoat extends PredictionEngine {
         }
 
         float yawRadians = player.yaw * ((float) Math.PI / 180F);
-        vector.add(new Vector3dm(player.trigHandler.sin(-yawRadians) * push, 0, (double) (player.trigHandler.cos(yawRadians) * push)));
+        vector.add(new Vec3d(player.trigHandler.sin(-yawRadians) * push, 0, (double) (player.trigHandler.cos(yawRadians) * push)));
     }
 }

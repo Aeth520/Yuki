@@ -10,8 +10,8 @@ import cn.aeth520.yuki.check.type.*;
 import cn.aeth520.yuki.check.util.handler.*;
 import cn.aeth520.yuki.listener.packets.PacketEntityReplication;
 import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.CompensatedCooldown;
-import cn.aeth520.yuki.util.latency.CompensatedInventory;
+import cn.aeth520.yuki.util.latency.CooldownTimeline;
+import cn.aeth520.yuki.util.latency.ClientInventory;
 import cn.aeth520.yuki.util.update.*;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -38,7 +38,7 @@ public final class CheckManager {
     public final Map<Class<? extends AbstractCheck>, AbstractCheck> allChecks;
     private boolean inited;
     private PacketEntityReplication packetEntityReplication;
-    private CompensatedInventory inventory;
+    private ClientInventory inventory;
 
     public CheckManager(PlayerData player) {
         this.packetChecks = new LinkedHashMap<>();
@@ -142,9 +142,9 @@ public final class CheckManager {
         return packetEntityReplication;
     }
 
-    public CompensatedInventory getInventory() {
+    public ClientInventory getInventory() {
         if (inventory == null) {
-            inventory = getCheck(CompensatedInventory.class);
+            inventory = getCheck(ClientInventory.class);
         }
         return inventory;
     }
@@ -157,8 +157,8 @@ public final class CheckManager {
         return getCheck(VelocityIgnore.class);
     }
 
-    public CompensatedCooldown getCompensatedCooldown() {
-        return getPositionCheck(CompensatedCooldown.class);
+    public CooldownTimeline getCooldownTimeline() {
+        return getPositionCheck(CooldownTimeline.class);
     }
 
     public NoSlowBlocking getNoSlow() {

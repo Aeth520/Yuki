@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.CollisionData;
 import cn.aeth520.yuki.block.collision.HitboxData;
 import cn.aeth520.yuki.block.collision.RaycastData;
-import cn.aeth520.yuki.block.collision.datatypes.OffsetCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.OffsetShape;
 import cn.aeth520.yuki.block.place.BlockPlaceResult;
 import cn.aeth520.yuki.check.misc.visual.MetaDataManager;
 import cn.aeth520.yuki.functionality.AbstractHook;
@@ -22,7 +22,7 @@ public final class RegistryHook extends AbstractHook {
     public void hook() {
         CollisionData.register();
         HitboxData.register();
-        OffsetCollisionBox.register();
+        OffsetShape.register();
         RaycastData.register();
         BlockPlaceResult.register();
         MetaDataManager.register();

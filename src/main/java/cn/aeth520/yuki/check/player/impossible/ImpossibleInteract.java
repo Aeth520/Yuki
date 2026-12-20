@@ -41,7 +41,7 @@ public final class ImpossibleInteract extends Check implements PacketCheck {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (!player.compensatedEntities.getSelf().isDead) {
+        if (!player.clientEntities.getSelf().isDead) {
             deathTick = 0;
             return;
         }

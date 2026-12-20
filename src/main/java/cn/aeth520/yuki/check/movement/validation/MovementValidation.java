@@ -104,7 +104,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
         }
 
         final PacketLocation loc = player.getLocationData().clone().add(0, 0.65, 0);
-        final boolean serverAboveAir = player.getCompensatedWorld().getBlock(loc.toVector()).getType().isAir();
+        final boolean serverAboveAir = player.getClientWorld().getBlock(loc.toVector()).getType().isAir();
         if (player.cancelledBlockTicks < 6 && player.isOnGround() != player.isClientClaimsLastOnGround() && player.predictedVelocity.isJump() && serverAboveAir
                 && player.getDeltaXZ() < 3.85F) {
             player.onGround = false;

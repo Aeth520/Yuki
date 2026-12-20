@@ -54,7 +54,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
 
         if (!TimeUtils.hasExpired(player.joinTime, 10)) return;
 
-        if (player.compensatedEntities.getSelf().getType() == EntityTypes.WIND_CHARGE) return;
+        if (player.clientEntities.getSelf().getType() == EntityTypes.WIND_CHARGE) return;
 
         if (player.getSetbackTeleportUtil().insideUnloadedChunk()) return;
 

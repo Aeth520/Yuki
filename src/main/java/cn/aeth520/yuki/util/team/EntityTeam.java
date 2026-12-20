@@ -37,7 +37,7 @@ public final class EntityTeam {
                     continue;
                 }
 
-                for (UserProfile profile : player.compensatedEntities.profiles.values()) {
+                for (UserProfile profile : player.clientEntities.profiles.values()) {
                     if (profile.getName() != null && profile.getName().equals(teamPlayer)) {
                         teamHandler.addEntityToTeam(profile.getUUID().toString(), this);
                         continue label;
@@ -53,7 +53,7 @@ public final class EntityTeam {
                     teamHandler.setPlayerTeam(null);
                     continue;
                 }
-                for (UserProfile profile : player.compensatedEntities.profiles.values()) {
+                for (UserProfile profile : player.clientEntities.profiles.values()) {
                     if (profile.getName() != null && profile.getName().equals(teamPlayer)) {
                         String uuid = profile.getUUID().toString();
                         entries.remove(uuid);

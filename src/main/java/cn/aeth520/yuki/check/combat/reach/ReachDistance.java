@@ -1,14 +1,14 @@
 package cn.aeth520.yuki.check.combat.reach;
 
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.listener.packets.dragon.PacketEntityEnderDragonPart;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 
@@ -82,10 +82,10 @@ public final class ReachDistance extends Check implements PacketCheck {
                 return;
             }
 
-            PacketEntity entity = player.compensatedEntities.entityMap.get(action.getEntityId());
+            PacketEntity entity = player.clientEntities.entityMap.get(action.getEntityId());
 
             if (entity == null || entity instanceof PacketEntityEnderDragonPart) {
-                if (shouldModifyPackets() && cancelImpossibleHits && player.compensatedEntities.serverPositionsMap.containsKey(action.getEntityId())) {
+                if (shouldModifyPackets() && cancelImpossibleHits && player.clientEntities.serverPositionsMap.containsKey(action.getEntityId())) {
                     if (alert("entity is " + ((entity == null) ? "Nulled" : "EnderDragonPart"))) {
                         event.setCancelled(true);
                         player.mitigateDamage();
@@ -141,17 +141,17 @@ public final class ReachDistance extends Check implements PacketCheck {
         if (buffer > 0) {
             return checkReach(reachEntity, new Vector3d(player.x, player.y, player.z), true) != NONE;
         } else {
-            SimpleCollisionBox targetBox = reachEntity.getPossibleCollisionBoxes();
+            CuboidShape targetBox = reachEntity.getPossibleCollisionBoxes();
             if (reachEntity.getType() == EntityTypes.END_CRYSTAL) {
-                targetBox = new SimpleCollisionBox(reachEntity.trackedServerPosition.getPos().subtract(1, 0, 1), reachEntity.trackedServerPosition.getPos().add(1, 2.5, 1));
+                targetBox = new CuboidShape(reachEntity.trackedServerPosition.getPos().subtract(1, 0, 1), reachEntity.trackedServerPosition.getPos().add(1, 2.5, 1));
             }
-            return ReachUtils.getMinReachToBox(player, targetBox) > player.compensatedEntities.getSelf().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+            return ReachUtils.getMinReachToBox(player, targetBox) > player.clientEntities.getSelf().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
         }
     }
 
     private void tickBetterReachCheckWithAngle() {
         for (Int2ObjectMap.Entry<Vector3d> attack : playerAttackQueue.int2ObjectEntrySet()) {
-            final PacketEntity reachEntity = player.compensatedEntities.entityMap.get(attack.getIntKey());
+            final PacketEntity reachEntity = player.clientEntities.entityMap.get(attack.getIntKey());
             if (reachEntity == null) continue;
 
             final CheckResult result = checkReach(reachEntity, attack.getValue(), false);
@@ -183,10 +183,10 @@ public final class ReachDistance extends Check implements PacketCheck {
 
     @NotNull
     private CheckResult checkReach(PacketEntity reachEntity, Vector3d from, boolean isPrediction) {
-        SimpleCollisionBox targetBox = reachEntity.getPossibleCollisionBoxes();
+        CuboidShape targetBox = reachEntity.getPossibleCollisionBoxes();
 
         if (reachEntity.getType() == EntityTypes.END_CRYSTAL) {
-            targetBox = new SimpleCollisionBox(reachEntity.trackedServerPosition.getPos().subtract(1, 0, 1), reachEntity.trackedServerPosition.getPos().add(1, 2, 1));
+            targetBox = new CuboidShape(reachEntity.trackedServerPosition.getPos().subtract(1, 0, 1), reachEntity.trackedServerPosition.getPos().add(1, 2, 1));
         }
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
@@ -202,7 +202,7 @@ public final class ReachDistance extends Check implements PacketCheck {
 
         double minDistance = Double.MAX_VALUE;
 
-        List<Vector3dm> possibleLookDirs = new ArrayList<>(Collections.singletonList(ReachUtils.getLook(player, player.yaw, player.pitch)));
+        List<Vec3d> possibleLookDirs = new ArrayList<>(Collections.singletonList(ReachUtils.getLook(player, player.yaw, player.pitch)));
 
         if (!isPrediction) {
             possibleLookDirs.add(ReachUtils.getLook(player, player.lastYaw, player.pitch));
@@ -216,17 +216,17 @@ public final class ReachDistance extends Check implements PacketCheck {
             }
         }
 
-        final double maxReach = player.compensatedEntities.getSelf().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        final double maxReach = player.clientEntities.getSelf().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
 
         final double distance = maxReach + 3;
         final double[] possibleEyeHeights = player.getPossibleEyeHeights();
-        final Vector3dm eyePos = new Vector3dm(from.getX(), 0, from.getZ());
-        for (Vector3dm lookVec : possibleLookDirs) {
+        final Vec3d eyePos = new Vec3d(from.getX(), 0, from.getZ());
+        for (Vec3d lookVec : possibleLookDirs) {
             for (double eye : possibleEyeHeights) {
                 eyePos.setY(from.getY() + eye);
-                Vector3dm endReachPos = eyePos.clone().add(new Vector3dm(lookVec.getX() * distance, lookVec.getY() * distance, lookVec.getZ() * distance));
+                Vec3d endReachPos = eyePos.clone().add(new Vec3d(lookVec.getX() * distance, lookVec.getY() * distance, lookVec.getZ() * distance));
 
-                Vector3dm intercept = ReachUtils.calculateIntercept(targetBox, eyePos, endReachPos).first();
+                Vec3d intercept = ReachUtils.calculateIntercept(targetBox, eyePos, endReachPos).first();
 
                 if (ReachUtils.isVecInside(targetBox, eyePos)) {
                     minDistance = 0;

@@ -85,7 +85,7 @@ public final class V1160MultiBlockChangeBitRepackHandler implements VersionedMul
                 int wy = by + ly;
                 int wz = bz + lz;
 
-                player.compensatedWorld.updateBlock(wx, wy, wz, stateId);
+                player.clientWorld.updateBlock(wx, wy, wz, stateId);
             }
         });
     }

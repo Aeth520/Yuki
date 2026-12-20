@@ -12,30 +12,30 @@ import java.util.Random;
 
 @Getter
 @ToString
-public class Vector3dm implements Cloneable, Serializable {
+public class Vec3d implements Cloneable, Serializable {
     @Serial
     private static final long serialVersionUID = -2657651106777219169L;
     private static final Random RANDOM = new Random();
     private static final double EPSILON = 1e-6;
     private IVector delegate;
 
-    public Vector3dm() {
+    public Vec3d() {
         this(0.0, 0.0, 0.0);
     }
 
-    public Vector3dm(int x, int y, int z) {
+    public Vec3d(int x, int y, int z) {
         this(x, y, (double) z);
     }
 
-    public Vector3dm(double x, double y, double z) {
+    public Vec3d(double x, double y, double z) {
         this.delegate = VecFactory.vecWith(x, y, z);
     }
 
-    public Vector3dm(@NotNull IVector delegate) {
+    public Vec3d(@NotNull IVector delegate) {
         this.delegate = delegate;
     }
 
-    public Vector3dm(float x, float y, float z) {
+    public Vec3d(float x, float y, float z) {
         this(x, y, (double) z);
     }
 
@@ -43,15 +43,15 @@ public class Vector3dm implements Cloneable, Serializable {
         return EPSILON;
     }
 
-    public static @NotNull Vector3dm getRandom() {
-        return new Vector3dm(RANDOM.nextDouble(), RANDOM.nextDouble(), RANDOM.nextDouble());
+    public static @NotNull Vec3d getRandom() {
+        return new Vec3d(RANDOM.nextDouble(), RANDOM.nextDouble(), RANDOM.nextDouble());
     }
 
     public double getX() {
         return delegate.getX();
     }
 
-    public @NotNull Vector3dm setX(double x) {
+    public @NotNull Vec3d setX(double x) {
         this.delegate.setX(x);
         return this;
     }
@@ -60,7 +60,7 @@ public class Vector3dm implements Cloneable, Serializable {
         return delegate.getY();
     }
 
-    public @NotNull Vector3dm setY(double y) {
+    public @NotNull Vec3d setY(double y) {
         this.delegate.setY(y);
         return this;
     }
@@ -69,32 +69,32 @@ public class Vector3dm implements Cloneable, Serializable {
         return delegate.getZ();
     }
 
-    public @NotNull Vector3dm setZ(double z) {
+    public @NotNull Vec3d setZ(double z) {
         this.delegate.setZ(z);
         return this;
     }
 
-    public @NotNull Vector3dm add(@NotNull Vector3dm vec) {
+    public @NotNull Vec3d add(@NotNull Vec3d vec) {
         this.delegate.add(vec.delegate);
         return this;
     }
 
-    public @NotNull Vector3dm subtract(@NotNull Vector3dm vec) {
+    public @NotNull Vec3d subtract(@NotNull Vec3d vec) {
         this.delegate.subtract(vec.delegate);
         return this;
     }
 
-    public @NotNull Vector3dm multiply(@NotNull Vector3dm vec) {
+    public @NotNull Vec3d multiply(@NotNull Vec3d vec) {
         this.delegate.multiply(vec.delegate);
         return this;
     }
 
-    public @NotNull Vector3dm divide(@NotNull Vector3dm vec) {
+    public @NotNull Vec3d divide(@NotNull Vec3d vec) {
         this.delegate.divide(vec.delegate);
         return this;
     }
 
-    public @NotNull Vector3dm copy(@NotNull Vector3dm vec) {
+    public @NotNull Vec3d copy(@NotNull Vec3d vec) {
         this.delegate.copy(vec.delegate);
         return this;
     }
@@ -107,56 +107,56 @@ public class Vector3dm implements Cloneable, Serializable {
         return delegate.length();
     }
 
-    public double distance(@NotNull Vector3dm o) {
+    public double distance(@NotNull Vec3d o) {
         return delegate.distance(o.delegate);
     }
 
-    public double distanceSquared(@NotNull Vector3dm o) {
+    public double distanceSquared(@NotNull Vec3d o) {
         return delegate.distanceSquared(o.delegate);
     }
 
-    public @NotNull Vector3dm midpoint(@NotNull Vector3dm other) {
+    public @NotNull Vec3d midpoint(@NotNull Vec3d other) {
         this.delegate.midpoint(other.delegate);
         return this;
     }
 
-    public @NotNull Vector3dm getMidpoint(@NotNull Vector3dm other) {
-        return new Vector3dm(this.delegate.premidpoint(other.delegate));
+    public @NotNull Vec3d getMidpoint(@NotNull Vec3d other) {
+        return new Vec3d(this.delegate.premidpoint(other.delegate));
     }
 
-    public @NotNull Vector3dm multiply(int m) {
+    public @NotNull Vec3d multiply(int m) {
         return multiply((double) m);
     }
 
-    public @NotNull Vector3dm multiply(float m) {
+    public @NotNull Vec3d multiply(float m) {
         return multiply((double) m);
     }
 
-    public @NotNull Vector3dm multiply(double m) {
+    public @NotNull Vec3d multiply(double m) {
         this.delegate.multiply(m);
         return this;
     }
 
-    public double dot(@NotNull Vector3dm other) {
+    public double dot(@NotNull Vec3d other) {
         return delegate.dot(other.delegate);
     }
 
-    public @NotNull Vector3dm crossProduct(@NotNull Vector3dm o) {
+    public @NotNull Vec3d crossProduct(@NotNull Vec3d o) {
         this.delegate.crossProduct(o.delegate);
         return this;
     }
 
-    public @NotNull Vector3dm getCrossProduct(@NotNull Vector3dm o) {
-        return new Vector3dm(
+    public @NotNull Vec3d getCrossProduct(@NotNull Vec3d o) {
+        return new Vec3d(
                 this.delegate.getCrossProduct(o.delegate));
     }
 
-    public @NotNull Vector3dm normalize() {
+    public @NotNull Vec3d normalize() {
         this.delegate.normalize();
         return this;
     }
 
-    public @NotNull Vector3dm zero() {
+    public @NotNull Vec3d zero() {
         this.delegate.zero();
         return this;
     }
@@ -165,16 +165,16 @@ public class Vector3dm implements Cloneable, Serializable {
         return delegate.isZero();
     }
 
-    @NotNull Vector3dm normalizeZeros() {
+    @NotNull Vec3d normalizeZeros() {
         this.delegate.normalizeZeros();
         return this;
     }
 
-    public boolean isInAABB(@NotNull Vector3dm min, @NotNull Vector3dm max) {
+    public boolean isInAABB(@NotNull Vec3d min, @NotNull Vec3d max) {
         return this.delegate.isInAABB(min.delegate, max.delegate);
     }
 
-    public boolean isInSphere(@NotNull Vector3dm origin, double radius) {
+    public boolean isInSphere(@NotNull Vec3d origin, double radius) {
         return this.delegate.isInSphere(origin.delegate, radius);
     }
 
@@ -196,7 +196,7 @@ public class Vector3dm implements Cloneable, Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof Vector3dm other)) return false;
+        if (!(obj instanceof Vec3d other)) return false;
         return this.delegate.equals(other.delegate);
     }
 
@@ -206,8 +206,8 @@ public class Vector3dm implements Cloneable, Serializable {
     }
 
     @Override
-    public @NotNull Vector3dm clone() {
-        return new Vector3dm(this.delegate.clone());
+    public @NotNull Vec3d clone() {
+        return new Vec3d(this.delegate.clone());
     }
 
     public @NotNull Vector3f toVector3f() {

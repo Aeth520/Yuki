@@ -1,10 +1,10 @@
 package cn.aeth520.yuki.block.collision.blocks;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
-import cn.aeth520.yuki.block.collision.datatypes.HexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.NoCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.ShapeFactory;
+import cn.aeth520.yuki.block.collision.datatypes.SixteenthShape;
+import cn.aeth520.yuki.block.collision.datatypes.EmptyShape;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -14,20 +14,20 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 import com.github.retrooper.packetevents.protocol.world.states.enums.Half;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Hinge;
 
-public final class DoorHandler implements CollisionFactory {
-    private static final CollisionBox SOUTH_AABB = new HexCollisionBox(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 3.0D);
-    private static final CollisionBox NORTH_AABB = new HexCollisionBox(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
-    private static final CollisionBox WEST_AABB = new HexCollisionBox(13.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
-    private static final CollisionBox EAST_AABB = new HexCollisionBox(0.0D, 0.0D, 0.0D, 3.0D, 16.0D, 16.0D);
+public final class DoorHandler implements ShapeFactory {
+    private static final VoxelShape SOUTH_AABB = new SixteenthShape(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 3.0D);
+    private static final VoxelShape NORTH_AABB = new SixteenthShape(0.0D, 0.0D, 13.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape WEST_AABB = new SixteenthShape(13.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape EAST_AABB = new SixteenthShape(0.0D, 0.0D, 0.0D, 3.0D, 16.0D, 16.0D);
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         return switch (fetchDirection(player, version, block, x, y, z)) {
             case NORTH -> NORTH_AABB.copy();
             case SOUTH -> SOUTH_AABB.copy();
             case EAST -> EAST_AABB.copy();
             case WEST -> WEST_AABB.copy();
-            default -> NoCollisionBox.INSTANCE;
+            default -> EmptyShape.INSTANCE;
         };
 
     }
@@ -40,7 +40,7 @@ public final class DoorHandler implements CollisionFactory {
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)
                 || version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
             if (door.getHalf() == Half.LOWER) {
-                WrappedBlockState above = player.compensatedWorld.getBlock(x, y + 1, z);
+                WrappedBlockState above = player.clientWorld.getBlock(x, y + 1, z);
 
                 facingDirection = door.getFacing();
                 isClosed = !door.isOpen();
@@ -51,7 +51,7 @@ public final class DoorHandler implements CollisionFactory {
                     isRightHinge = false;
                 }
             } else {
-                WrappedBlockState below = player.compensatedWorld.getBlock(x, y - 1, z);
+                WrappedBlockState below = player.clientWorld.getBlock(x, y - 1, z);
 
                 if (below.getType() == door.getType() && below.getHalf() == Half.LOWER) {
                     isClosed = !below.isOpen();

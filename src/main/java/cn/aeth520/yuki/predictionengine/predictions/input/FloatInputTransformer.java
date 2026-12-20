@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.predictionengine.predictions.input;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2;
 
@@ -13,7 +13,7 @@ import cn.aeth520.yuki.protocol.nms.vec.Vec2;
  */
 public class FloatInputTransformer implements InputTransformer {
     @Override
-    public Vector3dm transform(PlayerData player, Vector3dm theoreticalInput) {
+    public Vec3d transform(PlayerData player, Vec3d theoreticalInput) {
         float bestPossibleX;
         float bestPossibleZ;
 
@@ -30,14 +30,14 @@ public class FloatInputTransformer implements InputTransformer {
             bestPossibleZ *= 0.2F;
         }
 
-        Vector3dm inputVector = new Vector3dm(bestPossibleX, 0, bestPossibleZ);
+        Vec3d inputVector = new Vec3d(bestPossibleX, 0, bestPossibleZ);
         inputVector.multiply(0.98F);
 
-        inputVector = new Vector3dm((float) inputVector.getX(), (float) inputVector.getY(), (float) inputVector.getZ());
+        inputVector = new Vec3d((float) inputVector.getX(), (float) inputVector.getY(), (float) inputVector.getZ());
 
         if (inputVector.lengthSquared() > 1) {
             double magnitude = Math.sqrt(inputVector.getX() * inputVector.getX() + inputVector.getY() * inputVector.getY() + inputVector.getZ() * inputVector.getZ());
-            inputVector = new Vector3dm(inputVector.getX() / magnitude, inputVector.getY() / magnitude, inputVector.getZ() / magnitude);
+            inputVector = new Vec3d(inputVector.getX() / magnitude, inputVector.getY() / magnitude, inputVector.getZ() / magnitude);
         }
 
         return inputVector;

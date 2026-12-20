@@ -52,7 +52,7 @@ public final class AirPlacement extends BlockPlaceCheck {
         }
 
         Vector3i blockPos = place.position;
-        StateType placeAgainst = player.compensatedWorld.getBlockType(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        StateType placeAgainst = player.clientWorld.getBlockType(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
         int currentTick = PluginLoader.INSTANCE.getTickManager().currentTick;
         Iterable<BlockModification> blockModifications = player.blockHistory.getRecentModifications((blockModification) -> currentTick - blockModification.tick() < 2

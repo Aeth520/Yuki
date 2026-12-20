@@ -16,12 +16,12 @@ import java.util.Set;
         utilityClass = true,
         description = "Compensates firework boost timing for the player latency"
 )
-public final class CompensatedFireworks extends Check implements PostPredictionCheck {
+public final class FireworkTracker extends Check implements PostPredictionCheck {
 
     private final Set<Integer> activeFireworks = new HashSet<>();
     private final Set<Integer> fireworksToRemoveNextTick = new HashSet<>();
 
-    public CompensatedFireworks(PlayerData player) {
+    public FireworkTracker(PlayerData player) {
         super(player);
     }
 

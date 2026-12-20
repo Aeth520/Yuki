@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.combat.velocity;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
@@ -97,7 +97,7 @@ public class VelocitySpoof extends Check implements PostPredictionCheck {
 
     public boolean isUnderAir() {
         final double margin = 0.1;
-        final SimpleCollisionBox boundingBox = player.getBoundingBox().copy();
+        final CuboidShape boundingBox = player.getBoundingBox().copy();
         final double minX = boundingBox.getMinX();
         final double minZ = boundingBox.getMinZ();
         final double maxY = boundingBox.getMaxY();
@@ -106,7 +106,7 @@ public class VelocitySpoof extends Check implements PostPredictionCheck {
 
         boolean isUnderAir = true;
         for (double yOffset = expandedMaxY; yOffset < expandedMaxY + 1.0; yOffset += 0.25) {
-            WrappedBlockState blockAbove = player.getCompensatedWorld()
+            WrappedBlockState blockAbove = player.getClientWorld()
                     .getBlock(NumberConversions.floor(minX), NumberConversions.floor(yOffset), NumberConversions.floor(minZ));
             if (!blockAbove.getType().isAir()) {
                 isUnderAir = false;

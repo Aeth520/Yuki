@@ -154,7 +154,7 @@ public final class PlayerAttackListener extends AbstractListener {
     }
 
     private double calculateSpeedBasedDamage(double damage, PlayerData data) {
-        ValuedAttribute attackSpeed = data.getCompensatedEntities().getSelf()
+        ValuedAttribute attackSpeed = data.getClientEntities().getSelf()
                 .getAttribute(Attributes.MOVEMENT_SPEED).orElse(null);
         if (attackSpeed == null) return damage;
 

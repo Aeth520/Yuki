@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.listener.packets.patch;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.player.PlayerData;
@@ -41,7 +41,7 @@ public final class ResyncWorldUtil {
             int chunkX = pos.x >> 4;
             int chunkZ = pos.z >> 4;
 
-            if (!player.compensatedWorld.isChunkLoaded(chunkX, chunkZ)) return;
+            if (!player.clientWorld.isChunkLoaded(chunkX, chunkZ)) return;
             if (player.bukkitPlayer.getLocation().distance(new Location(player.bukkitPlayer.getWorld(), pos.x, pos.y, pos.z)) >= 64)
                 return;
             if (!player.bukkitPlayer.getWorld().isChunkLoaded(chunkX, chunkZ)) return;
@@ -63,14 +63,14 @@ public final class ResyncWorldUtil {
         });
     }
 
-    public static void resyncPositions(PlayerData player, SimpleCollisionBox box) {
+    public static void resyncPositions(PlayerData player, CuboidShape box) {
         resyncPositions(player, MathUtil.floor(box.minX), MathUtil.floor(box.minY), MathUtil.floor(box.minZ),
                 MathUtil.ceil(box.maxX), MathUtil.ceil(box.maxY), MathUtil.ceil(box.maxZ));
     }
 
     public static void resyncPositions(PlayerData player, int minBlockX, int mY, int minBlockZ, int maxBlockX, int mxY, int maxBlockZ) {
-        if (!player.compensatedWorld.isChunkLoaded(minBlockX >> 4, minBlockZ >> 4) || !player.compensatedWorld.isChunkLoaded(minBlockX >> 4, maxBlockZ >> 4)
-                || !player.compensatedWorld.isChunkLoaded(maxBlockX >> 4, minBlockZ >> 4) || !player.compensatedWorld.isChunkLoaded(maxBlockX >> 4, maxBlockZ >> 4))
+        if (!player.clientWorld.isChunkLoaded(minBlockX >> 4, minBlockZ >> 4) || !player.clientWorld.isChunkLoaded(minBlockX >> 4, maxBlockZ >> 4)
+                || !player.clientWorld.isChunkLoaded(maxBlockX >> 4, minBlockZ >> 4) || !player.clientWorld.isChunkLoaded(maxBlockX >> 4, maxBlockZ >> 4))
             return;
 
         if (player.bukkitPlayer == null) return;
@@ -87,9 +87,9 @@ public final class ResyncWorldUtil {
                             || !world.isChunkLoaded(maxBlockX >> 4, minBlockZ >> 4) || !world.isChunkLoaded(maxBlockX >> 4, maxBlockZ >> 4))
                         return;
 
-                    int minSection = player.compensatedWorld.getMinHeight() >> 4;
+                    int minSection = player.clientWorld.getMinHeight() >> 4;
                     int minBlock = minSection << 4;
-                    int maxBlock = player.compensatedWorld.getMaxHeight() - 1;
+                    int maxBlock = player.clientWorld.getMaxHeight() - 1;
 
                     int minBlockY = Math.max(minBlock, mY);
                     int maxBlockY = Math.min(maxBlock, mxY);

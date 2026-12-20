@@ -78,7 +78,7 @@ PlayerData (implements PlayerAPI)
 ├── checkManager: CheckManager（10 条管线的检查实例容器）
 ├── punishmentManager: PunishmentManager（VL→命令）
 ├── movementCheckRunner: MovementCheckRunner（预测入口）
-├── compensatedWorld / compensatedEntities / compensatedInventory（延迟补偿镜像）
+├── clientWorld / clientEntities / clientInventory（延迟补偿镜像）
 ├── uncertaintyHandler / pointThreeEstimator（预测不确定性）
 ├── rotateProcessor / clickProcessor / packetActionProcessor（采样处理器）
 ├── tagManager: SyncedTags（队伍/标签同步）
@@ -103,7 +103,7 @@ flowchart LR
     CHK2 -->|flag| PM[PunishmentManager]
     PM -->|告警/命令/回退| S[服务端/玩家]
     S -->|PacketSend| PL2[PacketSend 监听器]
-    PL2 --> CW[CompensatedWorld/Entities 更新]
+    PL2 --> CW[ClientWorld/Entities 更新]
 ```
 
 ## 4. 线程模型
@@ -151,7 +151,7 @@ graph TD
 1. **注解驱动注册**：检查类只写 `@CheckData`，由 `CheckRegistry` 的单一声明表决定它属于哪个处理阶段，避免运行时扫描。
 2. **每玩家实例化**：检查对象按玩家创建，状态（buffer、VL、采样）天然隔离，无锁化。
 3. **管线化分发**：Packet / PreVia / PrePrediction / PostPrediction / BlockPlace / BlockBreak / Position / Rotation / Vehicle 多条管线，保证 vanilla tick 顺序。
-4. **镜像优先**：所有判断基于 `CompensatedWorld`/`CompensatedEntities`，而非直接读 Bukkit 世界，避免主线程与网络线程的数据竞争。
+4. **镜像优先**：所有判断基于 `ClientWorld`/`ClientEntities`，而非直接读 Bukkit 世界，避免主线程与网络线程的数据竞争。
 5. **心理战式惩罚**：假反作弊名、加密检查 ID、`yuki delay` 伪人工处理等是产品设计意图（详见 [09](09-punishment-alerts.md)）。
 6. **强版本门控**：服务端版本与客户端版本分别判断；1.8–最新全范围都可能有真实流量。
 

@@ -70,7 +70,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
             if (player == null) return;
 
             WrapperPlayServerAcknowledgeBlockChanges changes = new WrapperPlayServerAcknowledgeBlockChanges(event);
-            player.compensatedWorld.handlePredictionConfirmation(changes.getSequence());
+            player.clientWorld.handlePredictionConfirmation(changes.getSequence());
         }
 
         if (event.getPacketType() == PacketType.Play.Server.ACKNOWLEDGE_PLAYER_DIGGING) {
@@ -78,7 +78,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
             if (player == null) return;
 
             WrapperPlayServerAcknowledgePlayerDigging ack = new WrapperPlayServerAcknowledgePlayerDigging(event);
-            player.compensatedWorld.handleBlockBreakAck(ack.getBlockPosition(), ack.getBlockId(), ack.getAction(), ack.isSuccessful());
+            player.clientWorld.handleBlockBreakAck(ack.getBlockPosition(), ack.getBlockId(), ack.getAction(), ack.isSuccessful());
         }
 
         if (event.getPacketType() == PacketType.Play.Server.CHANGE_GAME_STATE) {
@@ -89,11 +89,11 @@ public class BasePacketWorldReader extends AbstractPacketListener {
 
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                 if (newState.getReason() == WrapperPlayServerChangeGameState.Reason.BEGIN_RAINING) {
-                    player.compensatedWorld.isRaining = true;
+                    player.clientWorld.isRaining = true;
                 } else if (newState.getReason() == WrapperPlayServerChangeGameState.Reason.END_RAINING) {
-                    player.compensatedWorld.isRaining = false;
+                    player.clientWorld.isRaining = false;
                 } else if (newState.getReason() == WrapperPlayServerChangeGameState.Reason.RAIN_LEVEL_CHANGE) {
-                    player.compensatedWorld.isRaining = newState.getValue() > 0.2f;
+                    player.clientWorld.isRaining = newState.getValue() > 0.2f;
                 }
             });
         }
@@ -129,10 +129,10 @@ public class BasePacketWorldReader extends AbstractPacketListener {
         }
         if (isGroundUp) {
             Column column = new Column(chunkX, chunkZ, chunks, player.lastTransactionSent.get());
-            player.compensatedWorld.addToCache(column, chunkX, chunkZ);
+            player.clientWorld.addToCache(column, chunkX, chunkZ);
         } else {
             player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
-                Column existingColumn = player.compensatedWorld.getChunk(chunkX, chunkZ);
+                Column existingColumn = player.clientWorld.getChunk(chunkX, chunkZ);
                 if (existingColumn == null) {
 
                     return;
@@ -144,7 +144,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
 
     public void unloadChunk(PlayerData player, int x, int z) {
         if (player == null) return;
-        player.compensatedWorld.removeChunkLater(x, z);
+        player.clientWorld.removeChunkLater(x, z);
     }
 
     public void handleBlockChange(PlayerData player, PacketSendEvent event) {
@@ -157,7 +157,7 @@ public class BasePacketWorldReader extends AbstractPacketListener {
                 player.lastTransSent + 2 < System.currentTimeMillis())
             player.sendTransaction();
 
-        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.compensatedWorld.updateBlock(blockPosition.getX(), blockPosition.getY(), blockPosition.getZ(), blockChange.getBlockId()));
+        player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> player.clientWorld.updateBlock(blockPosition.getX(), blockPosition.getY(), blockPosition.getZ(), blockChange.getBlockId()));
     }
 
     public void handleMultiBlockChange(PlayerData player, PacketSendEvent event) {

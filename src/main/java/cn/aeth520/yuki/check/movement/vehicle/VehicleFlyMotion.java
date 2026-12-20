@@ -46,11 +46,11 @@ public final class VehicleFlyMotion extends Check implements PacketCheck {
             }
 
             if (player.inVehicle() && player.bukkitPlayer.getVehicle() != null) {
-                final String entityName = player.compensatedEntities.getSelf().getRiding().getType().getName().toString();
+                final String entityName = player.clientEntities.getSelf().getRiding().getType().getName().toString();
 
-                final boolean gravity = player.compensatedEntities.getSelf().getRiding().hasGravity;
+                final boolean gravity = player.clientEntities.getSelf().getRiding().hasGravity;
                 final boolean ground = player.bukkitPlayer.getVehicle().isOnGround();
-                final boolean isBoat = player.compensatedEntities.getSelf().getRiding().isBoat();
+                final boolean isBoat = player.clientEntities.getSelf().getRiding().isBoat();
 
                 if (gravity && lastGravity) {
                     if (++ticks > 3) {

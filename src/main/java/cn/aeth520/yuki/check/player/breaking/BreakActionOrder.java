@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.check.player.breaking;
 
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
@@ -48,7 +48,7 @@ public final class BreakActionOrder extends Check implements BlockBreakCheck {
             return;
         }
 
-        SimpleCollisionBox combined = blockBreak.getCombinedBox();
+        CuboidShape combined = blockBreak.getCombinedBox();
 
         final double[] possibleEyeHeights = player.getPossibleEyeHeights();
         double minEyeHeight = Double.MAX_VALUE;
@@ -60,7 +60,7 @@ public final class BreakActionOrder extends Check implements BlockBreakCheck {
 
         double movementThreshold = !player.packetStateData.didLastMovementIncludePosition || player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) ? player.getMovementThreshold() : 0;
 
-        SimpleCollisionBox eyePositions = new SimpleCollisionBox(player.x, player.y + minEyeHeight, player.z, player.x, player.y + maxEyeHeight, player.z);
+        CuboidShape eyePositions = new CuboidShape(player.x, player.y + minEyeHeight, player.z, player.x, player.y + maxEyeHeight, player.z);
         eyePositions.expand(movementThreshold);
 
         if (eyePositions.isIntersected(combined)) {

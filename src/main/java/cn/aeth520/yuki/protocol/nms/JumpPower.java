@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
@@ -11,10 +11,10 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import java.util.OptionalInt;
 
 public final class JumpPower {
-    public static void jumpFromGround(PlayerData player, Vector3dm vector) {
+    public static void jumpFromGround(PlayerData player, Vec3d vector) {
         float jumpPower = getJumpPower(player);
 
-        final OptionalInt jumpBoost = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
+        final OptionalInt jumpBoost = player.clientEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
         if (jumpBoost.isPresent()) {
             jumpPower += 0.1f * (jumpBoost.getAsInt() + 1);
         }
@@ -25,12 +25,12 @@ public final class JumpPower {
 
         if (player.isSprinting) {
             float radRotation = player.yaw * ((float) Math.PI / 180);
-            vector.add(new Vector3dm(-player.trigHandler.sin(radRotation) * 0.2, 0.0, player.trigHandler.cos(radRotation) * 0.2));
+            vector.add(new Vec3d(-player.trigHandler.sin(radRotation) * 0.2, 0.0, player.trigHandler.cos(radRotation) * 0.2));
         }
     }
 
     public static float getJumpPower(PlayerData player) {
-        return (float) player.compensatedEntities.getSelf().getAttributeValue(Attributes.JUMP_STRENGTH) * getPlayerJumpFactor(player);
+        return (float) player.clientEntities.getSelf().getAttributeValue(Attributes.JUMP_STRENGTH) * getPlayerJumpFactor(player);
     }
 
     public static float getPlayerJumpFactor(PlayerData player) {

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.CuboidShape;
 import cn.aeth520.yuki.data.block.MainSupportingBlockData;
 import cn.aeth520.yuki.player.PlayerData;
 
@@ -12,17 +12,17 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class MainSupportingBlockPosFinder {
-    public static MainSupportingBlockData findMainSupportingBlockPos(PlayerData player, MainSupportingBlockData lastSupportingBlock, Vector3d lastMovement, SimpleCollisionBox maxPose, boolean isOnGround) {
+    public static MainSupportingBlockData findMainSupportingBlockPos(PlayerData player, MainSupportingBlockData lastSupportingBlock, Vector3d lastMovement, CuboidShape maxPose, boolean isOnGround) {
         if (!isOnGround) {
             return new MainSupportingBlockData(null, false);
         }
 
-        SimpleCollisionBox slightlyBelowPlayer = new SimpleCollisionBox(maxPose.minX, maxPose.minY - 1.0E-6D, maxPose.minZ, maxPose.maxX, maxPose.minY, maxPose.maxZ);
+        CuboidShape slightlyBelowPlayer = new CuboidShape(maxPose.minX, maxPose.minY - 1.0E-6D, maxPose.minZ, maxPose.maxX, maxPose.minY, maxPose.maxZ);
 
         Optional<Vector3i> supportingBlock = findSupportingBlock(player, slightlyBelowPlayer);
         if (supportingBlock.isEmpty() && (!lastSupportingBlock.lastOnGroundAndNoBlock())) {
             if (lastMovement != null) {
-                SimpleCollisionBox expandedBox = slightlyBelowPlayer.offset(-lastMovement.x, 0.0D, -lastMovement.z);
+                CuboidShape expandedBox = slightlyBelowPlayer.offset(-lastMovement.x, 0.0D, -lastMovement.z);
                 supportingBlock = findSupportingBlock(player, expandedBox);
                 return new MainSupportingBlockData(supportingBlock.orElse(null), true);
             }
@@ -33,7 +33,7 @@ public final class MainSupportingBlockPosFinder {
         return new MainSupportingBlockData(null, true);
     }
 
-    private static Optional<Vector3i> findSupportingBlock(PlayerData player, SimpleCollisionBox searchBox) {
+    private static Optional<Vector3i> findSupportingBlock(PlayerData player, CuboidShape searchBox) {
         Vector3d playerPos = new Vector3d(player.x, player.y, player.z);
 
         AtomicReference<Vector3i> bestBlockPos = new AtomicReference<>();

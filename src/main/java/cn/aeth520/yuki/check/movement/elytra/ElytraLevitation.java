@@ -34,7 +34,7 @@ public final class ElytraLevitation extends Check implements PostPredictionCheck
         if (event.getPacketType() == PacketType.Play.Client.ENTITY_ACTION
                 && new WrapperPlayClientEntityAction(event).getAction() == WrapperPlayClientEntityAction.Action.START_FLYING_WITH_ELYTRA
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)
-                && player.compensatedEntities.getSelf().hasPotionEffect(PotionTypes.LEVITATION)
+                && player.clientEntities.getSelf().hasPotionEffect(PotionTypes.LEVITATION)
                 && reportViolation()
         ) {
             event.setCancelled(true);

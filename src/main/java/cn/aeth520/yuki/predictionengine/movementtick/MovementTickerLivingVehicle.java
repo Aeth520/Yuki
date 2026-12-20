@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.predictionengine.movementtick;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.predictionengine.predictions.rideable.PredictionEngineRideableLava;
 import cn.aeth520.yuki.predictionengine.predictions.rideable.PredictionEngineRideableNormal;
@@ -11,7 +11,7 @@ import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public class MovementTickerLivingVehicle extends MovementTicker {
-    protected Vector3dm movementInput = new Vector3dm();
+    protected Vec3d movementInput = new Vec3d();
 
     public MovementTickerLivingVehicle(PlayerData player) {
         super(player);

@@ -43,7 +43,7 @@ public final class InteractRate extends Check implements BlockBreakCheck {
 
         final Vector3i position = blockBreak.position;
         final double x = position.getX(), y = position.getY(), z = position.getZ();
-        final StateType type = player.getCompensatedWorld().getBlockType(x, y, z);
+        final StateType type = player.getClientWorld().getBlockType(x, y, z);
 
         if (type.getMaterialType().name().contains("BED") && !type.getMaterialType().name().equalsIgnoreCase("BEDROCK")) {
             if (player.getY() < y) return;

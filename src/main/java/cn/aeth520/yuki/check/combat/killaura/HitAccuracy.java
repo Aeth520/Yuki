@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.entity.PacketEntity;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 
@@ -37,7 +37,7 @@ public final class HitAccuracy extends Check implements PacketCheck {
     private boolean hit = false;
     private boolean shouldCancel = false;
     private EvictingQueue<Boolean> hitList;
-    private EvictingQueue<Vector3dm> positionList;
+    private EvictingQueue<Vec3d> positionList;
     private int lastAttack = 0;
     private int maxCombatDuration;
     private double minAverageTargetMovement;
@@ -59,7 +59,7 @@ public final class HitAccuracy extends Check implements PacketCheck {
                 return;
             }
 
-            final PacketEntity target = player.compensatedEntities.entityMap.get(action.getEntityId());
+            final PacketEntity target = player.clientEntities.entityMap.get(action.getEntityId());
             if (target == null) {
                 return;
             }
@@ -109,8 +109,8 @@ public final class HitAccuracy extends Check implements PacketCheck {
 
     private double getAverageTargetMovement() {
         List<Double> movements = new LinkedList<>();
-        Vector3dm lastPosition = null;
-        for (Vector3dm position : positionList) {
+        Vec3d lastPosition = null;
+        for (Vec3d position : positionList) {
             position.setY(0);
             if (lastPosition != null) {
                 movements.add(position.distance(lastPosition));

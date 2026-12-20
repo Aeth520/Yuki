@@ -78,7 +78,7 @@ public final class CancelHandler extends Check implements PacketCheck {
             }
 
             boolean bukkitDeath = player.bukkitPlayer != null && player.bukkitPlayer.isDead() && enableMovementDiedBukkit;
-            boolean packetDead = player.compensatedEntities.getSelf().isDead && enableMovementDiedPacket;
+            boolean packetDead = player.clientEntities.getSelf().isDead && enableMovementDiedPacket;
 
             if (enableSyncDied && (packetDead || bukkitDeath)) {
                 event.setCancelled(true);
@@ -105,7 +105,7 @@ public final class CancelHandler extends Check implements PacketCheck {
 
     private void handleDeathPackets(PacketReceiveEvent event) {
         boolean bukkitDeath = player.bukkitPlayer != null && player.bukkitPlayer.isDead() && enableMovementDiedBukkit;
-        boolean packetDead = player.compensatedEntities.getSelf().isDead && enableMovementDiedPacket;
+        boolean packetDead = player.clientEntities.getSelf().isDead && enableMovementDiedPacket;
 
         if (enableSyncDied && (packetDead || bukkitDeath)) {
             event.setCancelled(true);

@@ -15,24 +15,24 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.Shape;
 
 import java.util.stream.IntStream;
 
-public final class DynamicStair implements CollisionFactory {
-    private static final SimpleCollisionBox TOP_AABB = new HexCollisionBox(0, 8, 0, 16, 16, 16);
-    private static final SimpleCollisionBox BOTTOM_AABB = new HexCollisionBox(0, 0, 0, 16, 8, 16);
-    private static final SimpleCollisionBox OCTET_NNN = new HexCollisionBox(0.0D, 0.0D, 0.0D, 8.0D, 8.0D, 8.0D);
-    private static final SimpleCollisionBox OCTET_NNP = new HexCollisionBox(0.0D, 0.0D, 8.0D, 8.0D, 8.0D, 16.0D);
-    private static final SimpleCollisionBox OCTET_NPN = new HexCollisionBox(0.0D, 8.0D, 0.0D, 8.0D, 16.0D, 8.0D);
-    private static final SimpleCollisionBox OCTET_NPP = new HexCollisionBox(0.0D, 8.0D, 8.0D, 8.0D, 16.0D, 16.0D);
-    private static final SimpleCollisionBox OCTET_PNN = new HexCollisionBox(8.0D, 0.0D, 0.0D, 16.0D, 8.0D, 8.0D);
-    private static final SimpleCollisionBox OCTET_PNP = new HexCollisionBox(8.0D, 0.0D, 8.0D, 16.0D, 8.0D, 16.0D);
-    private static final SimpleCollisionBox OCTET_PPN = new HexCollisionBox(8.0D, 8.0D, 0.0D, 16.0D, 16.0D, 8.0D);
-    private static final SimpleCollisionBox OCTET_PPP = new HexCollisionBox(8.0D, 8.0D, 8.0D, 16.0D, 16.0D, 16.0D);
-    private static final CollisionBox[] TOP_SHAPES = makeShapes(TOP_AABB, OCTET_NNN, OCTET_PNN, OCTET_NNP, OCTET_PNP);
-    private static final CollisionBox[] BOTTOM_SHAPES = makeShapes(BOTTOM_AABB, OCTET_NPN, OCTET_PPN, OCTET_NPP, OCTET_PPP);
+public final class DynamicStair implements ShapeFactory {
+    private static final CuboidShape TOP_AABB = new SixteenthShape(0, 8, 0, 16, 16, 16);
+    private static final CuboidShape BOTTOM_AABB = new SixteenthShape(0, 0, 0, 16, 8, 16);
+    private static final CuboidShape OCTET_NNN = new SixteenthShape(0.0D, 0.0D, 0.0D, 8.0D, 8.0D, 8.0D);
+    private static final CuboidShape OCTET_NNP = new SixteenthShape(0.0D, 0.0D, 8.0D, 8.0D, 8.0D, 16.0D);
+    private static final CuboidShape OCTET_NPN = new SixteenthShape(0.0D, 8.0D, 0.0D, 8.0D, 16.0D, 8.0D);
+    private static final CuboidShape OCTET_NPP = new SixteenthShape(0.0D, 8.0D, 8.0D, 8.0D, 16.0D, 16.0D);
+    private static final CuboidShape OCTET_PNN = new SixteenthShape(8.0D, 0.0D, 0.0D, 16.0D, 8.0D, 8.0D);
+    private static final CuboidShape OCTET_PNP = new SixteenthShape(8.0D, 0.0D, 8.0D, 16.0D, 8.0D, 16.0D);
+    private static final CuboidShape OCTET_PPN = new SixteenthShape(8.0D, 8.0D, 0.0D, 16.0D, 16.0D, 8.0D);
+    private static final CuboidShape OCTET_PPP = new SixteenthShape(8.0D, 8.0D, 8.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape[] TOP_SHAPES = makeShapes(TOP_AABB, OCTET_NNN, OCTET_PNN, OCTET_NNP, OCTET_PNP);
+    private static final VoxelShape[] BOTTOM_SHAPES = makeShapes(BOTTOM_AABB, OCTET_NPN, OCTET_PPN, OCTET_NPP, OCTET_PPP);
     private static final int[] SHAPE_BY_STATE = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
 
     public static EnumShape getStairsShape(PlayerData player, WrappedBlockState originalStairs, int x, int y, int z) {
         BlockFace facing = originalStairs.getFacing();
-        WrappedBlockState offsetOne = player.compensatedWorld.getBlock(x + facing.getModX(), y + facing.getModY(), z + facing.getModZ());
+        WrappedBlockState offsetOne = player.clientWorld.getBlock(x + facing.getModX(), y + facing.getModY(), z + facing.getModZ());
 
         if (Materials.isStairs(offsetOne.getType()) && originalStairs.getHalf() == offsetOne.getHalf()) {
             BlockFace clockwiseFacing = offsetOne.getFacing();
@@ -46,7 +46,7 @@ public final class DynamicStair implements CollisionFactory {
             }
         }
 
-        WrappedBlockState offsetTwo = player.compensatedWorld.getBlock(x + facing.getOppositeFace().getModX(), y + facing.getOppositeFace().getModY(), z + facing.getOppositeFace().getModZ());
+        WrappedBlockState offsetTwo = player.clientWorld.getBlock(x + facing.getOppositeFace().getModX(), y + facing.getOppositeFace().getModY(), z + facing.getOppositeFace().getModZ());
 
         if (Materials.isStairs(offsetTwo.getType()) && originalStairs.getHalf() == offsetTwo.getHalf()) {
             BlockFace counterClockwiseFacing = offsetTwo.getFacing();
@@ -64,7 +64,7 @@ public final class DynamicStair implements CollisionFactory {
     }
 
     private static boolean canTakeShape(PlayerData player, WrappedBlockState stairOne, int x, int y, int z) {
-        WrappedBlockState otherStair = player.compensatedWorld.getBlock(x, y, z);
+        WrappedBlockState otherStair = player.clientWorld.getBlock(x, y, z);
         return !(BlockTags.STAIRS.contains(otherStair.getType())) ||
                 (stairOne.getFacing() != otherStair.getFacing() ||
                         stairOne.getHalf() != otherStair.getHalf());
@@ -83,12 +83,12 @@ public final class DynamicStair implements CollisionFactory {
         };
     }
 
-    private static CollisionBox[] makeShapes(SimpleCollisionBox bottom, SimpleCollisionBox northEast, SimpleCollisionBox southWest, SimpleCollisionBox southEast, SimpleCollisionBox northWest) {
-        return IntStream.range(0, 16).mapToObj((mask) -> makeStairShape(mask, bottom, northEast, southWest, southEast, northWest)).toArray(CollisionBox[]::new);
+    private static VoxelShape[] makeShapes(CuboidShape bottom, CuboidShape northEast, CuboidShape southWest, CuboidShape southEast, CuboidShape northWest) {
+        return IntStream.range(0, 16).mapToObj((mask) -> makeStairShape(mask, bottom, northEast, southWest, southEast, northWest)).toArray(VoxelShape[]::new);
     }
 
-    private static CollisionBox makeStairShape(int mask, SimpleCollisionBox bottom, SimpleCollisionBox northEast, SimpleCollisionBox southWest, SimpleCollisionBox southEast, SimpleCollisionBox northWest) {
-        ComplexCollisionBox shape = new ComplexCollisionBox(5, bottom);
+    private static VoxelShape makeStairShape(int mask, CuboidShape bottom, CuboidShape northEast, CuboidShape southWest, CuboidShape southEast, CuboidShape northWest) {
+        CompositeShape shape = new CompositeShape(5, bottom);
         if ((mask & 1) != 0) {
             shape.add(northEast);
         }
@@ -109,7 +109,7 @@ public final class DynamicStair implements CollisionFactory {
     }
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
         int shapeOrdinal;
 
         if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)

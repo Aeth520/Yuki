@@ -26,10 +26,10 @@ import java.util.concurrent.ConcurrentHashMap;
         utilityClass = true,
         description = "Compensates the attack cooldown for the player latency"
 )
-public final class CompensatedCooldown extends Check implements PositionCheck {
+public final class CooldownTimeline extends Check implements PositionCheck {
     private final ConcurrentHashMap<ResourceLocation, CooldownData> itemCooldownMap = new ConcurrentHashMap<>();
 
-    public CompensatedCooldown(PlayerData playerData) {
+    public CooldownTimeline(PlayerData playerData) {
         super(playerData);
     }
 

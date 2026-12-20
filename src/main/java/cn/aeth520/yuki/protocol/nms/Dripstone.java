@@ -12,7 +12,7 @@ public final class Dripstone {
         VerticalDirection currentDirection = toPlace.getVerticalDirection();
         VerticalDirection oppositeDirection = (currentDirection == VerticalDirection.UP) ? VerticalDirection.DOWN : VerticalDirection.UP;
 
-        WrappedBlockState blockBelow = player.compensatedWorld.getBlock(x, y + (currentDirection == VerticalDirection.UP ? 1 : -1), z);
+        WrappedBlockState blockBelow = player.clientWorld.getBlock(x, y + (currentDirection == VerticalDirection.UP ? 1 : -1), z);
 
         if (isPointedDripstoneWithDirection(blockBelow, oppositeDirection)) {
             Thickness newThickness = determineThickness(secondaryUse, blockBelow.getThickness());
@@ -32,7 +32,7 @@ public final class Dripstone {
     }
 
     private static void handleNonDripstoneCase(PlayerData player, WrappedBlockState toPlace, int x, int y, int z, VerticalDirection currentDirection, VerticalDirection oppositeDirection) {
-        WrappedBlockState blockBelow = player.compensatedWorld.getBlock(x, y + (oppositeDirection == VerticalDirection.UP ? 1 : -1), z);
+        WrappedBlockState blockBelow = player.clientWorld.getBlock(x, y + (oppositeDirection == VerticalDirection.UP ? 1 : -1), z);
         Thickness currentThickness = blockBelow.getThickness();
 
         if (currentThickness == Thickness.TIP || currentThickness == Thickness.TIP_MERGE) {

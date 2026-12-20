@@ -53,7 +53,7 @@ public final class MetaDataHider extends Check implements PacketCheck {
             return;
         }
 
-        final PacketEntity packetEntity = player.compensatedEntities.getEntity(entityId);
+        final PacketEntity packetEntity = player.clientEntities.getEntity(entityId);
 
         if (packetEntity == null || !packetEntity.isLivingEntity()) {
             return;

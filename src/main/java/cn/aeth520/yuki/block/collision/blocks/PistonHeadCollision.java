@@ -1,20 +1,20 @@
 package cn.aeth520.yuki.block.collision.blocks;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionFactory;
-import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.HexCollisionBox;
+import cn.aeth520.yuki.block.collision.datatypes.VoxelShape;
+import cn.aeth520.yuki.block.collision.datatypes.ShapeFactory;
+import cn.aeth520.yuki.block.collision.datatypes.CompositeShape;
+import cn.aeth520.yuki.block.collision.datatypes.SixteenthShape;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 
-public final class PistonHeadCollision implements CollisionFactory {
+public final class PistonHeadCollision implements ShapeFactory {
 
     @Override
-    public CollisionBox fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+    public VoxelShape fetch(PlayerData player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
 
         double longAmount = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isShort() ? 0 : 4;
 
@@ -25,40 +25,40 @@ public final class PistonHeadCollision implements CollisionFactory {
             longAmount = 0;
 
         return switch (block.getFacing()) {
-            case UP -> new ComplexCollisionBox(2,
-                    new HexCollisionBox(0, 12, 0, 16, 16, 16),
-                    new HexCollisionBox(6, 0 - longAmount, 6, 10, 12, 10));
-            case NORTH -> new ComplexCollisionBox(2,
-                    new HexCollisionBox(0, 0, 0, 16, 16, 4),
-                    new HexCollisionBox(6, 6, 4, 10, 10, 16 + longAmount));
+            case UP -> new CompositeShape(2,
+                    new SixteenthShape(0, 12, 0, 16, 16, 16),
+                    new SixteenthShape(6, 0 - longAmount, 6, 10, 12, 10));
+            case NORTH -> new CompositeShape(2,
+                    new SixteenthShape(0, 0, 0, 16, 16, 4),
+                    new SixteenthShape(6, 6, 4, 10, 10, 16 + longAmount));
             case SOUTH -> {
 
                 if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
-                    yield new ComplexCollisionBox(2,
-                            new HexCollisionBox(0, 0, 12, 16, 16, 16),
-                            new HexCollisionBox(4, 6, 0, 12, 10, 12));
+                    yield new CompositeShape(2,
+                            new SixteenthShape(0, 0, 12, 16, 16, 16),
+                            new SixteenthShape(4, 6, 0, 12, 10, 12));
 
-                yield new ComplexCollisionBox(2,
-                        new HexCollisionBox(0, 0, 12, 16, 16, 16),
-                        new HexCollisionBox(6, 6, 0 - longAmount, 10, 10, 12));
+                yield new CompositeShape(2,
+                        new SixteenthShape(0, 0, 12, 16, 16, 16),
+                        new SixteenthShape(6, 6, 0 - longAmount, 10, 10, 12));
             }
             case WEST -> {
 
                 if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
-                    yield new ComplexCollisionBox(2,
-                            new HexCollisionBox(0, 0, 0, 4, 16, 16),
-                            new HexCollisionBox(6, 4, 4, 10, 12, 16));
+                    yield new CompositeShape(2,
+                            new SixteenthShape(0, 0, 0, 4, 16, 16),
+                            new SixteenthShape(6, 4, 4, 10, 12, 16));
 
-                yield new ComplexCollisionBox(2,
-                        new HexCollisionBox(0, 0, 0, 4, 16, 16),
-                        new HexCollisionBox(4, 6, 6, 16 + longAmount, 10, 10));
+                yield new CompositeShape(2,
+                        new SixteenthShape(0, 0, 0, 4, 16, 16),
+                        new SixteenthShape(4, 6, 6, 16 + longAmount, 10, 10));
             }
-            case EAST -> new ComplexCollisionBox(2,
-                    new HexCollisionBox(12, 0, 0, 16, 16, 16),
-                    new HexCollisionBox(0 - longAmount, 6, 4, 12, 10, 12));
-            default -> new ComplexCollisionBox(2,
-                    new HexCollisionBox(0, 0, 0, 16, 4, 16),
-                    new HexCollisionBox(6, 4, 6, 10, 16 + longAmount, 10));
+            case EAST -> new CompositeShape(2,
+                    new SixteenthShape(12, 0, 0, 16, 16, 16),
+                    new SixteenthShape(0 - longAmount, 6, 4, 12, 10, 12));
+            default -> new CompositeShape(2,
+                    new SixteenthShape(0, 0, 0, 16, 4, 16),
+                    new SixteenthShape(6, 4, 6, 10, 16 + longAmount, 10));
         };
     }
 }

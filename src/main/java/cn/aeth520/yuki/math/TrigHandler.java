@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.math;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerData;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -20,17 +20,17 @@ public class TrigHandler {
         isVanillaMath = !isVanillaMath;
     }
 
-    public Vector3dm getVanillaMathMovement(Vector3dm wantedMovement, float divisor, float yaw) {
+    public Vec3d getVanillaMathMovement(Vec3d wantedMovement, float divisor, float yaw) {
         float sinYaw = VanillaMath.sin(MathUtil.radians(yaw));
         float cosYaw = VanillaMath.cos(MathUtil.radians(yaw));
 
         float rotatedX = (float) (sinYaw * wantedMovement.getZ() + cosYaw * wantedMovement.getX()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
         float rotatedZ = (float) (-sinYaw * wantedMovement.getX() + cosYaw * wantedMovement.getZ()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
 
-        return new Vector3dm(rotatedX, 0, rotatedZ);
+        return new Vec3d(rotatedX, 0, rotatedZ);
     }
 
-    public Vector3dm getFastMathMovement(Vector3dm wantedMovement, float divisor, float yaw) {
+    public Vec3d getFastMathMovement(Vec3d wantedMovement, float divisor, float yaw) {
         float sinYaw = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)
                 ? OptifineFastMath.sin(MathUtil.radians(yaw))
                 : LegacyFastMath.sin(MathUtil.radians(yaw));
@@ -41,7 +41,7 @@ public class TrigHandler {
         float rotatedX = (float) (sinYaw * wantedMovement.getZ() + cosYaw * wantedMovement.getX()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
         float rotatedZ = (float) (-sinYaw * wantedMovement.getX() + cosYaw * wantedMovement.getZ()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
 
-        return new Vector3dm(rotatedX, 0, rotatedZ);
+        return new Vec3d(rotatedX, 0, rotatedZ);
     }
 
     public void setOffset(double offset) {
@@ -51,12 +51,12 @@ public class TrigHandler {
         }
 
         if (offset > 1e-5) {
-            Vector3dm trueMovement = player.actualMovement.clone().subtract(player.startTickClientVel);
-            Vector3dm correctMath = getVanillaMathMovement(trueMovement, 0.1f, player.yaw);
-            Vector3dm fastMath = getFastMathMovement(trueMovement, 0.1f, player.yaw);
+            Vec3d trueMovement = player.actualMovement.clone().subtract(player.startTickClientVel);
+            Vec3d correctMath = getVanillaMathMovement(trueMovement, 0.1f, player.yaw);
+            Vec3d fastMath = getFastMathMovement(trueMovement, 0.1f, player.yaw);
 
-            correctMath = new Vector3dm(Math.abs(correctMath.getX()), 0, Math.abs(correctMath.getZ()));
-            fastMath = new Vector3dm(Math.abs(fastMath.getX()), 0, Math.abs(fastMath.getZ()));
+            correctMath = new Vec3d(Math.abs(correctMath.getX()), 0, Math.abs(correctMath.getZ()));
+            fastMath = new Vec3d(Math.abs(fastMath.getX()), 0, Math.abs(fastMath.getZ()));
 
             double minCorrectHorizontal = Math.min(correctMath.getX(), correctMath.getZ());
 

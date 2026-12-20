@@ -11,42 +11,42 @@ import java.util.List;
 
 @Getter
 @Setter
-public final class DynamicCollisionBox implements CollisionBox {
+public final class DeferredShape implements VoxelShape {
     private final PlayerData player;
-    private final CollisionFactory box;
+    private final ShapeFactory box;
     private ClientVersion version;
     private WrappedBlockState block;
     private int x, y, z;
 
-    public DynamicCollisionBox(PlayerData player, ClientVersion version, CollisionFactory box, WrappedBlockState block) {
+    public DeferredShape(PlayerData player, ClientVersion version, ShapeFactory box, WrappedBlockState block) {
         this.player = player;
         this.version = version;
         this.box = box;
         this.block = block;
     }
 
-    public CollisionBox union(SimpleCollisionBox other) {
-        CollisionBox dynamicBox = box.fetch(player, version, block, x, y, z).offset(x, y, z);
+    public VoxelShape union(CuboidShape other) {
+        VoxelShape dynamicBox = box.fetch(player, version, block, x, y, z).offset(x, y, z);
         return dynamicBox.union(other);
     }
 
     @Override
-    public boolean isCollided(SimpleCollisionBox other) {
+    public boolean isCollided(CuboidShape other) {
         return box.fetch(player, version, block, x, y, z).offset(x, y, z).isCollided(other);
     }
 
     @Override
-    public boolean isIntersected(SimpleCollisionBox other) {
+    public boolean isIntersected(CuboidShape other) {
         return box.fetch(player, version, block, x, y, z).offset(x, y, z).isIntersected(other);
     }
 
     @Override
-    public CollisionBox copy() {
-        return new DynamicCollisionBox(player, version, box, block).offset(x, y, z);
+    public VoxelShape copy() {
+        return new DeferredShape(player, version, box, block).offset(x, y, z);
     }
 
     @Override
-    public CollisionBox offset(double x, double y, double z) {
+    public VoxelShape offset(double x, double y, double z) {
         this.x += x;
         this.y += y;
         this.z += z;
@@ -54,12 +54,12 @@ public final class DynamicCollisionBox implements CollisionBox {
     }
 
     @Override
-    public int downCast(SimpleCollisionBox[] list) {
+    public int downCast(CuboidShape[] list) {
         return box.fetch(player, version, block, x, y, z).offset(x, y, z).downCast(list);
     }
 
     @Override
-    public void downCast(List<SimpleCollisionBox> list) {
+    public void downCast(List<CuboidShape> list) {
         box.fetch(player, version, block, x, y, z).offset(x, y, z).downCast(list);
     }
 
