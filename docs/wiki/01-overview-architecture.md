@@ -163,7 +163,7 @@ graph TD
 
 | 文件 | 用途 |
 |------|------|
-| `packetevents-spigot-2.14.0.jar` | PacketEvents 平台实现，`implementation` + relocate 进产物 |
+| `packetevents-spigot-2.15.1.jar` | PacketEvents 平台实现，`implementation` + relocate 进产物 |
 | `ViaVersion-5.10.1-SNAPSHOT.jar` | `compileOnly`，仅编译期引用 |
 
 `docs/wiki/` 是开发者文档。第三方反作弊产物（jar 与反编译源码）**不入库**，已在 `.gitignore` 中排除 `anticheat/`，需要时从各自的官方渠道获取。

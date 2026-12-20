@@ -44,7 +44,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 
 | 依赖 | 版本 | 用途 | 使用位置 |
 |------|------|------|----------|
-| `packetevents-spigot` | 2.14.0（本地 jar） | 数据包收发框架，所有协议层监听的基础 | `runtime/PacketEngine`、`pipeline/packets/**` |
+| `packetevents-spigot` | 2.15.1（本地 jar） | 数据包收发框架，所有协议层监听的基础 | `runtime/PacketEngine`、`pipeline/packets/**` |
 | `fr.mrmicky:FastInv` | 3.1.1 | 轻量 GUI 菜单库 | `util/inventory/menu/**`、部分命令界面 |
 | `com.alibaba:QLExpress` | 3.3.4 | 表达式引擎，用于配置中的条件/数值表达式 | 惩罚与检查配置的条件求值 |
 | `net.kyori:adventure-api` | 4.23.0 | 文本组件模型 | 消息渲染 |
@@ -134,7 +134,7 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 | `io.lumine:Mythic-Dist` | 5.6.1 | MythicMobs | 实体来源判定 |
 | `MyPet`（无编译期依赖） | — | MyPet | 仅 `softdepend` 声明，运行时反射/存在性判断 |
 
-**本地 jar 说明**：`packetevents-spigot-2.14.0.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 必须放在仓库根目录，`files(...)` 直接从磁盘解析，CI 环境需一并提交或下载。详见 [14-build-run-deploy.md](14-build-run-deploy.md#1-环境要求)。
+**本地 jar 说明**：`packetevents-spigot-2.15.1.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 必须放在仓库根目录，`files(...)` 直接从磁盘解析，CI 环境需一并提交或下载。详见 [14-build-run-deploy.md](14-build-run-deploy.md#1-环境要求)。
 
 **Via 管道优先级**：Via 存在时，数据包先经 `PreViaDispatch` 再进入主检查管线；Via 不存在时该监听器不会被注册，移动预测仍可工作，但跨版本协议差异检测会退化。
 
@@ -411,7 +411,7 @@ cn.aeth520.yuki
 
 ```text
 必须随包分发（implementation）
-  packetevents-spigot 2.14.0 (local)
+  packetevents-spigot 2.15.1 (local)
   fr.mrmicky:FastInv 3.1.1
   com.alibaba:QLExpress 3.3.4
   net.kyori:adventure-api / -text-serializer-plain / -text-serializer-legacy 4.23.0

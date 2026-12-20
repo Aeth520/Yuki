@@ -53,7 +53,7 @@ repositories {
 
 dependencies {
     // 运行时需要的库（打包进 shadowJar，使构建产物自包含）
-    implementation(files("packetevents-spigot-2.14.0.jar"))
+    implementation(files("packetevents-spigot-2.15.1.jar"))
     implementation("fr.mrmicky:FastInv:3.1.1")
     implementation("com.alibaba:QLExpress:3.3.4")
     implementation("net.kyori:adventure-text-serializer-plain:4.23.0")

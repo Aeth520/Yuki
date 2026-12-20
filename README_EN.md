@@ -22,7 +22,7 @@ Movement is the main event, but there are also combat, player-behaviour and misc
 
 - A movement prediction engine covering walking, sprinting, jumping, elytra, vehicles and fluids
 - 247 checks across four domains: movement, combat, player, misc
-- Minecraft 1.8 through the latest version, with PacketEvents 2.14.0 bundled and ViaVersion-style protocol translation supported
+- Minecraft 1.8 through the latest version, with PacketEvents 2.15.1 bundled and ViaVersion-style protocol translation supported
 - Chinese and English language packs built in
 - SQLite, MySQL, H2 and MongoDB out of the box, plus a `BackendRegistry` for your own backend
 - A platform-agnostic API layer (`api/AntiCheatUser`, `api/PlayerAPI` and the `api/events` set), so porting to a proxy like Velocity doesn't mean rewriting the checks
@@ -38,13 +38,13 @@ Movement is the main event, but there are also combat, player-behaviour and misc
 | Java | 17+ |
 | Minecraft | 1.8 ~ latest |
 | Server | Paper / Spigot (Paper recommended) |
-| PacketEvents | Bundled (2.14.0) |
+| PacketEvents | Bundled (2.15.1) |
 
 Yuki is compiled for Java 17, so the JVM running the server has to be 17 or newer.
 
 That collides with some older servers: anything below 1.17 officially supports Java 16 at most. In practice PandaSpigot 1.8.8 and Spigot 1.9.4 do start on Java 17. Paper 1.16.5 and older are the problem — the launcher has a hard version check and fails with `Only up to Java 16 is supported`, so use the matching Spigot build for those. Separately, 1.20.5+ needs Java 21+ and 26.1+ needs Java 25+; that's the server's requirement, nothing to do with Yuki.
 
-Verified to start cleanly, with no errors in the log: PandaSpigot 1.8.8, Spigot 1.9.4, Paper 1.12.2, Paper 1.17.1, Paper 1.20.4, Paper 1.20.6, Paper 1.21.7, Paper 1.21.11, Paper 26.3.
+Verified to start cleanly, with no errors in the log: PandaSpigot 1.8.8, Spigot 1.9.4, Paper 1.12.2, Paper 1.17.1, Paper 1.20.4, Paper 1.20.6, Paper 1.21.7, Paper 1.21.11, Paper 26.3, Paper 26.4.1.
 
 ### JVM flag (optional)
 
@@ -238,7 +238,7 @@ Only the SQLite driver is bundled by default. To include others, pass them at bu
 
 ## How it's built
 
-Java 17 and Gradle, with Shadow for packaging. The main dependencies are PacketEvents 2.14.0 (packet listening), Kyori Adventure (text components), ORMLite (ORM) and HikariCP (connection pooling), plus Manifold and Lombok to cut down on boilerplate.
+Java 17 and Gradle, with Shadow for packaging. The main dependencies are PacketEvents 2.15.1 (packet listening), Kyori Adventure (text components), ORMLite (ORM) and HikariCP (connection pooling), plus Manifold and Lombok to cut down on boilerplate.
 
 The bootstrap layer is a container, a composition root, a facade and an ordered phase table: `ServiceRegistry` holds the service instances, `RootService` starts and stops them by phase, `PluginLoader` just delegates, and the phase order lives in `StartupSequence`. The design write-up is in [docs/重写说明.md](./docs/重写说明.md), with the layering details in [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md).
 

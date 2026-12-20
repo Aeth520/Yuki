@@ -52,6 +52,11 @@
   `PlayerWindowClickListener`。`api/events` 下 5 个零引用事件类是对外 API 预留，保留。
 - **事务 ID 策略按机制命名**，插件伪装与冲突提示去掉第三方名；源码注释、`settings` 配置注释
   中的第三方反作弊引用清除。
+- **内置 PacketEvents 由 `2.14.0` 升级到 `2.15.1`**：新增 `V_26_4` 识别（最高 26.4.0），
+  补齐 1.8 ~ 26.4 的协议修正，包括 pre-via 监听器的状态同步、1.8 区块读写、NBT 长度上限、
+  `WrapperPlayServerUpdateScore` 在 1.8 ~ 1.20.2 的 objective 读取、`ClickWindowButton`
+  的 windowId/buttonId 编码，以及一批 1.7.10 与 26.x 的写包字段顺序修正。仓库根目录的
+  构建输入 jar 同步替换为 `packetevents-spigot-2.15.1.jar`。
 
 ### 修复
 - **`PayloadHandler` 品牌解析顺序**：先解码 brand 再做 forge / 客户端黑名单判断，原先判断基于
@@ -71,7 +76,7 @@
 
 ### 兼容性
 - 已在 PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 /
-  1.21.8 / 1.21.11 / 26.3 实测启停通过。
+  1.21.8 / 1.21.11 / 26.3 / 26.4.1 实测启停通过。
 
 ## [26.12.9] - 2026-12-11
 

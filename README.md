@@ -22,7 +22,7 @@ Yuki 是一个跑在服务端的反作弊插件，核心是一套移动预测引
 
 - 移动预测引擎，覆盖行走、疾跑、跳跃、鞘翅、载具、流体等场景
 - 247 项检查，分移动、战斗、玩家、杂项四个域
-- 支持 1.8 到最新版服务端（内置 PacketEvents 2.14.0，覆盖 1.8.8 ~ 26.3），兼容 ViaVersion 系列协议转换
+- 支持 1.8 到最新版服务端（内置 PacketEvents 2.15.1，覆盖 1.8.8 ~ 26.4），兼容 ViaVersion 系列协议转换
 - 内置中英文语言包
 - 存储层支持 SQLite、MySQL、H2、MongoDB，也可以通过 `BackendRegistry` 接自己的后端
 - API 层做了平台抽象（`api/AntiCheatUser`、`api/PlayerAPI` 和一组 `api/events` 事件），以后要扩到 Velocity 这类代理端，检测逻辑不用重写
@@ -38,13 +38,13 @@ Yuki 是一个跑在服务端的反作弊插件，核心是一套移动预测引
 | Java | 17+ |
 | Minecraft | 1.8 ~ 最新版本 |
 | 服务端 | Paper / Spigot（推荐 Paper） |
-| PacketEvents | 内置（2.14.0） |
+| PacketEvents | 内置（2.15.1） |
 
 Yuki 本身用 Java 17 编译，所以跑服务端的 JVM 至少得是 17。
 
 这会和一部分老服务端冲突：1.17 以下的官方版本只支持到 Java 16。实测 PandaSpigot 1.8.8 和 Spigot 1.9.4 用 Java 17 起得来；但 Paper 1.16.5 及更早的版本在启动器里写死了 Java 版本检查，会直接报 `Only up to Java 16 is supported`，这类端只能换 Spigot。另外 1.20.5+ 要 Java 21+，26.1+ 要 Java 25+，这是服务端自己的要求，和 Yuki 没关系。
 
-实测能正常启动的：PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2、Paper 1.17.1、Paper 1.20.4、Paper 1.20.6、Paper 1.21.7、Paper 1.21.11、Paper 26.3，启动日志里没有异常。
+实测能正常启动的：PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2、Paper 1.17.1、Paper 1.20.4、Paper 1.20.6、Paper 1.21.7、Paper 1.21.11、Paper 26.3、Paper 26.4.1，启动日志里没有异常。
 
 ### 启动参数（可选）
 
@@ -238,7 +238,7 @@ cd Yuki
 
 ## 技术架构
 
-Java 17 加 Gradle，打包用 Shadow。主要依赖是 PacketEvents 2.14.0（数据包监听）、Kyori Adventure（文本组件）、ORMLite（ORM）、HikariCP（连接池），另外用了 Manifold 和 Lombok 减少样板代码。
+Java 17 加 Gradle，打包用 Shadow。主要依赖是 PacketEvents 2.15.1（数据包监听）、Kyori Adventure（文本组件）、ORMLite（ORM）、HikariCP（连接池），另外用了 Manifold 和 Lombok 减少样板代码。
 
 启动层是「容器 + 组装根 + 门面 + 有序阶段表」：`ServiceRegistry` 管服务实例，`RootService` 按阶段表启停，`PluginLoader` 只做委托，阶段顺序写在 `StartupSequence` 里。设计说明见 [docs/重写说明.md](./docs/重写说明.md)，分层的细节在 [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md)。
 

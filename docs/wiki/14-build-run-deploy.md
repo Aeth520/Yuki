@@ -45,7 +45,7 @@
 - `build.gradle.kts` 顶部 `devBuild = true` 会打印警告（版本信息泄露提示）；发布前可改为 `false`。
 - `processResources` 会展开 `plugin.yml` 中的 `version: ${version}`。
 - 仓库根目录的两个本地 jar 是必需依赖：
-  - `packetevents-spigot-2.14.0.jar`
+  - `packetevents-spigot-2.15.1.jar`
   - `ViaVersion-5.10.1-SNAPSHOT.jar`
 
   它们通过 `implementation(files(...))` / `compileOnly(files(...))` 引入，缺失会直接导致编译失败。
@@ -167,6 +167,7 @@ The plugin will disable in 3 seconds!
 | Paper 1.21.7 | 21 | 正常 |
 | Paper 1.21.11 | 21 | 正常 |
 | Paper 26.3 | 25 | 正常（PE 2.13.0 在此版本会被 PacketEvents 主动禁用，2.14.0 已修复） |
+| Paper 26.4.1 | 26 | 正常（PE 2.15.1 最高识别 26.4.0，26.4.1 会打印一条「不支持该版本」提示后按 26.4 处理） |
 
 以上均无 `Exception` / `NoClassDefFoundError` / `NoSuchMethodError` / `Unsupported server version`。
 Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故未纳入矩阵（非 Yuki 限制）。
@@ -209,7 +210,7 @@ Paper 1.13.x 的 paperclip 只接受 Java ≤12，无法用 Java 17 启动，故
 
 ## 8. 构建输入与不入库内容
 
-`settings.gradle.kts` 只包含根项目 `Yuki`。仓库根目录的 `packetevents-spigot-2.14.0.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 是**必需的构建输入**（`files(...)` 引用），CI 必须一并获取。
+`settings.gradle.kts` 只包含根项目 `Yuki`。仓库根目录的 `packetevents-spigot-2.15.1.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 是**必需的构建输入**（`files(...)` 引用），CI 必须一并获取。
 
 以下内容不入库（见 `.gitignore`）：`build/`、`.gradle/`、`.idea/`、`anticheat/`（第三方反作弊参考 jar/反编译源码）、`aes.key` 等本地敏感文件，以及 `.smoke/`、`.tmp/`、`.tmp-build.log`、`.tmp-test.log` 这些本地测试与临时分析产物。
 

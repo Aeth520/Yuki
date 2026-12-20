@@ -17,10 +17,10 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | 构建工具 | Gradle（Kotlin DSL）+ Shadow + Lombok + Manifold |
 | 编译目标 | Java 17（`sourceCompatibility/targetCompatibility`） |
 | 运行要求 | Java 17+（`BukkitPlatform.checkJavaVersion()` 硬性校验） |
-| 数据包框架 | PacketEvents 2.14.0（内置并 shadow 打包，支持 1.8.8 ~ 26.3） |
+| 数据包框架 | PacketEvents 2.15.1（内置并 shadow 打包，支持 1.8.8 ~ 26.4） |
 | 源码规模 | `src/main/java` 下 **737** 个 `.java` 文件 |
 | 检查实现规模 | `check/` 下 **299** 个类（combat 99 / player 128 / movement 30 / misc 11 / util 20 / type 8 / 根 3），其中 `@CheckData` 类 **256** 个、实际检测类 **247** 个 |
-| 版本支持 | README 与代码门控均为 1.8–最新（ViaVersion/ViaBackwards 混合流量）；已实测启动 1.8.8 / 1.9.4 / 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 / 1.21.11 / 26.3 |
+| 版本支持 | README 与代码门控均为 1.8–最新（ViaVersion/ViaBackwards 混合流量）；已实测启动 1.8.8 / 1.9.4 / 1.12.2 / 1.17.1 / 1.20.4 / 1.20.6 / 1.21.7 / 1.21.11 / 26.3 / 26.4.1 |
 | 单元测试 | 4 个（惩罚配置完整性 / 检查名匹配 / 注册表声明 / 命令解析），CI 先跑测试再出 jar |
 
 ---
