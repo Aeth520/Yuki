@@ -2,28 +2,34 @@
 
 # Yuki
 
-**一款基于 PacketEvents 的高性能 Minecraft 反作弊插件**
+一款基于 PacketEvents 的 Minecraft 反作弊插件
 
 [English](./README_EN.md) | 简体中文
 
 </div>
 
-## 简介
+## 这是什么
 
-Yuki 是一款面向 Minecraft 服务端的反作弊插件，采用预测引擎架构：通过完整复现客户端的移动、物理与流体计算，把玩家上报的位置与理论位置逐 tick 比对，从而精确识别各类作弊行为。设计目标是低误判、可解释、可运维——每一条检测都有独立的阈值、豁免与回放记录。
+Yuki 是一个跑在服务端的反作弊插件，核心是一套移动预测引擎。
 
-## 特性
+做法不复杂：照着客户端的算法，把玩家的移动、物理、流体、载具重新算一遍，再拿算出来的位置和玩家实际上报的位置逐 tick 对比。对得上就放行，对不上就往下查。
 
-- **预测引擎**：完整模拟客户端移动、物理、流体、载具等行为
-- **丰富检查**：移动、战斗、玩家、杂项四大域共 247 项检查，含搭建、聊天、MultiActions 等子域
-- **多版本支持**：支持 1.8 - 最新版本服务端（内置 PacketEvents 2.14.0，覆盖 1.8.8 ~ 26.3），兼容 ViaVersion 协议转换
-- **多语言**：内置中文和英文两种语言包
-- **平台抽象**：平台无关的 API 层（AntiCheatUser、EventBus），便于扩展到 Velocity 等代理端
-- **存储抽象**：支持 SQLite、MySQL、H2、MongoDB，可通过 BackendRegistry 注册自定义后端
-- **Feature Flags**：运行时动态开关各类检查和功能
-- **Discord Webhook**：违规警报推送至 Discord
-- **诊断 Dump**：导出插件运行状态为 JSON，便于排障
-- **性能监控**：实时 TPS、MSPT、检查耗时统计
+之所以不用单纯的阈值判断，是因为阈值这东西两头都不讨好。正常玩家卡顿一下、被击退一下，速度就可能短暂超标；反过来，作弊器只要把速度压在阈值以下，就能一直跑下去。预测引擎比的是「这个位置在物理上到底可不可能」，误判少一些，告警也更容易解释：哪一 tick、差了多少、差在哪个轴，都拿得出数。
+
+移动之外还有战斗、玩家行为、杂项几类检测，一共 247 项。
+
+## 主要功能
+
+- 移动预测引擎，覆盖行走、疾跑、跳跃、鞘翅、载具、流体等场景
+- 247 项检查，分移动、战斗、玩家、杂项四个域
+- 支持 1.8 到最新版服务端（内置 PacketEvents 2.14.0，覆盖 1.8.8 ~ 26.3），兼容 ViaVersion 系列协议转换
+- 内置中英文语言包
+- 存储层支持 SQLite、MySQL、H2、MongoDB，也可以通过 `BackendRegistry` 接自己的后端
+- API 层做了平台抽象（`api/AntiCheatUser`、`api/PlayerAPI` 和一组 `api/events` 事件），以后要扩到 Velocity 这类代理端，检测逻辑不用重写
+- 检查可以运行时开关，不用重启
+- 违规告警能推送到 Discord
+- 可以导出运行状态 JSON，排障时比翻日志快
+- 带 TPS、MSPT 和单条检查耗时统计
 
 ## 环境要求
 
@@ -34,46 +40,44 @@ Yuki 是一款面向 Minecraft 服务端的反作弊插件，采用预测引擎�
 | 服务端 | Paper / Spigot（推荐 Paper） |
 | PacketEvents | 内置（2.14.0） |
 
-> **关于 Java 版本**：Yuki 自身以 Java 17 编译，因此**运行服务端的 JVM 必须是 Java 17 或更高**。
-> 1.17 以下的老服务端官方只支持到 Java 16，实测 **Spigot / PandaSpigot 1.8.8、Spigot 1.9.4 用 Java 17 启动可以正常运行**；
-> 但 Paper 1.16.5 及更早版本带有启动器的硬性 Java 版本检查（`Only up to Java 16 is supported`），这类服务端请改用对应的 Spigot 端。
-> 1.20.5+ 需 Java 21+，26.1+ 需 Java 25+（这是服务端本身的要求，与 Yuki 无关）。
+Yuki 本身用 Java 17 编译，所以跑服务端的 JVM 至少得是 17。
 
-**已实测启动通过的服务端**：PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2、Paper 1.17.1、Paper 1.20.4、Paper 1.20.6、Paper 1.21.7、Paper 1.21.11、Paper 26.3（均无异常日志）。
+这会和一部分老服务端冲突：1.17 以下的官方版本只支持到 Java 16。实测 PandaSpigot 1.8.8 和 Spigot 1.9.4 用 Java 17 起得来；但 Paper 1.16.5 及更早的版本在启动器里写死了 Java 版本检查，会直接报 `Only up to Java 16 is supported`，这类端只能换 Spigot。另外 1.20.5+ 要 Java 21+，26.1+ 要 Java 25+，这是服务端自己的要求，和 Yuki 没关系。
 
-### 性能与启动参数（可选）
+实测能正常启动的：PandaSpigot 1.8.8、Spigot 1.9.4、Paper 1.12.2、Paper 1.17.1、Paper 1.20.4、Paper 1.20.6、Paper 1.21.7、Paper 1.21.11、Paper 26.3，启动日志里没有异常。
 
-Yuki 的向量运算在可用时会走 JDK 的 SIMD 孵化模块加速。**不加下面这个参数也能正常运行**（会自动回退到标量实现，功能完全一致，只是略慢）：
+### 启动参数（可选）
+
+向量运算在条件允许时会走 JDK 的 SIMD 孵化模块。不加参数也能跑，只是会回退到标量实现，功能一样，稍慢一点：
 
 ```
 --add-modules jdk.incubator.vector
 ```
 
-加在服务端启动脚本的 JVM 参数里即可，例如：
+丢进启动脚本的 JVM 参数里就行：
 
 ```bat
 java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 ```
 
-该模块从 JDK 16 起可用，属于孵化模块，启动时会打印一条 incubator 警告，属正常现象。
+这个模块从 JDK 16 开始提供，属于孵化模块，启动时打一行 incubator 警告是正常的。
 
-### 平台支持说明
+### 平台差异
 
-- **Paper 系**（Paper / Purpur 等分支）：完整支持，会启用 TickEndEvent 以获得更精确的计时。
-- **Spigot / CraftBukkit 系**：完整支持，退化为按 tick 边界处理。
+Paper 系（Paper、Purpur 这些分支）会挂上 TickEndEvent，计时更准一些；Spigot、CraftBukkit 系没有这个事件，退化成按 tick 边界处理，功能不受影响。
 
-本插件基于单一主线程的 Bukkit 调度模型实现，请勿在采用区域化多线程调度的服务端上运行。
+插件按 Bukkit 的单主线程模型写的，别在区域化多线程调度的服务端上跑。
 
 ## 安装
 
-1. 从 [Releases](https://github.com/Aeth520/Yuki/releases) 下载最新 `Yuki-<version>.jar`
-2. 将 jar 文件放入服务器的 `plugins/` 目录
+1. 从 [Releases](https://github.com/Aeth520/Yuki/releases) 下载最新的 `Yuki-<version>.jar`
+2. 放进服务器的 `plugins/` 目录
 3. 启动服务器，插件会自动生成配置文件
-4. 根据需要修改 `plugins/Yuki/` 下的配置文件
+4. 按需改 `plugins/Yuki/` 下的配置
 
 ## 命令
 
-主命令：`/yuki`（别名 `/yk`）
+主命令 `/yuki`，别名 `/yk`。
 
 | 子命令 | 说明 | 权限 |
 |--------|------|------|
@@ -111,9 +115,11 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 | `yuki.antiplugin` | 插件列表伪装 | op |
 | `yuki.brand` | 查看客户端品牌 | op |
 
-## 检查类别
+## 检查一览
 
-共 **247** 个检查，按检测域与子域分组。表里的名字是 `@CheckData(name=...)`，也就是配置文件键名与 `punishments` 里 `checks:` 的匹配名；除 `PacketOrder`（类 `PacketPostOrder`）外，其余都与类名一致。
+下面按域和子域列出全部 247 项。表里的名字就是 `@CheckData(name=...)`，也是配置文件里的键名和 `punishments` 中 `checks:` 的匹配名。除了 `PacketOrder`（对应类 `PacketPostOrder`），其余都和类名一致。
+
+需要留意一点：`punishments.yml` 里没有被任何组引用的检查默认是关着的，装上不等于全在跑。目前有 32 项属于这种情况，具体清单见 [docs/云服务器实测清单.md](./docs/云服务器实测清单.md)。
 
 ### 移动 30 项
 
@@ -165,28 +171,25 @@ java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 
 ## 配置
 
-配置文件位于 `plugins/Yuki/` 目录下：
+配置都生成在 `plugins/Yuki/` 下：
 
 | 文件 | 说明 |
 |------|------|
 | `settings.yml` | 主配置（语言、输出、功能开关、缓解措施等） |
-| `check.yml` | 检查参数配置 |
+| `check.yml` | 检查参数 |
 | `punishments.yml` | 惩罚配置 |
 | `messages.yml` | 消息文本 |
 | `database.yml` | 数据库配置 |
-| `models/rotation-model.json` | 旋转检测逻辑回归模型权重（外部加载，可编辑后用 `/yuki reload` 生效） |
+| `models/rotation-model.json` | 旋转检测的逻辑回归模型权重，外部加载，改完 `/yuki reload` 生效 |
 
-### 数据库配置
+### 数据库
 
 ```yaml
 # database.yml
 data-type: sqlite  # sqlite | mysql | h2 | mongodb
 ```
 
-- **SQLite**：默认，无需额外配置
-- **MySQL/MariaDB**：配置 host/port/database/username/password
-- **H2**：嵌入式数据库
-- **MongoDB**：文档型数据库
+SQLite 是默认值，开箱即用。MySQL / MariaDB 需要填 host、port、database、username、password；H2 是嵌入式；MongoDB 走文档存储。
 
 ### 功能开关
 
@@ -206,11 +209,11 @@ features:
     diagnostic: true
 ```
 
-也可通过 `/yuki features` 命令运行时切换。
+改完重载即可，也可以直接用 `/yuki features` 在游戏里切。
 
-## 可选 Hook 插件
+## 可选 Hook
 
-| 插件 | 功能 |
+| 插件 | 用途 |
 |------|------|
 | ViaVersion / ViaBackwards / ViaRewind | 多版本协议支持 |
 | PlaceholderAPI | 变量替换 |
@@ -225,11 +228,9 @@ cd Yuki
 ./gradlew build
 ```
 
-构建产物：`build/libs/Yuki-<version>.jar`
+产物在 `build/libs/Yuki-<version>.jar`。
 
-### 自定义数据库驱动打包
-
-默认仅打包 SQLite 驱动，如需其他驱动：
+默认只打包 SQLite 驱动。要用别的数据库，构建时带上参数：
 
 ```bash
 ./gradlew build -PdbDrivers=mysql,mongodb
@@ -237,29 +238,23 @@ cd Yuki
 
 ## 技术架构
 
-- **Java 17** + **Gradle**（Shadow 插件）
-- **PacketEvents 2.14.0**：数据包监听与协议处理
-- **Kyori Adventure**：文本组件处理
-- **ORMLite**：ORM 映射
-- **HikariCP**：连接池
-- **Manifold**：编译期处理器
-- **Lombok**：代码简化
+Java 17 加 Gradle，打包用 Shadow。主要依赖是 PacketEvents 2.14.0（数据包监听）、Kyori Adventure（文本组件）、ORMLite（ORM）、HikariCP（连接池），另外用了 Manifold 和 Lombok 减少样板代码。
 
-启动层采用「容器 + 组装根 + 门面 + 有序阶段表」结构（`ServiceRegistry` / `RootService` / `PluginLoader` / `StartupSequence`），设计说明见 [docs/重写说明.md](./docs/重写说明.md)，分层细节见 [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md)。
+启动层是「容器 + 组装根 + 门面 + 有序阶段表」：`ServiceRegistry` 管服务实例，`RootService` 按阶段表启停，`PluginLoader` 只做委托，阶段顺序写在 `StartupSequence` 里。设计说明见 [docs/重写说明.md](./docs/重写说明.md)，分层的细节在 [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md)。
 
 ## 致谢
 
-本项目站在以下开源项目与团队的肩上，它们都在**持续更新**，建议同时关注上游的最新检测与兼容性修复：
+Yuki 建立在几个开源项目之上，它们都在持续更新，建议一并关注上游的检测与兼容性修复：
 
-- [PacketEvents](https://github.com/retrooper/packetevents) - 数据包事件框架
-- [GrimAC](https://github.com/GrimAnticheat/Grim) - 预测引擎基础架构（GPL-3.0 上游，许可证合规声明见下节）
-- [Intave](https://github.com/intave/Intave) - 检测理念参考（闭源商业插件，GitHub 仓库仅用于 issue 与文档）
+- [PacketEvents](https://github.com/retrooper/packetevents)：数据包事件框架
+- [GrimAC](https://github.com/GrimAnticheat/Grim)：预测引擎的基础架构，GPL-3.0 上游
+- [Intave](https://github.com/intave/Intave)：检测思路上的参考。这是个闭源商业插件，GitHub 仓库只用于 issue 和文档
 
 ## 许可证
 
-本项目以 **GNU General Public License v3.0** 发布，详见 [LICENSE](./LICENSE)。
+本项目以 GNU General Public License v3.0 发布，全文见 [LICENSE](./LICENSE)。
 
-> 许可证合规声明：本项目的预测引擎部分衍生自 [GrimAC](https://github.com/GrimAnticheat/Grim)（GPL-3.0）。按 GPL-3.0 要求，该部分衍生代码同样以 GPL-3.0 授权，完整许可证文本见 [LICENSE](./LICENSE)，对应源码即本仓库。
+预测引擎部分衍生自 [GrimAC](https://github.com/GrimAnticheat/Grim)，按 GPL-3.0 的要求，这部分衍生代码同样以 GPL-3.0 授权，对应源码就是这个仓库。
 
 ## 链接
 

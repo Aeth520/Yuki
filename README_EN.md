@@ -2,28 +2,34 @@
 
 # Yuki
 
-**A high-performance Minecraft anti-cheat plugin based on PacketEvents**
+A Minecraft anti-cheat plugin built on PacketEvents
 
 English | [简体中文](./README.md)
 
 </div>
 
-## Overview
+## What this is
 
-Yuki is a Minecraft server-side anti-cheat plugin built around a prediction engine: it fully reproduces the client's movement, physics and fluid simulation, then compares the reported position against the predicted one every tick to identify cheats precisely. The design goals are low false positives, explainability and operability — every check has its own thresholds, exemptions and replay record.
+Yuki is a server-side anti-cheat plugin, and the core of it is a movement prediction engine.
 
-## Features
+The idea is not complicated. Yuki re-runs the client's own movement, physics, fluid and vehicle maths, then compares where the player says they are against where they should be, tick by tick. If the two line up, the player carries on. If they don't, Yuki looks closer.
 
-- **Prediction Engine**: Full simulation of client movement, physics, fluids, and vehicles
-- **Comprehensive Checks**: 247 checks across four domains (Movement, Combat, Player, Misc), including Scaffold, Chat and MultiActions sub-domains
-- **Multi-Version Support**: Supports Minecraft 1.8 through the latest version (bundled PacketEvents 2.14.0, covering 1.8.8 ~ 26.3), compatible with ViaVersion protocol translation
-- **Multi-Language**: Built-in Chinese and English language packs
-- **Platform Abstraction**: Platform-agnostic API layer (AntiCheatUser, EventBus) for easy extension to Velocity and other proxies
-- **Storage Abstraction**: Supports SQLite, MySQL, H2, and MongoDB with BackendRegistry for custom backends
-- **Feature Flags**: Runtime toggling of check categories and features
-- **Discord Webhook**: Push violation alerts to Discord
-- **Diagnostic Dump**: Export plugin state as JSON for troubleshooting
-- **Performance Monitoring**: Real-time TPS, MSPT, and check execution statistics
+Plain thresholds were the alternative, and they fail at both ends. A normal player who lags for a moment or takes knockback can briefly exceed a speed limit; a cheat client that stays just under the limit never trips it at all. Prediction asks a different question — is this position physically possible — which means fewer false positives, and alerts you can actually explain: which tick, by how much, and on which axis.
+
+Movement is the main event, but there are also combat, player-behaviour and misc checks. 247 in total.
+
+## What's in it
+
+- A movement prediction engine covering walking, sprinting, jumping, elytra, vehicles and fluids
+- 247 checks across four domains: movement, combat, player, misc
+- Minecraft 1.8 through the latest version, with PacketEvents 2.14.0 bundled and ViaVersion-style protocol translation supported
+- Chinese and English language packs built in
+- SQLite, MySQL, H2 and MongoDB out of the box, plus a `BackendRegistry` for your own backend
+- A platform-agnostic API layer (`api/AntiCheatUser`, `api/PlayerAPI` and the `api/events` set), so porting to a proxy like Velocity doesn't mean rewriting the checks
+- Checks can be switched on and off at runtime, no restart
+- Violation alerts pushed to Discord
+- Runtime state can be dumped to JSON, which beats digging through logs
+- TPS, MSPT and per-check timing statistics
 
 ## Requirements
 
@@ -34,46 +40,44 @@ Yuki is a Minecraft server-side anti-cheat plugin built around a prediction engi
 | Server | Paper / Spigot (Paper recommended) |
 | PacketEvents | Bundled (2.14.0) |
 
-> **About the Java version**: Yuki itself is compiled for Java 17, so **the JVM running the server must be Java 17 or newer**.
-> Old servers below 1.17 officially support only up to Java 16; in practice **Spigot / PandaSpigot 1.8.8 and Spigot 1.9.4 start and run fine on Java 17**,
-> but Paper 1.16.5 and older ship a hard Java check in the launcher (`Only up to Java 16 is supported`) — use the matching Spigot build for those.
-> 1.20.5+ requires Java 21+, and 26.1+ requires Java 25+ (that is a server requirement, unrelated to Yuki).
+Yuki is compiled for Java 17, so the JVM running the server has to be 17 or newer.
 
-**Verified to start without errors**: PandaSpigot 1.8.8, Spigot 1.9.4, Paper 1.12.2, Paper 1.17.1, Paper 1.20.4, Paper 1.20.6, Paper 1.21.7, Paper 1.21.11, Paper 26.3.
+That collides with some older servers: anything below 1.17 officially supports Java 16 at most. In practice PandaSpigot 1.8.8 and Spigot 1.9.4 do start on Java 17. Paper 1.16.5 and older are the problem — the launcher has a hard version check and fails with `Only up to Java 16 is supported`, so use the matching Spigot build for those. Separately, 1.20.5+ needs Java 21+ and 26.1+ needs Java 25+; that's the server's requirement, nothing to do with Yuki.
 
-### Performance and JVM flags (optional)
+Verified to start cleanly, with no errors in the log: PandaSpigot 1.8.8, Spigot 1.9.4, Paper 1.12.2, Paper 1.17.1, Paper 1.20.4, Paper 1.20.6, Paper 1.21.7, Paper 1.21.11, Paper 26.3.
 
-Yuki uses JDK's SIMD incubator module for vector math when it is available. **It runs fine without the flag below** (it falls back to a scalar implementation — identical behaviour, just slightly slower):
+### JVM flag (optional)
+
+Vector maths uses the JDK's SIMD incubator module when it's available. It runs without the flag too — it just falls back to a scalar implementation, same behaviour, a little slower:
 
 ```
 --add-modules jdk.incubator.vector
 ```
 
-Add it to the JVM arguments of your start script, for example:
+Drop it into the JVM arguments of your start script:
 
 ```bat
 java -Xms4G -Xmx4G --add-modules jdk.incubator.vector -jar paper.jar nogui
 ```
 
-The module is available since JDK 16 and is an incubator module, so you will see an incubator warning at startup — that is expected.
+The module has shipped since JDK 16 and is an incubator, so one warning line at startup is normal.
 
-### Platform support
+### Platform notes
 
-- **Paper family** (Paper / Purpur and forks): fully supported; TickEndEvent is used for more precise timing.
-- **Spigot / CraftBukkit family**: fully supported, falling back to tick-boundary handling.
+On the Paper family (Paper, Purpur and their forks) Yuki hooks TickEndEvent and gets slightly more precise timing. On Spigot and CraftBukkit that event doesn't exist, so it falls back to tick boundaries — the checks still work, they're just a bit coarser.
 
-This plugin is built on the single-main-thread Bukkit scheduling model; do not run it on servers that use regionised multi-threaded scheduling.
+The plugin is written against Bukkit's single-main-thread model. Don't run it on a server that uses regionised multithreaded scheduling.
 
 ## Installation
 
-1. Download the latest `Yuki-<version>.jar` from [Releases](https://github.com/Aeth520/Yuki/releases)
-2. Place the jar file in your server's `plugins/` directory
-3. Start the server - configuration files will be auto-generated
-4. Modify files in `plugins/Yuki/` as needed
+1. Grab the latest `Yuki-<version>.jar` from [Releases](https://github.com/Aeth520/Yuki/releases)
+2. Drop it into your server's `plugins/` directory
+3. Start the server; the config files generate themselves
+4. Edit what you need under `plugins/Yuki/`
 
 ## Commands
 
-Main command: `/yuki` (alias `/yk`)
+Main command is `/yuki`, alias `/yk`.
 
 | Subcommand | Description | Permission |
 |------------|-------------|------------|
@@ -84,7 +88,7 @@ Main command: `/yuki` (alias `/yk`)
 | `stopspectate` / `stopspec` | Stop spectating | `yuki.commands.stopspectating` |
 | `freeze` | Freeze a player | `yuki.commands.freeze` |
 | `unfreeze` | Unfreeze a player | `yuki.commands.freeze` |
-| `setback` | Force setback a player | `yuki.commands.setback` |
+| `setback` | Force a setback | `yuki.commands.setback` |
 | `mitigate` | Mitigation management | `yuki.commands.mitigate` |
 | `verbose` | Toggle verbose output | `yuki.commands` |
 | `perf` / `benchmark` | Performance monitor stats | `yuki.commands` |
@@ -92,17 +96,17 @@ Main command: `/yuki` (alias `/yk`)
 | `profile` | Player profile | `yuki.commands` |
 | `log` / `logs` | Violation log query | `yuki.commands` |
 | `history` / `hist` | History records | `yuki.commands` |
-| `dump` | Export diagnostic dump | `yuki.commands.dump` |
+| `dump` | Export a diagnostic dump | `yuki.commands.dump` |
 | `features` | Feature flag management | `yuki.commands.features` |
-| `discordtest` | Test Discord Webhook | `yuki.commands` |
-| `crash` | Crash player's client | `yuki.commands` |
+| `discordtest` | Test the Discord webhook | `yuki.commands` |
+| `crash` | Crash the player's client | `yuki.commands` |
 | `decrypt` | Decrypt operation | `yuki.commands.decrypt` |
 
 ## Permissions
 
 | Permission Node | Description | Default |
 |-----------------|-------------|---------|
-| `yuki.staff` | Staff permission (includes all sub-permissions below) | op |
+| `yuki.staff` | Staff (includes every sub-permission below) | op |
 | `yuki.commands` | Basic command permission | op |
 | `yuki.exempt` | Exempt from all checks | op |
 | `yuki.exempt.cancel` | Exempt from event cancellation | op |
@@ -111,9 +115,11 @@ Main command: `/yuki` (alias `/yk`)
 | `yuki.antiplugin` | Plugin list disguise | op |
 | `yuki.brand` | View client brand | op |
 
-## Check Categories
+## The checks
 
-**247** checks in total, grouped by detection domain and sub-domain. The names in backticks are `@CheckData(name=...)`, i.e. the config keys and the `checks:` match names in `punishments`; they match the class names except `PacketOrder` (class `PacketPostOrder`).
+All 247, grouped by domain and sub-domain. The names below are `@CheckData(name=...)` — the config keys, and what `punishments` matches against under `checks:`. They match the class names except `PacketOrder`, whose class is `PacketPostOrder`.
+
+One thing worth knowing up front: a check that no group in `punishments.yml` references is disabled by default, so installing the plugin doesn't mean all of them are running. 32 checks are currently in that state; the list is in [docs/云服务器实测清单.md](./docs/云服务器实测清单.md).
 
 ### Movement (30)
 
@@ -165,30 +171,27 @@ Main command: `/yuki` (alias `/yk`)
 
 ## Configuration
 
-Configuration files are located in `plugins/Yuki/`:
+Everything generates under `plugins/Yuki/`:
 
 | File | Description |
 |------|-------------|
-| `settings.yml` | Main config (language, output, feature flags, mitigations, etc.) |
-| `check.yml` | Check parameter configuration |
-| `punishments.yml` | Punishment configuration |
+| `settings.yml` | Main config (language, output, feature flags, mitigations, and so on) |
+| `check.yml` | Check parameters |
+| `punishments.yml` | Punishments |
 | `messages.yml` | Message text |
-| `database.yml` | Database configuration |
-| `models/rotation-model.json` | Rotation-model logistic-regression weights (externally loaded, editable, reload with `/yuki reload`) |
+| `database.yml` | Database connection |
+| `models/rotation-model.json` | Logistic-regression weights for the rotation checks. Loaded from disk, so edit it and run `/yuki reload` |
 
-### Database Configuration
+### Database
 
 ```yaml
 # database.yml
 data-type: sqlite  # sqlite | mysql | h2 | mongodb
 ```
 
-- **SQLite**: Default, no extra configuration needed
-- **MySQL/MariaDB**: Configure host/port/database/username/password
-- **H2**: Embedded database
-- **MongoDB**: Document-oriented database
+SQLite is the default and works out of the box. MySQL and MariaDB want host, port, database, username and password; H2 is embedded; MongoDB is document storage.
 
-### Feature Flags
+### Feature flags
 
 ```yaml
 # settings.yml
@@ -206,14 +209,14 @@ features:
     diagnostic: true
 ```
 
-Can also be toggled at runtime via `/yuki features` command.
+Reload after editing, or flip them in game with `/yuki features`.
 
-## Optional Hook Plugins
+## Optional hooks
 
-| Plugin | Function |
-|--------|----------|
+| Plugin | What it's for |
+|--------|---------------|
 | ViaVersion / ViaBackwards / ViaRewind | Multi-version protocol support |
-| PlaceholderAPI | Variable replacement |
+| PlaceholderAPI | Placeholder substitution |
 | MythicMobs | Mob compatibility |
 | MyPet | Pet compatibility |
 
@@ -225,41 +228,33 @@ cd Yuki
 ./gradlew build
 ```
 
-Build output: `build/libs/Yuki-<version>.jar`
+The jar lands in `build/libs/Yuki-<version>.jar`.
 
-### Custom Database Driver Packaging
-
-By default, only the SQLite driver is bundled. To include additional drivers:
+Only the SQLite driver is bundled by default. To include others, pass them at build time:
 
 ```bash
 ./gradlew build -PdbDrivers=mysql,mongodb
 ```
 
-## Tech Stack
+## How it's built
 
-- **Java 17** + **Gradle** (Shadow plugin)
-- **PacketEvents 2.14.0**: Packet listening and protocol handling
-- **Kyori Adventure**: Text component handling
-- **ORMLite**: ORM mapping
-- **HikariCP**: Connection pooling
-- **Manifold**: Compile-time processor
-- **Lombok**: Code simplification
+Java 17 and Gradle, with Shadow for packaging. The main dependencies are PacketEvents 2.14.0 (packet listening), Kyori Adventure (text components), ORMLite (ORM) and HikariCP (connection pooling), plus Manifold and Lombok to cut down on boilerplate.
 
-The bootstrap layer uses a "container + composition root + facade + ordered phase table" structure (`ServiceRegistry` / `RootService` / `PluginLoader` / `StartupSequence`); see [docs/重写说明.md](./docs/重写说明.md) for the design rationale and [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md) for the layering details.
+The bootstrap layer is a container, a composition root, a facade and an ordered phase table: `ServiceRegistry` holds the service instances, `RootService` starts and stops them by phase, `PluginLoader` just delegates, and the phase order lives in `StartupSequence`. The design write-up is in [docs/重写说明.md](./docs/重写说明.md), with the layering details in [docs/wiki/02-lifecycle-bootstrap.md](./docs/wiki/02-lifecycle-bootstrap.md).
 
-## Acknowledgements
+## Credits
 
-This project builds on the following open-source projects and teams, all of which are **actively maintained** — following upstream is the best way to pick up new detections and compatibility fixes:
+Yuki stands on a few open-source projects, all of which are still being developed — worth following upstream for new detections and compatibility fixes:
 
-- [PacketEvents](https://github.com/retrooper/packetevents) - Packet event framework
-- [GrimAC](https://github.com/GrimAnticheat/Grim) - Prediction engine base architecture (GPL-3.0 upstream; see the licence notice below)
-- [Intave](https://github.com/intave/Intave) - Detection concept references (closed-source commercial plugin; the GitHub repo hosts issues and docs only)
+- [PacketEvents](https://github.com/retrooper/packetevents) — the packet event framework
+- [GrimAC](https://github.com/GrimAnticheat/Grim) — the prediction engine this one is built on, GPL-3.0 upstream
+- [Intave](https://github.com/intave/Intave) — a reference for detection ideas. It's a closed-source commercial plugin; the GitHub repo is only for issues and docs
 
 ## License
 
-This project is distributed under the **GNU General Public License v3.0**. See [LICENSE](./LICENSE).
+Released under the GNU General Public License v3.0; the full text is in [LICENSE](./LICENSE).
 
-> Licence notice: the prediction engine in this project is derived from [GrimAC](https://github.com/GrimAnticheat/Grim) (GPL-3.0). As required by GPL-3.0, that derived portion is likewise licensed under GPL-3.0; the full licence text is in [LICENSE](./LICENSE) and the corresponding source is this repository.
+The prediction engine is derived from [GrimAC](https://github.com/GrimAnticheat/Grim). As GPL-3.0 requires, that derived portion is licensed under GPL-3.0 as well, and this repository is its source.
 
 ## Links
 
