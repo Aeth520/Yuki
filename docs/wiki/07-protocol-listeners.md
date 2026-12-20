@@ -152,7 +152,7 @@ onPacketReceive(event)
 
 ## 5. 世界镜像读取器
 
-三个世界读取器负责把服务端区块/方块数据写入 `CompensatedWorld`：
+三个世界读取器负责把服务端区块/方块数据写入 `ClientWorld`：
 
 | 类 | 适用版本 | 说明 |
 |----|----------|------|
@@ -206,16 +206,12 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 |------|------|
 | `PacketEventsHook` | 初始化/关闭 PacketEvents，提供 `ServerVersion` |
 | `ViaPluginHook` / `ViaPipelineEnforcer` | ViaVersion 管道顺序与兼容 |
-| `FloodgateHook` | 基岩版账号识别 |
-| `GeyserManager`（`functionality`） | Geyser 玩家 UUID/品牌/API 桥接 |
 | `PlaceholderAPIHook` | `%server%` 等变量 |
 | `MythicMobsHook` | 自定义怪物实体尺寸/属性 |
 | `TABHook` | TAB 插件兼容 |
 | `PaperMCHook` | Paper 映射命名空间 |
 | `PayPluginHook` | 7-pay 经济插件 |
 | `RegistryHook` | 注册表相关工具 |
-
-插件消息通道：`listener/channel/GeyserChannelListener.java` 处理 `Geyser` 的 plugin message。
 
 `Yuki.onEnable()` 另外注册：
 
@@ -230,7 +226,7 @@ Hook 位于 [core/plugin/hooks](../../src/main/java/cn/aeth520/yuki/core/plugin/
 Netty I/O 线程
   ├─ PreViaCheckManagerListener
   ├─ CheckManagerListener → CheckManager → 各检查 / MovementCheckRunner
-  └─ 世界读取器 → CompensatedWorld
+  └─ 世界读取器 → ClientWorld
 
 主线程（Bukkit）
   ├─ Bukkit 监听器（放置、破坏、聊天、命令、活塞…）

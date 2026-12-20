@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.check.movement.ground;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.math.vector.Vector3dm;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.math.vector.Vec3d;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.message.LogUtils;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -40,7 +40,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
 
     private boolean mathGround;
 
-    public GroundMath(@NotNull PlayerData player) {
+    public GroundMath(@NotNull PlayerSession player) {
         super(player);
     }
 
@@ -66,8 +66,8 @@ public class GroundMath extends Check implements PostPredictionCheck {
                 ExemptType.VEHICLE_SWITCH,
                 ExemptType.VEHICLE)
                 || player.getSetbackTeleportUtil().shouldBlockMovement()
-                || player.getUncertaintyHandler().isSteppingNearScaffolding
-                || player.getUncertaintyHandler().isNearGlitchyBlock
+                || player.getUncertaintyWindow().isSteppingNearScaffolding
+                || player.getUncertaintyWindow().isNearGlitchyBlock
                 || player.exemptOnGround()
                 || TimeUtils.elapsed(player.getCancelledBlockTicks(), 10L)
         ) {
@@ -83,12 +83,12 @@ public class GroundMath extends Check implements PostPredictionCheck {
 
         double offset = predictionComplete.getOffset();
 
-        final SimpleCollisionBox box = player.getBoundingBox().copy().expand(player.getMovementThreshold());
+        final CuboidShape box = player.getBoundingBox().copy().expand(player.getMovementThreshold());
         final int blockX = NumberConversions.floor(box.minX);
         final int blockY = NumberConversions.floor(box.minY - 0.01);
         final int blockZ = NumberConversions.floor(box.minZ);
-        final WrappedBlockState block = player.getCompensatedWorld().getBlock(
-                new Vector3dm(blockX,
+        final WrappedBlockState block = player.getClientWorld().getBlock(
+                new Vec3d(blockX,
                         blockY,
                         blockZ
                 ));
@@ -106,7 +106,7 @@ public class GroundMath extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (GhostBlockUtil.isGhostBlock(player) && ignoreGhostBlock) {
+        if (GhostBlocks.isGhostBlock(player) && ignoreGhostBlock) {
             return;
         }
 

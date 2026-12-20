@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory.slot;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -16,6 +16,6 @@ public final class ResultSlot extends Slot {
     }
 
     @Override
-    public void onTake(PlayerData player, ItemStack stack) {
+    public void onTake(PlayerSession player, ItemStack stack) {
     }
 }

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 /**
  * Vehicle movement while the client reports no saddled mount.
@@ -15,7 +15,7 @@ import cn.aeth520.yuki.player.PlayerData;
         description = "Vehicle movement while the client reports no saddled mount"
 )
 public final class VehicleSaddleState extends Check implements PostPredictionCheck {
-    public VehicleSaddleState(PlayerData player) {
+    public VehicleSaddleState(PlayerSession player) {
         super(player);
     }
 

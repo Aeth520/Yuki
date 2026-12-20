@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -35,7 +35,7 @@ public final class Control extends AbstractCommand {
             return;
         }
 
-        PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(target);
+        PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(target);
         if (data == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
             return;

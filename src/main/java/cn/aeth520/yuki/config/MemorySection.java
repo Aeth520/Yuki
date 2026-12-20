@@ -13,7 +13,7 @@ import java.util.*;
 import static org.bukkit.util.NumberConversions.*;
 
 public class MemorySection implements ConfigurationSection {
-    protected final Map<String, SectionPathData> map = new LinkedHashMap<String, SectionPathData>();
+    protected final Map<String, SectionPath> map = new LinkedHashMap<String, SectionPath>();
     private final Configuration root;
     private final ConfigurationSection parent;
     private final String path;
@@ -220,9 +220,9 @@ public class MemorySection implements ConfigurationSection {
             if (value == null) {
                 map.remove(key);
             } else {
-                SectionPathData entry = map.get(key);
+                SectionPath entry = map.get(key);
                 if (entry == null) {
-                    map.put(key, new SectionPathData(value));
+                    map.put(key, new SectionPath(value));
                 } else {
                     entry.setData(value);
                 }
@@ -270,7 +270,7 @@ public class MemorySection implements ConfigurationSection {
 
         String key = path.substring(segmentStart);
         if (section == this) {
-            SectionPathData result = map.get(key);
+            SectionPath result = map.get(key);
             return (result == null) ? def : result.getData();
         }
         return section.get(key, def);
@@ -302,7 +302,7 @@ public class MemorySection implements ConfigurationSection {
         String key = path.substring(segmentStart);
         if (section == this) {
             ConfigurationSection result = new MemorySection(this, key);
-            map.put(key, new SectionPathData(result));
+            map.put(key, new SectionPath(result));
             return result;
         }
         return section.createSection(key);
@@ -769,7 +769,7 @@ public class MemorySection implements ConfigurationSection {
 
     protected void mapChildrenKeys(@NotNull Set<String> output, @NotNull ConfigurationSection section, boolean deep) {
         if (section instanceof MemorySection sec) {
-            for (Map.Entry<String, SectionPathData> entry : sec.map.entrySet()) {
+            for (Map.Entry<String, SectionPath> entry : sec.map.entrySet()) {
                 output.add(createPath(section, entry.getKey(), this));
 
                 if ((deep) && (entry.getValue().getData() instanceof ConfigurationSection subsection)) {
@@ -787,7 +787,7 @@ public class MemorySection implements ConfigurationSection {
 
     protected void mapChildrenValues(@NotNull Map<String, Object> output, @NotNull ConfigurationSection section, boolean deep) {
         if (section instanceof MemorySection sec) {
-            for (Map.Entry<String, SectionPathData> entry : sec.map.entrySet()) {
+            for (Map.Entry<String, SectionPath> entry : sec.map.entrySet()) {
 
                 String childPath = createPath(section, entry.getKey(), this);
                 output.remove(childPath);
@@ -811,20 +811,20 @@ public class MemorySection implements ConfigurationSection {
     @Override
     @NotNull
     public List<String> getComments(@NotNull String path) {
-        final SectionPathData pathData = getSectionPathData(path);
+        final SectionPath pathData = getSectionPath(path);
         return pathData == null ? Collections.emptyList() : pathData.getComments();
     }
 
     @Override
     @NotNull
     public List<String> getInlineComments(@NotNull String path) {
-        final SectionPathData pathData = getSectionPathData(path);
+        final SectionPath pathData = getSectionPath(path);
         return pathData == null ? Collections.emptyList() : pathData.getInlineComments();
     }
 
     @Override
     public void setComments(@NotNull String path, @Nullable List<String> comments) {
-        final SectionPathData pathData = getSectionPathData(path);
+        final SectionPath pathData = getSectionPath(path);
         if (pathData != null) {
             pathData.setComments(comments);
         }
@@ -832,14 +832,14 @@ public class MemorySection implements ConfigurationSection {
 
     @Override
     public void setInlineComments(@NotNull String path, @Nullable List<String> comments) {
-        final SectionPathData pathData = getSectionPathData(path);
+        final SectionPath pathData = getSectionPath(path);
         if (pathData != null) {
             pathData.setInlineComments(comments);
         }
     }
 
     @Nullable
-    private SectionPathData getSectionPathData(@NotNull String path) {
+    private SectionPath getSectionPath(@NotNull String path) {
         Preconditions.checkArgument(path != null, "Path cannot be null");
 
         Configuration root = getRoot();
@@ -860,10 +860,10 @@ public class MemorySection implements ConfigurationSection {
 
         String key = path.substring(segmentStart);
         if (section == this) {
-            SectionPathData entry = map.get(key);
+            SectionPath entry = map.get(key);
             return entry;
         } else if (section instanceof MemorySection) {
-            return ((MemorySection) section).getSectionPathData(key);
+            return ((MemorySection) section).getSectionPath(key);
         }
         return null;
     }

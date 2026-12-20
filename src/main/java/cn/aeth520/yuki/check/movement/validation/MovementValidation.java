@@ -9,8 +9,8 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.ground.GroundNoFall;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.location.PacketLocation;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
@@ -50,7 +50,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
     private double advantageGained;
     private long lastReduce;
 
-    public MovementValidation(PlayerData player) {
+    public MovementValidation(PlayerSession player) {
         super(player);
     }
 
@@ -98,13 +98,13 @@ public final class MovementValidation extends Check implements PostPredictionChe
             return;
         }
 
-        if (!ignoreGhostBlock && GhostBlockUtil.isGhostBlock(player)) {
+        if (!ignoreGhostBlock && GhostBlocks.isGhostBlock(player)) {
             decayViolations();
             return;
         }
 
         final PacketLocation loc = player.getLocationData().clone().add(0, 0.65, 0);
-        final boolean serverAboveAir = player.getCompensatedWorld().getBlock(loc.toVector()).getType().isAir();
+        final boolean serverAboveAir = player.getClientWorld().getBlock(loc.toVector()).getType().isAir();
         if (player.cancelledBlockTicks < 6 && player.isOnGround() != player.isClientClaimsLastOnGround() && player.predictedVelocity.isJump() && serverAboveAir
                 && player.getDeltaXZ() < 3.85F) {
             player.onGround = false;
@@ -165,7 +165,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
                 if (!silent && currentOffset > 0.045 && player.isSneaking() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     player.resyncPose();
                 }
-                if (!silent && currentOffset > 0.1535 && player.packetStateData.isSlowedByUsingItem() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
+                if (!silent && currentOffset > 0.1535 && player.packetState.isSlowedByUsingItem() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     resetPlayerUseItem(player.bukkitPlayer);
                 }
                 if (!silent && currentOffset > 0.0845 && !player.isClientClaimsLastOnGround() && !player.isOnGround() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
@@ -213,7 +213,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("Climbing");
         }
 
-        if (player.packetStateData.tryingToRiptide) {
+        if (player.packetState.tryingToRiptide) {
             addedTags.add("Riptide");
         }
 
@@ -221,23 +221,23 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("Swimming");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnSlime) {
+        if (player.uncertaintyWindow.isSteppingOnSlime) {
             addedTags.add("onSlime");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnIce) {
+        if (player.uncertaintyWindow.isSteppingOnIce) {
             addedTags.add("onIce");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnHoney) {
+        if (player.uncertaintyWindow.isSteppingOnHoney) {
             addedTags.add("onHoney");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnFence) {
+        if (player.uncertaintyWindow.isSteppingOnFence) {
             addedTags.add("onFence");
         }
 
-        if (player.uncertaintyHandler.isSteppingOnCarpet) {
+        if (player.uncertaintyWindow.isSteppingOnCarpet) {
             addedTags.add("onCarpet");
         }
 
@@ -280,10 +280,10 @@ public final class MovementValidation extends Check implements PostPredictionChe
             addedTags.add("InsideUnloadedChunk");
         }
 
-        if (GhostBlockUtil.isGhostBlock(player) && !ignoreGhostBlock) {
+        if (GhostBlocks.isGhostBlock(player) && !ignoreGhostBlock) {
             addedTags.add("GhostBlock");
         }
-        if (player.packetStateData.isSlowedByUsingItem()) {
+        if (player.packetState.isSlowedByUsingItem()) {
             addedTags.add("SlowedByUsingItem");
         }
 
@@ -353,13 +353,13 @@ public final class MovementValidation extends Check implements PostPredictionChe
 
     private void giveOffsetLenienceNextTick(double offset) {
         double minimizedOffset = Math.min(offset, 1);
-        player.uncertaintyHandler.lastHorizontalOffset = minimizedOffset;
-        player.uncertaintyHandler.lastVerticalOffset = minimizedOffset;
+        player.uncertaintyWindow.lastHorizontalOffset = minimizedOffset;
+        player.uncertaintyWindow.lastVerticalOffset = minimizedOffset;
     }
 
     private void removeOffsetLenience() {
-        player.uncertaintyHandler.lastHorizontalOffset = 0;
-        player.uncertaintyHandler.lastVerticalOffset = 0;
+        player.uncertaintyWindow.lastHorizontalOffset = 0;
+        player.uncertaintyWindow.lastVerticalOffset = 0;
     }
 
     @Override

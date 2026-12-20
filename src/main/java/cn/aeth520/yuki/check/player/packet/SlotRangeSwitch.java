@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -25,7 +25,7 @@ public final class SlotRangeSwitch extends Check implements PacketCheck {
     private int slots;
     private int rangeSwitchBuffer;
 
-    public SlotRangeSwitch(PlayerData player) {
+    public SlotRangeSwitch(PlayerSession player) {
         super(player);
     }
 

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
@@ -31,7 +31,7 @@ import java.util.List;
         experimental = true
 )
 public final class InteractRate extends Check implements BlockBreakCheck {
-    public InteractRate(PlayerData player) {
+    public InteractRate(PlayerSession player) {
         super(player);
     }
 
@@ -43,7 +43,7 @@ public final class InteractRate extends Check implements BlockBreakCheck {
 
         final Vector3i position = blockBreak.position;
         final double x = position.getX(), y = position.getY(), z = position.getZ();
-        final StateType type = player.getCompensatedWorld().getBlockType(x, y, z);
+        final StateType type = player.getClientWorld().getBlockType(x, y, z);
 
         if (type.getMaterialType().name().contains("BED") && !type.getMaterialType().name().equalsIgnoreCase("BEDROCK")) {
             if (player.getY() < y) return;

@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -36,7 +36,7 @@ public final class SprintAttackState extends Check implements PacketCheck {
     private double lastFriction;
     private double lastLastFriction;
 
-    public SprintAttackState(PlayerData player) {
+    public SprintAttackState(PlayerSession player) {
         super(player);
     }
 
@@ -128,14 +128,14 @@ public final class SprintAttackState extends Check implements PacketCheck {
     }
 
     private float getSpeed() {
-        double attributeSpeed = player.getCompensatedEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
-        if (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).isPresent()
-                && player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() > 0) {
-            attributeSpeed *= 1 + (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() * 0.2);
+        double attributeSpeed = player.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        if (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).isPresent()
+                && player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() > 0) {
+            attributeSpeed *= 1 + (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).getAsInt() * 0.2);
         }
-        if (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).isPresent()
-                && player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() > 0) {
-            attributeSpeed *= 1 - (player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() * 0.15);
+        if (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).isPresent()
+                && player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() > 0) {
+            attributeSpeed *= 1 - (player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SLOWNESS).getAsInt() * 0.15);
         }
         return (float) attributeSpeed;
     }

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -42,8 +42,8 @@ public final class PacketPostOrder extends Check implements PostPredictionCheck 
     private boolean sentFlying = false;
     private int isExemptFromSwingingCheck = Integer.MIN_VALUE;
 
-    public PacketPostOrder(PlayerData playerData) {
-        super(playerData);
+    public PacketPostOrder(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override
@@ -57,7 +57,7 @@ public final class PacketPostOrder extends Check implements PostPredictionCheck 
 
             if (!flags.isEmpty()) {
 
-                if (player.isTickingReliablyFor(3) && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)) {
+                if (player.isTickingReliablyFor(3) && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)) {
                     for (String flag : flags) {
                         if (reportWithSetback()) {
                             alert(flag);
@@ -94,7 +94,7 @@ public final class PacketPostOrder extends Check implements PostPredictionCheck 
             sentFlying = true;
         } else {
             PacketTypeCommon packetType = event.getPacketType();
-            if (isTransaction(packetType) && player.packetStateData.lastTransactionPacketWasValid) {
+            if (isTransaction(packetType) && player.packetState.lastTransactionPacketWasValid) {
                 if (sentFlying && !post.isEmpty()) {
                     flags.add(post.getFirst().toString().toLowerCase(Locale.ROOT).replace("_", " ") + " v" + player.getClientVersion().getReleaseName());
                 }

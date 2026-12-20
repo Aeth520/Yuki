@@ -2,7 +2,7 @@ package cn.aeth520.yuki.core.plugin.hooks;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.functionality.AbstractHook;
+import cn.aeth520.yuki.runtime.AbstractHook;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import com.github.retrooper.packetevents.PacketEvents;
@@ -19,12 +19,9 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class PacketEventsHook extends AbstractHook {
-
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     public void hook() {
@@ -71,16 +68,9 @@ public final class PacketEventsHook extends AbstractHook {
             terminatePacketEvents();
 
             if (PacketEvents.getAPI().isTerminated()) {
-                executor.shutdownNow();
                 super.enabled = false;
             }
         }
-    }
-
-    private void kickAllPlayers() {
-        Bukkit.getOnlinePlayers().forEach(player ->
-                player.kickPlayer(PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("kick.maintenance"))
-        );
     }
 
     private void terminatePacketEvents() {

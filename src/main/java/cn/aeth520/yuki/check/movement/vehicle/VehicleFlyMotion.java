@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -28,7 +28,7 @@ public final class VehicleFlyMotion extends Check implements PacketCheck {
     private double lastY;
     private boolean lastGravity;
 
-    public VehicleFlyMotion(PlayerData player) {
+    public VehicleFlyMotion(PlayerSession player) {
         super(player);
     }
 
@@ -37,7 +37,7 @@ public final class VehicleFlyMotion extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE) {
             vehicleMove = new WrapperPlayClientVehicleMove(event);
 
-            if (player.packetStateData.lastPacketWasTeleport) return;
+            if (player.packetState.lastPacketWasTeleport) return;
 
             double deltaY = vehicleMove.getPosition().getY() - lastY;
 
@@ -46,11 +46,11 @@ public final class VehicleFlyMotion extends Check implements PacketCheck {
             }
 
             if (player.inVehicle() && player.bukkitPlayer.getVehicle() != null) {
-                final String entityName = player.compensatedEntities.getSelf().getRiding().getType().getName().toString();
+                final String entityName = player.clientEntities.getSelf().getRiding().getType().getName().toString();
 
-                final boolean gravity = player.compensatedEntities.getSelf().getRiding().hasGravity;
+                final boolean gravity = player.clientEntities.getSelf().getRiding().hasGravity;
                 final boolean ground = player.bukkitPlayer.getVehicle().isOnGround();
-                final boolean isBoat = player.compensatedEntities.getSelf().getRiding().isBoat();
+                final boolean isBoat = player.clientEntities.getSelf().getRiding().isBoat();
 
                 if (gravity && lastGravity) {
                     if (++ticks > 3) {

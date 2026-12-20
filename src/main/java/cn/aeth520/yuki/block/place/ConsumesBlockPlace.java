@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.block.place;
 
 import cn.aeth520.yuki.block.collision.AxisUtil;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -18,28 +18,28 @@ import org.jetbrains.annotations.NotNull;
 
 @UtilityClass
 public class ConsumesBlockPlace {
-    public static boolean consumesPlace(@NotNull PlayerData player, @NotNull WrappedBlockState state, @NotNull BlockPlace place) {
+    public static boolean consumesPlace(@NotNull PlayerSession player, @NotNull WrappedBlockState state, @NotNull BlockPlace place) {
         if (state.getType() == StateTypes.BELL) {
             return goodBellHit(state, place);
         }
         if (BlockTags.CANDLE_CAKES.contains(state.getType())) {
-            WrappedBlockState cake = StateTypes.CAKE.createBlockState(CompensatedWorld.blockVersion);
+            WrappedBlockState cake = StateTypes.CAKE.createBlockState(ClientWorld.blockVersion);
             cake.setBites(1);
-            player.compensatedWorld.updateBlock(place.position, cake);
+            player.clientWorld.updateBlock(place.position, cake);
             return true;
         }
         if (state.getType() == StateTypes.CAKE) {
             if (state.getBites() == 0 && BlockTags.CANDLES.contains(place.material)) {
-                player.compensatedWorld.updateBlock(place.position, StateTypes.CANDLE_CAKE.createBlockState(CompensatedWorld.blockVersion));
+                player.clientWorld.updateBlock(place.position, StateTypes.CANDLE_CAKE.createBlockState(ClientWorld.blockVersion));
                 return true;
             }
 
             if (player.gamemode == GameMode.CREATIVE || (player.food < 20)) {
                 if (state.getBites() != 6) {
                     state.setBites(state.getBites() + 1);
-                    player.compensatedWorld.updateBlock(place.position, state);
+                    player.clientWorld.updateBlock(place.position, state);
                 } else {
-                    player.compensatedWorld.updateBlock(place.position, StateTypes.AIR.createBlockState(CompensatedWorld.blockVersion));
+                    player.clientWorld.updateBlock(place.position, StateTypes.AIR.createBlockState(ClientWorld.blockVersion));
                 }
                 return true;
             }
@@ -49,7 +49,7 @@ public class ConsumesBlockPlace {
         if (state.getType() == StateTypes.CAVE_VINES || state.getType() == StateTypes.CAVE_VINES_PLANT) {
             if (state.isBerries()) {
                 state.setBerries(false);
-                player.compensatedWorld.updateBlock(place.position, state);
+                player.clientWorld.updateBlock(place.position, state);
                 return true;
             }
             return false;
@@ -59,7 +59,7 @@ public class ConsumesBlockPlace {
                 return false;
             } else if (state.getAge() > 1) {
                 state.setAge(1);
-                player.compensatedWorld.updateBlock(place.position, state);
+                player.clientWorld.updateBlock(place.position, state);
                 return true;
             } else {
                 return false;
@@ -67,7 +67,7 @@ public class ConsumesBlockPlace {
         }
         if (state.getType() == StateTypes.TNT) {
             if (place.itemStack.getType() == ItemTypes.FIRE_CHARGE || place.itemStack.getType() == ItemTypes.FLINT_AND_STEEL) {
-                player.compensatedWorld.updateBlock(place.position, StateTypes.AIR.createBlockState(CompensatedWorld.blockVersion));
+                player.clientWorld.updateBlock(place.position, StateTypes.AIR.createBlockState(ClientWorld.blockVersion));
                 return true;
             }
         }
@@ -99,7 +99,7 @@ public class ConsumesBlockPlace {
 
     private static boolean goodBellHit(@NotNull WrappedBlockState bell, @NotNull BlockPlace place) {
         BlockFace direction = place.getFace();
-        return place.hitData != null && isProperHit(bell, direction, place.hitData.getRelativeBlockHitLocation().getY());
+        return place.blockHit != null && isProperHit(bell, direction, place.blockHit.getRelativeBlockHitLocation().getY());
     }
 
     private static boolean isProperHit(@NotNull WrappedBlockState bell, @NotNull BlockFace direction, double player) {

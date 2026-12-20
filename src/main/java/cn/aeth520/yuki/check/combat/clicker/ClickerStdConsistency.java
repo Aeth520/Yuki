@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -34,7 +34,7 @@ public final class ClickerStdConsistency extends Check implements PacketCheck {
     private double lastSTD;
     private boolean lastSet;
 
-    public ClickerStdConsistency(PlayerData player) {
+    public ClickerStdConsistency(PlayerSession player) {
         super(player);
     }
 

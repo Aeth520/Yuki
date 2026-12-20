@@ -300,7 +300,7 @@ public final class GuiManager {
 
     private List<AbstractCheck> checksOf(Player player) {
         if (player == null) return null;
-        var data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(player);
+        var data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(player);
         if (data == null) return null;
         return new ArrayList<>(data.getChecks());
     }

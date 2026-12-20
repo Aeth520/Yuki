@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -33,7 +33,7 @@ public final class ClickerOscillation extends Check implements PacketCheck {
     private long lastFlag;
     private int delay;
 
-    public ClickerOscillation(PlayerData player) {
+    public ClickerOscillation(PlayerSession player) {
         super(player);
     }
 

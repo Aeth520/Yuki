@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 
@@ -28,7 +28,7 @@ public final class ClickerRatioConsistency extends Check implements PacketCheck 
     private int cpsSpikeBuffer = 0;
     private long lastFlag;
 
-    public ClickerRatioConsistency(PlayerData player) {
+    public ClickerRatioConsistency(PlayerSession player) {
         super(player);
     }
 

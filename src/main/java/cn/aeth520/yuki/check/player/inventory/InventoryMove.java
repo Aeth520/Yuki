@@ -4,9 +4,9 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.movement.VehicleData;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.VehicleFrame;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import java.util.StringJoiner;
@@ -22,7 +22,7 @@ import java.util.StringJoiner;
 public final class InventoryMove extends InventoryCheck {
     private long lastFlag;
 
-    public InventoryMove(PlayerData player) {
+    public InventoryMove(PlayerSession player) {
         super(player);
     }
 
@@ -42,16 +42,16 @@ public final class InventoryMove extends InventoryCheck {
             boolean isMoving;
 
             if (inVehicle) {
-                VehicleData vehicle = player.vehicleData;
+                VehicleFrame vehicle = player.vehicleFrame;
 
                 isMoving = vehicle.nextVehicleForward != 0 || vehicle.nextVehicleHorizontal != 0;
             } else {
-                VectorData.MoveVectorData move = findMovement(player.predictedVelocity);
+                MovementFrame.MoveVectorData move = findMovement(player.predictedVelocity);
 
                 if (move == null) {
                     return;
                 }
-                if (player.uncertaintyHandler.lastTeleportTicks.hasOccurredSince(1)) {
+                if (player.uncertaintyWindow.lastTeleportTicks.hasOccurredSince(1)) {
                     player.sendTransaction();
                     move.x = 0;
                     move.z = 0;
@@ -86,8 +86,8 @@ public final class InventoryMove extends InventoryCheck {
     }
 
     private boolean shouldExempt() {
-        boolean isFence = player.uncertaintyHandler.isSteppingOnFence;
-        boolean isRiptid = player.packetStateData.tryingToRiptide || player.predictedVelocity.isTrident() || player.isRiptidePose;
+        boolean isFence = player.uncertaintyWindow.isSteppingOnFence;
+        boolean isRiptid = player.packetState.tryingToRiptide || player.predictedVelocity.isTrident() || player.isRiptidePose;
         boolean serverSentVelocity = player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion();
         boolean takingVelocity = player.checkManager.getCheck(InventoryMoveClick.class) != null && (player.checkManager.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
                 || player.checkManager.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0);

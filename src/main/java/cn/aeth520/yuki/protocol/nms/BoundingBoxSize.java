@@ -1,9 +1,9 @@
 package cn.aeth520.yuki.protocol.nms;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -18,12 +18,12 @@ import com.github.retrooper.packetevents.util.Vector3d;
  * (And even if they did they would likely be breaking my license...)
  */
 public final class BoundingBoxSize {
-    public static float getWidth(PlayerData player, PacketEntity packetEntity) {
+    public static float getWidth(PlayerSession player, TrackedEntity packetEntity) {
         if (packetEntity.type == EntityTypes.TURTLE && packetEntity.isBaby) return 0.36f;
         return getWidthMinusBaby(player, packetEntity) * (packetEntity.isBaby ? 0.5f : 1f);
     }
 
-    private static float getWidthMinusBaby(PlayerData player, PacketEntity packetEntity) {
+    private static float getWidthMinusBaby(PlayerSession player, TrackedEntity packetEntity) {
         final EntityType type = packetEntity.type;
         if (EntityTypes.AXOLOTL.equals(type)) {
             return 0.75f;
@@ -63,12 +63,12 @@ public final class BoundingBoxSize {
                 || EntityTypes.GOAT.equals(type)) {
             return 0.95f;
         } else if (EntityTypes.PHANTOM.equals(type)) {
-            if (packetEntity instanceof PacketEntitySizeable sizeable) {
+            if (packetEntity instanceof TrackedEntitySizeable sizeable) {
                 return 0.9f + sizeable.size * 0.2f;
             }
 
             return 1.5f;
-        } else if (packetEntity instanceof PacketEntityGuardian packetEntityGuardian) {
+        } else if (packetEntity instanceof TrackedEntityGuardian packetEntityGuardian) {
             return packetEntityGuardian.isElder ? 1.9975f : 0.85f;
         } else if (EntityTypes.END_CRYSTAL.equals(type)) {
             return 2f;
@@ -85,7 +85,7 @@ public final class BoundingBoxSize {
         } else if (EntityTypes.IRON_GOLEM.equals(type)) {
             return 1.4f;
         } else if (EntityTypes.MAGMA_CUBE.equals(type)) {
-            if (packetEntity instanceof PacketEntitySizeable sizeable) {
+            if (packetEntity instanceof TrackedEntitySizeable sizeable) {
                 float size = sizeable.size;
                 return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5)
                         ? 0.52f * size : player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
@@ -105,7 +105,7 @@ public final class BoundingBoxSize {
         } else if (EntityTypes.SHULKER.equals(type)) {
             return 1f;
         } else if (EntityTypes.SLIME.equals(type)) {
-            if (packetEntity instanceof PacketEntitySizeable sizeable) {
+            if (packetEntity instanceof TrackedEntitySizeable sizeable) {
                 float size = sizeable.size;
                 return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5)
                         ? 0.52f * size : player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
@@ -139,20 +139,20 @@ public final class BoundingBoxSize {
         return 0.6f;
     }
 
-    public static Vector3d getRidingOffsetFromVehicle(PacketEntity entity, PlayerData player) {
-        SimpleCollisionBox box = entity.getPossibleCollisionBoxes();
+    public static Vector3d getRidingOffsetFromVehicle(TrackedEntity entity, PlayerSession player) {
+        CuboidShape box = entity.getPossibleCollisionBoxes();
         double x = (box.maxX + box.minX) / 2d;
         double y = box.minY;
         double z = (box.maxZ + box.minZ) / 2d;
 
-        if (entity instanceof PacketEntityTrackYaw entityYaw) {
+        if (entity instanceof TrackedEntityTrackYaw entityYaw) {
 
             if (EntityTypes.isTypeInstanceOf(entity.getType(), EntityTypes.BOAT)) {
                 float seatOffset = 0f;
                 float ridingOffset = (float) (getPassengerRidingOffset(player, entity) - 0.35f);
 
                 if (!entity.passengers.isEmpty()) {
-                    int seatIndex = entity.passengers.indexOf(player.compensatedEntities.getSelf());
+                    int seatIndex = entity.passengers.indexOf(player.clientEntities.getSelf());
                     if (seatIndex == 0) {
                         seatOffset = 0.2f;
                     } else if (seatIndex == 1) {
@@ -188,12 +188,12 @@ public final class BoundingBoxSize {
         );
     }
 
-    public static float getHeight(PlayerData player, PacketEntity packetEntity) {
+    public static float getHeight(PlayerSession player, TrackedEntity packetEntity) {
         if (packetEntity.type == EntityTypes.TURTLE && packetEntity.isBaby) return 0.12f;
         return getHeightMinusBaby(player, packetEntity) * (packetEntity.isBaby ? 0.5f : 1f);
     }
 
-    public static double getMyRidingOffset(PacketEntity packetEntity) {
+    public static double getMyRidingOffset(TrackedEntity packetEntity) {
         final EntityType type = packetEntity.type;
         if (EntityTypes.PIGLIN.equals(type) || EntityTypes.ZOMBIFIED_PIGLIN.equals(type) || EntityTypes.ZOMBIE.equals(type)) {
             return packetEntity.isBaby ? -0.05 : -0.45;
@@ -214,8 +214,8 @@ public final class BoundingBoxSize {
         return 0;
     }
 
-    public static double getPassengerRidingOffset(PlayerData player, PacketEntity packetEntity) {
-        if (packetEntity instanceof PacketEntityHorse)
+    public static double getPassengerRidingOffset(PlayerSession player, TrackedEntity packetEntity) {
+        if (packetEntity instanceof TrackedEntityHorse)
             return (getHeight(player, packetEntity) * 0.75) - 0.25;
 
         final EntityType type = packetEntity.type;
@@ -243,7 +243,7 @@ public final class BoundingBoxSize {
         return getHeight(player, packetEntity) * 0.75;
     }
 
-    private static float getHeightMinusBaby(PlayerData player, PacketEntity packetEntity) {
+    private static float getHeightMinusBaby(PlayerSession player, TrackedEntity packetEntity) {
         final EntityType type = packetEntity.type;
         if (EntityTypes.ARMADILLO.equals(type)) {
             return 0.65f;
@@ -284,7 +284,7 @@ public final class BoundingBoxSize {
             return 1.7f;
         } else if (EntityTypes.DONKEY.equals(type)) {
             return 1.5f;
-        } else if (packetEntity instanceof PacketEntityGuardian packetEntityGuardian) {
+        } else if (packetEntity instanceof TrackedEntityGuardian packetEntityGuardian) {
             return packetEntityGuardian.isElder ? 1.9975f : 0.85f;
         } else if (EntityTypes.ENDERMAN.equals(type) || EntityTypes.WARDEN.equals(type)) {
             return 3.5f;
@@ -315,7 +315,7 @@ public final class BoundingBoxSize {
         } else if (EntityTypes.TROPICAL_FISH.equals(type)) {
             return 0.4f;
         } else if (EntityTypes.MAGMA_CUBE.equals(type)) {
-            if (packetEntity instanceof PacketEntitySizeable sizeable) {
+            if (packetEntity instanceof TrackedEntitySizeable sizeable) {
                 float size = sizeable.size;
                 return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5)
                         ? 0.52f * size : player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)
@@ -335,7 +335,7 @@ public final class BoundingBoxSize {
         } else if (EntityTypes.PANDA.equals(type)) {
             return 1.25f;
         } else if (EntityTypes.PHANTOM.equals(type)) {
-            if (packetEntity instanceof PacketEntitySizeable sizeable) {
+            if (packetEntity instanceof TrackedEntitySizeable sizeable) {
                 return 0.5f + sizeable.size * 0.1f;
             }
 
@@ -363,7 +363,7 @@ public final class BoundingBoxSize {
         } else if (EntityTypes.SKELETON_HORSE.equals(type)) {
             return 1.6f;
         } else if (EntityTypes.SLIME.equals(type)) {
-            if (packetEntity instanceof PacketEntitySizeable sizeable) {
+            if (packetEntity instanceof TrackedEntitySizeable sizeable) {
                 float size = sizeable.size;
                 return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5)
                         ? 0.52f * size : player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)

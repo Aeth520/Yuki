@@ -4,14 +4,14 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 
-import static cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil.resyncPosition;
+import static cn.aeth520.yuki.pipeline.packets.patch.WorldResync.resyncPosition;
 
 /**
  * Invalid Dig Action.
@@ -27,19 +27,19 @@ public final class InteractDigAction extends Check implements BlockBreakCheck {
     double maxBuffer;
     long lastFlag;
 
-    public InteractDigAction(PlayerData player) {
+    public InteractDigAction(PlayerSession player) {
         super(player);
     }
 
     @Override
     public void onBlockBreak(BlockBreak blockBreak) {
-        if (player.packetStateData.isSlowedByUsingItem()
-                && (player.packetStateData.lastSlotSelected
-                == player.packetStateData.getSlowedByUsingItemSlot()
-                || player.packetStateData.eatingHand == InteractionHand.OFF_HAND)) {
+        if (player.packetState.isSlowedByUsingItem()
+                && (player.packetState.lastSlotSelected
+                == player.packetState.getSlowedByUsingItemSlot()
+                || player.packetState.eatingHand == InteractionHand.OFF_HAND)) {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_7_10)) return;
 
-            if (player.packetStateData.getSlowedByUsingItemSlot() != player.getLastServerChangeSlot()) {
+            if (player.packetState.getSlowedByUsingItemSlot() != player.getLastServerChangeSlot()) {
                 return;
             }
 

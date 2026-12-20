@@ -1,20 +1,19 @@
 package cn.aeth520.yuki;
 
 import cn.aeth520.yuki.core.database.ViolationDatabaseManager;
-import cn.aeth520.yuki.functionality.AlertManagerImpl;
-import cn.aeth520.yuki.functionality.ConfigManager;
-import cn.aeth520.yuki.functionality.DiscordWebhookManager;
-import cn.aeth520.yuki.functionality.FeatureManager;
-import cn.aeth520.yuki.functionality.GeyserManager;
-import cn.aeth520.yuki.functionality.InitManager;
-import cn.aeth520.yuki.functionality.LagManager;
-import cn.aeth520.yuki.functionality.LangManager;
-import cn.aeth520.yuki.functionality.PlayerDataManager;
-import cn.aeth520.yuki.functionality.RootService;
-import cn.aeth520.yuki.functionality.ServiceRegistry;
-import cn.aeth520.yuki.functionality.SpectateManager;
-import cn.aeth520.yuki.functionality.TickManager;
-import cn.aeth520.yuki.functionality.moderation.ModerationManager;
+import cn.aeth520.yuki.runtime.AlertManagerImpl;
+import cn.aeth520.yuki.runtime.ConfigManager;
+import cn.aeth520.yuki.runtime.DiscordWebhookManager;
+import cn.aeth520.yuki.runtime.FeatureManager;
+import cn.aeth520.yuki.runtime.InitManager;
+import cn.aeth520.yuki.runtime.LagManager;
+import cn.aeth520.yuki.runtime.LangManager;
+import cn.aeth520.yuki.runtime.SessionRegistry;
+import cn.aeth520.yuki.runtime.RootService;
+import cn.aeth520.yuki.runtime.ServiceRegistry;
+import cn.aeth520.yuki.runtime.SpectateManager;
+import cn.aeth520.yuki.runtime.TickManager;
+import cn.aeth520.yuki.runtime.moderation.ModerationManager;
 import cn.aeth520.yuki.util.AntiCheatUtil;
 
 import org.jetbrains.annotations.NotNull;
@@ -103,8 +102,8 @@ public final class PluginLoader {
         return services.getModerationManager();
     }
 
-    public PlayerDataManager getPlayerDataManager() {
-        return services.getPlayerDataManager();
+    public SessionRegistry getSessionRegistry() {
+        return services.getSessionRegistry();
     }
 
     public cn.aeth520.yuki.gui.GuiManager getGuiManager() {
@@ -113,18 +112,6 @@ public final class PluginLoader {
 
     public InitManager getInitManager() {
         return services.getInitManager();
-    }
-
-    public GeyserManager getGeyserManager() {
-        return services.getGeyserManager();
-    }
-
-    /**
-     * One-shot hand-off slot used by {@code GeyserChannelListener}; the caller is responsible for
-     * clearing it again. Retained for binary compatibility with the listener.
-     */
-    public void setGeyserManager(GeyserManager geyserManager) {
-        services.setGeyserManager(geyserManager);
     }
 
     public boolean isDisable() {

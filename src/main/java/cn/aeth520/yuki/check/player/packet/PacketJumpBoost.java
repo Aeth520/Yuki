@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -23,7 +23,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEn
         decay = 0.45
 )
 public final class PacketJumpBoost extends Check implements PacketCheck {
-    public PacketJumpBoost(PlayerData player) {
+    public PacketJumpBoost(PlayerSession player) {
         super(player);
     }
 
@@ -33,7 +33,7 @@ public final class PacketJumpBoost extends Check implements PacketCheck {
             WrapperPlayClientEntityAction wrapper = new WrapperPlayClientEntityAction(event);
 
             if (wrapper.getJumpBoost() < 0
-                    && player.compensatedEntities.getSelf().getRiding().getType() == EntityTypes.CAMEL) return;
+                    && player.clientEntities.getSelf().getRiding().getType() == EntityTypes.CAMEL) return;
 
             if (isExempt(ExemptType.JOIN)) return;
 

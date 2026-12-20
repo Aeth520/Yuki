@@ -454,23 +454,6 @@ hooks:
   # Default: false
   world-guard: false
 
-  geyser:
-    # Geyser plugin support: Whether to enable the Geyser plugin for bridging players from different platforms.
-    # Default: true
-    enable: false
-    # Geyser client brand support: Whether to enable detection and support for Geyser client brands.
-    # Default: false
-    brand: false
-    # Geyser client API support: Whether to enable Geyser client API functionalities.
-    # Default: true
-    api: true
-    # Geyser client UUID support: Whether to enable support for player UUIDs.
-    # Default: true
-    uuid: true
-    # BungeeCord support: Whether to enable integration with BungeeCord for cross-server synchronization.
-    # Default: true
-    bungee: true
-
 ##############################################
 # Mitigation Settings
 # This section provides mitigation and detection measures against various cheats, with detailed parameters.

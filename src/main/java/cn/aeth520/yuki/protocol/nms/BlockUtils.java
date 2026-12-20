@@ -2,7 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
@@ -15,7 +15,7 @@ import org.bukkit.block.Block;
 
 public class BlockUtils {
 
-    public static void refreshBlocksAroundPlayer(PlayerData data, Location location) {
+    public static void refreshBlocksAroundPlayer(PlayerSession data, Location location) {
         Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
             Location loc = location.clone();
             World world = loc.getWorld();
@@ -73,7 +73,7 @@ public class BlockUtils {
         });
     }
 
-    public static void refreshBlocksAroundPlayer(PlayerData data, Vector3i location, World world) {
+    public static void refreshBlocksAroundPlayer(PlayerSession data, Vector3i location, World world) {
         refreshBlocksAroundPlayer(data, new Location(world, location.x, location.y, location.z));
     }
 }

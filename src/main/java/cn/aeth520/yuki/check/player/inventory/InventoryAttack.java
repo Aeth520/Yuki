@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.inventory;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 )
 public final class InventoryAttack extends InventoryCheck {
 
-    public InventoryAttack(PlayerData player) {
+    public InventoryAttack(PlayerSession player) {
         super(player);
     }
 

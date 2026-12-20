@@ -3,12 +3,12 @@ package cn.aeth520.yuki.check.util.processor.rotateprocessor;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.lists.RunningMode;
-import cn.aeth520.yuki.util.ray.RayUtils;
+import cn.aeth520.yuki.util.trace.RayUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import lombok.Getter;
@@ -114,7 +114,7 @@ public final class RotateProcessor extends Check implements RotationCheck {
     private int sensitivity;
     private int lastStrictSensitivity = 0;
 
-    public RotateProcessor(PlayerData player) {
+    public RotateProcessor(PlayerSession player) {
         super(player);
     }
 

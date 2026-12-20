@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -30,8 +30,8 @@ public final class BaritoneSmallRotation extends Check implements RotationCheck,
     private boolean shouldCancel;
     private int breakTicks;
 
-    public BaritoneSmallRotation(PlayerData playerData) {
-        super(playerData);
+    public BaritoneSmallRotation(PlayerSession playerSession) {
+        super(playerSession);
     }
 
     @Override

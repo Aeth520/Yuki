@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.player.inventory;
 
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
@@ -14,7 +14,7 @@ import com.github.retrooper.packetevents.protocol.player.DiggingAction;
         setback = 8
 )
 public final class InventoryDig extends InventoryCheck {
-    public InventoryDig(PlayerData player) {
+    public InventoryDig(PlayerSession player) {
         super(player);
     }
 

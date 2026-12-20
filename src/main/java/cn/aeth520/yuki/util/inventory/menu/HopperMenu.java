@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory.menu;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 import cn.aeth520.yuki.util.inventory.slot.Slot;
@@ -8,7 +8,7 @@ import cn.aeth520.yuki.util.inventory.slot.Slot;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 
 public final class HopperMenu extends AbstractContainerMenu {
-    public HopperMenu(PlayerData player, Inventory playerInventory) {
+    public HopperMenu(PlayerSession player, Inventory playerInventory) {
         super(player, playerInventory);
 
         InventoryStorage containerStorage = new InventoryStorage(5);

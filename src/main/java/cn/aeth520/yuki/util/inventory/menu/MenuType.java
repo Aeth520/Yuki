@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.inventory.menu;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.Inventory;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -78,7 +78,7 @@ public enum MenuType {
         return MENU_BY_ID_ARRAY[id];
     }
 
-    public static AbstractContainerMenu getMenuFromID(PlayerData player, Inventory playerInventory, MenuType type) {
+    public static AbstractContainerMenu getMenuFromID(PlayerSession player, Inventory playerInventory, MenuType type) {
         return switch (type) {
             case GENERIC_9x1, GENERIC_9x2, GENERIC_9x3, GENERIC_9x4, GENERIC_9x5, GENERIC_9x6 ->
                     new BasicInventoryMenu(player, playerInventory, type.getId() + 1);
@@ -88,7 +88,7 @@ public enum MenuType {
         };
     }
 
-    public static AbstractContainerMenu getMenuFromString(PlayerData player, Inventory inventory, String legacyType, int slots, int horse) {
+    public static AbstractContainerMenu getMenuFromString(PlayerSession player, Inventory inventory, String legacyType, int slots, int horse) {
         return switch (legacyType) {
             case "minecraft:chest", "minecraft:container" -> new BasicInventoryMenu(player, inventory, slots / 9);
             case "minecraft:dispenser", "minecraft:dropper" -> new DispenserMenu(player, inventory);

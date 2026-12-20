@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.database.entity.Violation;
 import cn.aeth520.yuki.core.database.interfaces.ViolationManager;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
@@ -31,7 +31,7 @@ public class ViolationOrmLiteUtil implements ViolationManager {
     }
 
     @Override
-    public void logAlertSync(OfflinePlayer offlinePlayer, PlayerData player, Map<String, Double> violations) {
+    public void logAlertSync(OfflinePlayer offlinePlayer, PlayerSession player, Map<String, Double> violations) {
         UUID playerId = offlinePlayer.getUniqueId();
         String uuidStr = playerId.toString();
         String dataType = PluginLoader.INSTANCE.getConfigManager().getConfig().getStringElse("database-manager.data-type", "sqlite").toLowerCase();
@@ -55,7 +55,7 @@ public class ViolationOrmLiteUtil implements ViolationManager {
         }
     }
 
-    private String getPlayerIp(PlayerData player) {
+    private String getPlayerIp(PlayerSession player) {
         try {
             if (player.getUser() != null && player.getUser().getAddress() != null) {
                 return player.getUser().getAddress().getHostString();

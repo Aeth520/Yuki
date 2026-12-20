@@ -2,8 +2,8 @@ package cn.aeth520.yuki.util.team;
 
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -23,7 +23,7 @@ public final class TeamHandler extends Check implements PacketCheck {
     @Setter
     @Nullable EntityTeam playerTeam = null;
 
-    public TeamHandler(PlayerData player) {
+    public TeamHandler(PlayerSession player) {
         super(player);
     }
 
@@ -35,7 +35,7 @@ public final class TeamHandler extends Check implements PacketCheck {
         entityToTeam.remove(entityTeamRepresentation);
     }
 
-    public EntityTeam getEntityTeam(PacketEntity entity) {
+    public EntityTeam getEntityTeam(TrackedEntity entity) {
         final UUID uuid = entity.getUuid();
         return uuid == null ? null : entityToTeam.get(uuid.toString());
     }

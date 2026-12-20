@@ -5,8 +5,8 @@ import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.data.movement.VehicleData;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.movement.VehicleFrame;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import java.util.StringJoiner;
@@ -22,7 +22,7 @@ public final class InventoryJump extends InventoryCheck {
     private int horseJumpVerbose;
     private long lastFlag;
 
-    public InventoryJump(PlayerData player) {
+    public InventoryJump(PlayerSession player) {
         super(player);
     }
 
@@ -45,7 +45,7 @@ public final class InventoryJump extends InventoryCheck {
         boolean isJumping;
 
         if (inVehicle) {
-            VehicleData vehicle = player.vehicleData;
+            VehicleFrame vehicle = player.vehicleFrame;
 
             isJumping = vehicle.nextHorseJump > 0 && horseJumpVerbose++ >= 1;
         } else {
@@ -77,8 +77,8 @@ public final class InventoryJump extends InventoryCheck {
     }
 
     private boolean shouldExempt() {
-        boolean isFence = player.uncertaintyHandler.isSteppingOnFence;
-        boolean isRiptid = player.isRiptidePose() || player.sinceRiptideSpinTick < 20 || player.packetStateData.tryingToRiptide;
+        boolean isFence = player.uncertaintyWindow.isSteppingOnFence;
+        boolean isRiptid = player.isRiptidePose() || player.sinceRiptideSpinTick < 20 || player.packetState.tryingToRiptide;
         boolean serverSentVelocity = player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion();
         boolean takingVelocity = player.checkManager.getCheck(InventoryMoveClick.class).getVerticalVelocity() < 0
                 || player.checkManager.getCheck(InventoryMoveClick.class).getHorizontalVelocity() < 0 && player.checkManager.getCheck(MovementValidation.class).getOffset() < 0.005;

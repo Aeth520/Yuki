@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -28,7 +28,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUs
         decay = 0.6
 )
 public final class PacketEmptyUseItem extends Check implements PacketCheck {
-    public PacketEmptyUseItem(PlayerData player) {
+    public PacketEmptyUseItem(PlayerSession player) {
         super(player);
     }
 

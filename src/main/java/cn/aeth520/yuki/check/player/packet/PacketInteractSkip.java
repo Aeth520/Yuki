@@ -5,8 +5,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -34,7 +34,7 @@ public final class PacketInteractSkip extends Check implements PacketCheck {
     private InteractionHand requiredHand;
     private boolean requiredSneaking;
 
-    public PacketInteractSkip(PlayerData player) {
+    public PacketInteractSkip(PlayerSession player) {
         super(player);
     }
 
@@ -47,7 +47,7 @@ public final class PacketInteractSkip extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             final WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
 
-            final PacketEntity entity = player.compensatedEntities.entityMap.get(packet.getEntityId());
+            final TrackedEntity entity = player.clientEntities.entityMap.get(packet.getEntityId());
 
             if (entity == null) {
                 return;

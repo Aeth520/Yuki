@@ -2,7 +2,7 @@ package cn.aeth520.yuki.math;
 
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.lists.EvictingList;
-import cn.aeth520.yuki.util.lists.Tuple;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -61,18 +61,6 @@ public class MathUtil {
         return value < l ? l - 1L : l;
     }
 
-    public double angleOf(double minX, double minZ, double maxX, double maxZ) {
-        double dy = (minZ - maxZ);
-        double dx = (maxX - minX);
-        double deg = Math.toDegrees(Math.atan2(dy, dx));
-        return deg < 0 ? 360d + deg : deg;
-    }
-
-    public double getDistanceBetweenAngles360(double alpha, double beta) {
-        double diff = Math.abs((alpha % 360.0) - (beta % 360.0));
-        return Math.min(360.0 - diff, diff);
-    }
-
     public BlockFace getFacing(float x, float y, float z) {
         BlockFace best = BlockFace.NORTH;
         float maxDot = Float.MIN_VALUE;
@@ -94,27 +82,11 @@ public class MathUtil {
         return getFacing(vec.x, vec.y, vec.z);
     }
 
-    public int getSectionCoord(int coord) {
-        return coord >> 4;
-    }
-
-    public int getSectionCoord(double coord) {
-        return getSectionCoord(floor(coord));
-    }
-
     public long asLong(int x, int y, int z) {
         long l = 0L;
         l |= ((long) x & 4194303L) << 42;
         l |= ((long) y & 1048575L);
         return l | ((long) z & 4194303L) << 20;
-    }
-
-    public int unpackY(long packed) {
-        return (int) (packed << 44 >> 44);
-    }
-
-    public int unpackZ(long packed) {
-        return (int) (packed << 22 >> 42);
     }
 
     public int clamp(int num, int min, int max) {
@@ -139,38 +111,6 @@ public class MathUtil {
             total += it.nextDouble();
         }
         return total;
-    }
-
-    public double getSkewness(List<Double> data) {
-        double mean = mean(data);
-        double std = stdDev(data);
-        if (std == 0) return 0.0;
-        double acc = 0;
-        for (double v : data) {
-            acc += Math.pow((v - mean) / std, 3);
-        }
-        return acc / data.size();
-    }
-
-    public double getSkewness(Collection<? extends Number> data) {
-        List<Double> list = new ArrayList<>(data.size());
-        double sum = 0;
-        for (Number n : data) {
-            double d = n.doubleValue();
-            list.add(d);
-            sum += d;
-        }
-        Collections.sort(list);
-        int size = list.size();
-        double mean = sum / size;
-        double median = (size % 2 != 0) ? list.get(size / 2) : (list.get((size - 1) / 2) + list.get(size / 2)) / 2.0;
-        double variance = getVariance(data);
-        return variance == 0 ? 0 : 3 * (mean - median) / variance;
-    }
-
-    public <T> List<T> lastN(List<T> data, int n) {
-        int from = Math.max(0, data.size() - n);
-        return data.subList(from, data.size());
     }
 
     public double mean(Collection<?> values) {
@@ -260,7 +200,7 @@ public class MathUtil {
         return cnt;
     }
 
-    public Tuple<List<Double>, List<Double>> getOutliers(Collection<? extends Number> collection) {
+    public Pair<List<Double>, List<Double>> getOutliers(Collection<? extends Number> collection) {
         List<Double> vals = new ArrayList<>();
         for (Number n : collection) vals.add(n.doubleValue());
         Collections.sort(vals);
@@ -269,17 +209,12 @@ public class MathUtil {
         double iqr = Math.abs(lowerQuartile - upperQuartile);
         double low = lowerQuartile - 1.5 * iqr;
         double high = upperQuartile + 1.5 * iqr;
-        Tuple<List<Double>, List<Double>> tuple = new Tuple<>(new ArrayList<>(), new ArrayList<>());
+        Pair<List<Double>, List<Double>> tuple = new Pair<>(new ArrayList<>(), new ArrayList<>());
         for (double v : vals) {
-            if (v < low) tuple.getX().add(v);
-            else if (v > high) tuple.getY().add(v);
+            if (v < low) tuple.first().add(v);
+            else if (v > high) tuple.second().add(v);
         }
         return tuple;
-    }
-
-    public <T extends Number> double getDuplicates(Collection<T> entry) {
-        Set<T> seen = new HashSet<>(entry);
-        return entry.size() - seen.size();
     }
 
     public double getAverage(Collection<? extends Number> values) {
@@ -413,10 +348,6 @@ public class MathUtil {
         return Math.sqrt(dx * dx + dz * dz);
     }
 
-    public double diff(double a, double b) {
-        return Math.abs(a - b);
-    }
-
     public double getFractionalPart(double value) {
         return Math.abs(value - Math.floor(value + 1e-6));
     }
@@ -514,18 +445,6 @@ public class MathUtil {
         return Math.sqrt(squareSum / validSamples - mean * mean);
     }
 
-    public double stdDevQuick(List<Double> values) {
-        int n = values.size();
-        double sum = 0, sumSq = 0;
-        for (double v : values) {
-            sum += v;
-            sumSq += v * v;
-        }
-        sum /= n;
-        sumSq /= n;
-        return Math.sqrt(sumSq - sum * sum);
-    }
-
     public int sign(double x) {
         return x == 0 ? 0 : (x > 0 ? 1 : -1);
     }
@@ -571,55 +490,8 @@ public class MathUtil {
         return sum;
     }
 
-    public double calculatePercentile(Collection<? extends Number> data, double percentile) {
-        if (data.isEmpty()) throw new IllegalArgumentException("empty collection");
-        List<Double> sorted = new ArrayList<>(data.size());
-        for (Number n : data) sorted.add(n.doubleValue());
-        Collections.sort(sorted);
-        int index = (int) Math.ceil(percentile / 100.0 * sorted.size()) - 1;
-        if (index < 0) index = 0;
-        if (index >= sorted.size()) index = sorted.size() - 1;
-        return sorted.get(index);
-    }
-
-    public double getIQR(Collection<? extends Number> data) {
-        List<Double> sorted = new ArrayList<>(data.size());
-        for (Number n : data) sorted.add(n.doubleValue());
-        Collections.sort(sorted);
-        return calculatePercentile(sorted, 75) - calculatePercentile(sorted, 25);
-    }
-
-    public double getIQR(List<Double> data) {
-        if (data.isEmpty()) return 0;
-        List<Double> sorted = new ArrayList<>(data);
-        Collections.sort(sorted);
-
-        int size = sorted.size();
-        double lowerQuartile = sorted.get((int) (size * 0.25));
-        double upperQuartile = sorted.get((int) (size * 0.75));
-        return upperQuartile - lowerQuartile;
-    }
-
-    public float gcdRational(float a, float b) {
-        if (a == 0) return b;
-        int q = getIntQuotient(b, a);
-        float r = ((b / a) - q) * a;
-        if (Math.abs(r) < Math.max(a, b) * 1E-3F) r = 0;
-        return gcdRational(r, a);
-    }
-
-    public int getIntQuotient(float dividend, float divisor) {
-        float ans = dividend / divisor;
-        float err = Math.max(dividend, divisor) * 1E-3F;
-        return (int) (ans + err);
-    }
-
     public double getCps(Collection<? extends Number> data) {
         return 20 / getAverage(data);
-    }
-
-    public boolean isExponentiallyLarge(Number number) {
-        return number.doubleValue() > 10000 && String.valueOf(number.doubleValue()).contains("E");
     }
 
     public long getGcd(long current, long previous) {
@@ -645,57 +517,6 @@ public class MathUtil {
         return max;
     }
 
-    public long getAbsoluteGcd(double current, double last) {
-        long a = (long) (current * EXPANDER);
-        long b = (long) (last * EXPANDER);
-        return getGcd(a, b);
-    }
-
-    public long getAbsoluteGcd(float current, float last) {
-        return getAbsoluteGcd((double) current, last);
-    }
-
-    public double percentile(List<Float> sorted, double perc) {
-        if (sorted.isEmpty()) return 0.0;
-        double idx = perc / 100.0 * (sorted.size() - 1);
-        int low = (int) Math.floor(idx);
-        int high = (int) Math.ceil(idx);
-        if (low == high) return sorted.get(low);
-        float vLow = sorted.get(low);
-        float vHigh = sorted.get(high);
-        return vLow + (vHigh - vLow) * (idx - low);
-    }
-
-    public double iqr(List<Float> list) {
-        if (list.size() < 4) return 0.0;
-        List<Float> sorted = new ArrayList<>(list);
-        Collections.sort(sorted);
-        return percentile(sorted, 75) - percentile(sorted, 25);
-    }
-
-    public int stableCount(Collection<Float> vals, float tolerance) {
-        if (vals.isEmpty()) return 0;
-        double mean = getAverage(vals);
-        int cnt = 0;
-        for (Float f : vals) if (Math.abs(f - mean) <= tolerance) cnt++;
-        return cnt;
-    }
-
-    public double computeShannonEntropy(List<Float> list) {
-        if (list.isEmpty()) return 0;
-        Map<Integer, Integer> freq = new HashMap<>();
-        for (Float f : list) {
-            int bin = (int) (f * 10);
-            freq.put(bin, freq.getOrDefault(bin, 0) + 1);
-        }
-        double ent = 0, size = list.size();
-        for (int c : freq.values()) {
-            double p = c / size;
-            ent -= p * (Math.log(p) / Math.log(2));
-        }
-        return ent;
-    }
-
     public boolean almostEqual(double a, double b, double tol) {
         return Math.abs(a - b) < tol;
     }
@@ -711,10 +532,6 @@ public class MathUtil {
             }
         }
         return max + sum * 0.4;
-    }
-
-    public double getDifference(double a, double b) {
-        return Math.abs(Math.abs(a) - Math.abs(b));
     }
 
     public double roundToPlace(double value, int places) {
@@ -756,48 +573,6 @@ public class MathUtil {
         return entropy;
     }
 
-    public double getRSquared(List<? extends Number> actual, List<? extends Number> predicted) {
-        if (actual.size() != predicted.size() || actual.isEmpty()) return 0.0;
-        double mean = getAverage(actual);
-        double ssTot = 0, ssRes = 0;
-        for (int i = 0; i < actual.size(); i++) {
-            double diffTot = actual.get(i).doubleValue() - mean;
-            double diffRes = actual.get(i).doubleValue() - predicted.get(i).doubleValue();
-            ssTot += diffTot * diffTot;
-            ssRes += diffRes * diffRes;
-        }
-        return ssTot == 0 ? 0 : 1 - ssRes / ssTot;
-    }
-
-    public double calculateAimSuspicionIndex(List<? extends Number> aimDeltas, List<? extends Number> reactionTimes) {
-        double zDeltaSum = 0, zReactionSum = 0;
-        double meanD = getAverage(aimDeltas);
-        double stdD = getStandardDeviation(aimDeltas);
-        for (Number d : aimDeltas) zDeltaSum += stdD == 0 ? 0 : Math.abs((d.doubleValue() - meanD) / stdD);
-        double meanR = getAverage(reactionTimes);
-        double stdR = getStandardDeviation(reactionTimes);
-        for (Number r : reactionTimes) zReactionSum += stdR == 0 ? 0 : Math.abs((r.doubleValue() - meanR) / stdR);
-        return zDeltaSum / aimDeltas.size() * 0.6 + zReactionSum / reactionTimes.size() * 0.4;
-    }
-
-    public List<Double> kalmanFilterPredict(List<? extends Number> measurements, double q, double r) {
-        int n = measurements.size();
-        List<Double> preds = new ArrayList<>(n);
-        double est = measurements.get(0).doubleValue();
-        double p = 1;
-        preds.add(est);
-        for (int i = 1; i < n; i++) {
-            double pred = est;
-            double pPred = p + q;
-            double z = measurements.get(i).doubleValue();
-            double k = pPred / (pPred + r);
-            est = pred + k * (z - pred);
-            p = (1 - k) * pPred;
-            preds.add(est);
-        }
-        return preds;
-    }
-
     public List<Float> getJiffDelta(List<? extends Number> data, int depth) {
         List<Float> result = new ArrayList<>();
         for (Number n : data) result.add(n.floatValue());
@@ -814,22 +589,9 @@ public class MathUtil {
         return result;
     }
 
-    public List<Double> getRanks(List<? extends Number> data) {
-        List<Double> sorted = new ArrayList<>();
-        for (Number n : data) sorted.add(n.doubleValue());
-        Collections.sort(sorted);
-        List<Double> ranks = new ArrayList<>();
-        for (Number n : data) ranks.add((double) (sorted.indexOf(n.doubleValue()) + 1));
-        return ranks;
-    }
-
     public int getDistinct(Collection<? extends Number> data) {
         Set<Number> set = new HashSet<>(data);
         return set.size();
-    }
-
-    public double getDistanceBetweenAngles360Raw(double alpha, double beta) {
-        return Math.abs(alpha % 360 - beta % 360);
     }
 
     public float getGCDValue(double s) {
@@ -839,10 +601,6 @@ public class MathUtil {
     public float getGCD(double s) {
         float brightness = (float) (s * 0.6 + 0.2);
         return brightness * brightness * brightness * 8.0F;
-    }
-
-    public Tuple<List<Double>, List<Double>> getAnalyzeOutliers(Collection<? extends Number> collection) {
-        return getOutliers(collection);
     }
 
     public int mojangFloor(double num) {
@@ -889,15 +647,6 @@ public class MathUtil {
         return maxStd;
     }
 
-    public double getMovingAverage(List<Double> data, int window) {
-        if (data.size() < window) return 0.0;
-        double sum = 0.0;
-        for (int i = data.size() - window; i < data.size(); i++) {
-            sum += data.get(i);
-        }
-        return sum / window;
-    }
-
     public double getStabilityIndex(List<Integer> data) {
         double sum = 0.0;
         for (int i = 1; i < data.size(); i++) {
@@ -906,33 +655,6 @@ public class MathUtil {
         double avgDiff = sum / (data.size() - 1);
         double stdDev = getStandardDeviation(data);
         return 1.0 / (1.0 + avgDiff + stdDev / 2.0);
-    }
-
-    public double getEntropy(List<Double> window) {
-        Map<String, Integer> directionCount = new HashMap<>();
-        directionCount.put("flat", 0);
-        directionCount.put("up", 0);
-        directionCount.put("down", 0);
-
-        for (int i = 1; i < window.size(); i++) {
-            double diff = window.get(i) - window.get(i - 1);
-            if (Math.abs(diff) < 5) {
-                directionCount.put("flat", directionCount.get("flat") + 1);
-            } else if (diff > 0) {
-                directionCount.put("up", directionCount.get("up") + 1);
-            } else {
-                directionCount.put("down", directionCount.get("down") + 1);
-            }
-        }
-
-        double entropy = 0.0;
-        int total = window.size() - 1;
-        for (int count : directionCount.values()) {
-            if (count == 0) continue;
-            double p = (double) count / total;
-            entropy -= p * (Math.log(p) / Math.log(2));
-        }
-        return entropy;
     }
 
     public double getMicroChangeEntropy(List<Double> data) {
@@ -948,34 +670,6 @@ public class MathUtil {
             entropy -= p * (Math.log(p) / Math.log(2));
         }
         return entropy;
-    }
-
-    public float calculateVarianceFloat(List<Float> data) {
-        if (data.size() < 2) return 0;
-
-        double mean = calculateMean(data);
-        double sum = 0;
-        for (float num : data) {
-            sum += Math.pow(num - mean, 2);
-        }
-        return (float) (sum / (data.size() - 1));
-    }
-
-    public double calculateVarianceDouble(List<Double> values) {
-        if (values.size() < 2) return 0;
-        double mean = values.stream().mapToDouble(Double::doubleValue).average().orElse(0);
-        double sum = 0.0;
-        for (Double v : values) {
-            double pow = Math.pow(v - mean, 2);
-            sum += pow;
-        }
-        return sum / values.size();
-    }
-
-    public float calculateRange(List<Float> data) {
-        float max = Collections.max(data);
-        float min = Collections.min(data);
-        return max - min;
     }
 
     public float calculateMean(List<Float> data) {
@@ -1074,80 +768,6 @@ public class MathUtil {
         return variance / data.length;
     }
 
-    public double log2(double x) {
-        if (Double.isNaN(x) || x <= 0) return Double.NaN;
-        if (x == 1.0) return 0.0;
-
-        if (x > CACHE_STEP && x <= 1.0) {
-            int index = (int) ((x - CACHE_STEP) / CACHE_STEP);
-            return LOG2_CACHE[index];
-        }
-
-        return Math.log(x) * INV_LN_2;
-    }
-
-    public int log2(int n) {
-        if (n <= 0) return Integer.MIN_VALUE;
-        return 31 - Integer.numberOfLeadingZeros(n);
-    }
-
-    public double calculateEntropy(double[] data, int bins, boolean normalize, double logBase) {
-        if (data == null || data.length == 0) return 0.0;
-
-        double[] processedData = processData(data, bins, normalize);
-        return calculateShannonEntropy(processedData, logBase);
-    }
-
-    public double calculateJointEntropy(double[] dataX, double[] dataY,
-                                        int binsX, int binsY, double logBase) {
-        if (dataX == null || dataY == null || dataX.length != dataY.length)
-            throw new IllegalArgumentException("输入数据无效");
-
-        double[] processedX = processData(dataX, binsX, true);
-        double[] processedY = processData(dataY, binsY, true);
-
-        Map<String, Integer> jointCount = new HashMap<>();
-        int total = processedX.length;
-
-        for (int i = 0; i < total; i++) {
-            String key = processedX[i] + "," + processedY[i];
-            jointCount.put(key, jointCount.getOrDefault(key, 0) + 1);
-        }
-
-        double entropy = 0.0;
-        double logBaseFactor = 1.0 / Math.log(logBase);
-
-        for (int count : jointCount.values()) {
-            double p = (double) count / total;
-            entropy -= p * (Math.log(p) * logBaseFactor);
-        }
-
-        return entropy;
-    }
-
-    public double calculateConditionalEntropy(double[] dataX, double[] dataY,
-                                              int binsX, int binsY, double logBase) {
-        double jointEntropy = calculateJointEntropy(dataX, dataY, binsX, binsY, logBase);
-        double entropyX = calculateEntropy(dataX, binsX, true, logBase);
-        return jointEntropy - entropyX;
-    }
-
-    public double calculateKLDivergence(double[] p, double[] q, double logBase) {
-        if (p.length != q.length)
-            throw new IllegalArgumentException("分布长度必须相同");
-
-        double divergence = 0.0;
-        double logBaseFactor = 1.0 / Math.log(logBase);
-
-        for (int i = 0; i < p.length; i++) {
-            if (p[i] > 0 && q[i] > 0) {
-                divergence += p[i] * (Math.log(p[i] / q[i]) * logBaseFactor);
-            }
-        }
-
-        return divergence;
-    }
-
     private double[] processData(double[] data, int bins, boolean normalize) {
         if (bins <= 0) return data;
 
@@ -1200,48 +820,6 @@ public class MathUtil {
         }
 
         return entropy;
-    }
-
-    public double calculateEntropy(List<Float> data, int bins) {
-        if (data.isEmpty()) return 0.0;
-
-        float min = Collections.min(data);
-        float max = Collections.max(data);
-        float range = max - min;
-
-        if (range == 0) return 0.0;
-
-        int[] binCounts = new int[bins];
-        float binSize = range / bins;
-
-        for (float value : data) {
-            int binIndex = (int) ((value - min) / binSize);
-
-            if (binIndex >= bins) binIndex = bins - 1;
-            binCounts[binIndex]++;
-        }
-
-        double entropy = 0.0;
-        int total = data.size();
-
-        for (int count : binCounts) {
-            if (count > 0) {
-                double probability = (double) count / total;
-                entropy -= probability * (Math.log(probability) / Math.log(2));
-            }
-        }
-
-        return entropy;
-    }
-
-    public double calculatePatternConsistency(List<Float> data) {
-        int sameSignCount = 0;
-        for (int i = 1; i < data.size(); i++) {
-            if (Math.signum(data.get(i)) == Math.signum(data.get(i - 1))) {
-                sameSignCount++;
-            }
-        }
-        return (double) sameSignCount / (data.size() - 1);
     }
 
     public float getAngleDifference(float a, float b) {

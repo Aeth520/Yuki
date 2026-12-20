@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.inventory;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -21,7 +21,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCl
 public final class InventorySlotAction extends InventoryCheck {
     private int invalid;
 
-    public InventorySlotAction(PlayerData player) {
+    public InventorySlotAction(PlayerSession player) {
         super(player);
     }
 
@@ -53,7 +53,7 @@ public final class InventorySlotAction extends InventoryCheck {
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!player.canSkipTicks()) return;
 
-        if (player.isTickingReliablyFor(3) && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)) {
+        if (player.isTickingReliablyFor(3) && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)) {
             for (; invalid >= 1; invalid--) {
                 if (reportViolation()) {
                     player.mitigateDamage();

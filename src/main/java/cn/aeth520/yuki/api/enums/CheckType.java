@@ -42,8 +42,7 @@ public enum CheckType {
     XRAY,
     MULTIACTIONS,
     NONE,
-    CHAT,
-    BEDROCK;
+    CHAT;
 
     public static final CheckType[] MOVEMENT = {
             ELYTRA, GROUNDSPOOF, NOSLOW, MOVEMENT_VALIDATION, SPRINT, VEHICLE

@@ -8,8 +8,8 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.file.LoggerUtil;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.file.LogFile;
 import cn.aeth520.yuki.util.lists.EvictingList;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -66,7 +66,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
     private int sameDeltaFrameCount;
     private Double lastYawForJitter, lastPitchForJitter;
 
-    public RotationDerivativeFlow(PlayerData player) {
+    public RotationDerivativeFlow(PlayerSession player) {
         super(player);
         initWindows();
 
@@ -130,7 +130,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
                     bukkitPlayer.sendMessage(dbg);
                 }
             }
-            LoggerUtil.log(player.getName(), dbg, "analysis");
+            LogFile.log(player.getName(), dbg, "analysis");
         }
     }
 
@@ -280,7 +280,7 @@ public final class RotationDerivativeFlow extends Check implements RotationCheck
     private boolean hasExemptions() {
         return isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK, ExemptType.SERVER_SENT_ROTATE,
                 ExemptType.ELYTRA_FLYING, ExemptType.VEHICLE)
-                || player.packetStateData.horseInteractCausedForcedRotation
+                || player.packetState.horseInteractCausedForcedRotation
                 || player.getTarget().getType() != EntityTypes.PLAYER;
     }
 

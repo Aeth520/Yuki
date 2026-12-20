@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.util.inventory;
 
-import cn.aeth520.yuki.util.latency.CompensatedInventory;
+import cn.aeth520.yuki.util.client.ClientInventory;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public final class EnchantmentHelper {
-    public static int getMaximumEnchantLevel(CompensatedInventory inventory, EnchantmentType enchantmentType, ClientVersion clientVersion) {
+    public static int getMaximumEnchantLevel(ClientInventory inventory, EnchantmentType enchantmentType, ClientVersion clientVersion) {
         int maxEnchantLevel = 0;
 
         ItemStack helmet = inventory.getHelmet();

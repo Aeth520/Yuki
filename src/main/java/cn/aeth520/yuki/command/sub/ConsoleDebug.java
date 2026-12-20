@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -39,8 +39,8 @@ public final class ConsoleDebug extends AbstractCommand {
             return;
         }
 
-        PlayerData playerData = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(targetPlayer);
-        if (playerData == null) {
+        PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(targetPlayer);
+        if (playerSession == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(targetPlayer, "not-data-user"));
             return;
         }
@@ -48,8 +48,8 @@ public final class ConsoleDebug extends AbstractCommand {
         boolean isOutput = false;
 
         switch (debugType) {
-            case "prediction" -> isOutput = playerData.getCheckManager().getMotionDebugHandler().toggleConsoleOutput();
-            case "rotation" -> isOutput = playerData.getCheckManager().getRotationDebugHandler().toggleConsoleOutput();
+            case "prediction" -> isOutput = playerSession.getCheckManager().getMotionDebugHandler().toggleConsoleOutput();
+            case "rotation" -> isOutput = playerSession.getCheckManager().getRotationDebugHandler().toggleConsoleOutput();
             default -> {
                 sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n("commands.console-debug.usage"));
                 return;

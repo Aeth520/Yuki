@@ -130,9 +130,9 @@ flowchart TD
 
 「特殊检查」不 new，而是取玩家已有实例，用工厂方法表达：
 
-- `ClickProcessor`、`PacketActionProcessor`、`GeyserManager` 的工厂取 `player.getClickProcessor()`
+- `ClickProcessor`、`PacketActionProcessor` 的工厂取 `player.getClickProcessor()`
   等已有对象，声明在 `PACKET`；
-- `CompensatedFireworks`、`LastInstanceManager` 的工厂取 `player.compensatedFireworks` 等字段，
+- `FireworkTracker`、`LastInstanceManager` 的工厂取 `player.fireworkTracker` 等字段，
   声明在 `POST_PREDICTION`。
 
 ### 5.3 `CheckManager` 分发 API
@@ -154,7 +154,7 @@ flowchart TD
 > `onPreViaPacketSend` 派发。26.12.4 之前 `onPacketReceive` 会重复派发一遍，导致这些检查每包
 > 被调用两次、`buffer` 翻倍，已在 26.12.4 修正。
 
-`CheckManager` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCompensatedCooldown()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
+`CheckManager` 还提供类型安全的获取器：`getCheck(Class)`、`getPacketCheck`、`getPositionCheck`、`getRotationCheck`、`getBlockPlaceCheck`、`getPostPredictionCheck`，以及语义化快捷方法（`getEntityReplication()`、`getInventory()`、`getExplosionHandler()`、`getKnockbackHandler()`、`getCooldownTimeline()`、`getSetbackUtil()`、`getMovementValidation()` 等）。
 
 ### 5.4 权限注册
 
@@ -170,9 +170,9 @@ flowchart TD
 | 战斗 | `AIM, ANALYSIS, AUTOBLOCK, KILLAURA, REACH, VELOCITY` |
 | 玩家 | `AIRPLACE, AUTOCLICKER, AUTOTOTEM, BADPACKETS, BARITONE, BLINK, BREAK, CRASH, ENTITY, EXPLOIT, IMPOSSIBLE, INTERACT, FASTPLACE, INVENTORY, PINGSPOOF, POST, SCAFFOLD, TIMER, XRAY, MULTIACTIONS` |
 | 杂项 | `CLIENT, SPAM, CHAT` |
-| 其它 | `BEDROCK, NONE` |
+| 其它 | `NONE` |
 
-`check/` 下按域分层：combat 99、player 129、movement 30、misc 11、bedrock 1（共 302 个类，含框架与工具类）。其中带 `@CheckData` 的检测类 249 个，按域为 combat 84、player 128、movement 30、misc 6、bedrock 1。
+`check/` 下按域分层：combat 99、player 129、movement 30、misc 11、util 20、type 8、根 3（共 300 个类，含框架与工具类）。其中带 `@CheckData` 的类 257 个，去掉 9 个 `utilityClass` 后实际检测类 248 个，按域为 combat 84、player 128、movement 30、misc 6。
 
 ## 7. 检查工具（`check/util`）
 

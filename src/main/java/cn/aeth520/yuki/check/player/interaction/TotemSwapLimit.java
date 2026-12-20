@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.interaction;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 )
 public class TotemSwapLimit extends InventoryCheck {
 
-    public TotemSwapLimit(@NotNull PlayerData player) {
+    public TotemSwapLimit(@NotNull PlayerSession player) {
         super(player);
     }
 }

@@ -1,0 +1,64 @@
+package cn.aeth520.yuki.block.collision.behaviour;
+
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
+import cn.aeth520.yuki.block.collision.shape.CompositeShape;
+import cn.aeth520.yuki.block.collision.shape.SixteenthShape;
+import cn.aeth520.yuki.player.PlayerSession;
+
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+
+public final class PistonHeadCollision implements ShapeFactory {
+
+    @Override
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+
+        double longAmount = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13) && block.isShort() ? 0 : 4;
+
+        if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2) || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2))
+            longAmount = 4;
+
+        if (version.isOlderThan(ClientVersion.V_1_9) || Yuki.getInstance().getPacketEventsManager().getServerVersion().isOlderThan(ServerVersion.V_1_9))
+            longAmount = 0;
+
+        return switch (block.getFacing()) {
+            case UP -> new CompositeShape(2,
+                    new SixteenthShape(0, 12, 0, 16, 16, 16),
+                    new SixteenthShape(6, 0 - longAmount, 6, 10, 12, 10));
+            case NORTH -> new CompositeShape(2,
+                    new SixteenthShape(0, 0, 0, 16, 16, 4),
+                    new SixteenthShape(6, 6, 4, 10, 10, 16 + longAmount));
+            case SOUTH -> {
+
+                if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
+                    yield new CompositeShape(2,
+                            new SixteenthShape(0, 0, 12, 16, 16, 16),
+                            new SixteenthShape(4, 6, 0, 12, 10, 12));
+
+                yield new CompositeShape(2,
+                        new SixteenthShape(0, 0, 12, 16, 16, 16),
+                        new SixteenthShape(6, 6, 0 - longAmount, 10, 10, 12));
+            }
+            case WEST -> {
+
+                if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
+                    yield new CompositeShape(2,
+                            new SixteenthShape(0, 0, 0, 4, 16, 16),
+                            new SixteenthShape(6, 4, 4, 10, 12, 16));
+
+                yield new CompositeShape(2,
+                        new SixteenthShape(0, 0, 0, 4, 16, 16),
+                        new SixteenthShape(4, 6, 6, 16 + longAmount, 10, 10));
+            }
+            case EAST -> new CompositeShape(2,
+                    new SixteenthShape(12, 0, 0, 16, 16, 16),
+                    new SixteenthShape(0 - longAmount, 6, 4, 12, 10, 12));
+            default -> new CompositeShape(2,
+                    new SixteenthShape(0, 0, 0, 16, 4, 16),
+                    new SixteenthShape(6, 4, 6, 10, 16 + longAmount, 10));
+        };
+    }
+}

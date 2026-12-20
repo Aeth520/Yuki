@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.api.AbstractCheck;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -32,7 +32,7 @@ public class ControlCheck extends AbstractCommand {
 
         String checkName = args[0];
         final Player player = Bukkit.getPlayer(sender.getName());
-        final PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(Objects.requireNonNull(player));
+        final PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(Objects.requireNonNull(player));
 
         if (data == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(player, "not-data-user"));
@@ -60,7 +60,7 @@ public class ControlCheck extends AbstractCommand {
     @Override
     public List<String> tabCompleter(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
         final Player player = Bukkit.getPlayer(sender.getName());
-        final PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(Objects.requireNonNull(player));
+        final PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(Objects.requireNonNull(player));
         if (data == null) {
             return List.of();
         }

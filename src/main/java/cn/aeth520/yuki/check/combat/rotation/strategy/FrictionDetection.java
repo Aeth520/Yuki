@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.combat.rotation.strategy;
 import cn.aeth520.yuki.check.util.rotation.RotationDetectionStrategy;
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ public class FrictionDetection implements RotationDetectionStrategy {
     private double lastPitchAcceleration = 0;
 
     @Override
-    public void detect(PlayerData profile, DetectionContext context) {
+    public void detect(PlayerSession profile, DetectionContext context) {
         double currentYawVelocity = context.getPreviousYawVelocity();
         double currentPitchVelocity = context.getPreviousPitchVelocity();
 

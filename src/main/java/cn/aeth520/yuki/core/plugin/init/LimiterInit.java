@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.plugin.init;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.interfaces.Init;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import org.bukkit.Bukkit;
@@ -13,7 +13,7 @@ public final class LimiterInit implements Init {
     public void init() {
         LogUtils.consolePrefixed("&aPacketLimiter Initialized!");
         Bukkit.getScheduler().runTaskTimerAsynchronously(Yuki.getInstance(), () -> {
-            for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
+            for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
                 player.cancelledPackets.set(0);
             }
         }, 1, 40);

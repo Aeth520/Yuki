@@ -6,8 +6,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 import cn.aeth520.yuki.util.time.TimeUtils;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -30,7 +30,7 @@ public final class GroundStats extends Check implements PostPredictionCheck {
     boolean isIgnoreGhostBlock;
     int tick;
 
-    public GroundStats(PlayerData player) {
+    public GroundStats(PlayerSession player) {
         super(player);
     }
 
@@ -47,14 +47,14 @@ public final class GroundStats extends Check implements PostPredictionCheck {
 
         if (predictionComplete.getData().isTeleport()) return;
 
-        if (GhostBlockUtil.isGhostBlock(player) && !isIgnoreGhostBlock) {
+        if (GhostBlocks.isGhostBlock(player) && !isIgnoreGhostBlock) {
             decayBufferOrViolations();
             return;
         }
 
         if (!TimeUtils.hasExpired(player.joinTime, 10)) return;
 
-        if (player.compensatedEntities.getSelf().getType() == EntityTypes.WIND_CHARGE) return;
+        if (player.clientEntities.getSelf().getType() == EntityTypes.WIND_CHARGE) return;
 
         if (player.getSetbackTeleportUtil().insideUnloadedChunk()) return;
 

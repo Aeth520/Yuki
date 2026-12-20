@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 /**
@@ -17,7 +17,7 @@ import cn.aeth520.yuki.util.message.LogUtils;
         experimental = true
 )
 public final class PacketTransactionOrder extends Check implements PacketCheck {
-    public PacketTransactionOrder(PlayerData player) {
+    public PacketTransactionOrder(PlayerSession player) {
         super(player);
     }
 

@@ -2,18 +2,18 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.chunk.Column;
-import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.util.Pair;
+import cn.aeth520.yuki.block.collision.BlockShapes;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
-import cn.aeth520.yuki.listener.packets.PacketWorldBorder;
+import cn.aeth520.yuki.pipeline.packets.PacketWorldBorder;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.VectorUtils;
-import cn.aeth520.yuki.math.vector.Vector3dm;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.math.vector.Vec3d;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -56,8 +56,8 @@ public final class Collisions {
             Arrays.asList(Axis.Y, Axis.X, Axis.Z),
             Arrays.asList(Axis.Y, Axis.Z, Axis.X));
 
-    public static boolean slowCouldPointThreeHitGround(PlayerData player, double x, double y, double z) {
-        SimpleCollisionBox oldBB = player.boundingBox;
+    public static boolean slowCouldPointThreeHitGround(PlayerSession player, double x, double y, double z) {
+        CuboidShape oldBB = player.boundingBox;
         player.boundingBox = GetBoundingBox.getBoundingBoxFromPosAndSize(player, x, y, z, 0.6f, 0.06f);
 
         double movementThreshold = player.getMovementThreshold();
@@ -70,11 +70,11 @@ public final class Collisions {
         return negXNegZ != -movementThreshold || posXNegZ != -movementThreshold || posXZ != -movementThreshold || posZNegX != -movementThreshold;
     }
 
-    public static Vector3dm collide(PlayerData player, double desiredX, double desiredY, double desiredZ) {
+    public static Vec3d collide(PlayerSession player, double desiredX, double desiredY, double desiredZ) {
         return collide(player, desiredX, desiredY, desiredZ, desiredY, null);
     }
 
-    private static float[] collectStepHeights(SimpleCollisionBox collisionBox, List<SimpleCollisionBox> collisions, float stepHeight, float collideY) {
+    private static float[] collectStepHeights(CuboidShape collisionBox, List<CuboidShape> collisions, float stepHeight, float collideY) {
         // Deduplication set for step heights. fastutil's FloatSet is deliberately not used:
         // fastutil-core ships no float-specialised Set (only float list/array helpers), and the
         // full fastutil artifact would add a dozen megabytes to the build. Step-height
@@ -82,7 +82,7 @@ public final class Collisions {
         float[] heights = new float[4];
         int size = 0;
 
-        for (SimpleCollisionBox blockBox : collisions) {
+        for (CuboidShape blockBox : collisions) {
             for (double possibleStepY : blockBox.getYPointPositions()) {
                 float yDiff = (float) (possibleStepY - collisionBox.minY);
                 if (!(yDiff < 0.0F) && yDiff != collideY) {
@@ -114,7 +114,7 @@ public final class Collisions {
         return fs;
     }
 
-    public static boolean addWorldBorder(PlayerData player, SimpleCollisionBox wantedBB, List<SimpleCollisionBox> listOfBlocks, boolean onlyCheckCollide) {
+    public static boolean addWorldBorder(PlayerSession player, CuboidShape wantedBB, List<CuboidShape> listOfBlocks, boolean onlyCheckCollide) {
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
             PacketWorldBorder border = player.checkManager.getPacketCheck(PacketWorldBorder.class);
@@ -142,16 +142,16 @@ public final class Collisions {
             if (distanceToBorder < 16 && player.lastX > minX && player.lastX < maxX && player.lastZ > minZ && player.lastZ < maxZ) {
                 if (listOfBlocks == null) listOfBlocks = new ArrayList<>();
 
-                listOfBlocks.add(new SimpleCollisionBox(minX - 10, Double.NEGATIVE_INFINITY, maxZ, maxX + 10, Double.POSITIVE_INFINITY, maxZ, false));
+                listOfBlocks.add(new CuboidShape(minX - 10, Double.NEGATIVE_INFINITY, maxZ, maxX + 10, Double.POSITIVE_INFINITY, maxZ, false));
 
-                listOfBlocks.add(new SimpleCollisionBox(minX - 10, Double.NEGATIVE_INFINITY, minZ, maxX + 10, Double.POSITIVE_INFINITY, minZ, false));
+                listOfBlocks.add(new CuboidShape(minX - 10, Double.NEGATIVE_INFINITY, minZ, maxX + 10, Double.POSITIVE_INFINITY, minZ, false));
 
-                listOfBlocks.add(new SimpleCollisionBox(maxX, Double.NEGATIVE_INFINITY, minZ - 10, maxX, Double.POSITIVE_INFINITY, maxZ + 10, false));
+                listOfBlocks.add(new CuboidShape(maxX, Double.NEGATIVE_INFINITY, minZ - 10, maxX, Double.POSITIVE_INFINITY, maxZ + 10, false));
 
-                listOfBlocks.add(new SimpleCollisionBox(minX, Double.NEGATIVE_INFINITY, minZ - 10, minX, Double.POSITIVE_INFINITY, maxZ + 10, false));
+                listOfBlocks.add(new CuboidShape(minX, Double.NEGATIVE_INFINITY, minZ - 10, minX, Double.POSITIVE_INFINITY, maxZ + 10, false));
 
                 if (onlyCheckCollide) {
-                    for (SimpleCollisionBox box : listOfBlocks) {
+                    for (CuboidShape box : listOfBlocks) {
                         if (box.isIntersected(wantedBB)) return true;
                     }
                 }
@@ -160,8 +160,8 @@ public final class Collisions {
         return false;
     }
 
-    public static boolean getCollisionBoxes(PlayerData player, SimpleCollisionBox wantedBB, List<SimpleCollisionBox> listOfBlocks, boolean onlyCheckCollide) {
-        SimpleCollisionBox expandedBB = wantedBB.copy();
+    public static boolean getCollisionBoxes(PlayerSession player, CuboidShape wantedBB, List<CuboidShape> listOfBlocks, boolean onlyCheckCollide) {
+        CuboidShape expandedBB = wantedBB.copy();
 
         boolean collided = addWorldBorder(player, wantedBB, listOfBlocks, onlyCheckCollide);
         if (onlyCheckCollide && collided) return true;
@@ -173,9 +173,9 @@ public final class Collisions {
         int minBlockZ = (int) Math.floor(expandedBB.minZ - COLLISION_EPSILON) - 1;
         int maxBlockZ = (int) Math.floor(expandedBB.maxZ + COLLISION_EPSILON) + 1;
 
-        final int minSection = player.compensatedWorld.getMinHeight() >> 4;
+        final int minSection = player.clientWorld.getMinHeight() >> 4;
         final int minBlock = minSection << 4;
-        final int maxBlock = player.compensatedWorld.getMaxHeight() - 1;
+        final int maxBlock = player.clientWorld.getMaxHeight() - 1;
 
         int minChunkX = minBlockX >> 4;
         int maxChunkX = maxBlockX >> 4;
@@ -197,7 +197,7 @@ public final class Collisions {
                 int chunkXGlobalPos = currChunkX << 4;
                 int chunkZGlobalPos = currChunkZ << 4;
 
-                Column chunk = player.compensatedWorld.getChunk(currChunkX, currChunkZ);
+                Column chunk = player.clientWorld.getChunk(currChunkX, currChunkZ);
                 if (chunk == null) continue;
 
                 BaseChunk[] sections = chunk.chunks();
@@ -218,7 +218,7 @@ public final class Collisions {
                             int x = currX | chunkXGlobalPos;
                             int z = currZ | chunkZGlobalPos;
 
-                            WrappedBlockState data = section.get(CompensatedWorld.blockVersion, x & 0xF, y & 0xF, z & 0xF, false);
+                            WrappedBlockState data = section.get(ClientWorld.blockVersion, x & 0xF, y & 0xF, z & 0xF, false);
 
                             if (data.getGlobalId() == 0) continue;
 
@@ -229,7 +229,7 @@ public final class Collisions {
                             final StateType type = data.getType();
                             if (edgeCount != 3 && (edgeCount != 1 || Materials.isShapeExceedsCube(type))
                                     && (edgeCount != 2 || type == StateTypes.PISTON_HEAD)) {
-                                final CollisionBox collisionBox = CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+                                final VoxelShape collisionBox = BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
 
                                 if (!onlyCheckCollide) {
                                     collisionBox.downCast(listOfBlocks);
@@ -246,45 +246,45 @@ public final class Collisions {
         return false;
     }
 
-    public static Vector3dm collideBoundingBoxLegacy(Vector3dm toCollide, SimpleCollisionBox
-            box, List<SimpleCollisionBox> desiredMovementCollisionBoxes, List<Axis> order) {
+    public static Vec3d collideBoundingBoxLegacy(Vec3d toCollide, CuboidShape
+            box, List<CuboidShape> desiredMovementCollisionBoxes, List<Axis> order) {
         double x = toCollide.getX();
         double y = toCollide.getY();
         double z = toCollide.getZ();
 
-        SimpleCollisionBox setBB = box.copy();
+        CuboidShape setBB = box.copy();
 
         for (Axis axis : order) {
             if (axis == Axis.X) {
-                for (SimpleCollisionBox bb : desiredMovementCollisionBoxes) {
+                for (CuboidShape bb : desiredMovementCollisionBoxes) {
                     x = bb.collideX(setBB, x);
                 }
                 setBB.offset(x, 0.0D, 0.0D);
             } else if (axis == Axis.Y) {
-                for (SimpleCollisionBox bb : desiredMovementCollisionBoxes) {
+                for (CuboidShape bb : desiredMovementCollisionBoxes) {
                     y = bb.collideY(setBB, y);
                 }
                 setBB.offset(0.0D, y, 0.0D);
             } else if (axis == Axis.Z) {
-                for (SimpleCollisionBox bb : desiredMovementCollisionBoxes) {
+                for (CuboidShape bb : desiredMovementCollisionBoxes) {
                     z = bb.collideZ(setBB, z);
                 }
                 setBB.offset(0.0D, 0.0D, z);
             }
         }
 
-        return new Vector3dm(x, y, z);
+        return new Vec3d(x, y, z);
     }
 
-    public static boolean isEmpty(PlayerData player, SimpleCollisionBox playerBB) {
+    public static boolean isEmpty(PlayerSession player, CuboidShape playerBB) {
         return !getCollisionBoxes(player, playerBB, null, true);
     }
 
-    public static double getHorizontalDistanceSqr(Vector3dm vector) {
+    public static double getHorizontalDistanceSqr(Vec3d vector) {
         return vector.getX() * vector.getX() + vector.getZ() * vector.getZ();
     }
 
-    public static Vector3dm maybeBackOffFromEdge(Vector3dm movement, PlayerData player, boolean overrideVersion) {
+    public static Vec3d maybeBackOffFromEdge(Vec3d movement, PlayerSession player, boolean overrideVersion) {
         if (!player.isFlying && player.isSneaking && isAboveGround(player)) {
             double x = movement.getX();
             double z = movement.getZ();
@@ -326,22 +326,22 @@ public final class Collisions {
                     z += 0.05D;
                 }
             }
-            movement = new Vector3dm(x, movement.getY(), z);
+            movement = new Vec3d(x, movement.getY(), z);
         }
 
         return movement;
     }
 
-    public static boolean isAboveGround(PlayerData player) {
+    public static boolean isAboveGround(PlayerSession player) {
         return player.lastOnGround || (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16_2) && (player.fallDistance < player.getMaxUpStep() &&
                 !isEmpty(player, player.boundingBox.copy().offset(0.0, player.fallDistance - player.getMaxUpStep(), 0.0))));
     }
 
-    public static void handleInsideBlocks(PlayerData player) {
+    public static void handleInsideBlocks(PlayerSession player) {
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)) return;
 
         double expandAmount = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19_4) ? 1e-5 : 0.001;
-        SimpleCollisionBox aABB = player.inVehicle()
+        CuboidShape aABB = player.inVehicle()
                 ? GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).expand(-expandAmount)
                 : player.boundingBox.copy().expand(-expandAmount);
 
@@ -354,7 +354,7 @@ public final class Collisions {
         for (int blockX = blockPos.getBlockX(); blockX <= maxBlockPos.getBlockX(); ++blockX) {
             for (int blockY = blockPos.getBlockY(); blockY <= maxBlockPos.getBlockY(); ++blockY) {
                 for (int blockZ = blockPos.getBlockZ(); blockZ <= maxBlockPos.getBlockZ(); ++blockZ) {
-                    WrappedBlockState block = player.compensatedWorld.getBlock(blockX, blockY, blockZ);
+                    WrappedBlockState block = player.clientWorld.getBlock(blockX, blockY, blockZ);
                     StateType blockType = block.getType();
 
                     if (blockType.isAir()) {
@@ -367,10 +367,10 @@ public final class Collisions {
         }
     }
 
-    public static Vector3dm collide(PlayerData player, double desiredX, double desiredY, double desiredZ, double clientVelY, VectorData data) {
-        if (desiredX == 0 && desiredY == 0 && desiredZ == 0) return new Vector3dm();
+    public static Vec3d collide(PlayerSession player, double desiredX, double desiredY, double desiredZ, double clientVelY, MovementFrame data) {
+        if (desiredX == 0 && desiredY == 0 && desiredZ == 0) return new Vec3d();
 
-        final SimpleCollisionBox grabBoxesBB = player.boundingBox.copy();
+        final CuboidShape grabBoxesBB = player.boundingBox.copy();
         final double stepUpHeight = player.getMaxUpStep();
 
         if (desiredX == 0.0 && desiredZ == 0.0) {
@@ -392,51 +392,51 @@ public final class Collisions {
             }
         }
 
-        List<SimpleCollisionBox> desiredMovementCollisionBoxes = new ArrayList<>();
+        List<CuboidShape> desiredMovementCollisionBoxes = new ArrayList<>();
         getCollisionBoxes(player, grabBoxesBB, desiredMovementCollisionBoxes, false);
 
         double bestInput = Double.MAX_VALUE;
-        Vector3dm bestOrderResult = null;
+        Vec3d bestOrderResult = null;
 
-        Vector3dm bestTheoreticalCollisionResult = VectorUtils.cutBoxToVector(player.actualMovement, new SimpleCollisionBox(0, Math.min(0, desiredY), 0, desiredX, Math.max(stepUpHeight, desiredY), desiredZ).sort());
+        Vec3d bestTheoreticalCollisionResult = VectorUtils.cutBoxToVector(player.actualMovement, new CuboidShape(0, Math.min(0, desiredY), 0, desiredX, Math.max(stepUpHeight, desiredY), desiredZ).sort());
         int zeroCount = (desiredX == 0 ? 1 : 0) + (desiredY == 0 ? 1 : 0) + (desiredZ == 0 ? 1 : 0);
 
         for (List<Axis> order : (data != null && data.isZeroPointZeroThree() ? allAxisCombinations : nonStupidityCombinations)) {
-            Vector3dm collisionResult = collideBoundingBoxLegacy(new Vector3dm(desiredX, desiredY, desiredZ), player.boundingBox, desiredMovementCollisionBoxes, order);
+            Vec3d collisionResult = collideBoundingBoxLegacy(new Vec3d(desiredX, desiredY, desiredZ), player.boundingBox, desiredMovementCollisionBoxes, order);
 
             boolean movingIntoGroundReal = player.pointThreeEstimator.closeEnoughToGroundToStepWithPointThree(data, clientVelY) || collisionResult.getY() != desiredY && (desiredY < 0 || clientVelY < 0);
             boolean movingIntoGround = player.lastOnGround || movingIntoGroundReal;
 
             final boolean disallowStepping = player.getSetbackTeleportUtil().getRequiredSetBack() != null && player.getSetbackTeleportUtil().getRequiredSetBack().getTicksComplete() == 1;
             if (!disallowStepping && stepUpHeight > 0.0F && movingIntoGround && (collisionResult.getX() != desiredX || collisionResult.getZ() != desiredZ)) {
-                player.uncertaintyHandler.isStepMovement = true;
+                player.uncertaintyWindow.isStepMovement = true;
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21)) {
-                    SimpleCollisionBox startingOffsetBox = movingIntoGroundReal ? player.boundingBox.copy().offset(0.0, collisionResult.getY(), 0.0) : player.boundingBox.copy();
-                    SimpleCollisionBox offsetByHorizAndStepBox = startingOffsetBox.copy().expandToCoordinate(desiredX, stepUpHeight, desiredZ);
+                    CuboidShape startingOffsetBox = movingIntoGroundReal ? player.boundingBox.copy().offset(0.0, collisionResult.getY(), 0.0) : player.boundingBox.copy();
+                    CuboidShape offsetByHorizAndStepBox = startingOffsetBox.copy().expandToCoordinate(desiredX, stepUpHeight, desiredZ);
                     offsetByHorizAndStepBox = offsetByHorizAndStepBox.copy().expandToCoordinate(0.0, -1.0E-5F, 0.0);
                     if (!movingIntoGroundReal) {
                         offsetByHorizAndStepBox = offsetByHorizAndStepBox.copy().expandToCoordinate(0.0, -1.0E-5F, 0.0);
                     }
 
-                    final List<SimpleCollisionBox> stepCollisions = new ArrayList<>();
+                    final List<CuboidShape> stepCollisions = new ArrayList<>();
                     getCollisionBoxes(player, offsetByHorizAndStepBox, stepCollisions, false);
                     final float[] stepHeights = collectStepHeights(startingOffsetBox, stepCollisions, (float) stepUpHeight, (float) collisionResult.getY());
                     for (float stepHeight : stepHeights) {
-                        Vector3dm vec3d2 = collideBoundingBoxLegacy(new Vector3dm(desiredX, stepHeight, desiredZ), startingOffsetBox, stepCollisions, order);
+                        Vec3d vec3d2 = collideBoundingBoxLegacy(new Vec3d(desiredX, stepHeight, desiredZ), startingOffsetBox, stepCollisions, order);
                         if (getHorizontalDistanceSqr(vec3d2) > getHorizontalDistanceSqr(collisionResult)) {
                             final double d = player.boundingBox.minY - startingOffsetBox.minY;
-                            collisionResult = vec3d2.add(new Vector3dm(0.0, -d, 0.0));
+                            collisionResult = vec3d2.add(new Vec3d(0.0, -d, 0.0));
                             break;
                         }
                     }
                 } else {
-                    Vector3dm regularStepUp = collideBoundingBoxLegacy(new Vector3dm(desiredX, stepUpHeight, desiredZ), player.boundingBox, desiredMovementCollisionBoxes, order);
+                    Vec3d regularStepUp = collideBoundingBoxLegacy(new Vec3d(desiredX, stepUpHeight, desiredZ), player.boundingBox, desiredMovementCollisionBoxes, order);
 
                     if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
-                        Vector3dm stepUpBugFix = collideBoundingBoxLegacy(new Vector3dm(0, stepUpHeight, 0), player.boundingBox.copy().expandToCoordinate(desiredX, 0, desiredZ), desiredMovementCollisionBoxes, order);
+                        Vec3d stepUpBugFix = collideBoundingBoxLegacy(new Vec3d(0, stepUpHeight, 0), player.boundingBox.copy().expandToCoordinate(desiredX, 0, desiredZ), desiredMovementCollisionBoxes, order);
                         if (stepUpBugFix.getY() < stepUpHeight) {
-                            Vector3dm stepUpBugFixResult = collideBoundingBoxLegacy(new Vector3dm(desiredX, 0, desiredZ), player.boundingBox.copy().offset(0, stepUpBugFix.getY(), 0), desiredMovementCollisionBoxes, order).add(stepUpBugFix);
+                            Vec3d stepUpBugFixResult = collideBoundingBoxLegacy(new Vec3d(desiredX, 0, desiredZ), player.boundingBox.copy().offset(0, stepUpBugFix.getY(), 0), desiredMovementCollisionBoxes, order).add(stepUpBugFix);
                             if (getHorizontalDistanceSqr(stepUpBugFixResult) > getHorizontalDistanceSqr(regularStepUp)) {
                                 regularStepUp = stepUpBugFixResult;
                             }
@@ -444,7 +444,7 @@ public final class Collisions {
                     }
 
                     if (getHorizontalDistanceSqr(regularStepUp) > getHorizontalDistanceSqr(collisionResult)) {
-                        collisionResult = regularStepUp.add(collideBoundingBoxLegacy(new Vector3dm(0, -regularStepUp.getY() + (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) ? desiredY : 0), 0), player.boundingBox.copy().offset(regularStepUp.getX(), regularStepUp.getY(), regularStepUp.getZ()), desiredMovementCollisionBoxes, order));
+                        collisionResult = regularStepUp.add(collideBoundingBoxLegacy(new Vec3d(0, -regularStepUp.getY() + (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14) ? desiredY : 0), 0), player.boundingBox.copy().offset(regularStepUp.getX(), regularStepUp.getY(), regularStepUp.getZ()), desiredMovementCollisionBoxes, order));
                     }
                 }
             }
@@ -466,24 +466,24 @@ public final class Collisions {
         return bestOrderResult;
     }
 
-    public static void onInsideBlock(PlayerData player, StateType blockType, WrappedBlockState block, int blockX, int blockY, int blockZ) {
+    public static void onInsideBlock(PlayerSession player, StateType blockType, WrappedBlockState block, int blockX, int blockY, int blockZ) {
         if (blockType == StateTypes.COBWEB) {
             player.setInWeb(true);
-            if (player.compensatedEntities.hasPotionEffect(PotionTypes.WEAVING)) {
-                player.stuckSpeedMultiplier = new Vector3dm(0.5, 0.25, 0.5);
+            if (player.clientEntities.hasPotionEffect(PotionTypes.WEAVING)) {
+                player.stuckSpeedMultiplier = new Vec3d(0.5, 0.25, 0.5);
             } else {
-                player.stuckSpeedMultiplier = new Vector3dm(0.25, 0.05f, 0.25);
+                player.stuckSpeedMultiplier = new Vec3d(0.25, 0.05f, 0.25);
             }
         }
 
         if (blockType == StateTypes.SWEET_BERRY_BUSH
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_14)) {
-            player.stuckSpeedMultiplier = new Vector3dm(0.8f, 0.75, 0.8f);
+            player.stuckSpeedMultiplier = new Vec3d(0.8f, 0.75, 0.8f);
         }
 
         if (blockType == StateTypes.POWDER_SNOW && blockX == Math.floor(player.x) && blockY == Math.floor(player.y) && blockZ == Math.floor(player.z)
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)) {
-            player.stuckSpeedMultiplier = new Vector3dm(0.9f, 1.5, 0.9f);
+            player.stuckSpeedMultiplier = new Vec3d(0.9f, 1.5, 0.9f);
         }
 
         if (blockType == StateTypes.SOUL_SAND && player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) {
@@ -496,9 +496,9 @@ public final class Collisions {
         }
 
         if (blockType == StateTypes.BUBBLE_COLUMN && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13)) {
-            WrappedBlockState blockAbove = player.compensatedWorld.getBlock(blockX, blockY + 1, blockZ);
+            WrappedBlockState blockAbove = player.clientWorld.getBlock(blockX, blockY + 1, blockZ);
 
-            if (player.inVehicle() && player.compensatedEntities.self.getRiding().isBoat) {
+            if (player.inVehicle() && player.clientEntities.self.getRiding().isBoat) {
                 if (!blockAbove.getType().isAir()) {
                     if (block.isDrag()) {
                         player.clientVelocity.setY(Math.max(-0.3D, player.clientVelocity.getY() - 0.03D));
@@ -508,7 +508,7 @@ public final class Collisions {
                 }
             } else {
                 if (blockAbove.getType().isAir()) {
-                    for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+                    for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
                         if (block.isDrag()) {
                             vector.vector.setY(Math.max(-0.9D, vector.vector.getY() - 0.03D));
                         } else {
@@ -516,7 +516,7 @@ public final class Collisions {
                         }
                     }
                 } else {
-                    for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
+                    for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
                         if (block.isDrag()) {
                             vector.vector.setY(Math.max(-0.3D, vector.vector.getY() - 0.03D));
                         } else {
@@ -545,7 +545,7 @@ public final class Collisions {
         }
     }
 
-    public static void applyEffectsFromBlocks(PlayerData player) {
+    public static void applyEffectsFromBlocks(PlayerSession player) {
         // Since 1.21.10 Mojang traverses in-block effects with a segmented, budgeted model
         // (BlockCollisions.axisStepOrder plus a 16-segment budget, after which only the endpoint
         // is checked once more). The server and the client therefore never walk an unbounded
@@ -556,7 +556,7 @@ public final class Collisions {
         // the unbounded traversal so existing verdicts stay unchanged.
         final boolean capped = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_9);
 
-        for (PlayerData.Movement movement : player.finalMovementsThisTick) {
+        for (PlayerSession.Movement movement : player.finalMovementsThisTick) {
             Vector3d from = movement.from();
             Vector3d to = movement.to().subtract(movement.from());
             int iterationCount = 16;
@@ -583,7 +583,7 @@ public final class Collisions {
         player.visitedBlocks.clear();
     }
 
-    public static void checkInsideBlocks(PlayerData player, Vector3d from, Vector3d to) {
+    public static void checkInsideBlocks(PlayerSession player, Vector3d from, Vector3d to) {
         Collisions.checkInsideBlocks(player, from, to, Integer.MAX_VALUE);
     }
 
@@ -593,8 +593,8 @@ public final class Collisions {
      * @return the number of blocks actually checked, air cells included, so the caller can
      *         subtract it from the segment budget
      */
-    public static int checkInsideBlocks(PlayerData player, Vector3d from, Vector3d to, int limit) {
-        SimpleCollisionBox boundingBox = (player.getClientVersion() == ClientVersion.V_1_21_2 ?
+    public static int checkInsideBlocks(PlayerSession player, Vector3d from, Vector3d to, int limit) {
+        CuboidShape boundingBox = (player.getClientVersion() == ClientVersion.V_1_21_2 ?
                 player.boundingBox.copy() : GetBoundingBox.getCollisionBoxForPlayer(player, to.x, to.y, to.z)).expand(-1.0E-5F);
 
         int checked = 0;
@@ -604,7 +604,7 @@ public final class Collisions {
             }
             checked++;
 
-            WrappedBlockState blockState = player.compensatedWorld.getBlock(blockPos);
+            WrappedBlockState blockState = player.clientWorld.getBlock(blockPos);
             StateType blockType = blockState.getType();
 
             if (blockType.isAir()) {
@@ -699,9 +699,9 @@ public final class Collisions {
         }
     }
 
-    public static Iterable<Vector3i> boxTraverseBlocks(PlayerData player, Vector3d start, Vector3d end, SimpleCollisionBox boundingBox) {
+    public static Iterable<Vector3i> boxTraverseBlocks(PlayerSession player, Vector3d start, Vector3d end, CuboidShape boundingBox) {
         Vector3d direction = end.subtract(start);
-        Iterable<Vector3i> initialBlocks = SimpleCollisionBox.betweenClosed(boundingBox);
+        Iterable<Vector3i> initialBlocks = CuboidShape.betweenClosed(boundingBox);
         if (direction.lengthSquared() < (double) MathUtil.square(0.99999F)) {
             return initialBlocks;
         } else {
@@ -721,7 +721,7 @@ public final class Collisions {
         }
     }
 
-    public static void addCollisionsAlongTravel(LongSet alreadyVisited, Set<Vector3i> output, Vector3d start, Vector3d end, SimpleCollisionBox boundingBox) {
+    public static void addCollisionsAlongTravel(LongSet alreadyVisited, Set<Vector3i> output, Vector3d start, Vector3d end, CuboidShape boundingBox) {
         Vector3d direction = end.subtract(start);
         int currentX = MathUtil.floor(start.x);
         int currentY = MathUtil.floor(start.y);
@@ -792,15 +792,15 @@ public final class Collisions {
         );
     }
 
-    private static double getOldDeltaY(PlayerData player, double value) {
+    private static double getOldDeltaY(PlayerSession player, double value) {
         return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2) ? value / 0.98F + 0.08 : value;
     }
 
-    private static double getNewDeltaY(PlayerData player, double value) {
+    private static double getNewDeltaY(PlayerSession player, double value) {
         return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2) ? (value - 0.08) * 0.98F : value;
     }
 
-    private static boolean isSlidingDown(Vector3dm vector, PlayerData player, int locationX, int locationY,
+    private static boolean isSlidingDown(Vec3d vector, PlayerSession player, int locationX, int locationY,
                                          int locationZ) {
         if (player.onGround) {
             return false;
@@ -817,8 +817,8 @@ public final class Collisions {
         }
     }
 
-    public static boolean checkStuckSpeed(PlayerData player, double expand) {
-        SimpleCollisionBox aABB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).expand(expand);
+    public static boolean checkStuckSpeed(PlayerSession player, double expand) {
+        CuboidShape aABB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).expand(expand);
 
         Location blockPos = new Location(null, aABB.minX, aABB.minY, aABB.minZ);
         Location maxBlockPos = new Location(null, aABB.maxX, aABB.maxY, aABB.maxZ);
@@ -829,7 +829,7 @@ public final class Collisions {
         for (int i = blockPos.getBlockX(); i <= maxBlockPos.getBlockX(); ++i) {
             for (int j = blockPos.getBlockY(); j <= maxBlockPos.getBlockY(); ++j) {
                 for (int k = blockPos.getBlockZ(); k <= maxBlockPos.getBlockZ(); ++k) {
-                    WrappedBlockState block = player.compensatedWorld.getBlock(i, j, k);
+                    WrappedBlockState block = player.clientWorld.getBlock(i, j, k);
                     StateType blockType = block.getType();
 
                     if (blockType == StateTypes.COBWEB) {
@@ -850,15 +850,15 @@ public final class Collisions {
         return false;
     }
 
-    public static boolean suffocatesAt(PlayerData player, SimpleCollisionBox playerBB) {
+    public static boolean suffocatesAt(PlayerSession player, CuboidShape playerBB) {
         for (int y = (int) Math.floor(playerBB.minY); y < Math.ceil(playerBB.maxY); y++) {
             for (int z = (int) Math.floor(playerBB.minZ); z < Math.ceil(playerBB.maxZ); z++) {
                 for (int x = (int) Math.floor(playerBB.minX); x < Math.ceil(playerBB.maxX); x++) {
                     if (doesBlockSuffocate(player, x, y, z)) {
 
                         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)) {
-                            WrappedBlockState data = player.compensatedWorld.getBlock(x, y, z);
-                            CollisionBox box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+                            WrappedBlockState data = player.clientWorld.getBlock(x, y, z);
+                            VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
 
                             if (!box.isIntersected(playerBB)) continue;
                         }
@@ -872,8 +872,8 @@ public final class Collisions {
         return false;
     }
 
-    public static boolean doesBlockSuffocate(PlayerData player, int x, int y, int z) {
-        WrappedBlockState data = player.compensatedWorld.getBlock(x, y, z);
+    public static boolean doesBlockSuffocate(PlayerSession player, int x, int y, int z) {
+        WrappedBlockState data = player.clientWorld.getBlock(x, y, z);
         StateType mat = data.getType();
 
         if (!mat.isSolid()) return false;
@@ -906,11 +906,11 @@ public final class Collisions {
 
         if (Materials.isSolidBlockingBlacklist(mat, player.getClientVersion())) return false;
 
-        CollisionBox box = CollisionData.getData(mat).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+        VoxelShape box = BlockShapes.getData(mat).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
         return box.isFullBlock();
     }
 
-    public static boolean hasMaterial(PlayerData player, SimpleCollisionBox checkBox, Predicate<Pair<WrappedBlockState, Vector3d>> searchingFor) {
+    public static boolean hasMaterial(PlayerSession player, CuboidShape checkBox, Predicate<Pair<WrappedBlockState, Vector3d>> searchingFor) {
         int minBlockX = (int) Math.floor(checkBox.minX);
         int maxBlockX = (int) Math.floor(checkBox.maxX);
         int minBlockY = (int) Math.floor(checkBox.minY);
@@ -918,9 +918,9 @@ public final class Collisions {
         int minBlockZ = (int) Math.floor(checkBox.minZ);
         int maxBlockZ = (int) Math.floor(checkBox.maxZ);
 
-        final int minSection = player.compensatedWorld.getMinHeight() >> 4;
+        final int minSection = player.clientWorld.getMinHeight() >> 4;
         final int minBlock = minSection << 4;
-        final int maxBlock = player.compensatedWorld.getMaxHeight() - 1;
+        final int maxBlock = player.clientWorld.getMaxHeight() - 1;
 
         int minChunkX = minBlockX >> 4;
         int maxChunkX = maxBlockX >> 4;
@@ -942,7 +942,7 @@ public final class Collisions {
                 int chunkXGlobalPos = currChunkX << 4;
                 int chunkZGlobalPos = currChunkZ << 4;
 
-                Column chunk = player.compensatedWorld.getChunk(currChunkX, currChunkZ);
+                Column chunk = player.clientWorld.getChunk(currChunkX, currChunkZ);
 
                 if (chunk == null) continue;
                 BaseChunk[] sections = chunk.chunks();
@@ -961,7 +961,7 @@ public final class Collisions {
                             int x = currX | chunkXGlobalPos;
                             int z = currZ | chunkZGlobalPos;
 
-                            WrappedBlockState data = section.get(CompensatedWorld.blockVersion, x & 0xF, y & 0xF, z & 0xF, false);
+                            WrappedBlockState data = section.get(ClientWorld.blockVersion, x & 0xF, y & 0xF, z & 0xF, false);
 
                             if (searchingFor.test(new Pair<>(data, new Vector3d(x, y, z))))
                                 return true;
@@ -973,7 +973,7 @@ public final class Collisions {
         return false;
     }
 
-    public static void forEachCollisionBox(PlayerData player, SimpleCollisionBox checkBox, Consumer<Vector3d> searchingFor) {
+    public static void forEachCollisionBox(PlayerSession player, CuboidShape checkBox, Consumer<Vector3d> searchingFor) {
         int minBlockX = (int) Math.floor(checkBox.minX - COLLISION_EPSILON) - 1;
         int maxBlockX = (int) Math.floor(checkBox.maxX + COLLISION_EPSILON) + 1;
         int minBlockY = (int) Math.floor(checkBox.minY - COLLISION_EPSILON) - 1;
@@ -981,9 +981,9 @@ public final class Collisions {
         int minBlockZ = (int) Math.floor(checkBox.minZ - COLLISION_EPSILON) - 1;
         int maxBlockZ = (int) Math.floor(checkBox.maxZ + COLLISION_EPSILON) + 1;
 
-        final int minSection = player.compensatedWorld.getMinHeight() >> 4;
+        final int minSection = player.clientWorld.getMinHeight() >> 4;
         final int minBlock = minSection << 4;
-        final int maxBlock = player.compensatedWorld.getMaxHeight() - 1;
+        final int maxBlock = player.clientWorld.getMaxHeight() - 1;
 
         int minChunkX = minBlockX >> 4;
         int maxChunkX = maxBlockX >> 4;
@@ -1005,7 +1005,7 @@ public final class Collisions {
                 int chunkXGlobalPos = currChunkX << 4;
                 int chunkZGlobalPos = currChunkZ << 4;
 
-                Column chunk = player.compensatedWorld.getChunk(currChunkX, currChunkZ);
+                Column chunk = player.clientWorld.getChunk(currChunkX, currChunkZ);
 
                 if (chunk == null) continue;
                 BaseChunk[] sections = chunk.chunks();
@@ -1024,7 +1024,7 @@ public final class Collisions {
                             int x = currX | chunkXGlobalPos;
                             int z = currZ | chunkZGlobalPos;
 
-                            WrappedBlockState data = section.get(CompensatedWorld.blockVersion, x & 0xF, y & 0xF, z & 0xF, false);
+                            WrappedBlockState data = section.get(ClientWorld.blockVersion, x & 0xF, y & 0xF, z & 0xF, false);
 
                             if (data.getGlobalId() == 0) continue;
 
@@ -1035,7 +1035,7 @@ public final class Collisions {
                             final StateType type = data.getType();
                             if (edgeCount != 3 && (edgeCount != 1 || Materials.isShapeExceedsCube(type))
                                     && (edgeCount != 2 || type == StateTypes.PISTON_HEAD)) {
-                                final CollisionBox collisionBox = CollisionData.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
+                                final VoxelShape collisionBox = BlockShapes.getData(type).getMovementCollisionBox(player, player.getClientVersion(), data, x, y, z);
 
                                 if (collisionBox.isIntersected(checkBox)) {
                                     searchingFor.accept(new Vector3d(x, y, z));
@@ -1048,8 +1048,8 @@ public final class Collisions {
         }
     }
 
-    public static boolean onClimbable(PlayerData player, double x, double y, double z) {
-        WrappedBlockState blockState = player.compensatedWorld.getBlock(x, y, z);
+    public static boolean onClimbable(PlayerSession player, double x, double y, double z) {
+        WrappedBlockState blockState = player.clientWorld.getBlock(x, y, z);
         StateType blockMaterial = blockState.getType();
 
         if (blockMaterial == StateTypes.CAVE_VINES || blockMaterial == StateTypes.CAVE_VINES_PLANT) {
@@ -1067,13 +1067,13 @@ public final class Collisions {
         return trapdoorUsableAsLadder(player, x, y, z, blockState);
     }
 
-    public static boolean trapdoorUsableAsLadder(PlayerData player, double x, double y, double z, WrappedBlockState blockData) {
+    public static boolean trapdoorUsableAsLadder(PlayerSession player, double x, double y, double z, WrappedBlockState blockData) {
         if (!BlockTags.TRAPDOORS.contains(blockData.getType())) return false;
 
         if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8)) return false;
 
         if (blockData.isOpen()) {
-            WrappedBlockState blockBelow = player.compensatedWorld.getBlock(x, y - 1, z);
+            WrappedBlockState blockBelow = player.clientWorld.getBlock(x, y - 1, z);
 
             if (blockBelow.getType() == StateTypes.LADDER) {
                 return blockData.getFacing() == blockBelow.getFacing();

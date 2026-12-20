@@ -1,0 +1,141 @@
+package cn.aeth520.yuki.block.collision.behaviour;
+
+import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.ShapeFactory;
+import cn.aeth520.yuki.block.collision.shape.CompositeShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
+import cn.aeth520.yuki.player.PlayerSession;
+
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.protocol.world.BlockFace;
+import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+import com.github.retrooper.packetevents.protocol.world.states.enums.East;
+import com.github.retrooper.packetevents.protocol.world.states.enums.North;
+import com.github.retrooper.packetevents.protocol.world.states.enums.South;
+import com.github.retrooper.packetevents.protocol.world.states.enums.West;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public final class DynamicChorusPlant implements ShapeFactory {
+    private static final BlockFace[] directions = new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN};
+    private static final VoxelShape[] modernShapes = makeShapes();
+
+    private static VoxelShape[] makeShapes() {
+        float min = 0.5F - 0.3125F;
+        float max = 0.5F + 0.3125F;
+        CuboidShape baseShape = new CuboidShape(min, min, min, max, max, max, false);
+        CuboidShape[] avoxelshape = new CuboidShape[directions.length];
+
+        for (int i = 0; i < directions.length; ++i) {
+            BlockFace direction = directions[i];
+            avoxelshape[i] = new CuboidShape(0.5D + Math.min(-(float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.min(-(float) 0.3125, (double) direction.getModZ() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModX() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModY() * 0.5D), 0.5D + Math.max((float) 0.3125, (double) direction.getModZ() * 0.5D), false);
+        }
+
+        VoxelShape[] directionalShapes = new VoxelShape[64];
+
+        for (int k = 0; k < 64; ++k) {
+            CompositeShape directionalShape = new CompositeShape(7, baseShape);
+
+            for (int j = 0; j < directions.length; ++j) {
+                if ((k & 1 << j) != 0) {
+                    directionalShape.add(avoxelshape[j]);
+                }
+            }
+
+            directionalShapes[k] = directionalShape;
+        }
+
+        return directionalShapes;
+    }
+
+    @Override
+    public VoxelShape fetch(PlayerSession player, ClientVersion version, WrappedBlockState block, int x, int y, int z) {
+        if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
+            return new CuboidShape(0, 0, 0, 1, 1, 1, true);
+
+        if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
+            return getLegacyBoundingBox(player, version, x, y, z);
+        }
+
+        Set<BlockFace> directions;
+
+        if (Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+            directions = new HashSet<>();
+            if (block.getWest() == West.TRUE) directions.add(BlockFace.WEST);
+            if (block.getEast() == East.TRUE) directions.add(BlockFace.EAST);
+            if (block.getNorth() == North.TRUE) directions.add(BlockFace.NORTH);
+            if (block.getSouth() == South.TRUE) directions.add(BlockFace.SOUTH);
+            if (block.isUp()) directions.add(BlockFace.UP);
+            if (block.isDown()) directions.add(BlockFace.DOWN);
+        } else {
+            directions = getLegacyStates(player, version, x, y, z);
+        }
+
+        return modernShapes[getAABBIndex(directions)].copy();
+    }
+
+    public VoxelShape getLegacyBoundingBox(PlayerSession player, ClientVersion version, int x, int y, int z) {
+        Set<BlockFace> faces = getLegacyStates(player, version, x, y, z);
+
+        float minX = faces.contains(BlockFace.WEST) ? 0.0F : 0.1875F;
+        float minY = faces.contains(BlockFace.DOWN) ? 0.0F : 0.1875F;
+        float minZ = faces.contains(BlockFace.NORTH) ? 0.0F : 0.1875F;
+        float maxX = faces.contains(BlockFace.EAST) ? 1.0F : 0.8125F;
+        float maxY = faces.contains(BlockFace.UP) ? 1.0F : 0.8125F;
+        float maxZ = faces.contains(BlockFace.SOUTH) ? 1.0F : 0.8125F;
+
+        return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    public Set<BlockFace> getLegacyStates(PlayerSession player, ClientVersion version, int x, int y, int z) {
+        Set<BlockFace> faces = new HashSet<>();
+
+        StateType versionFlower = version.isOlderThanOrEquals(ClientVersion.V_1_12_2) ? StateTypes.CHORUS_FLOWER : null;
+
+        StateType downBlock = player.clientWorld.getBlockType(x, y - 1, z);
+        StateType upBlock = player.clientWorld.getBlockType(x, y + 1, z);
+        StateType northBlock = player.clientWorld.getBlockType(x, y, z - 1);
+        StateType eastBlock = player.clientWorld.getBlockType(x + 1, y, z);
+        StateType southBlock = player.clientWorld.getBlockType(x, y, z + 1);
+        StateType westBlock = player.clientWorld.getBlockType(x - 1, y, z);
+
+        if (downBlock == StateTypes.CHORUS_PLANT || downBlock == versionFlower || downBlock == StateTypes.END_STONE) {
+            faces.add(BlockFace.DOWN);
+        }
+
+        if (upBlock == StateTypes.CHORUS_PLANT || upBlock == versionFlower) {
+            faces.add(BlockFace.UP);
+        }
+        if (northBlock == StateTypes.CHORUS_PLANT || northBlock == versionFlower) {
+            faces.add(BlockFace.EAST);
+        }
+        if (eastBlock == StateTypes.CHORUS_PLANT || eastBlock == versionFlower) {
+            faces.add(BlockFace.EAST);
+        }
+        if (southBlock == StateTypes.CHORUS_PLANT || southBlock == versionFlower) {
+            faces.add(BlockFace.NORTH);
+        }
+        if (westBlock == StateTypes.CHORUS_PLANT || westBlock == versionFlower) {
+            faces.add(BlockFace.NORTH);
+        }
+
+        return faces;
+    }
+
+    private int getAABBIndex(Set<BlockFace> faces) {
+        int i = 0;
+
+        for (int j = 0; j < directions.length; ++j) {
+            if (faces.contains(directions[j])) {
+                i |= 1 << j;
+            }
+        }
+
+        return i;
+    }
+}

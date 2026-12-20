@@ -453,12 +453,6 @@ VelocityHorizontal:
   # Default: true
   allowed-jump-reset: true
 
-# AutoBlock check: Detects abnormal auto-block behavior.
-AutoBlock:
-  # setback-vl: Auto-block offset value.
-  # Default: 7
-  setback-vl: 7
-
 # Reach check: Detects abnormal hit range, including buffer, increment, decay, and various ignore rules.
 Reach:
   # threshold: Hit range threshold.

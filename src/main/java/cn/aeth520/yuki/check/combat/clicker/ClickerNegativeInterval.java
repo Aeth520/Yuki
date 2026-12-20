@@ -5,8 +5,8 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.graphing.GraphUtil;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.graphing.GraphRenderer;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -31,7 +31,7 @@ public final class ClickerNegativeInterval extends Check implements PacketCheck 
     int ticks;
     int vl;
 
-    public ClickerNegativeInterval(PlayerData player) {
+    public ClickerNegativeInterval(PlayerSession player) {
         super(player);
         cpsSamples = new ArrayList<>();
     }
@@ -50,7 +50,7 @@ public final class ClickerNegativeInterval extends Check implements PacketCheck 
                 if (cps > 9) {
                     cpsSamples.add(cps);
                     if (cpsSamples.size() == 10) {
-                        final GraphUtil.GraphResult results = GraphUtil.getGraph(cpsSamples);
+                        final GraphRenderer.GraphResult results = GraphRenderer.getGraph(cpsSamples);
 
                         int negatives = results.negatives();
                         double average = cpsSamples.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);

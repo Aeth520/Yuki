@@ -1,18 +1,18 @@
 package cn.aeth520.yuki.math;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
+import cn.aeth520.yuki.math.vector.Vec3d;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 
 public final class VectorUtils {
-    public static Vector3dm cutBoxToVector(Vector3dm vectorToCutTo, Vector3dm min, Vector3dm max) {
-        SimpleCollisionBox box = new SimpleCollisionBox(min, max).sort();
+    public static Vec3d cutBoxToVector(Vec3d vectorToCutTo, Vec3d min, Vec3d max) {
+        CuboidShape box = new CuboidShape(min, max).sort();
         return cutBoxToVector(vectorToCutTo, box);
     }
 
-    public static Vector3dm cutBoxToVector(Vector3dm vectorCutTo, SimpleCollisionBox box) {
-        return new Vector3dm(MathUtil.clamp(vectorCutTo.getX(), box.minX, box.maxX),
+    public static Vec3d cutBoxToVector(Vec3d vectorCutTo, CuboidShape box) {
+        return new Vec3d(MathUtil.clamp(vectorCutTo.getX(), box.minX, box.maxX),
                 MathUtil.clamp(vectorCutTo.getY(), box.minY, box.maxY),
                 MathUtil.clamp(vectorCutTo.getZ(), box.minZ, box.maxZ));
     }

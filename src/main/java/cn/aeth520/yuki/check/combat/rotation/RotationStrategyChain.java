@@ -8,7 +8,7 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.rotation.RotationDetectionStrategy;
 import cn.aeth520.yuki.check.util.rotation.DetectionContext;
 import cn.aeth520.yuki.check.util.rotation.entity.Rotation;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -32,7 +32,7 @@ public class RotationStrategyChain extends Check implements PacketCheck {
     private final List<RotationDetectionStrategy> detectionStrategies;
     public ArrayList<Rotation> rotations = new ArrayList<>();
 
-    public RotationStrategyChain(PlayerData player) {
+    public RotationStrategyChain(PlayerSession player) {
         super(player);
         detectionStrategies = initializeDetectionStrategies();
         context = new DetectionContext(player);
@@ -91,7 +91,7 @@ public class RotationStrategyChain extends Check implements PacketCheck {
         saveLastRotationValues();
     }
 
-    private void updateDetectionContext(PlayerData profile) {
+    private void updateDetectionContext(PlayerSession profile) {
         context.setRotations(rotations);
         context.setDeltaYaw(profile.getRotateProcessor().deltaYaw % 360F);
         context.setDeltaPitch(profile.getRotateProcessor().deltaPitch);
@@ -117,7 +117,7 @@ public class RotationStrategyChain extends Check implements PacketCheck {
         ));
     }
 
-    private void executeDetectionStrategies(PlayerData profile) {
+    private void executeDetectionStrategies(PlayerSession profile) {
         for (RotationDetectionStrategy strategy : detectionStrategies) {
             strategy.detect(profile, context);
         }

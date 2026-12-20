@@ -19,7 +19,7 @@ permissions:
       yuki.exempt.highpingkick: true
       yuki.exempt.setback: true
       yuki.commands: true
-      yuki.commands.alert: true
+      yuki.commands.alerts: true
       yuki.commands.freeze: true
       yuki.commands.unfreeze: true
       yuki.commands.decrypt: true
@@ -45,8 +45,69 @@ permissions:
       yuki.commands.gui: true
       yuki.commands.log: true
       yuki.commands.info: true
+      yuki.commands.debug: true
+      yuki.commands.verbose: true
+      yuki.commands.help: true
+      yuki.commands.profile: true
+      yuki.commands.console-debug: true
 
   yuki.commands:
+    default: op
+
+  yuki.commands.alerts:
+    description: Toggle alerts
+    default: op
+
+  yuki.commands.alerts.enable-on-join:
+    description: Enable alerts on join
+    default: op
+
+  yuki.commands.debug:
+    description: Toggle various debug types
+    default: op
+
+  yuki.commands.verbose:
+    description: Toggle verbose alerts
+    default: op
+
+  yuki.commands.help:
+    description: Show command help
+    default: op
+
+  yuki.commands.profile:
+    description: Show a player's check profile
+    default: op
+
+  yuki.commands.console-debug:
+    description: Toggle console debug output
+    default: op
+
+  yuki.commands.freeze:
+    description: Freeze a player
+    default: op
+
+  yuki.commands.unfreeze:
+    description: Unfreeze a player
+    default: op
+
+  yuki.commands.spectate:
+    description: Spectate a player
+    default: op
+
+  yuki.commands.stopspectating:
+    description: Stop spectating
+    default: op
+
+  yuki.commands.mitigate:
+    description: Apply a mitigation to a player
+    default: op
+
+  yuki.commands.setback:
+    description: Set a player back
+    default: op
+
+  yuki.commands.decrypt:
+    description: Decrypt a client payload
     default: op
 
   yuki.commands.alerts.enable-on-join:
@@ -149,12 +210,18 @@ permissions:
     description: Disable setback
     default: op
 
+  yuki.nosetback:
+    description: Make a player immune to /yuki setback
+    default: op
+
+  yuki.commands.stopspectating.here:
+    description: Teleport the spectated player back to you
+    default: op
+
 softdepend:
   - ViaVersion
   - ViaBackwards
   - ViaRewind
-  - Geyser-Spigot
-  - floodgate
   - PlaceholderAPI
   - MythicMobs
   - MyPet

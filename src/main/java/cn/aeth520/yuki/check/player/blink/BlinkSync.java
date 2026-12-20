@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -57,7 +57,7 @@ public final class BlinkSync extends Check implements PacketCheck {
     private int maxTrackingBuffer;
     private int maxMove2Buffer;
 
-    public BlinkSync(PlayerData player) {
+    public BlinkSync(PlayerSession player) {
         super(player);
     }
 
@@ -169,7 +169,7 @@ public final class BlinkSync extends Check implements PacketCheck {
             return;
         }
 
-        if (player.getCompensatedEntities().getSelf().isDead) {
+        if (player.getClientEntities().getSelf().isDead) {
             decayViolations();
             updateBlinkTimestamps();
             return;
@@ -202,7 +202,7 @@ public final class BlinkSync extends Check implements PacketCheck {
         final double dis = player.deltaXZ;
 
         if (timeDiff > cancelThreshold && shouldCancelPacket && shouldModifyPackets()) {
-            player.compensatedEntities.entitiesRemovedThisTick.clear();
+            player.clientEntities.entitiesRemovedThisTick.clear();
             event.setCancelled(true);
         }
 
@@ -242,7 +242,7 @@ public final class BlinkSync extends Check implements PacketCheck {
         }
         updateBlinkTimestamps();
         if (needClean) {
-            player.compensatedEntities.entitiesRemovedThisTick.clear();
+            player.clientEntities.entitiesRemovedThisTick.clear();
             needClean = false;
         }
     }
@@ -282,7 +282,7 @@ public final class BlinkSync extends Check implements PacketCheck {
         // otherwise only the player's own block is ever inspected.
         final int minY = Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThan(ServerVersion.V_1_18) ? -70 : 0;
         for (int y = loc.getBlockY(); y >= minY; y--) {
-            final StateType type = player.getCompensatedWorld().getBlock(loc.getBlockX(), y, loc.getBlockZ()).getType();
+            final StateType type = player.getClientWorld().getBlock(loc.getBlockX(), y, loc.getBlockZ()).getType();
             if (!type.isAir()) {
                 return false;
             }

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.plugin.init;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.plugin.hooks.*;
 import cn.aeth520.yuki.core.plugin.interfaces.Hook;
-import cn.aeth520.yuki.functionality.AbstractHook;
+import cn.aeth520.yuki.runtime.AbstractHook;
 import cn.aeth520.yuki.util.message.LogUtils;
 
 import lombok.Getter;
@@ -22,8 +22,6 @@ public final class HookInit implements Hook {
     @Getter
     private static final TABHook tabHook = new TABHook();
     @Getter
-    private static final FloodgateHook floodgateHook = new FloodgateHook();
-    @Getter
     private static final ViaPluginHook viaPluginHook = new ViaPluginHook();
     @Getter
     private static final MythicMobsHook mythicMobsHook = new MythicMobsHook();
@@ -33,7 +31,7 @@ public final class HookInit implements Hook {
     private static final AbstractHook[] NECESSARY_HOOKS = {packetEventsHook, registryHook};
     private static final AbstractHook[] OPTIONAL_HOOKS = {
             placeholderAPIHook, paperMCHook, tabHook, mythicMobsHook,
-            payPluginHook, floodgateHook, viaPluginHook
+            payPluginHook, viaPluginHook
     };
 
     @Override

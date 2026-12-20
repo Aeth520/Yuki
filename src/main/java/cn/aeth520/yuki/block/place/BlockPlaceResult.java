@@ -1,13 +1,13 @@
 package cn.aeth520.yuki.block.place;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
+import cn.aeth520.yuki.block.collision.BlockShapes;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.helper.BlockFaceHelper;
-import cn.aeth520.yuki.listener.packets.CheckManagerListener;
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.pipeline.packets.CheckManagerListener;
+import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.protocol.nms.Dripstone;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public enum BlockPlaceResult {
 
     ANVIL((player, place) -> {
-        WrappedBlockState data = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState data = place.material.createBlockState(ClientWorld.blockVersion);
         data.setFacing(BlockFaceHelper.getClockWise(place.getPlayerFacing()));
         place.set(data);
     }, ItemTags.ANVIL),
@@ -67,7 +67,7 @@ public enum BlockPlaceResult {
 
             if (set) {
                 if (blockState.getType() == StateTypes.SNOW) {
-                    WrappedBlockState snow = StateTypes.SNOW.createBlockState(CompensatedWorld.blockVersion);
+                    WrappedBlockState snow = StateTypes.SNOW.createBlockState(ClientWorld.blockVersion);
                     snow.setLayers(Math.min(8, layers + 1));
                     place.set(against, snow);
                 } else {
@@ -79,8 +79,8 @@ public enum BlockPlaceResult {
     }, ItemTypes.SNOW),
 
     SLAB((player, place) -> {
-        Vector3dm clickedPos = place.getClickedLocation();
-        WrappedBlockState slabData = place.material.createBlockState(CompensatedWorld.blockVersion);
+        Vec3d clickedPos = place.getClickedLocation();
+        WrappedBlockState slabData = place.material.createBlockState(ClientWorld.blockVersion);
         WrappedBlockState existing = place.getExistingBlockData();
 
         if (BlockTags.SLABS.contains(existing.getType())) {
@@ -97,7 +97,7 @@ public enum BlockPlaceResult {
 
     STAIRS((player, place) -> {
         BlockFace direction = place.getFace();
-        WrappedBlockState stair = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState stair = place.material.createBlockState(ClientWorld.blockVersion);
         stair.setFacing(place.getPlayerFacing());
 
         Half half = (direction != BlockFace.DOWN && (direction == BlockFace.UP || place.getClickedLocation().getY() < 0.5D)) ? Half.BOTTOM : Half.TOP;
@@ -106,14 +106,14 @@ public enum BlockPlaceResult {
     }, ItemTags.STAIRS),
 
     END_ROD((player, place) -> {
-        WrappedBlockState endRod = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState endRod = place.material.createBlockState(ClientWorld.blockVersion);
         endRod.setFacing(place.getFace());
         place.set(endRod);
     }, ItemTypes.END_ROD, ItemTypes.LIGHTNING_ROD),
 
     LADDER((player, place) -> {
         if (!place.replaceClicked) {
-            WrappedBlockState existing = player.compensatedWorld.getBlock(place.position);
+            WrappedBlockState existing = player.clientWorld.getBlock(place.position);
             if (existing.getType() == StateTypes.LADDER && existing.getFacing() == place.getFace()) {
                 return;
             }
@@ -122,7 +122,7 @@ public enum BlockPlaceResult {
         for (BlockFace face : place.getNearestPlacingDirections()) {
 
             if (BlockFaceHelper.isFaceHorizontal(face) && place.isFullFace(face)) {
-                WrappedBlockState ladder = place.material.createBlockState(CompensatedWorld.blockVersion);
+                WrappedBlockState ladder = place.material.createBlockState(ClientWorld.blockVersion);
                 ladder.setFacing(face.getOppositeFace());
                 place.set(ladder);
                 return;
@@ -138,14 +138,14 @@ public enum BlockPlaceResult {
     }, ItemTypes.FARMLAND),
 
     AMETHYST_CLUSTER((player, place) -> {
-        WrappedBlockState amethyst = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState amethyst = place.material.createBlockState(ClientWorld.blockVersion);
         amethyst.setFacing(place.getFace());
         if (place.isFullFace(place.getFace().getOppositeFace())) place.set(amethyst);
     }, ItemTypes.AMETHYST_CLUSTER, ItemTypes.SMALL_AMETHYST_BUD, ItemTypes.MEDIUM_AMETHYST_BUD, ItemTypes.LARGE_AMETHYST_BUD),
 
     BAMBOO((player, place) -> {
         Vector3i clicked = place.position;
-        if (player.compensatedWorld.getFluidLevelAt(clicked.getX(), clicked.getY(), clicked.getZ()) > 0)
+        if (player.clientWorld.getFluidLevelAt(clicked.getX(), clicked.getY(), clicked.getZ()) > 0)
             return;
 
         WrappedBlockState below = place.getBelowState();
@@ -165,7 +165,7 @@ public enum BlockPlaceResult {
 
     BELL((player, place) -> {
         BlockFace direction = place.getFace();
-        WrappedBlockState bell = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState bell = place.material.createBlockState(ClientWorld.blockVersion);
 
         boolean canSurvive = !BlockTags.FENCE_GATES.contains(place.getPlacedAgainstMaterial());
 
@@ -208,7 +208,7 @@ public enum BlockPlaceResult {
 
     CANDLE((player, place) -> {
         WrappedBlockState existing = place.getExistingBlockData();
-        WrappedBlockState candle = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState candle = place.material.createBlockState(ClientWorld.blockVersion);
 
         if (BlockTags.CANDLES.contains(existing.getType())) {
             if (existing.getCandles() == 4) return;
@@ -229,14 +229,14 @@ public enum BlockPlaceResult {
             if (existing.getPickles() == 4) return;
             existing.setPickles(existing.getPickles() + 1);
         } else {
-            existing = StateTypes.SEA_PICKLE.createBlockState(CompensatedWorld.blockVersion);
+            existing = StateTypes.SEA_PICKLE.createBlockState(ClientWorld.blockVersion);
         }
 
         place.set(existing);
     }, ItemTypes.SEA_PICKLE),
 
     CHAIN((player, place) -> {
-        WrappedBlockState chain = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState chain = place.material.createBlockState(ClientWorld.blockVersion);
         BlockFace face = place.getFace();
 
         switch (face) {
@@ -262,7 +262,7 @@ public enum BlockPlaceResult {
             if (BlockFaceHelper.isFaceVertical(face)) continue;
             StateType mat = place.getDirectionalState(face).getType();
             if (mat == StateTypes.JUNGLE_LOG || mat == StateTypes.STRIPPED_JUNGLE_LOG || mat == StateTypes.JUNGLE_WOOD) {
-                WrappedBlockState data = place.material.createBlockState(CompensatedWorld.blockVersion);
+                WrappedBlockState data = place.material.createBlockState(ClientWorld.blockVersion);
                 data.setFacing(face);
                 place.set(face, data);
                 break;
@@ -282,7 +282,7 @@ public enum BlockPlaceResult {
 
     HOPPER((player, place) -> {
         BlockFace opposite = place.getFace().getOppositeFace();
-        WrappedBlockState hopper = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState hopper = place.material.createBlockState(ClientWorld.blockVersion);
         hopper.setFacing(place.isFaceVertical() ? BlockFace.DOWN : opposite);
         place.set(hopper);
     }, ItemTypes.HOPPER),
@@ -290,7 +290,7 @@ public enum BlockPlaceResult {
     LANTERN((player, place) -> {
         for (BlockFace face : place.getNearestPlacingDirections()) {
             if (BlockFaceHelper.isFaceHorizontal(face)) continue;
-            WrappedBlockState lantern = place.material.createBlockState(CompensatedWorld.blockVersion);
+            WrappedBlockState lantern = place.material.createBlockState(ClientWorld.blockVersion);
 
             boolean isHanging = face == BlockFace.UP;
             lantern.setHanging(isHanging);
@@ -323,7 +323,7 @@ public enum BlockPlaceResult {
 
         if (!primaryValid) return;
 
-        WrappedBlockState toPlace = StateTypes.POINTED_DRIPSTONE.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState toPlace = StateTypes.POINTED_DRIPSTONE.createBlockState(ClientWorld.blockVersion);
         toPlace.setVerticalDirection(VerticalDirection.valueOf(primaryDir.name()));
 
         Vector3i placedPos = place.getPlacedBlockPos();
@@ -358,7 +358,7 @@ public enum BlockPlaceResult {
             .toList().toArray(new ItemType[0])),
 
     PISTON_BASE((player, place) -> {
-        WrappedBlockState piston = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState piston = place.material.createBlockState(ClientWorld.blockVersion);
         piston.setFacing(place.getNearestVerticalDirection().getOppositeFace());
         place.set(piston);
     }, ItemTypes.PISTON, ItemTypes.STICKY_PISTON),
@@ -393,7 +393,7 @@ public enum BlockPlaceResult {
                 toSearchPos = toSearchPos.withX(toSearchPos.getX() + direction.getModX());
                 toSearchPos = toSearchPos.withZ(toSearchPos.getZ() + direction.getModZ());
 
-                WrappedBlockState directional = player.compensatedWorld.getBlock(toSearchPos);
+                WrappedBlockState directional = player.clientWorld.getBlock(toSearchPos);
                 if (Materials.isWater(player.getClientVersion(), directional) || directional.getType() == StateTypes.FROSTED_ICE) {
                     place.set();
                     return;
@@ -457,7 +457,7 @@ public enum BlockPlaceResult {
             }
 
             Vector3i belowNeighbourPos = place.getPlacedBlockPos().add(direction.getModX(), -1, direction.getModZ());
-            StateType belowNeighbour = player.compensatedWorld.getBlock(belowNeighbourPos).getType();
+            StateType belowNeighbour = player.clientWorld.getBlock(belowNeighbourPos).getType();
             if (belowNeighbour == StateTypes.CHORUS_PLANT || belowNeighbour == StateTypes.END_STONE) {
                 place.set();
             }
@@ -525,11 +525,11 @@ public enum BlockPlaceResult {
             return;
 
         if (isTorch) {
-            dir = StateTypes.WALL_TORCH.createBlockState(CompensatedWorld.blockVersion);
+            dir = StateTypes.WALL_TORCH.createBlockState(ClientWorld.blockVersion);
         } else if (isHead) {
-            dir = StateTypes.PLAYER_WALL_HEAD.createBlockState(CompensatedWorld.blockVersion);
+            dir = StateTypes.PLAYER_WALL_HEAD.createBlockState(ClientWorld.blockVersion);
         } else {
-            dir = StateTypes.OAK_WALL_SIGN.createBlockState(CompensatedWorld.blockVersion);
+            dir = StateTypes.OAK_WALL_SIGN.createBlockState(ClientWorld.blockVersion);
         }
 
         for (BlockFace face : place.getNearestPlacingDirections()) {
@@ -562,7 +562,7 @@ public enum BlockPlaceResult {
 
         WrappedBlockState multiFace = place.getExistingBlockData();
         if (multiFace.getType() != placedType) {
-            multiFace = placedType.createBlockState(CompensatedWorld.blockVersion);
+            multiFace = placedType.createBlockState(ClientWorld.blockVersion);
         }
 
         for (BlockFace face : place.getNearestPlacingDirections()) {
@@ -626,7 +626,7 @@ public enum BlockPlaceResult {
             .toArray(ItemType[]::new)),
 
     GRINDSTONE((player, place) -> {
-        WrappedBlockState stone = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState stone = place.material.createBlockState(ClientWorld.blockVersion);
         if (place.isFaceVertical()) {
             stone.setFace(place.getPlayerFacing() == BlockFace.UP ? Face.CEILING : Face.FLOOR);
         } else {
@@ -641,7 +641,7 @@ public enum BlockPlaceResult {
             if (place.isSolidBlocking(face) && face != BlockFace.UP) {
                 if (BlockFaceHelper.isFaceHorizontal(face)) {
 
-                    WrappedBlockState dir = StateTypes.BLACK_WALL_BANNER.createBlockState(CompensatedWorld.blockVersion);
+                    WrappedBlockState dir = StateTypes.BLACK_WALL_BANNER.createBlockState(ClientWorld.blockVersion);
                     dir.setFacing(face.getOppositeFace());
                     place.set(dir);
                 } else {
@@ -719,7 +719,7 @@ public enum BlockPlaceResult {
                 boolean canPlace = place.isFullFace(face);
                 if (BlockFaceHelper.isFaceHorizontal(face)) {
                     if (canPlace) {
-                        WrappedBlockState coralFan = StateTypes.FIRE_CORAL_WALL_FAN.createBlockState(CompensatedWorld.blockVersion);
+                        WrappedBlockState coralFan = StateTypes.FIRE_CORAL_WALL_FAN.createBlockState(ClientWorld.blockVersion);
                         coralFan.setFacing(face);
                         place.set(coralFan);
                         return;
@@ -803,13 +803,13 @@ public enum BlockPlaceResult {
     }, ItemTypes.VINE),
 
     LECTERN((player, place) -> {
-        WrappedBlockState lectern = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState lectern = place.material.createBlockState(ClientWorld.blockVersion);
         lectern.setFacing(place.getPlayerFacing().getOppositeFace());
         place.set(lectern);
     }, ItemTypes.LECTERN),
 
     FENCE_GATE((player, place) -> {
-        WrappedBlockState gate = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState gate = place.material.createBlockState(ClientWorld.blockVersion);
         gate.setFacing(place.getPlayerFacing());
 
         if (place.isBlockPlacedPowered()) {
@@ -820,7 +820,7 @@ public enum BlockPlaceResult {
     }, BlockTags.FENCE_GATES),
 
     TRAPDOOR((player, place) -> {
-        WrappedBlockState door = place.material.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState door = place.material.createBlockState(ClientWorld.blockVersion);
 
         BlockFace direction = place.getFace();
         if (!place.replaceClicked && BlockFaceHelper.isFaceHorizontal(direction)) {
@@ -840,7 +840,7 @@ public enum BlockPlaceResult {
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) {
             WrappedBlockState dirState = place.getDirectionalState(door.getFacing().getOppositeFace());
-            boolean fullFace = CollisionData.getData(dirState.getType()).getMovementCollisionBox(player, player.getClientVersion(), dirState).isFullBlock();
+            boolean fullFace = BlockShapes.getData(dirState.getType()).getMovementCollisionBox(player, player.getClientVersion(), dirState).isFullBlock();
             boolean blacklisted = BlockTags.ICE.contains(dirState.getType()) || BlockTags.GLASS_BLOCKS.contains(dirState.getType()) ||
                     dirState.getType() == StateTypes.TNT || BlockTags.LEAVES.contains(dirState.getType()) ||
                     dirState.getType() == StateTypes.SNOW || dirState.getType() == StateTypes.CACTUS;
@@ -857,26 +857,26 @@ public enum BlockPlaceResult {
 
     DOOR((player, place) -> {
         if (place.isFullFace(BlockFace.DOWN) && place.isBlockFaceOpen(BlockFace.UP)) {
-            WrappedBlockState door = place.material.createBlockState(CompensatedWorld.blockVersion);
+            WrappedBlockState door = place.material.createBlockState(ClientWorld.blockVersion);
             door.setFacing(place.getPlayerFacing());
 
             BlockFace playerFacing = place.getPlayerFacing();
 
             BlockFace ccw = BlockFaceHelper.getCounterClockwise(playerFacing);
             WrappedBlockState ccwState = place.getDirectionalState(ccw);
-            CollisionBox ccwBox = CollisionData.getData(ccwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), ccwState);
+            VoxelShape ccwBox = BlockShapes.getData(ccwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), ccwState);
 
-            Vector3dm aboveCCWPos = place.getClickedLocation().add(new Vector3dm(ccw.getModX(), ccw.getModY(), ccw.getModZ())).add(new Vector3dm(0, 1, 0));
-            WrappedBlockState aboveCCWState = player.compensatedWorld.getBlock(aboveCCWPos);
-            CollisionBox aboveCCWBox = CollisionData.getData(aboveCCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCCWState);
+            Vec3d aboveCCWPos = place.getClickedLocation().add(new Vec3d(ccw.getModX(), ccw.getModY(), ccw.getModZ())).add(new Vec3d(0, 1, 0));
+            WrappedBlockState aboveCCWState = player.clientWorld.getBlock(aboveCCWPos);
+            VoxelShape aboveCCWBox = BlockShapes.getData(aboveCCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCCWState);
 
             BlockFace cw = BlockFaceHelper.getPEClockWise(playerFacing);
             WrappedBlockState cwState = place.getDirectionalState(cw);
-            CollisionBox cwBox = CollisionData.getData(cwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), cwState);
+            VoxelShape cwBox = BlockShapes.getData(cwState.getType()).getMovementCollisionBox(player, player.getClientVersion(), cwState);
 
-            Vector3dm aboveCWPos = place.getClickedLocation().add(new Vector3dm(cw.getModX(), cw.getModY(), cw.getModZ())).add(new Vector3dm(0, 1, 0));
-            WrappedBlockState aboveCWState = player.compensatedWorld.getBlock(aboveCWPos);
-            CollisionBox aboveCWBox = CollisionData.getData(aboveCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCWState);
+            Vec3d aboveCWPos = place.getClickedLocation().add(new Vec3d(cw.getModX(), cw.getModY(), cw.getModZ())).add(new Vec3d(0, 1, 0));
+            WrappedBlockState aboveCWState = player.clientWorld.getBlock(aboveCWPos);
+            VoxelShape aboveCWBox = BlockShapes.getData(aboveCWState.getType()).getMovementCollisionBox(player, player.getClientVersion(), aboveCWState);
 
             int i = (ccwBox.isFullBlock() ? -1 : 0) + (aboveCCWBox.isFullBlock() ? -1 : 0) + (cwBox.isFullBlock() ? 1 : 0) + (aboveCWBox.isFullBlock() ? 1 : 0);
 
@@ -893,7 +893,7 @@ public enum BlockPlaceResult {
                 if ((!isCWLower || isCCWLower) && i >= 0) {
                     int j = playerFacing.getModX();
                     int k = playerFacing.getModZ();
-                    Vector3dm hitLocation = place.getClickedLocation();
+                    Vec3d hitLocation = place.getClickedLocation();
                     double hitX = hitLocation.getX();
                     double hitY = hitLocation.getY();
                     hinge = (j >= 0 || hitY >= 0.5D) && (j <= 0 || hitY <= 0.5D) && (k >= 0 || hitX <= 0.5D) && (k <= 0 || hitX >= 0.5D) ? Hinge.LEFT : Hinge.RIGHT;
@@ -920,7 +920,7 @@ public enum BlockPlaceResult {
                 place.setAbove(door);
             } else {
 
-                WrappedBlockState above = WrappedBlockState.getByString(CompensatedWorld.blockVersion, "minecraft:" + place.material.getName().toLowerCase(Locale.ROOT) + "[half=upper,hinge=" + hinge.toString().toLowerCase(Locale.ROOT) + "]");
+                WrappedBlockState above = WrappedBlockState.getByString(ClientWorld.blockVersion, "minecraft:" + place.material.getName().toLowerCase(Locale.ROOT) + "[half=upper,hinge=" + hinge.toString().toLowerCase(Locale.ROOT) + "]");
                 place.setAbove(above);
             }
         }
@@ -944,8 +944,8 @@ public enum BlockPlaceResult {
 
             Vector3i starting = new Vector3i(place.position.x + direction.getModX(), place.position.y + direction.getModY(), place.position.z + direction.getModZ());
             while (i < 7) {
-                if (player.compensatedWorld.getBlock(starting).getType() != StateTypes.SCAFFOLDING) {
-                    if (player.compensatedWorld.getBlock(starting).getType().isReplaceable()) {
+                if (player.clientWorld.getBlock(starting).getType() != StateTypes.SCAFFOLDING) {
+                    if (player.clientWorld.getBlock(starting).getType().isReplaceable()) {
                         place.position = starting;
                         place.replaceClicked = true;
                         break;
@@ -965,7 +965,7 @@ public enum BlockPlaceResult {
         boolean isBelowScaffolding = place.getBelowMaterial() == StateTypes.SCAFFOLDING;
         boolean isBottom = !sturdyBelow && !isBelowScaffolding;
 
-        WrappedBlockState scaffolding = StateTypes.SCAFFOLDING.createBlockState(CompensatedWorld.blockVersion);
+        WrappedBlockState scaffolding = StateTypes.SCAFFOLDING.createBlockState(ClientWorld.blockVersion);
         scaffolding.setBottom(isBottom);
 
         place.set(scaffolding);

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -27,7 +27,7 @@ import static com.github.retrooper.packetevents.protocol.potion.PotionTypes.BLIN
 public final class NoSlowBlindness extends Check implements PostPredictionCheck {
     public boolean startedSprintingBeforeBlind = false;
 
-    public NoSlowBlindness(PlayerData player) {
+    public NoSlowBlindness(PlayerSession player) {
         super(player);
     }
 
@@ -59,7 +59,7 @@ public final class NoSlowBlindness extends Check implements PostPredictionCheck 
             return;
         }
 
-        if (player.compensatedEntities.getSelf().hasPotionEffect(BLINDNESS)) {
+        if (player.clientEntities.getSelf().hasPotionEffect(BLINDNESS)) {
             if (player.isSprinting && !startedSprintingBeforeBlind) {
                 if (reportViolation("")) applySetbackIfOverThreshold();
             } else decayViolations();

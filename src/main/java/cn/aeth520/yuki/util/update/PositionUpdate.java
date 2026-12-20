@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.update;
 
-import cn.aeth520.yuki.data.movement.SetBackData;
-import cn.aeth520.yuki.data.movement.TeleportData;
+import cn.aeth520.yuki.state.movement.SetbackRecord;
+import cn.aeth520.yuki.state.movement.TeleportSnapshot;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.AllArgsConstructor;
@@ -14,8 +14,8 @@ import lombok.Setter;
 public final class PositionUpdate {
     private final Vector3d from, to;
     private final boolean onGround;
-    private final SetBackData setback;
-    private final TeleportData teleportData;
+    private final SetbackRecord setback;
+    private final TeleportSnapshot teleportSnapshot;
     private boolean isTeleport;
 
 }

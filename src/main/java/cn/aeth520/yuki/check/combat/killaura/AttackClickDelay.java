@@ -4,8 +4,8 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -23,7 +23,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
         decay = 0.55
 )
 public final class AttackClickDelay extends Check implements PacketCheck {
-    public AttackClickDelay(PlayerData player) {
+    public AttackClickDelay(PlayerSession player) {
         super(player);
     }
 
@@ -37,7 +37,7 @@ public final class AttackClickDelay extends Check implements PacketCheck {
             double deltaXZ = player.getDeltaXZ();
             double acceleration = player.getAcceleration();
             long clickDelay = player.getClickProcessor().getDelay();
-            final PacketEntity target = player.getTarget();
+            final TrackedEntity target = player.getTarget();
 
             if (target == null) {
                 return;

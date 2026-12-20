@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -35,7 +35,7 @@ public final class RotationPathDeviation extends Check implements RotationCheck 
     private final List<Vec2f> sample = new ArrayList<>(SAMPLE_SIZE);
     private double pathOffsetBuffer;
 
-    public RotationPathDeviation(PlayerData player) {
+    public RotationPathDeviation(PlayerSession player) {
         super(player);
     }
 

@@ -4,8 +4,8 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.combat.killaura.HitAccuracy;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.NMSUtils;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 
@@ -61,10 +61,10 @@ public final class Mitigate extends AbstractCommand {
             WrapperPlayServerHeldItemChange slotPacket = new WrapperPlayServerHeldItemChange(randomSlot);
             data.user.writePacket(slotPacket);
 
-            data.packetStateData.lastSlotSelected = randomSlot;
+            data.packetState.lastSlotSelected = randomSlot;
             data.getInventory().inventory.selected = randomSlot;
             data.getInventory().requiresRefresh = true;
-            data.packetStateData.setSlowedByUsingItem(false);
+            data.packetState.setSlowedByUsingItem(false);
 
             if (data.bukkitPlayer != null) {
                 data.bukkitPlayer.updateInventory();
@@ -95,7 +95,7 @@ public final class Mitigate extends AbstractCommand {
         types.put("killaura", (data, sender, target, args) -> {
             if (data.target == null) return;
 
-            PacketEntity targetEntity = data.getTarget();
+            TrackedEntity targetEntity = data.getTarget();
             if (targetEntity == null || targetEntity.isDead || targetEntity.getType() != EntityTypes.PLAYER) {
                 sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.mitigate.types.killaura.not-target"));
                 return;
@@ -189,7 +189,7 @@ public final class Mitigate extends AbstractCommand {
             return;
         }
 
-        PlayerData data = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(target);
+        PlayerSession data = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(target);
         if (data == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
             return;
@@ -213,6 +213,6 @@ public final class Mitigate extends AbstractCommand {
 
     @FunctionalInterface
     private interface MitigationType {
-        void execute(PlayerData data, CommandSender sender, Player target, String[] args);
+        void execute(PlayerSession data, CommandSender sender, Player target, String[] args);
     }
 }

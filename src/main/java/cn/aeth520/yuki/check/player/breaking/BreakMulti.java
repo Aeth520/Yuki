@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
@@ -34,7 +34,7 @@ public final class BreakMulti extends Check implements BlockBreakCheck {
     private BlockFace lastFace;
     private Vector3i lastPos;
 
-    public BreakMulti(PlayerData player) {
+    public BreakMulti(PlayerSession player) {
         super(player);
     }
 

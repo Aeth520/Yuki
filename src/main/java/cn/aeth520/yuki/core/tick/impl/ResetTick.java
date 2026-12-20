@@ -3,7 +3,7 @@ package cn.aeth520.yuki.core.tick.impl;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.core.tick.Tickable;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 public final class ResetTick implements Tickable {
     @Override
@@ -11,7 +11,7 @@ public final class ResetTick implements Tickable {
         if (Yuki.getInstance() == null || PluginLoader.INSTANCE.isDisable()) {
             return;
         }
-        for (PlayerData player : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
+        for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
             player.checkManager.getEntityReplication().tickStartTick();
         }
     }

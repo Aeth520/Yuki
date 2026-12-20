@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.change.BlockModification;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
@@ -40,7 +40,7 @@ public final class BreakFluid extends Check implements BlockBreakCheck {
     private @NonNull Vector3i lastBreakLoc = new Vector3i();
     private @NonNull StateType lastBlockType = StateTypes.AIR;
 
-    public BreakFluid(PlayerData player) {
+    public BreakFluid(PlayerSession player) {
         super(player);
     }
 

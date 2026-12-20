@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -27,7 +27,7 @@ public final class PacketActionFlood extends Check implements PostPredictionChec
     private int invalid;
     private boolean sent;
 
-    public PacketActionFlood(PlayerData player) {
+    public PacketActionFlood(PlayerSession player) {
         super(player);
         sent = false;
         invalid = 0;
@@ -64,7 +64,7 @@ public final class PacketActionFlood extends Check implements PostPredictionChec
             sent = true;
         }
 
-        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && !player.packetStateData.lastPacketWasTeleport) {
+        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType()) && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && !player.packetState.lastPacketWasTeleport) {
             sent = false;
         }
     }
@@ -73,7 +73,7 @@ public final class PacketActionFlood extends Check implements PostPredictionChec
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!player.canSkipTicksPreVia()) return;
 
-        if (player.isTickingReliablyFor(3) && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)) {
+        if (player.isTickingReliablyFor(3) && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)) {
             for (; invalid >= 1; invalid--) {
                 reportViolation();
             }

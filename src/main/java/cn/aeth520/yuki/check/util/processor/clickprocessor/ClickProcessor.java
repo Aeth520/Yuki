@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -28,7 +28,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
     private int done;
     private double kurtosis;
 
-    public ClickProcessor(PlayerData player) {
+    public ClickProcessor(PlayerSession player) {
         super(player);
         samples = new EvictingList<>(20);
         lastSwing = time();
@@ -39,7 +39,7 @@ public final class ClickProcessor extends Check implements PacketCheck {
         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
             int needTick = player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) ? 20 : 19;
             if (done++ >= needTick) {
-                if (isExempt(ExemptType.LAGGING, ExemptType.TELEPORT) || player.getPacketStateData().lastPacketWasOnePointSeventeenDuplicate) {
+                if (isExempt(ExemptType.LAGGING, ExemptType.TELEPORT) || player.getPacketState().lastPacketWasOnePointSeventeenDuplicate) {
                     done = 0;
                     swings = 0;
                 }

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -42,12 +42,11 @@ public final class ClientPayload extends Check implements PacketCheck {
     );
     private boolean shouldCheckMeteor;
 
-    public ClientPayload(PlayerData player) {
+    public ClientPayload(PlayerSession player) {
         super(player);
     }
 
     @Override
-
     public void onPacketReceive(PacketReceiveEvent event) {
         // The brand arrives through PLUGIN_MESSAGE(minecraft:brand) and is sent once on join.
         // Without this filter, every packet would append to the joiner again (unbounded memory growth)
@@ -62,18 +61,16 @@ public final class ClientPayload extends Check implements PacketCheck {
             joiner.add(BRAND_MAP.get(brand));
         }
 
-        if ("geyser".equals(brand)) {
-            joiner.add("SpoofedGeyser");
-        } else if (brand.contains("lunarclient:aV4exCC")) {
+        if (brand.contains("lunarclient:aV4exCC")) {
             joiner.add("LunarClient");
         }
 
-        if ("原版".equals(brand)) {
-            if (shouldCheckMeteor) {
-                joiner.add("Meteor");
-            } else {
-                alert("Meteor?");
-            }
+        // Some Chinese launchers report the literal brand "原版" (vanilla) instead of "vanilla";
+        // Meteor users behind them are indistinguishable, so only flag when the option is enabled.
+        // This used to alert("Meteor?") in the disabled branch, which produced an alert for every
+        // such player while the check was configured off.
+        if (shouldCheckMeteor && "原版".equals(brand)) {
+            joiner.add("Meteor");
         }
 
         if (joiner.length() > 0 && reportViolation("Type= " + joiner)) {

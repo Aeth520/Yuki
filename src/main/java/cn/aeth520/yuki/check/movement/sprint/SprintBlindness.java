@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -48,7 +48,7 @@ public final class SprintBlindness extends Check implements PostPredictionCheck 
 
     private long lastFlag;
 
-    public SprintBlindness(PlayerData player) {
+    public SprintBlindness(PlayerSession player) {
         super(player);
     }
 
@@ -64,7 +64,7 @@ public final class SprintBlindness extends Check implements PostPredictionCheck 
         if (isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK,
                 ExemptType.SERVER_SENT_ROTATE, ExemptType.CLIENT_ANTICHEAT)) return;
 
-        final boolean blind = player.compensatedEntities.getSelf().hasPotionEffect(BLINDNESS);
+        final boolean blind = player.clientEntities.getSelf().hasPotionEffect(BLINDNESS);
 
         if (!blind || !player.isSprinting) {
             sprintTicks = 0;

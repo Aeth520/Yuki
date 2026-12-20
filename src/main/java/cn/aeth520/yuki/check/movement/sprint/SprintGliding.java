@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -25,7 +25,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
         experimental = true
 )
 public class SprintGliding extends Check implements PostPredictionCheck {
-    public SprintGliding(PlayerData player) {
+    public SprintGliding(PlayerSession player) {
         super(player);
     }
 

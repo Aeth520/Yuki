@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.protocol.player.GameMode;
@@ -48,7 +48,7 @@ public final class AnchorCharge extends BlockPlaceCheck {
 
     private long lastFlag;
 
-    public AnchorCharge(PlayerData player) {
+    public AnchorCharge(PlayerSession player) {
         super(player);
     }
 

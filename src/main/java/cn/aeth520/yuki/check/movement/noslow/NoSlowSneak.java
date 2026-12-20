@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
@@ -21,7 +21,7 @@ import com.github.retrooper.packetevents.protocol.player.GameMode;
         setback = 6
 )
 public final class NoSlowSneak extends Check implements PacketCheck {
-    public NoSlowSneak(PlayerData player) {
+    public NoSlowSneak(PlayerSession player) {
         super(player);
     }
 

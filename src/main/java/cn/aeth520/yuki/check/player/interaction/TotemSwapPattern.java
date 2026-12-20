@@ -4,7 +4,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -32,7 +32,7 @@ public class TotemSwapPattern extends InventoryCheck {
     private final List<Long> timeIntervals = new ArrayList<>();
     private long lastSwitchTime = 0;
 
-    public TotemSwapPattern(@NotNull PlayerData player) {
+    public TotemSwapPattern(@NotNull PlayerSession player) {
         super(player);
     }
 

@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.combat.reach;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 /**
  * Check for attack entity.
@@ -16,7 +16,7 @@ import cn.aeth520.yuki.player.PlayerData;
         experimental = true
 )
 public final class ReachEntityRange extends Check implements PacketCheck {
-    public ReachEntityRange(PlayerData player) {
+    public ReachEntityRange(PlayerSession player) {
         super(player);
     }
 }

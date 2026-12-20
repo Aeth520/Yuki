@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.util.rotation;
 import cn.aeth520.yuki.check.combat.rotation.RotationStrategyChain;
 import cn.aeth520.yuki.check.util.rotation.entity.Rotation;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -18,7 +18,7 @@ public class DetectionContext {
     private final Queue<Rotation> rotationHistory = new ArrayDeque<>(100);
     private final Queue<Rotation> rotationDeltaHistory = new ArrayDeque<>(100);
     private final Queue<Double> reactionTimes = new ArrayDeque<>(50);
-    private PlayerData playerData;
+    private PlayerSession playerSession;
 
     private ArrayList<Rotation> rotations;
 
@@ -47,8 +47,8 @@ public class DetectionContext {
     private double yawAcceleration;
     private double pitchAcceleration;
 
-    public DetectionContext(PlayerData playerData) {
-        this.playerData = playerData;
+    public DetectionContext(PlayerSession playerSession) {
+        this.playerSession = playerSession;
     }
 
     public void updateMovementData(double currentYaw, double currentPitch, long currentTime) {
@@ -85,8 +85,8 @@ public class DetectionContext {
     }
 
     public void flagDetection(RotationDetectionStrategy strategy, String reason) {
-        if (playerData.getCheckManager().getCheck(RotationStrategyChain.class).reportViolation(strategy.getCheckName() + " | " + reason)) {
-            playerData.mitigateDamage();
+        if (playerSession.getCheckManager().getCheck(RotationStrategyChain.class).reportViolation(strategy.getCheckName() + " | " + reason)) {
+            playerSession.mitigateDamage();
         }
     }
 

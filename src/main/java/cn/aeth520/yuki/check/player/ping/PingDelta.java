@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
@@ -35,7 +35,7 @@ public final class PingDelta extends Check implements PacketCheck {
     private double historicalAverage;
     private long lastFlag;
 
-    public PingDelta(PlayerData player) {
+    public PingDelta(PlayerSession player) {
         super(player);
         dynamicThreshold = baseThreshold = 100.0;
     }

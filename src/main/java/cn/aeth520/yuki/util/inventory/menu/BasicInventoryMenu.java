@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.inventory.menu;
 
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.InventoryStorage;
 import cn.aeth520.yuki.util.inventory.slot.Slot;
@@ -10,7 +10,7 @@ import com.github.retrooper.packetevents.protocol.item.ItemStack;
 public final class BasicInventoryMenu extends AbstractContainerMenu {
     int rows;
 
-    public BasicInventoryMenu(PlayerData player, Inventory playerInventory, int rows) {
+    public BasicInventoryMenu(PlayerSession player, Inventory playerInventory, int rows) {
         super(player, playerInventory);
         this.rows = rows;
 

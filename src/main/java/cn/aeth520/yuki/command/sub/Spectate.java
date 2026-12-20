@@ -2,7 +2,7 @@ package cn.aeth520.yuki.command.sub;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 
 import net.kyori.adventure.text.Component;
@@ -43,8 +43,8 @@ public final class Spectate extends AbstractCommand {
         }
 
         if (PluginLoader.INSTANCE.getSpectateManager().enable(player)) {
-            PlayerData playerData = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(player);
-            if (playerData == null) {
+            PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(player);
+            if (playerSession == null) {
                 player.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
                 return;
             }
@@ -52,7 +52,7 @@ public final class Spectate extends AbstractCommand {
             Component formattedMessage = Component.text(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.spectate.return"))
                     .clickEvent(clickEvent(RUN_COMMAND, "/yuki stopspectating"))
                     .hoverEvent(showText(Component.text("/yuki stopspectating")));
-            playerData.getUser().sendMessage(formattedMessage);
+            playerSession.getUser().sendMessage(formattedMessage);
             player.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "commands.spectate.message"));
         }
 

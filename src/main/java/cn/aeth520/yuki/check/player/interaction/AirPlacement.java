@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.change.BlockModification;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
@@ -26,7 +26,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 public final class AirPlacement extends BlockPlaceCheck {
     private long lastFlag;
 
-    public AirPlacement(PlayerData player) {
+    public AirPlacement(PlayerSession player) {
         super(player);
     }
 
@@ -52,7 +52,7 @@ public final class AirPlacement extends BlockPlaceCheck {
         }
 
         Vector3i blockPos = place.position;
-        StateType placeAgainst = player.compensatedWorld.getBlockType(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        StateType placeAgainst = player.clientWorld.getBlockType(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
         int currentTick = PluginLoader.INSTANCE.getTickManager().currentTick;
         Iterable<BlockModification> blockModifications = player.blockHistory.getRecentModifications((blockModification) -> currentTick - blockModification.tick() < 2

@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.helper;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 
@@ -52,7 +52,7 @@ public class BlockFaceHelper {
         };
     }
 
-    public Vector3dm offset(Vector3dm toOffset, BlockFace face) {
+    public Vec3d offset(Vec3d toOffset, BlockFace face) {
         toOffset.setX(toOffset.getX() + face.getModX());
         toOffset.setY(toOffset.getY() + face.getModY());
         toOffset.setZ(toOffset.getZ() + face.getModZ());

@@ -5,8 +5,8 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.entity.PacketEntityHorse;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.entity.TrackedEntityHorse;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -25,7 +25,7 @@ import org.bukkit.Bukkit;
         decay = 0.25
 )
 public final class VehicleNoSaddle extends Check implements PacketCheck {
-    public VehicleNoSaddle(PlayerData player) {
+    public VehicleNoSaddle(PlayerSession player) {
         super(player);
     }
 
@@ -33,12 +33,12 @@ public final class VehicleNoSaddle extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE
                 && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            if (player.compensatedEntities.getSelf().getRiding() == null) {
+            if (player.clientEntities.getSelf().getRiding() == null) {
                 return;
             }
 
-            if (player.compensatedEntities.getSelf().getRiding().isHorse()) {
-                PacketEntityHorse horse = (PacketEntityHorse) player.compensatedEntities.getSelf().getRiding();
+            if (player.clientEntities.getSelf().getRiding().isHorse()) {
+                TrackedEntityHorse horse = (TrackedEntityHorse) player.clientEntities.getSelf().getRiding();
 
                 if (horse == null) {
                     return;

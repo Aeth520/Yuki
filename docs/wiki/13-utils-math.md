@@ -15,12 +15,11 @@
 | [TrigHandler](../../src/main/java/cn/aeth520/yuki/math/TrigHandler.java) | 判定玩家是否关闭原版数学：`getVanillaMathMovement` / `getShitMathMovement`，用 buffer 在两种三角间切换，对外暴露 `isVanillaMath` |
 | [VectorUtils](../../src/main/java/cn/aeth520/yuki/math/VectorUtils.java) | `cutBoxToVector(...)` 把向量裁剪进碰撞箱；`clampVector(Vector3d)` 限制到世界坐标范围 |
 | [GenerateBigRate](../../src/main/java/cn/aeth520/yuki/math/GenerateBigRate.java) | 大数/比率生成工具 |
-| [Histogram](../../src/main/java/cn/aeth520/yuki/math/stats/Histogram.java) | 自减半直方图：样本超限时所有桶减半，近似滑动窗口 |
 
 ### 向量体系（`math/vector/`）
 
 ```
-Vector3dm                      // 对外统一向量类型（Cloneable / Serializable）
+Vec3d                      // 对外统一向量类型（Cloneable / Serializable）
   └─ IVector                   // 向量操作接口
        ├─ CompatibleVector3    // 纯 Java 实现
        └─ SimdVector3          // jdk.incubator.vector 实现
@@ -28,21 +27,21 @@ VecFactory                     // 运行时选择实现（DoubleVectorBridge.isC
 DoubleVectorBridge             // SIMD 可用性探测与桥接
 ```
 
-`Vector3dm` 的构造与运算统一走 `VecFactory`，因此同一套检查代码可以在支持 SIMD 的 JVM 上获得加速，在旧环境自动回退。
+`Vec3d` 的构造与运算统一走 `VecFactory`，因此同一套检查代码可以在支持 SIMD 的 JVM 上获得加速，在旧环境自动回退。
 
 > 构建时通过 `--add-modules jdk.incubator.vector` 启用 SIMD（见 [14-build-run-deploy.md](14-build-run-deploy.md)）。
 
 ---
 
-## 2. 延迟补偿镜像（`util/latency/`）
+## 2. 延迟补偿镜像（`util/client/`）
 
 | 类 | 作用 |
 |----|------|
-| [CompensatedWorld](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
-| [CompensatedEntities](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedEntities.java) | 实体镜像（位置、尺寸、载具、self） |
-| [CompensatedInventory](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedInventory.java) | 背包镜像（物品、附魔、槽位） |
-| [CompensatedCooldown](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedCooldown.java) | 物品冷却补偿 |
-| [CompensatedFireworks](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedFireworks.java) | 烟花推进补偿 |
+| [ClientWorld](../../src/main/java/cn/aeth520/yuki/util/client/ClientWorld.java) | 客户端世界镜像（方块、活塞、潜影盒、`blockVersion`） |
+| [ClientEntities](../../src/main/java/cn/aeth520/yuki/util/client/ClientEntities.java) | 实体镜像（位置、尺寸、载具、self） |
+| [ClientInventory](../../src/main/java/cn/aeth520/yuki/util/client/ClientInventory.java) | 背包镜像（物品、附魔、槽位） |
+| [CooldownTimeline](../../src/main/java/cn/aeth520/yuki/util/client/CooldownTimeline.java) | 物品冷却补偿 |
+| [FireworkTracker](../../src/main/java/cn/aeth520/yuki/util/client/FireworkTracker.java) | 烟花推进补偿 |
 | `ILatencyUtils` / `LatencyUtils` | 延迟工具接口与实现 |
 
 这些对象每个玩家一份，挂在 `PlayerData` 上（见 [03-player-data.md](03-player-data.md)）。
@@ -83,9 +82,9 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 | 类 | 作用 |
 |----|------|
-| `util/ray/RayTraceUtil` | 射线与碰撞箱求交（Reach / 视线检查） |
-| `util/ray/RayUtils` | 射线构造工具 |
-| `util/ray/RayLine` | 射线线段表示 |
+| `util/trace/RayTraceUtil` | 射线与碰撞箱求交（Reach / 视线检查） |
+| `util/trace/RayUtils` | 射线构造工具 |
+| `util/trace/RayLine` | 射线线段表示 |
 | `util/location/PacketLocation` | 数据包坐标 → 世界坐标 |
 | `util/team/TeamHandler` / `EntityTeam` / `EntityPredicates` | 队伍关系（同队免伤/免检测） |
 | `util/maps/ConcurrentReferenceHashMap` | 弱引用并发 Map |
@@ -169,7 +168,7 @@ DoubleVectorBridge             // SIMD 可用性探测与桥接
 
 1. **不要重复实现已有工具**：颜色、日志、向量、碰撞箱、YAML 都已有实现。
 2. **数学走 `MathUtil`**：`clamp`、`radians`、`hypot` 等避免手写误差。
-3. **向量优先 `Vector3dm`**：自动获得 SIMD 加速；与 PacketEvents 的 `Vector3d` 转换在边界处进行。
+3. **向量优先 `Vec3d`**：自动获得 SIMD 加速；与 PacketEvents 的 `Vector3d` 转换在边界处进行。
 4. **历史采样用 `EvictingList`**：带均值/方差，适合统计类检查（Aim、AutoClicker）。
 5. **日志用 `LogUtils`**：统一前缀，方便 `/yuki dump` 与日志分析。
 6. **材质判断用 `Materials`**：内部已处理 1.8–1.21 的注册名差异。

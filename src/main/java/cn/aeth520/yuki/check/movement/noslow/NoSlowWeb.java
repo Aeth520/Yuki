@@ -2,7 +2,7 @@ package cn.aeth520.yuki.check.movement.noslow;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.player.inventory.InventoryMoveClick;
@@ -10,7 +10,7 @@ import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.PositionUpdate;
 
@@ -61,7 +61,7 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
 
     private double preMotionY = 0.0D;
 
-    public NoSlowWeb(@NotNull PlayerData player) {
+    public NoSlowWeb(@NotNull PlayerSession player) {
         super(player);
     }
 
@@ -99,8 +99,8 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
         final boolean sprintingNow = player.isSprinting();
         final boolean glidingNow = player.isGliding();
         final boolean explosionNow = player.getPredictedVelocity().isExplosion();
-        final int speedLevel = player.getCompensatedEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).orElse(0);
-        float moveSpeedRaw = (float) player.getCompensatedEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        final int speedLevel = player.getClientEntities().getSelf().getPotionEffectLevel(PotionTypes.SPEED).orElse(0);
+        float moveSpeedRaw = (float) player.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
         if (!sprintingNow) {
             moveSpeedRaw *= 1.3f;
         }
@@ -108,17 +108,17 @@ public final class NoSlowWeb extends Check implements PositionCheck, PacketCheck
 
         double horizontalVel = 0;
         final InventoryMoveClick invCheck = player.getCheckManager().getCheck(InventoryMoveClick.class);
-        if (invCheck != null && !invCheck.getVelocityData().isEmpty()) {
+        if (invCheck != null && !invCheck.getVelocityUpdate().isEmpty()) {
             horizontalVel = invCheck.getHorizontalVelocity();
         }
         final double horizontalVelocity = horizontalVel;
 
         final double motY = to.getY() - from.getY();
         final double distance = MathUtil.getHorizontalDistance(from, to);
-        final WrappedBlockState toBlock = player.getCompensatedWorld().getBlock(to.toVector3i());
-        final SimpleCollisionBox aabb =
+        final WrappedBlockState toBlock = player.getClientWorld().getBlock(to.toVector3i());
+        final CuboidShape aabb =
                 player.getBoundingBox().copy().expand(1.5, 0, 1.5);
-        final boolean nearSoulBlock = player.getCompensatedWorld().getBlock(
+        final boolean nearSoulBlock = player.getClientWorld().getBlock(
                 aabb.getMinX(), aabb.getMinY(), aabb.getMinZ()
         ).getType() == StateTypes.SOUL_SAND;
 

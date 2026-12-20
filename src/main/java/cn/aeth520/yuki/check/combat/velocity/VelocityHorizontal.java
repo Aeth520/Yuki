@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
 import cn.aeth520.yuki.math.OptifineFastMath;
 import cn.aeth520.yuki.math.VanillaMath;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -57,7 +57,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
     private boolean allowJumpReset;
     private double minVelocity;
 
-    public VelocityHorizontal(@NotNull PlayerData player) {
+    public VelocityHorizontal(@NotNull PlayerSession player) {
         super(player);
     }
 
@@ -75,14 +75,14 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
         return VanillaMath.cos(a);
     }
 
-    public float getAttributeSpeed(PlayerData data) {
-        double attributeSpeed = data.getCompensatedEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
-        OptionalInt speed = data.getCompensatedEntities().getPotionLevelForPlayer(PotionTypes.SPEED);
+    public float getAttributeSpeed(PlayerSession data) {
+        double attributeSpeed = data.getClientEntities().getSelf().getAttributeValue(Attributes.MOVEMENT_SPEED);
+        OptionalInt speed = data.getClientEntities().getPotionLevelForPlayer(PotionTypes.SPEED);
         if (speed.isPresent()) {
             attributeSpeed *= 1.0f + 0.2f * (speed.getAsInt() + 1);
         }
 
-        OptionalInt slowness = data.getCompensatedEntities().getPotionLevelForPlayer(PotionTypes.SLOWNESS);
+        OptionalInt slowness = data.getClientEntities().getPotionLevelForPlayer(PotionTypes.SLOWNESS);
         if (slowness.isPresent()) {
             attributeSpeed *= 1.0f - 0.15f * (slowness.getAsInt() + 1);
         }
@@ -120,7 +120,7 @@ public class VelocityHorizontal extends Check implements PostPredictionCheck {
                     ExemptType.VEHICLE,
                     ExemptType.VEHICLE_SWITCH,
                     ExemptType.FLYING) ||
-                    player.getCompensatedEntities().hasPotionEffect(PotionTypes.LEVITATION)) {
+                    player.getClientEntities().hasPotionEffect(PotionTypes.LEVITATION)) {
                 resetState();
             }
             if (!(kbX == 0 || kbZ == 0)) {

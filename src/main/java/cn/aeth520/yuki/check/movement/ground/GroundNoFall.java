@@ -1,17 +1,17 @@
 package cn.aeth520.yuki.check.movement.ground;
 
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.movement.validation.MovementValidation;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockUtils;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
-import cn.aeth520.yuki.util.ghostblock.GhostBlockUtil;
+import cn.aeth520.yuki.util.ghostblock.GhostBlocks;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -35,7 +35,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
     public boolean flipPlayerGroundStatus = false;
     private boolean isIgnoreGhostBlock;
 
-    public GroundNoFall(PlayerData player) {
+    public GroundNoFall(PlayerSession player) {
         super(player);
     }
 
@@ -66,7 +66,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
                         ExemptType.CLIENT_ANTICHEAT))
                     return;
 
-                if (GhostBlockUtil.isGhostBlock(player) && !isIgnoreGhostBlock) return;
+                if (GhostBlocks.isGhostBlock(player) && !isIgnoreGhostBlock) return;
 
                 if (buffer++ > 4) {
                     if (reportAndSetback("g= " + player.clientClaimsLastOnGround
@@ -105,7 +105,7 @@ public final class GroundNoFall extends Check implements PacketCheck {
                 flipPlayerGroundStatus = false;
             }
 
-            if (player.packetStateData.lastPacketWasTeleport && shouldModifyPackets()) {
+            if (player.packetState.lastPacketWasTeleport && shouldModifyPackets()) {
                 wrapper.setOnGround(false);
                 event.markForReEncode(true);
             }
@@ -114,23 +114,23 @@ public final class GroundNoFall extends Check implements PacketCheck {
     }
 
     private boolean isNearGround() {
-        SimpleCollisionBox feetBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 0.001f);
+        CuboidShape feetBB = GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.x, player.y, player.z, 0.6f, 0.001f);
         feetBB.expand(player.getMovementThreshold());
 
         return checkForBoxes(feetBB);
     }
 
-    private boolean checkForBoxes(SimpleCollisionBox playerBB) {
-        List<SimpleCollisionBox> boxes = new ArrayList<>();
+    private boolean checkForBoxes(CuboidShape playerBB) {
+        List<CuboidShape> boxes = new ArrayList<>();
         Collisions.getCollisionBoxes(player, playerBB, boxes, false);
 
-        for (SimpleCollisionBox box : boxes) {
+        for (CuboidShape box : boxes) {
             if (playerBB.collidesVertically(box)) {
                 return true;
             }
         }
 
-        return player.compensatedWorld.isNearHardEntity(playerBB.copy().expand(4));
+        return player.clientWorld.isNearHardEntity(playerBB.copy().expand(4));
     }
 
     @Override

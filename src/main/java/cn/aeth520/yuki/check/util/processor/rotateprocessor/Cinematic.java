@@ -4,10 +4,10 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.type.RotationCheck;
-import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.state.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
-import cn.aeth520.yuki.util.graphing.GraphUtil;
+import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.util.graphing.GraphRenderer;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -28,7 +28,7 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
     private int cinematicTicks;
     private int tick;
 
-    public Cinematic(PlayerData player) {
+    public Cinematic(PlayerSession player) {
         super(player);
     }
 
@@ -43,8 +43,8 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
 
     @Override
     public void process(RotationUpdate rotationUpdate) {
-        final HeadRotation from = rotationUpdate.getFrom();
-        final HeadRotation to = rotationUpdate.getTo();
+        final HeadAngle from = rotationUpdate.getFrom();
+        final HeadAngle to = rotationUpdate.getTo();
         final long now = time();
 
         final float deltaYaw = Math.abs(to.getYaw() - from.getYaw());
@@ -84,8 +84,8 @@ public final class Cinematic extends Check implements RotationCheck, PacketCheck
                         !shannonYaw.iterator().next().equals(shannonPitch.iterator().next())) {
                     this.isTotallyNotCinematic = 20;
                 }
-                GraphUtil.GraphResult resultsYaw = GraphUtil.getGraph(this.yawSamples);
-                GraphUtil.GraphResult resultsPitch = GraphUtil.getGraph(this.pitchSamples);
+                GraphRenderer.GraphResult resultsYaw = GraphRenderer.getGraph(this.yawSamples);
+                GraphRenderer.GraphResult resultsPitch = GraphRenderer.getGraph(this.pitchSamples);
                 if (resultsYaw.positives() > resultsYaw.negatives() || resultsPitch.positives() > resultsPitch.negatives()) {
                     this.lastSmooth = now;
                 }

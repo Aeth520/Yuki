@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -27,7 +27,7 @@ public final class ClickerLowDeviation extends Check implements PacketCheck {
     final EvictingList<Long> samples = new EvictingList(40);
     double lastDeviation;
 
-    public ClickerLowDeviation(PlayerData player) {
+    public ClickerLowDeviation(PlayerSession player) {
         super(player);
     }
 

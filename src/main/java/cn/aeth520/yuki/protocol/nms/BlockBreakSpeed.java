@@ -3,7 +3,7 @@ package cn.aeth520.yuki.protocol.nms;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.entity.tag.SyncedTag;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.enums.FluidTag;
 import cn.aeth520.yuki.util.inventory.EnchantmentHelper;
 import cn.aeth520.yuki.util.materials.Materials;
@@ -58,7 +58,7 @@ public final class BlockBreakSpeed {
     @Getter
     private static float speed = 1.0f;
 
-    public static double getBlockDamage(PlayerData player, WrappedBlockState block) {
+    public static double getBlockDamage(PlayerSession player, WrappedBlockState block) {
 
         ItemStack tool = player.getInventory().getHeldItem();
         ItemType toolType = tool.getType();
@@ -199,7 +199,7 @@ public final class BlockBreakSpeed {
 
         if (speedMultiplier > 1.0f) {
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                speedMultiplier += (float) player.compensatedEntities.self.getAttributeValue(Attributes.MINING_EFFICIENCY);
+                speedMultiplier += (float) player.clientEntities.self.getAttributeValue(Attributes.MINING_EFFICIENCY);
             } else {
                 int digSpeed = tool.getEnchantmentLevel(EnchantmentTypes.BLOCK_EFFICIENCY, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
                 if (digSpeed > 0) {
@@ -208,15 +208,15 @@ public final class BlockBreakSpeed {
             }
         }
 
-        OptionalInt digSpeed = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.HASTE);
-        OptionalInt conduit = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.CONDUIT_POWER);
+        OptionalInt digSpeed = player.clientEntities.getPotionLevelForPlayer(PotionTypes.HASTE);
+        OptionalInt conduit = player.clientEntities.getPotionLevelForPlayer(PotionTypes.CONDUIT_POWER);
 
         if (digSpeed.isPresent() || conduit.isPresent()) {
             int hasteLevel = Math.max(digSpeed.isEmpty() ? 0 : digSpeed.getAsInt(), conduit.isEmpty() ? 0 : conduit.getAsInt());
             speedMultiplier *= (float) (1 + (0.2 * (hasteLevel + 1)));
         }
 
-        OptionalInt miningFatigue = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.MINING_FATIGUE);
+        OptionalInt miningFatigue = player.clientEntities.getPotionLevelForPlayer(PotionTypes.MINING_FATIGUE);
 
         if (miningFatigue.isPresent()) {
             switch (miningFatigue.getAsInt()) {
@@ -234,11 +234,11 @@ public final class BlockBreakSpeed {
             }
         }
 
-        speedMultiplier *= (float) player.compensatedEntities.self.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
+        speedMultiplier *= (float) player.clientEntities.self.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
 
         if (player.fluidOnEyes == FluidTag.WATER) {
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21) && Yuki.getInstance().getPacketEventsManager().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                speedMultiplier *= (float) player.compensatedEntities.self.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
+                speedMultiplier *= (float) player.clientEntities.self.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
             } else {
                 if (EnchantmentHelper.getMaximumEnchantLevel(player.getInventory(), EnchantmentTypes.AQUA_AFFINITY, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion()) == 0) {
                     speedMultiplier /= 5;
@@ -246,7 +246,7 @@ public final class BlockBreakSpeed {
             }
         }
 
-        if (!player.packetStateData.packetPlayerOnGround) {
+        if (!player.packetState.packetPlayerOnGround) {
             speedMultiplier /= 5;
         }
 

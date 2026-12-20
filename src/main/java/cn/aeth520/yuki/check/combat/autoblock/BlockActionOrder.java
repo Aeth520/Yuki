@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -31,7 +31,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 public final class BlockActionOrder extends Check implements PostPredictionCheck {
     boolean sentPlacement;
 
-    public BlockActionOrder(PlayerData player) {
+    public BlockActionOrder(PlayerSession player) {
         super(player);
     }
 

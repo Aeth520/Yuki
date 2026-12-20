@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -25,7 +25,7 @@ public final class UseItemMultiAction extends Check implements PacketCheck {
     long lastUseItem;
     long useItem;
 
-    public UseItemMultiAction(PlayerData player) {
+    public UseItemMultiAction(PlayerSession player) {
         super(player);
         useItem = -1L;
         lastUseItem = -1L;
@@ -41,9 +41,9 @@ public final class UseItemMultiAction extends Check implements PacketCheck {
             }
 
             if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (player.packetStateData.isSlowedByUsingItem()
-                        && player.packetStateData.lastSlotSelected
-                        == player.packetStateData.getSlowedByUsingItemSlot()) {
+                if (player.packetState.isSlowedByUsingItem()
+                        && player.packetState.lastSlotSelected
+                        == player.packetState.getSlowedByUsingItemSlot()) {
                     if (lastUseItem == -1L && useItem == -1L) {
                         useItem = player.lastBlockPlaceUseItem;
                         lastUseItem = useItem;

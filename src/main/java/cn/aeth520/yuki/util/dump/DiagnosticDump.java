@@ -2,8 +2,8 @@ package cn.aeth520.yuki.util.dump;
 
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.functionality.PerformanceMonitor;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.runtime.PerformanceMonitor;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -84,7 +84,7 @@ public final class DiagnosticDump {
 
     private static JsonObject dumpPlayers() {
         JsonObject obj = new JsonObject();
-        for (PlayerData data : PluginLoader.INSTANCE.getPlayerDataManager().getEntries()) {
+        for (PlayerSession data : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
             JsonObject playerObj = new JsonObject();
             playerObj.addProperty("name", data.getName());
             playerObj.addProperty("uuid", data.getUniqueId().toString());

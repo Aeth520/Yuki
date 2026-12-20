@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.timer;
 import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 public final class TimerVehicle extends TimerBalance {
     boolean isDummy = false;
 
-    public TimerVehicle(PlayerData player) {
+    public TimerVehicle(PlayerSession player) {
         super(player);
     }
 

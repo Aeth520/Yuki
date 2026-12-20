@@ -5,7 +5,7 @@
 ## 项目概述
 
 - **Yuki** 是基于 packetevents 的 Minecraft 反作弊插件，预测引擎部分衍生自 GrimAC（GPL-3.0，合规声明见 README 许可证段）。
-- 服务器与客户端都是 **1.8 – 最新版本全范围**（ViaVersion/ViaBackwards 桥接客户端，含 Geyser 基岩版）。任意组合都可能出现在生产环境，混合版本人群是常态，**任何"服务器/客户端恒为某版本"的假设都不成立**。
+- 服务器与客户端都是 **1.8 – 最新版本全范围**（ViaVersion/ViaBackwards 桥接客户端）。任意组合都可能出现在生产环境，混合版本人群是常态，**任何"服务器/客户端恒为某版本"的假设都不成立**。
 - `plugin.yml` 的 `api-version: 1.13` 是**跨版本正确写法，勿删**：1.8-1.12 服务器不认识该字段会直接忽略（实测可加载）；1.13+ 服务器据此走现代材质模式。只有声明值高于服务器版本（如 1.20 声明跑在 1.16 上）才会被拒绝。
 - 版本号见 `build.gradle.kts` 的 `version`；当前 `26.12.9`。
 - 无单元测试基础设施，**编译通过 = 构建验证**；行为验证靠服务器实测。
@@ -31,8 +31,7 @@ src/main/java/cn/aeth520/yuki/
 │   │   ├── combat/{aim,analysis,killaura,reach,velocity,autoblock}
 │   │   ├── movement/{noslow,sprint,vehicle,elytra,groundspoof,movementvalidation}
 │   │   ├── player/{autoclicker,autototem,badpackets,scaffold,timer,blink,...}
-│   │   ├── misc/{chat,client,packet,spam,ghostblock,visual}
-│   │   └── bedrock/                    # 基岩版专用
+│   │   └── misc/{chat,client,packet,spam,ghostblock,visual}
 │   ├── type/                           # PacketCheck/RotationCheck/PositionCheck/...
 │   └── util/processor/                 # RotateProcessor（灵敏度/GCD）、ClickProcessor
 ├── predictionengine/                   # 移动预测引擎（物理/流体/载具复现）
@@ -64,7 +63,7 @@ src/main/resources/
 
 **历史删除记录（不要复活）：** 旧编号制下的自动格挡、坏包、多动作三条（100% 误判）；旧自动图腾第四条（与前一条完全重复）；旧聊天签名检查（1.19.3+ 签名可选，离线服必然误判）；旧连点器卡方检查（卡方方向写反，只抓人类不抓连点器）。这些实现已整体移除，对应配置段不再生效。
 
-**等效禁用（保留但别修活）：** ImpossibleMotion（设计即误判，`motionY != 0.4` 的笔误恰好使其无害）；MessageRepetition、VehicleSaddleState、PacketKeepAliveEcho、PacketEntityExistence、PacketInteractSpoof、BedrockFly（空壳）。
+**等效禁用（保留但别修活）：** ImpossibleMotion（设计即误判，`motionY != 0.4` 的笔误恰好使其无害）；MessageRepetition、VehicleSaddleState、PacketKeepAliveEcho、PacketEntityExistence、PacketInteractSpoof。
 
 **版本门控的活跃检查（两边分支都是真实流量，勿删）：** 服务器版本门如 ScaffoldPlacement（仅 1.8-1.12 服务器运行）、ScaffoldDirection（1.8 服务器 faceId 255 特例）、ClickerDeviation / ClickerAverageInterval / ClickerPoorRandom（1.8 服务器采样分支）、AttackLatencyPattern（<1.17 事务确认）、CrashWindowClick / CrashSign（legacy 分支）；客户端版本门如 ScaffoldHitVector（<1.12 cursor 校验）、ClickerStdConsistency（<1.17）、ClickerNegativeInterval（1.8 客户端）、ExploitPaperDupe / ExploitBookEdit 书名长度、BlinkSync 虚空高度（1.18+ 世界 -70）。
 

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -15,7 +15,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import java.util.ArrayList;
 import java.util.List;
 
-import static cn.aeth520.yuki.listener.packets.patch.ResyncWorldUtil.resyncPosition;
+import static cn.aeth520.yuki.pipeline.packets.patch.WorldResync.resyncPosition;
 
 /**
  * Block break while an entity occupies the targeted position.
@@ -32,7 +32,7 @@ public final class DiggingWhileEntity extends Check implements PostPredictionChe
     private final List<String> flags = new ArrayList<>();
     boolean entity, block;
 
-    public DiggingWhileEntity(PlayerData player) {
+    public DiggingWhileEntity(PlayerSession player) {
         super(player);
     }
 

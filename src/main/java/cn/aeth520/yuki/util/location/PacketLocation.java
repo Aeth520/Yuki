@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.util.location;
 
-import cn.aeth520.yuki.math.vector.Vector3dm;
+import cn.aeth520.yuki.math.vector.Vec3d;
 
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.Getter;
@@ -133,8 +133,8 @@ public final class PacketLocation {
         return this;
     }
 
-    public Vector3dm toVector() {
-        return new Vector3dm(x, y, z);
+    public Vec3d toVector() {
+        return new Vec3d(x, y, z);
     }
 
     public Vector3d toVector3d() {

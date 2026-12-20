@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -25,7 +25,7 @@ public final class ElytraNoJump extends Check implements PostPredictionCheck {
     private boolean glide;
     private boolean setback;
 
-    public ElytraNoJump(PlayerData player) {
+    public ElytraNoJump(PlayerSession player) {
         super(player);
     }
 
@@ -35,7 +35,7 @@ public final class ElytraNoJump extends Check implements PostPredictionCheck {
                 && new WrapperPlayClientEntityAction(event).getAction() == WrapperPlayClientEntityAction.Action.START_FLYING_WITH_ELYTRA
                 && player.supportsEndTick()
         ) {
-            if (player.packetStateData.knownInput.jump()) {
+            if (player.packetState.inputSnapshot.jump()) {
                 if (reportViolation("no release")) {
                     setback = true;
                     event.setCancelled(true);
@@ -48,7 +48,7 @@ public final class ElytraNoJump extends Check implements PostPredictionCheck {
         }
 
         if (isUpdate(event.getPacketType())) {
-            if (glide && !player.packetStateData.knownInput.jump() && reportViolation("no jump")) {
+            if (glide && !player.packetState.inputSnapshot.jump() && reportViolation("no jump")) {
                 setback = true;
             }
 

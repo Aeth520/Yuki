@@ -3,7 +3,7 @@ package cn.aeth520.yuki.check.player.inventory;
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.enums.InventoryDesyncStatus;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -18,7 +18,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
         setback = 8
 )
 public final class InventoryUnopened extends InventoryCheck {
-    public InventoryUnopened(PlayerData player) {
+    public InventoryUnopened(PlayerSession player) {
         super(player);
     }
 

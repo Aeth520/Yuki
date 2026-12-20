@@ -1,8 +1,8 @@
 # 06 · 世界、方块与碰撞
 
-## 1. 世界镜像：`CompensatedWorld`
+## 1. 世界镜像：`ClientWorld`
 
-源码：[CompensatedWorld.java](../../src/main/java/cn/aeth520/yuki/util/latency/CompensatedWorld.java)（589 行）
+源码：[ClientWorld.java](../../src/main/java/cn/aeth520/yuki/util/client/ClientWorld.java)（589 行）
 
 Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服务端发给客户端的数据包**重建世界：
 
@@ -39,10 +39,10 @@ Yuki 不直接读 Bukkit 世界（主线程、可能滞后），而是从**服�
 
 ### 2.1 `CollisionData`（核心枚举）
 
-[CollisionData.java](../../src/main/java/cn/aeth520/yuki/block/collision/CollisionData.java) 是 968 行的枚举，实现 `CollisionFactory`，为每种方块返回碰撞箱：
+[CollisionData.java](../../src/main/java/cn/aeth520/yuki/block/collision/CollisionData.java) 是 968 行的枚举，实现 `ShapeFactory`，为每种方块返回碰撞箱：
 
 ```java
-public enum CollisionData implements CollisionFactory {
+public enum CollisionData implements ShapeFactory {
     VINE((player, version, block, x, y, z) -> { ... }),
     ...
 }
@@ -50,22 +50,22 @@ public enum CollisionData implements CollisionFactory {
 
 特点：
 
-- 用 16 分之一单位的 `HexCollisionBox` 描述原版碰撞精度；
+- 用 16 分之一单位的 `SixteenthShape` 描述原版碰撞精度；
 - 处理连接状态（栅栏/墙/玻璃板）、朝向（门/楼梯/活板门）、含水（waterlogged）；
 - 兼容旧版（1.8 的 `FENCE`/`GATE` 与现代扁平化方块名），配合 `Materials` 双写。
 
-### 2.2 碰撞箱数据类型（`block.collision.datatypes`）
+### 2.2 碰撞箱数据类型（`block.collision.shape`）
 
 | 类 | 说明 |
 |----|------|
-| `SimpleCollisionBox` | AABB 包围盒（最常用） |
-| `ComplexCollisionBox` | 多个 AABB 组合 |
-| `DynamicCollisionBox` | 运行时动态生成 |
-| `OffsetCollisionBox` / `HexOffsetCollisionBox` | 偏移修正 |
-| `HexCollisionBox` | 1/16 精度 |
-| `NoCollisionBox` | 空碰撞 |
-| `BoundingBox` / `CollisionBox` | 接口/基类 |
-| `CollisionFactory` / `HitBoxFactory` | 工厂接口 |
+| `CuboidShape` | AABB 包围盒（最常用） |
+| `CompositeShape` | 多个 AABB 组合 |
+| `DeferredShape` | 运行时动态生成 |
+| `OffsetShape` / `SixteenthOffsetShape` | 偏移修正 |
+| `SixteenthShape` | 1/16 精度 |
+| `EmptyShape` | 空碰撞 |
+| `FloatBounds` / `VoxelShape` | 接口/基类 |
+| `ShapeFactory` / `HitboxResolver` | 工厂接口 |
 
 ### 2.3 动态方块处理
 
@@ -101,10 +101,10 @@ public enum CollisionData implements CollisionFactory {
 ```
 客户端 PLACE 包
   → 记录 BlockPlaceSnapshot（无延迟时不排队）
-  → CompensatedWorld.startPredicting()
+  → ClientWorld.startPredicting()
   → BlockPlaceFactory 计算放置结果
   → 更新背包/世界镜像
-  → CompensatedWorld.stopPredicting()
+  → ClientWorld.stopPredicting()
   → checkManager.onBlockPlace / onPostFlyingBlockPlace
 ```
 
@@ -158,7 +158,7 @@ public enum CollisionData implements CollisionFactory {
 
 ## 6. 实体镜像（`entity`）
 
-客户端看到的实体由 `CompensatedEntities` 维护，`PacketEntity` 家族负责尺寸、位置插值、骑乘：
+客户端看到的实体由 `ClientEntities` 维护，`PacketEntity` 家族负责尺寸、位置插值、骑乘：
 
 | 类 | 说明 |
 |----|------|
@@ -187,7 +187,7 @@ public enum CollisionData implements CollisionFactory {
 
 ## 8. 关键约定
 
-1. **`CompensatedWorld` 构造必须传 `blockVersion`**，不可为 null，否则跨版本方块解析失败。
+1. **`ClientWorld` 构造必须传 `blockVersion`**，不可为 null，否则跨版本方块解析失败。
 2. **`Location.add()` 会原地修改自身**：连续探测多方块时用 `clone().add(...)`。
 3. **区块更新**使用服务端版本 → 客户端版本映射，不能混用。
 4. **1.8 的方块 ID/材质**与现代扁平化名称差异大，所有判断走 `StateTypes`/`Materials` 抽象。

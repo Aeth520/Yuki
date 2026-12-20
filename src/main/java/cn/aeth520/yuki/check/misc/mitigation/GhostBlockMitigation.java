@@ -5,7 +5,7 @@ import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BlockUtils;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
@@ -32,7 +32,7 @@ public final class GhostBlockMitigation extends BlockPlaceCheck {
     private double maxBuffer;
     private int distance;
 
-    public GhostBlockMitigation(PlayerData player) {
+    public GhostBlockMitigation(PlayerSession player) {
         super(player);
     }
 
@@ -40,7 +40,7 @@ public final class GhostBlockMitigation extends BlockPlaceCheck {
     public void onBlockPlace(BlockPlace place) {
         if (!enable
                 || player.isFlying
-                || player.packetStateData.lastPacketWasTeleport
+                || player.packetState.lastPacketWasTeleport
                 || player.bypass
                 || player.noModifyPacketPermission
                 || player.bukkitPlayer == null

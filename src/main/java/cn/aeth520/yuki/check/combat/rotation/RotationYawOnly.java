@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 /**
@@ -22,7 +22,7 @@ import cn.aeth520.yuki.util.update.RotationUpdate;
 public final class RotationYawOnly extends Check implements RotationCheck {
     private double unnaturalBuffer;
 
-    public RotationYawOnly(PlayerData player) {
+    public RotationYawOnly(PlayerSession player) {
         super(player);
     }
 

@@ -15,7 +15,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 | L1 内置运行时 | 必须随插件分发，shadow 打包并重定位 | 是 | PacketEvents、Configuralize、HikariCP、ORMLite、fastutil、QLExpress、Adventure、FastInv、commons-lang3、commons-lang、commons-math3、snakeyaml |
 | L2 按需内置 | 由 `-PdbDrivers` 开关决定是否打包 | 条件 | sqlite-jdbc / mysql-connector-j / h2 / mongodb-driver-sync |
 | L3 服务器提供 | 服务端 classpath 已有，插件只编译期引用 | 否（`compileOnly`） | Paper/Bukkit API、Guava、SLF4J、Netty、BungeeCord API、jsr305、JetBrains annotations |
-| L4 可选 Hook | 仅当对应插件存在时才生效 | 否（`compileOnly`） | ViaVersion、Floodgate、PlaceholderAPI、MythicMobs |
+| L4 可选 Hook | 仅当对应插件存在时才生效 | 否（`compileOnly`） | ViaVersion、PlaceholderAPI、MythicMobs |
 | L5 编译期工具 | 不进入产物，仅参与编译 | 否 | Lombok、Manifold |
 
 ```
@@ -31,7 +31,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
    (必带)              (可选打包)             (服务器/hook 提供)
    PacketEvents        sqlite-jdbc            paper-api
    Configuralize       mysql-connector-j      guava / slf4j / netty
-   HikariCP            h2                     ViaVersion / Floodgate
+   HikariCP            h2                     ViaVersion
    ORMLite             mongodb-driver-sync    PlaceholderAPI / MythicMobs
    fastutil / QLExpress                       bungeecord-api
 ```
@@ -51,7 +51,7 @@ Yuki 的依赖分为四层，理解这四层是排查 `NoClassDefFoundError` / `
 | `net.kyori:adventure-text-serializer-plain` | 4.23.0 | 纯文本序列化 | 消息输出 |
 | `net.kyori:adventure-text-serializer-legacy` | 4.23.0 | `§` 传统颜色码序列化 | 告警/日志文本 |
 | `org.apache.commons:commons-lang3` | 3.18.0 | 字符串/校验工具（`Validate`、`StringUtils`） | `Yuki.java`、全局 |
-| `it.unimi.dsi:fastutil-core` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等）；core 只含常用类型族 | `CompensatedWorld`、缓存结构 |
+| `it.unimi.dsi:fastutil-core` | 8.5.15 | 高性能原始类型集合（`Long2ObjectMap` 等）；core 只含常用类型族 | `ClientWorld`、缓存结构 |
 | `commons-lang:commons-lang` | 2.6 | 旧版 commons-lang（部分历史代码引用） | 少量遗留调用 |
 | `org.apache.commons:commons-math3` | 3.6.1 | 统计/分布计算 | 数学与检测统计 |
 | `com.zaxxer:HikariCP` | 6.3.0 | JDBC 连接池 | `OrmLiteDatabaseManager` |
@@ -130,7 +130,6 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 | 依赖 | 版本 | 对应插件 | 代码侧接入 |
 |------|------|----------|------------|
 | `ViaVersion-5.10.1-SNAPSHOT.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaVersionCompatListener`、`PreViaCheckManagerListener` |
-| `org.geysermc.floodgate:api` | 2.2.4-SNAPSHOT | Floodgate（基岩版玩家识别） | 基岩版检查分支、`check/bedrock` |
 | `me.clip:placeholderapi` | 2.11.6 | PlaceholderAPI | 告警/消息变量 |
 | `io.lumine:Mythic-Dist` | 5.6.1 | MythicMobs | 实体来源判定 |
 | `MyPet`（无编译期依赖） | — | MyPet | 仅 `softdepend` 声明，运行时反射/存在性判断 |
@@ -228,8 +227,6 @@ softdepend:
   - ViaVersion
   - ViaBackwards
   - ViaRewind
-  - Geyser-Spigot
-  - floodgate
   - PlaceholderAPI
   - MythicMobs
   - MyPet
@@ -238,8 +235,6 @@ softdepend:
 | 插件 | 缺失时影响 | 存在时增强 |
 |------|------------|------------|
 | ViaVersion / ViaBackwards / ViaRewind | 跨版本客户端协议差异不校正，旧版本玩家检测精度下降 | 启用 `PreViaCheckManagerListener`，在 Via 转换前后分别采样 |
-| Geyser-Spigot | 无法识别基岩版玩家，基岩专属检查不加载 | 基岩版移动/战斗模型适配 |
-| floodgate | 无法按 Xbox Live 身份区分基岩玩家 | 与 Geyser 配合完成平台识别 |
 | PlaceholderAPI | 告警/消息中的 `%placeholder%` 不被替换 | 变量系统扩展 |
 | MythicMobs | MythicMobs 实体按普通实体处理 | 按自定义实体属性调整判定 |
 | MyPet | 宠物实体按普通实体处理 | 宠物相关判定豁免/区分 |
@@ -356,9 +351,9 @@ cn.aeth520.yuki
 │      ↓
 ├── player/ (PlayerData / manager)                ← 玩家上下文，聚合检查与镜像
 │      ↓
-├── check/ (base / impl)                          ← 检测逻辑，依赖 predictionengine + util
+├── check/ (base / impl)                          ← 检测逻辑，依赖 motion + util
 │      ↓
-├── predictionengine/                             ← 预测引擎，依赖 util.latency + math
+├── motion/                             ← 预测引擎，依赖 util.client + math
 │      ↓
 ├── util/ (latency / math / vector / lists / ...) ← 通用能力
 │      ↓
@@ -369,8 +364,8 @@ cn.aeth520.yuki
 关键约束：
 
 1. `api/` 只定义契约，不反向依赖 `check` 或 `functionality` 具体实现。
-2. `util/` 是叶子层，除 `api/` 枚举外不依赖上层；`util.latency` 是特例，被 `predictionengine` 与 `player` 同时使用。
-3. `check/*` 可以依赖 `predictionengine`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
+2. `util/` 是叶子层，除 `api/` 枚举外不依赖上层；`util.client` 是特例，被 `motion` 与 `player` 同时使用。
+3. `check/*` 可以依赖 `motion`、`util`、`player`，但**不应**直接依赖 `functionality` 中的具体 Manager（通过 `PluginLoader` 获取）。
 4. `functionality/` 可依赖下层一切，但不被下层直接 new；下层通过 `PluginLoader.INSTANCE` 反查。
 5. `command/` 只依赖 `functionality` + `api`，不直接触碰 `check`。
 
@@ -401,7 +396,7 @@ cn.aeth520.yuki
 | PacketEvents | 包结构在 2.x 内部有变动，`io.github.retrooper` 与 `com.github.retrooper` 两套重定位都必须保留 | 升级后全量回归包监听器 |
 | Configuralize | `DynamicConfig` API 变动会影响 5 个配置源 | 升级后校验 `ConfigManager.reload()` |
 | ORMLite / HikariCP | 表结构与连接池参数兼容性 | 只在次要版本内升级 |
-| fastutil | 影响 `CompensatedWorld` 的 `Long2ObjectMap` 行为 | 锁版本，避免隐式升级 |
+| fastutil | 影响 `ClientWorld` 的 `Long2ObjectMap` 行为 | 锁版本，避免隐式升级 |
 | Manifold | 编译器与运行时 `-rt` 版本必须严格一致 | 四个坐标统一版本号 |
 | Paper API | 跨版本 API 增删 | 跟随服务端主版本，勿随意跳大版本 |
 | ViaVersion | 本地 jar，需与目标 Via 版本匹配 | 升级时同步替换根目录 jar |
@@ -442,7 +437,6 @@ cn.aeth520.yuki
 
 可选 Hook（compileOnly + softdepend）
   ViaVersion-5.10.1-SNAPSHOT (local)
-  org.geysermc.floodgate:api 2.2.4-SNAPSHOT
   me.clip:placeholderapi 2.11.6
   io.lumine:Mythic-Dist 5.6.1
 

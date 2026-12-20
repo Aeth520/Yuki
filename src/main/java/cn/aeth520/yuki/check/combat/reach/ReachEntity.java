@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 /**
  * Check for attack entity.
@@ -17,7 +17,7 @@ import cn.aeth520.yuki.player.PlayerData;
         decay = 0.95
 )
 public final class ReachEntity extends Check implements PacketCheck {
-    public ReachEntity(PlayerData player) {
+    public ReachEntity(PlayerSession player) {
         super(player);
     }
 }

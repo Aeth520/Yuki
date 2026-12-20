@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockBreakCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockBreak;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
         decay = 0.25
 )
 public final class BreakTarget extends Check implements BlockBreakCheck {
-    public BreakTarget(@NotNull PlayerData player) {
+    public BreakTarget(@NotNull PlayerSession player) {
         super(player);
     }
 

@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingList;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -27,7 +27,7 @@ public final class TimerSlowdown extends Check implements PacketCheck {
     private final EvictingList<Long> samples;
     private long lastFlying;
 
-    public TimerSlowdown(PlayerData player) {
+    public TimerSlowdown(PlayerSession player) {
         super(player);
         samples = new EvictingList<>(40);
     }
@@ -38,7 +38,7 @@ public final class TimerSlowdown extends Check implements PacketCheck {
             if (isExempt(ExemptType.JOIN, ExemptType.TELEPORT, ExemptType.FLYING, ExemptType.DIED, ExemptType.VEHICLE, ExemptType.VOID))
                 return;
 
-            if (player.getSetbackTeleportUtil().insideUnloadedChunk() || player.uncertaintyHandler.lastPointThree.hasOccurredSince(2))
+            if (player.getSetbackTeleportUtil().insideUnloadedChunk() || player.uncertaintyWindow.lastPointThree.hasOccurredSince(2))
                 return;
 
             if (lastFlying != 0L && player.deltaXZ > 0.0) {

@@ -2,14 +2,14 @@ package cn.aeth520.yuki.check.player.scaffold;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.api.enums.CheckType;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.BlockPlaceCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.core.plugin.hooks.PluginConflictRegistry;
-import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.math.vector.Vector3dm;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.util.Pair;
+import cn.aeth520.yuki.math.vector.Vec3d;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.Ray;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
 import cn.aeth520.yuki.util.update.BlockPlace;
@@ -43,7 +43,7 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
     boolean ignorePost;
     boolean conflictWithOtherAc;
 
-    public ScaffoldRaytrace(PlayerData player) {
+    public ScaffoldRaytrace(PlayerSession player) {
         super(player);
         lastFlag = 0L;
         ignorePost = false;
@@ -61,9 +61,9 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
 
         if (player.isDigging() || player.isBasicDigging() || player.isFinishDigging()) return;
 
-        if (Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0) {
+        if (Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0) {
             return;
         }
 
@@ -91,9 +91,9 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
         }
         if (player.gamemode == GameMode.SPECTATOR) return;
 
-        if (Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0) {
+        if (Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0) {
             return;
         }
 
@@ -115,7 +115,7 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
     }
 
     private boolean didRayTraceHit(BlockPlace place) {
-        SimpleCollisionBox box = new SimpleCollisionBox(place.position);
+        CuboidShape box = new CuboidShape(place.position);
 
         List<Vector3f> possibleLookDirs = new LinkedList<>(Arrays.asList(
                 new Vector3f(player.yaw, player.pitch, 0),
@@ -131,7 +131,7 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
             maxEyeHeight = Math.max(maxEyeHeight, height);
         }
 
-        SimpleCollisionBox eyePositions = new SimpleCollisionBox(player.x, player.y + minEyeHeight, player.z, player.x, player.y + maxEyeHeight, player.z);
+        CuboidShape eyePositions = new CuboidShape(player.x, player.y + minEyeHeight, player.z, player.x, player.y + maxEyeHeight, player.z);
         eyePositions.expand(player.getMovementThreshold());
 
         if (eyePositions.isIntersected(box)) {
@@ -146,13 +146,13 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
             possibleLookDirs = Collections.singletonList(new Vector3f(player.yaw, player.pitch, 0));
         }
 
-        final double distance = player.compensatedEntities.getSelf().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+        final double distance = player.clientEntities.getSelf().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
         for (double d : possibleEyeHeights) {
             for (Vector3f lookDir : possibleLookDirs) {
                 Vector3d starting = new Vector3d(player.x, player.y + d, player.z);
 
                 Ray trace = new Ray(player, starting.getX(), starting.getY(), starting.getZ(), lookDir.getX(), lookDir.getY());
-                Pair<Vector3dm, BlockFace> intercept = ReachUtils.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
+                Pair<Vec3d, BlockFace> intercept = ReachUtils.calculateIntercept(box, trace.getOrigin(), trace.getPointAtDistance(distance));
 
                 if (intercept.first() != null) return true;
             }

@@ -24,13 +24,13 @@ public final PacketActionProcessor packetActionProcessor;
 public final RotateProcessor rotateProcessor;
 public final ClickProcessor clickProcessor;
 public final UncertaintyHandler uncertaintyHandler;
-public final CompensatedWorld compensatedWorld;
-public final CompensatedEntities compensatedEntities;
+public final ClientWorld clientWorld;
+public final ClientEntities clientEntities;
 public final PointThreeEstimator pointThreeEstimator;
 public ExemptProcessor exemptProcessor;
 ```
 
-这些字段在构造函数中按依赖顺序创建；`CheckRegistry` 实例化检查时会把 `ClickProcessor`、`PacketActionProcessor`、`GeyserManager` 等作为「特殊检查」放入管线（详见 [04](04-check-system.md)）。
+这些字段在构造函数中按依赖顺序创建；`CheckRegistry` 实例化检查时会把 `ClickProcessor`、`PacketActionProcessor` 等作为「特殊检查」放入管线（详见 [04](04-check-system.md)）。
 
 ## 3. 运行时状态分组
 
@@ -77,18 +77,18 @@ public ExemptProcessor exemptProcessor;
 | `createUser(OfflinePlayer)` | 从 Bukkit 玩家通道构造 PacketEvents `User` |
 | `getEntries()` / `size()` | 遍历所有在线数据 |
 
-## 6. 延迟补偿镜像（`util.latency`）
+## 6. 延迟补偿镜像（`util.client`）
 
 | 类 | 职责 |
 |----|------|
-| `CompensatedWorld` | 由区块/方块数据包重建的世界：`Long2ObjectMap<Column> chunks`、激活活塞集合、打开的潜影盒集合；提供方块状态读取、放置/破坏预测、边界高度等。`blockVersion` 固定为服务端版本对应的客户端版本，跨版本一致。 |
-| `CompensatedEntities` | 客户端视角实体表（含自身 `PacketEntitySelf`、坐骑、目标、BossBar/Tracker 数据）。 |
-| `CompensatedInventory` | 背包/容器镜像：槽位、手持物品、窗口状态、重同步标记（`markSlotAsResyncing` 等）。 |
-| `CompensatedCooldown` | 攻击冷却/武器冷却补偿。 |
-| `CompensatedFireworks` | 烟花推进（鞘翅加速）状态。 |
+| `ClientWorld` | 由区块/方块数据包重建的世界：`Long2ObjectMap<Column> chunks`、激活活塞集合、打开的潜影盒集合；提供方块状态读取、放置/破坏预测、边界高度等。`blockVersion` 固定为服务端版本对应的客户端版本，跨版本一致。 |
+| `ClientEntities` | 客户端视角实体表（含自身 `PacketEntitySelf`、坐骑、目标、BossBar/Tracker 数据）。 |
+| `ClientInventory` | 背包/容器镜像：槽位、手持物品、窗口状态、重同步标记（`markSlotAsResyncing` 等）。 |
+| `CooldownTimeline` | 攻击冷却/武器冷却补偿。 |
+| `FireworkTracker` | 烟花推进（鞘翅加速）状态。 |
 | `LatencyUtils` / `ILatencyUtils` | 事务队列、Ping 计算、实时任务调度基础。 |
 
-`CompensatedWorld` 是 589 行的核心类，处理：
+`ClientWorld` 是 589 行的核心类，处理：
 - 区块列加载/卸载与高度范围；
 - 读取方块 `WrappedBlockState`；
 - `startPredicting()`/`stopPredicting()` 包放置预测的沙盒；
@@ -136,8 +136,8 @@ public ExemptProcessor exemptProcessor;
 
 ## 8. 与检查的关系
 
-- 检查构造时拿到 `PlayerData`，通过 `player.checkManager` 获取其它检查（如 `CompensatedInventory`、`VelocityIgnore`）。
-- 检查读取 `player.compensatedWorld` 判断方块，读取 `player.compensatedEntities` 判断实体，读取 `player.packetStateData` 判断包状态。
+- 检查构造时拿到 `PlayerData`，通过 `player.checkManager` 获取其它检查（如 `ClientInventory`、`VelocityIgnore`）。
+- 检查读取 `player.clientWorld` 判断方块，读取 `player.clientEntities` 判断实体，读取 `player.packetStateData` 判断包状态。
 - 检查写入 VL 后由 `player.punishmentManager.handleViolation(this)` 进入惩罚流程（见 [09](09-punishment-alerts.md)）。
 
 ---

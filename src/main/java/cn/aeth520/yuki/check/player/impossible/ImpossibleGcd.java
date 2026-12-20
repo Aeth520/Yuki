@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
@@ -22,7 +22,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
         experimental = true
 )
 public final class ImpossibleGcd extends Check implements PacketCheck {
-    public ImpossibleGcd(PlayerData player) {
+    public ImpossibleGcd(PlayerSession player) {
         super(player);
     }
 

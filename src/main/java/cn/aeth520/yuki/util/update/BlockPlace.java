@@ -2,19 +2,19 @@ package cn.aeth520.yuki.util.update;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.block.collision.AxisSelect;
-import cn.aeth520.yuki.block.collision.CollisionData;
-import cn.aeth520.yuki.block.collision.blocks.DoorHandler;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
-import cn.aeth520.yuki.data.player.HitData;
-import cn.aeth520.yuki.entity.PacketEntity;
-import cn.aeth520.yuki.math.vector.Vector3dm;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.block.collision.BlockShapes;
+import cn.aeth520.yuki.block.collision.behaviour.DoorShapes;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.CompositeShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
+import cn.aeth520.yuki.state.player.BlockHit;
+import cn.aeth520.yuki.entity.TrackedEntity;
+import cn.aeth520.yuki.math.vector.Vec3d;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.BoundingBoxSize;
 import cn.aeth520.yuki.protocol.nms.GetBoundingBox;
 import cn.aeth520.yuki.protocol.nms.ReachUtils;
-import cn.aeth520.yuki.util.latency.CompensatedWorld;
+import cn.aeth520.yuki.util.client.ClientWorld;
 import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.message.LogUtils;
 
@@ -50,11 +50,11 @@ public class BlockPlace {
     public final InteractionHand hand;
     public final ItemStack itemStack;
     public final StateType material;
-    public final @Nullable HitData hitData;
+    public final @Nullable BlockHit blockHit;
     public final int sequence;
 
-    private final SimpleCollisionBox[] collisions = new SimpleCollisionBox[ComplexCollisionBox.DEFAULT_MAX_COLLISION_BOX_SIZE];
-    private final PlayerData player;
+    private final CuboidShape[] collisions = new CuboidShape[CompositeShape.DEFAULT_MAX_SHAPES];
+    private final PlayerSession player;
     public Vector3i position;
     public boolean replaceClicked;
     public boolean isInside;
@@ -66,7 +66,7 @@ public class BlockPlace {
     @Getter
     private BlockFace face;
 
-    public BlockPlace(PlayerData player, InteractionHand hand, Vector3i position, int faceId, BlockFace face, ItemStack itemStack, @Nullable HitData hitData, int sequence) {
+    public BlockPlace(PlayerSession player, InteractionHand hand, Vector3i position, int faceId, BlockFace face, ItemStack itemStack, @Nullable BlockHit blockHit, int sequence) {
         this.player = player;
         this.hand = hand;
         this.position = position;
@@ -80,37 +80,37 @@ public class BlockPlace {
             this.material = itemStack.getType().getPlacedType();
             this.block = true;
         }
-        this.hitData = hitData;
+        this.blockHit = blockHit;
 
-        WrappedBlockState state = player.compensatedWorld.getBlock(position);
+        WrappedBlockState state = player.clientWorld.getBlock(position);
         this.replaceClicked = canBeReplaced(material, state, face);
         this.sequence = sequence;
     }
 
     public WrappedBlockState getExistingBlockData() {
-        return player.compensatedWorld.getBlock(getPlacedBlockPos());
+        return player.clientWorld.getBlock(getPlacedBlockPos());
     }
 
     public StateType getPlacedAgainstMaterial() {
-        return player.compensatedWorld.getBlock(position).getType();
+        return player.clientWorld.getBlock(position).getType();
     }
 
     public WrappedBlockState getBelowState() {
         Vector3i pos = getPlacedBlockPos();
         pos = pos.withY(pos.getY() - 1);
-        return player.compensatedWorld.getBlock(pos);
+        return player.clientWorld.getBlock(pos);
     }
 
     public WrappedBlockState getAboveState() {
         Vector3i pos = getPlacedBlockPos();
         pos = pos.withY(pos.getY() + 1);
-        return player.compensatedWorld.getBlock(pos);
+        return player.clientWorld.getBlock(pos);
     }
 
     public WrappedBlockState getDirectionalState(BlockFace facing) {
         Vector3i pos = getPlacedBlockPos();
         pos = pos.add(facing.getModX(), facing.getModY(), facing.getModZ());
-        return player.compensatedWorld.getBlock(pos);
+        return player.clientWorld.getBlock(pos);
     }
 
     public boolean isSolidBlocking(BlockFace relative) {
@@ -183,7 +183,7 @@ public class BlockPlace {
 
     public boolean isFaceFullCenter(BlockFace facing) {
         WrappedBlockState data = getDirectionalState(facing);
-        CollisionBox box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
+        VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
 
         if (box.isNull()) return false;
         if (isFullFace(facing)) return true;
@@ -195,7 +195,7 @@ public class BlockPlace {
         AxisSelect axis = AxisSelect.byFace(facing.getOppositeFace());
 
         for (int i = 0; i < size; i++) {
-            SimpleCollisionBox simpleBox = collisions[i];
+            CuboidShape simpleBox = collisions[i];
             simpleBox = axis.modify(simpleBox);
             if (simpleBox.minX <= 7 / 16d && simpleBox.maxX >= 7 / 16d
                     && simpleBox.minY <= 0 && simpleBox.maxY >= 10 / 16d
@@ -209,7 +209,7 @@ public class BlockPlace {
 
     public boolean isFaceRigid(BlockFace facing) {
         WrappedBlockState data = getDirectionalState(facing);
-        CollisionBox box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
+        VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
 
         if (box.isNull()) return false;
         if (isFullFace(facing)) return true;
@@ -220,7 +220,7 @@ public class BlockPlace {
         AxisSelect axis = AxisSelect.byFace(facing.getOppositeFace());
 
         for (int i = 0; i < size; i++) {
-            SimpleCollisionBox simpleBox = collisions[i];
+            CuboidShape simpleBox = collisions[i];
             simpleBox = axis.modify(simpleBox);
             if (simpleBox.minX <= 2 / 16d && simpleBox.maxX >= 14 / 16d
                     && simpleBox.minY <= 0 && simpleBox.maxY >= 1
@@ -239,7 +239,7 @@ public class BlockPlace {
 
         AxisSelect axis = AxisSelect.byFace(face);
 
-        CollisionBox box = CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state);
+        VoxelShape box = BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state);
 
         StateType blockMaterial = state.getType();
 
@@ -267,9 +267,9 @@ public class BlockPlace {
                     (state.getHalf() == Half.TOP && !state.isOpen() && bukkitFace == BlockFace.UP) ||
                     (state.getHalf() == Half.BOTTOM && !state.isOpen() && bukkitFace == BlockFace.DOWN);
         } else if (BlockTags.DOORS.contains(blockMaterial)) {
-            CollisionData data = CollisionData.getData(blockMaterial);
+            BlockShapes data = BlockShapes.getData(blockMaterial);
 
-            if (data.dynamic instanceof DoorHandler doorHandler) {
+            if (data.dynamic instanceof DoorShapes doorHandler) {
                 return doorHandler.fetchDirection(
                         player, player.getClientVersion(), state,
                         position.x, position.y, position.z
@@ -280,7 +280,7 @@ public class BlockPlace {
         int size = box.downCast(collisions);
 
         for (int i = 0; i < size; i++) {
-            SimpleCollisionBox simpleBox = collisions[i];
+            CuboidShape simpleBox = collisions[i];
             if (axis.modify(simpleBox).isFullBlockNoCache()) return true;
         }
 
@@ -291,14 +291,14 @@ public class BlockPlace {
         Vector3i pos = getPlacedBlockPos();
         pos = pos.add(facing.getModX(), facing.getModY(), facing.getModZ());
 
-        if (pos.getY() >= player.compensatedWorld.getMaxHeight()) return false;
+        if (pos.getY() >= player.clientWorld.getMaxHeight()) return false;
 
-        return player.compensatedWorld.getBlock(pos).getType().isReplaceable();
+        return player.clientWorld.getBlock(pos).getType().isReplaceable();
     }
 
     public boolean isFaceEmpty(BlockFace facing) {
         WrappedBlockState data = getDirectionalState(facing);
-        CollisionBox box = CollisionData.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
+        VoxelShape box = BlockShapes.getData(data.getType()).getMovementCollisionBox(player, player.getClientVersion(), data);
 
         if (box.isNull()) return false;
         if (isFullFace(facing)) return true;
@@ -309,7 +309,7 @@ public class BlockPlace {
         AxisSelect axis = AxisSelect.byFace(facing.getOppositeFace());
 
         for (int i = 0; i < size; i++) {
-            SimpleCollisionBox simpleBox = collisions[i];
+            CuboidShape simpleBox = collisions[i];
             simpleBox = axis.modify(simpleBox);
 
             switch (facing) {
@@ -340,7 +340,7 @@ public class BlockPlace {
     public boolean isLava(BlockFace facing) {
         Vector3i pos = getPlacedBlockPos();
         pos = pos.add(facing.getModX(), facing.getModY(), facing.getModZ());
-        return player.compensatedWorld.getBlock(pos).getType() == StateTypes.LAVA;
+        return player.clientWorld.getBlock(pos).getType() == StateTypes.LAVA;
     }
 
     public boolean isSecondaryUse() {
@@ -349,12 +349,12 @@ public class BlockPlace {
 
     public boolean isInWater() {
         Vector3i pos = getPlacedBlockPos();
-        return player.compensatedWorld.isWaterSourceBlock(pos.getX(), pos.getY(), pos.getZ());
+        return player.clientWorld.isWaterSourceBlock(pos.getX(), pos.getY(), pos.getZ());
     }
 
     public boolean isInLiquid() {
         Vector3i pos = getPlacedBlockPos();
-        WrappedBlockState data = player.compensatedWorld.getBlock(pos);
+        WrappedBlockState data = player.clientWorld.getBlock(pos);
         return Materials.isWater(player.getClientVersion(), data) || data.getType() == StateTypes.LAVA;
     }
 
@@ -377,14 +377,14 @@ public class BlockPlace {
         for (BlockFace face : BY_3D) {
             Vector3i modified = placed.add(face.getModX(), face.getModY(), face.getModZ());
 
-            if (player.compensatedWorld.getRawPowerAtState(face, modified.getX(), modified.getY(), modified.getZ()) > 0) {
+            if (player.clientWorld.getRawPowerAtState(face, modified.getX(), modified.getY(), modified.getZ()) > 0) {
                 return true;
             }
 
-            WrappedBlockState state = player.compensatedWorld.getBlock(modified);
+            WrappedBlockState state = player.clientWorld.getBlock(modified);
 
             boolean isByDefaultConductive = !Materials.isSolidBlockingBlacklist(state.getType(), player.getClientVersion()) &&
-                    CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state).isFullBlock();
+                    BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state).isFullBlock();
 
             if (state.getType() != StateTypes.SOUL_SAND &&
                     BlockTags.GLASS_BLOCKS.contains(state.getType()) || state.getType() == StateTypes.MOVING_PISTON
@@ -396,7 +396,7 @@ public class BlockPlace {
             for (BlockFace recursive : BY_3D) {
                 Vector3i poweredRecursive = placed.add(recursive.getModX(), recursive.getModY(), recursive.getModZ());
 
-                if (player.compensatedWorld.getDirectSignalAtState(recursive, poweredRecursive.getX(), poweredRecursive.getY(), poweredRecursive.getZ()) > 0) {
+                if (player.clientWorld.getDirectSignalAtState(recursive, poweredRecursive.getX(), poweredRecursive.getY(), poweredRecursive.getZ()) > 0) {
                     return true;
                 }
             }
@@ -518,7 +518,7 @@ public class BlockPlace {
     }
 
     public void set(StateType material) {
-        set(material.createBlockState(CompensatedWorld.blockVersion));
+        set(material.createBlockState(ClientWorld.blockVersion));
     }
 
     public void set(BlockFace face, WrappedBlockState state) {
@@ -527,7 +527,7 @@ public class BlockPlace {
     }
 
     public void set(Vector3i position, WrappedBlockState state) {
-        CollisionBox box = CollisionData.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, position.getX(), position.getY(), position.getZ());
+        VoxelShape box = BlockShapes.getData(state.getType()).getMovementCollisionBox(player, player.getClientVersion(), state, position.getX(), position.getY(), position.getZ());
 
         if (state.getType() != StateTypes.SCAFFOLDING) {
 
@@ -536,8 +536,8 @@ public class BlockPlace {
             }
 
             if (player.getClientVersion().isNewerThan(ClientVersion.V_1_8)) {
-                for (PacketEntity entity : player.compensatedEntities.entityMap.values()) {
-                    SimpleCollisionBox interpBox = entity.getPossibleCollisionBoxes();
+                for (TrackedEntity entity : player.clientEntities.entityMap.values()) {
+                    CuboidShape interpBox = entity.getPossibleCollisionBoxes();
 
                     final double scale = entity.getAttributeValue(Attributes.SCALE);
                     double width = BoundingBoxSize.getWidth(player, entity) * scale;
@@ -557,12 +557,12 @@ public class BlockPlace {
             }
         }
 
-        WrappedBlockState existingState = player.compensatedWorld.getBlock(position);
+        WrappedBlockState existingState = player.clientWorld.getBlock(position);
         if (!replaceClicked && !canBeReplaced(material, existingState, face)) {
             return;
         }
 
-        if (player.compensatedWorld.getMaxHeight() <= position.getY() || position.getY() < player.compensatedWorld.getMinHeight()) {
+        if (player.clientWorld.getMaxHeight() <= position.getY() || position.getY() < player.clientWorld.getMinHeight()) {
             return;
         }
 
@@ -573,7 +573,7 @@ public class BlockPlace {
         }
 
         player.getInventory().onBlockPlace(this);
-        player.compensatedWorld.updateBlock(position.getX(), position.getY(), position.getZ(), state.getGlobalId());
+        player.clientWorld.updateBlock(position.getX(), position.getY(), position.getZ(), state.getGlobalId());
     }
 
     public boolean isZAxis() {
@@ -598,16 +598,16 @@ public class BlockPlace {
         isCancelled = true;
     }
 
-    public Vector3dm getClickedLocation() {
-        SimpleCollisionBox box = new SimpleCollisionBox(position);
-        Vector3dm look = ReachUtils.getLook(player, player.yaw, player.pitch);
+    public Vec3d getClickedLocation() {
+        CuboidShape box = new CuboidShape(position);
+        Vec3d look = ReachUtils.getLook(player, player.yaw, player.pitch);
 
-        final double distance = player.compensatedEntities.getSelf().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 3;
-        Vector3dm eyePos = new Vector3dm(player.x, player.y + player.getEyeHeight(), player.z);
-        Vector3dm endReachPos = eyePos.clone().add(new Vector3dm(look.getX() * distance, look.getY() * distance, look.getZ() * distance));
-        Vector3dm intercept = ReachUtils.calculateIntercept(box, eyePos, endReachPos).first();
+        final double distance = player.clientEntities.getSelf().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 3;
+        Vec3d eyePos = new Vec3d(player.x, player.y + player.getEyeHeight(), player.z);
+        Vec3d endReachPos = eyePos.clone().add(new Vec3d(look.getX() * distance, look.getY() * distance, look.getZ() * distance));
+        Vec3d intercept = ReachUtils.calculateIntercept(box, eyePos, endReachPos).first();
 
-        if (intercept == null) return new Vector3dm();
+        if (intercept == null) return new Vec3d();
 
         intercept.setX(intercept.getX() - box.minX);
         intercept.setY(intercept.getY() - box.minY);
@@ -631,7 +631,7 @@ public class BlockPlace {
     public void setAbove() {
         Vector3i placed = getPlacedBlockPos();
         placed = placed.add(0, 1, 0);
-        set(placed, material.createBlockState(CompensatedWorld.blockVersion));
+        set(placed, material.createBlockState(ClientWorld.blockVersion));
     }
 
     public void setAbove(WrappedBlockState toReplaceWith) {

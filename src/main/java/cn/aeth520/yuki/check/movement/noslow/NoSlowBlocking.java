@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -37,7 +37,7 @@ public final class NoSlowBlocking extends Check implements PostPredictionCheck {
 
     private boolean switchSlotThisTick = false;
 
-    public NoSlowBlocking(PlayerData player) {
+    public NoSlowBlocking(PlayerSession player) {
         super(player);
     }
 
@@ -66,13 +66,13 @@ public final class NoSlowBlocking extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (player.packetStateData.isSlowedByUsingItem()) {
+        if (player.packetState.isSlowedByUsingItem()) {
             if (player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8) && didSlotChangeLastTick) {
                 didSlotChangeLastTick = false;
                 flaggedLastTick = false;
             }
 
-            final ItemStack useHand = player.getInventory().inventory.getSlot(player.packetStateData.getSlowedByUsingItemSlot()).getItem();
+            final ItemStack useHand = player.getInventory().inventory.getSlot(player.packetState.getSlowedByUsingItemSlot()).getItem();
             final ItemStack mainHand = player.getInventory().getItemInHand(InteractionHand.MAIN_HAND);
             final ItemStack offHand = player.getInventory().getItemInHand(InteractionHand.OFF_HAND);
 

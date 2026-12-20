@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -31,7 +31,7 @@ public class SprintWall extends Check implements PostPredictionCheck {
     private boolean startedSprintingThisTick;
     private boolean wasHardHorizontalCollision;
 
-    public SprintWall(PlayerData player) {
+    public SprintWall(PlayerSession player) {
         super(player);
     }
 
@@ -50,9 +50,9 @@ public class SprintWall extends Check implements PostPredictionCheck {
         if (predictionComplete.isChecked()) {
             if (wasHardHorizontalCollision
                     && !startedSprintingThisTick
-                    && !player.uncertaintyHandler.isNearGlitchyBlock
+                    && !player.uncertaintyWindow.isNearGlitchyBlock
                     && !player.inVehicle()
-                    && !player.uncertaintyHandler.lastVehicleSwitch.hasOccurredSince(0)
+                    && !player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(0)
                     && (!player.wasTouchingWater || player.getClientVersion().isOlderThan(ClientVersion.V_1_13))
                     && player.wasLastPredictionCompleteChecked) {
                 if (player.isSprinting) {

@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -26,7 +26,7 @@ public final class InventoryClickAction extends InventoryCheck {
     int sprintTick;
     int sneakTick;
 
-    public InventoryClickAction(PlayerData player) {
+    public InventoryClickAction(PlayerSession player) {
         super(player);
     }
 
@@ -36,7 +36,7 @@ public final class InventoryClickAction extends InventoryCheck {
             if (isExempt(ExemptType.TELEPORT, ExemptType.FLYING, ExemptType.LIQUID, ExemptType.SWIMMING))
                 return;
 
-            if (player.uncertaintyHandler.isSteppingNearScaffolding || player.packetStateData.lastPacketWasOnePointSeventeenDuplicate)
+            if (player.uncertaintyWindow.isSteppingNearScaffolding || player.packetState.lastPacketWasOnePointSeventeenDuplicate)
                 return;
 
             if (exempt) return;

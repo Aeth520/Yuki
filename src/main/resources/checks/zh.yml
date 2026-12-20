@@ -452,12 +452,6 @@ VelocityHorizontal:
   # 默认值: true
   allowed-jump-reset: true
 
-# AutoBlock 检查：检测自动阻挡行为是否异常。
-AutoBlock:
-  # setback-vl: 自动阻挡偏移值。
-  # 默认值: 7
-  setback-vl: 7
-
 # Reach 检查：检测击打范围异常，包括缓冲、增量、衰减及多种忽略规则。
 Reach:
   # threshold: 击打范围阈值。

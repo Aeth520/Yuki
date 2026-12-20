@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -25,7 +25,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEn
 public final class ElytraLevitation extends Check implements PostPredictionCheck {
     private boolean setback;
 
-    public ElytraLevitation(PlayerData player) {
+    public ElytraLevitation(PlayerSession player) {
         super(player);
     }
 
@@ -34,7 +34,7 @@ public final class ElytraLevitation extends Check implements PostPredictionCheck
         if (event.getPacketType() == PacketType.Play.Client.ENTITY_ACTION
                 && new WrapperPlayClientEntityAction(event).getAction() == WrapperPlayClientEntityAction.Action.START_FLYING_WITH_ELYTRA
                 && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16)
-                && player.compensatedEntities.getSelf().hasPotionEffect(PotionTypes.LEVITATION)
+                && player.clientEntities.getSelf().hasPotionEffect(PotionTypes.LEVITATION)
                 && reportViolation()
         ) {
             event.setCancelled(true);

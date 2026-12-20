@@ -6,10 +6,10 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.lists.EvictingList;
-import cn.aeth520.yuki.util.ray.RayUtils;
+import cn.aeth520.yuki.util.trace.RayUtils;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -34,7 +34,7 @@ public final class RotationSnapLock extends Check implements RotationCheck {
     private float snapBuffer = 0;
     private int ticksToReset = 0;
 
-    public RotationSnapLock(PlayerData player) {
+    public RotationSnapLock(PlayerSession player) {
         super(player);
     }
 

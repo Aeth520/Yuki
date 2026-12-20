@@ -6,11 +6,11 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
-import cn.aeth520.yuki.data.movement.VectorData;
-import cn.aeth520.yuki.data.movement.VelocityData;
-import cn.aeth520.yuki.data.util.Pair;
-import cn.aeth520.yuki.math.vector.Vector3dm;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.VelocityUpdate;
+import cn.aeth520.yuki.state.util.Pair;
+import cn.aeth520.yuki.math.vector.Vec3d;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -37,10 +37,10 @@ import java.util.LinkedList;
         setback = 10
 )
 public final class VelocityIgnore extends Check implements PostPredictionCheck {
-    private Deque<VelocityData> firstBreadMap = new LinkedList<>();
+    private Deque<VelocityUpdate> firstBreadMap = new LinkedList<>();
 
-    private Deque<VelocityData> lastKnockbackKnownTaken = new LinkedList<>();
-    private VelocityData firstBreadOnlyKnockback = null;
+    private Deque<VelocityUpdate> lastKnockbackKnownTaken = new LinkedList<>();
+    private VelocityUpdate firstBreadOnlyKnockback = null;
     @Getter
     boolean knockbackPointThree = false;
 
@@ -51,7 +51,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
 
     double threshold;
 
-    public VelocityIgnore(PlayerData player) {
+    public VelocityIgnore(PlayerSession player) {
         super(player);
     }
 
@@ -61,13 +61,13 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             WrapperPlayServerEntityVelocity velocity = new WrapperPlayServerEntityVelocity(event);
             int entityId = velocity.getEntityId();
 
-            PlayerData player = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(event.getUser());
+            PlayerSession player = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(event.getUser());
             if (player == null) return;
 
-            if (player.compensatedEntities.serverPlayerVehicle != null && entityId != player.compensatedEntities.serverPlayerVehicle) {
+            if (player.clientEntities.serverPlayerVehicle != null && entityId != player.clientEntities.serverPlayerVehicle) {
                 return;
             }
-            if (player.compensatedEntities.serverPlayerVehicle == null && entityId != player.entityID) {
+            if (player.clientEntities.serverPlayerVehicle == null && entityId != player.entityID) {
                 return;
             }
 
@@ -80,42 +80,42 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             }
 
             player.sendTransaction();
-            addPlayerKnockback(entityId, player.lastTransactionSent.get(), new Vector3dm(playerVelocity.getX(), playerVelocity.getY(), playerVelocity.getZ()));
+            addPlayerKnockback(entityId, player.lastTransactionSent.get(), new Vec3d(playerVelocity.getX(), playerVelocity.getY(), playerVelocity.getZ()));
             event.getTasksAfterSend().add(player::sendTransaction);
         }
     }
 
     @NotNull
-    public Pair<VelocityData, Vector3dm> getFutureKnockback() {
+    public Pair<VelocityUpdate, Vec3d> getFutureKnockback() {
         if (!firstBreadMap.isEmpty()) {
-            VelocityData data = firstBreadMap.peek();
+            VelocityUpdate data = firstBreadMap.peek();
             return new Pair<>(data, data != null ? data.vector : null);
         }
 
         if (!lastKnockbackKnownTaken.isEmpty()) {
-            VelocityData data = lastKnockbackKnownTaken.peek();
+            VelocityUpdate data = lastKnockbackKnownTaken.peek();
             return new Pair<>(data, data != null ? data.vector : null);
         }
 
         if (player.firstBreadKB != null && player.likelyKB == null) {
-            VelocityData data = player.firstBreadKB;
+            VelocityUpdate data = player.firstBreadKB;
             return new Pair<>(data, data.vector.clone());
         } else if (player.likelyKB != null) {
-            VelocityData data = player.likelyKB;
+            VelocityUpdate data = player.likelyKB;
             return new Pair<>(data, data.vector.clone());
         }
         return new Pair<>(null, null);
     }
 
-    private void addPlayerKnockback(int entityID, int breadOne, Vector3dm knockback) {
-        firstBreadMap.add(new VelocityData(entityID, breadOne, player.getSetbackTeleportUtil().isSendingSetback, knockback));
+    private void addPlayerKnockback(int entityID, int breadOne, Vec3d knockback) {
+        firstBreadMap.add(new VelocityUpdate(entityID, breadOne, player.getSetbackTeleportUtil().isSendingSetback, knockback));
     }
 
-    public VelocityData calculateRequiredKB(int entityID, int transaction, boolean isJustTesting) {
+    public VelocityUpdate calculateRequiredKB(int entityID, int transaction, boolean isJustTesting) {
         tickKnockback(transaction);
 
-        VelocityData returnLastKB = null;
-        for (VelocityData data : lastKnockbackKnownTaken) {
+        VelocityUpdate returnLastKB = null;
+        for (VelocityUpdate data : lastKnockbackKnownTaken) {
             if (data.entityID == entityID)
                 returnLastKB = data;
         }
@@ -129,17 +129,17 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
     private void tickKnockback(int transactionID) {
         firstBreadOnlyKnockback = null;
         if (firstBreadMap.isEmpty()) return;
-        VelocityData data = firstBreadMap.peek();
+        VelocityUpdate data = firstBreadMap.peek();
         while (data != null) {
             if (data.transaction == transactionID) {
-                firstBreadOnlyKnockback = new VelocityData(data.entityID, data.transaction, data.isSetback, data.vector);
+                firstBreadOnlyKnockback = new VelocityUpdate(data.entityID, data.transaction, data.isSetback, data.vector);
 
                 break;
             } else if (data.transaction < transactionID) {
                 if (firstBreadOnlyKnockback != null) {
-                    lastKnockbackKnownTaken.add(new VelocityData(data.entityID, data.transaction, data.vector, data.isSetback, data.offset));
+                    lastKnockbackKnownTaken.add(new VelocityUpdate(data.entityID, data.transaction, data.vector, data.isSetback, data.offset));
                 } else {
-                    lastKnockbackKnownTaken.add(new VelocityData(data.entityID, data.transaction, data.isSetback, data.vector));
+                    lastKnockbackKnownTaken.add(new VelocityUpdate(data.entityID, data.transaction, data.isSetback, data.vector));
                 }
                 firstBreadOnlyKnockback = null;
                 firstBreadMap.poll();
@@ -204,7 +204,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
             }
         }
 
-        if (EntityTypes.isTypeInstanceOf(player.compensatedEntities.getSelf().getType(), EntityTypes.CAMEL)) return;
+        if (EntityTypes.isTypeInstanceOf(player.clientEntities.getSelf().getType(), EntityTypes.CAMEL)) return;
 
         if (player.likelyKB != null) {
             final double offsetKnockBack = player.likelyKB.offset;
@@ -233,7 +233,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
         }
     }
 
-    public boolean shouldIgnoreForPrediction(VectorData data) {
+    public boolean shouldIgnoreForPrediction(MovementFrame data) {
         if (data.isKnockback() && data.isFirstBreadKb()) {
             return player.firstBreadKB.offset > offsetToFlag;
         }
@@ -244,7 +244,7 @@ public final class VelocityIgnore extends Check implements PostPredictionCheck {
         return (player.likelyKB != null && player.likelyKB.offset > offsetToFlag) || (player.firstBreadKB != null && player.firstBreadKB.offset > offsetToFlag);
     }
 
-    public VelocityData calculateFirstBreadKnockBack(int entityID, int transaction) {
+    public VelocityUpdate calculateFirstBreadKnockBack(int entityID, int transaction) {
         tickKnockback(transaction);
         if (firstBreadOnlyKnockback != null && firstBreadOnlyKnockback.entityID == entityID)
             return firstBreadOnlyKnockback;

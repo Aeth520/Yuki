@@ -1,7 +1,7 @@
 package cn.aeth520.yuki.util.inventory.menu;
 
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.inventory.ClickAction;
 import cn.aeth520.yuki.util.inventory.Inventory;
 import cn.aeth520.yuki.util.inventory.slot.ResultSlot;
@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
 
 public abstract class AbstractContainerMenu {
     @Setter
-    protected PlayerData player;
+    protected PlayerSession player;
 
     int quickcraftStatus = 0;
     int quickcraftType = -1;
@@ -36,7 +36,7 @@ public abstract class AbstractContainerMenu {
     @NotNull
     protected ItemStack carriedItem;
 
-    public AbstractContainerMenu(PlayerData player, Inventory playerInventory) {
+    public AbstractContainerMenu(PlayerSession player, Inventory playerInventory) {
         this.player = player;
         this.playerInventory = playerInventory;
         this.carriedItem = ItemStack.EMPTY;

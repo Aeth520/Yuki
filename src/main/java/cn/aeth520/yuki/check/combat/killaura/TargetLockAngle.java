@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
@@ -27,7 +27,7 @@ public final class TargetLockAngle extends Check implements PacketCheck {
     double lastPosZ;
     double lastHorizontalDistance;
 
-    public TargetLockAngle(PlayerData player) {
+    public TargetLockAngle(PlayerSession player) {
         super(player);
     }
 

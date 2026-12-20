@@ -113,7 +113,7 @@ Main command: `/yuki` (alias `/yk`)
 
 ## Check Categories
 
-**249** checks in total, grouped by detection domain and sub-domain. The names in backticks are the class names, i.e. `@CheckData(name=...)`, the config keys, and the `checks:` match names in `punishments`.
+**248** checks in total, grouped by detection domain and sub-domain. The names in backticks are `@CheckData(name=...)`, i.e. the config keys and the `checks:` match names in `punishments`; they match the class names except `PacketOrder` (class `PacketPostOrder`).
 
 ### Movement (30)
 
@@ -149,7 +149,7 @@ Main command: `/yuki` (alias `/yk`)
 | Scaffold | 12 | `AnchorCharge`, `ScaffoldAnalysis`, `ScaffoldCursor`, `ScaffoldDirection`, `ScaffoldExpand`, `ScaffoldHitVector`, `ScaffoldMultiPlace`, `ScaffoldPitch`, `ScaffoldPlacement`, `ScaffoldRaytrace`, `ScaffoldReach`, `ScaffoldRotation` |
 | Impossible behaviour | 12 | `ImpossibleAbilities`, `ImpossibleDigFace`, `ImpossibleGcd`, `ImpossibleInteract`, `ImpossibleMotion`, `ImpossibleMoveId`, `ImpossiblePitch`, `ImpossibleSlot`, `ImpossibleSpectate`, `ImpossibleText`, `ImpossibleUseItem`, `ImpossibleVehicle` |
 | Exploit | 7 | `ExploitAnvilName`, `ExploitBookEdit`, `ExploitChatBypass`, `ExploitDupeReset`, `ExploitLog4j`, `ExploitPaperDupe`, `ExploitTabComplete` |
-| Timer | 7 | `TimerAverage`, `TimerBalance`, `TimerExploit`, `TimerMitigation`, `TimerNegative`, `TimerSlowdown`, `TimerVehicle` |
+| Timer | 6 | `TimerAverage`, `TimerBalance`, `TimerExploit`, `TimerNegative`, `TimerSlowdown`, `TimerVehicle` |
 | Ping spoof | 6 | `PingDelta`, `PingDiff`, `PingKeepAliveDuplicate`, `PingKeepAliveId`, `PingKeepAliveMagic`, `PingMagicValue` |
 | Pathfinding | 4 | `BaritonePitchPredict`, `BaritoneRotationDelta`, `BaritoneRotationDivisor`, `BaritoneSmallRotation` |
 | Blink sync | 1 | `BlinkSync` |
@@ -162,12 +162,6 @@ Main command: `/yuki` (alias `/yk`)
 | Chat | 3 | `ChatFrequency`, `ChatLength`, `CommandFrequency` |
 | Spam | 2 | `ClientMessageSpam`, `MessageRepetition` |
 | Client | 1 | `ClientPayload` |
-
-### Bedrock (1)
-
-| Group | Count | Checks |
-|-------|-------|--------|
-| Bedrock flight | 1 | `BedrockFly` |
 
 ## Configuration
 
@@ -219,8 +213,6 @@ Can also be toggled at runtime via `/yuki features` command.
 | Plugin | Function |
 |--------|----------|
 | ViaVersion / ViaBackwards / ViaRewind | Multi-version protocol support |
-| Geyser-Spigot | Bedrock Edition player support |
-| Floodgate | Bedrock Edition account management |
 | PlaceholderAPI | Variable replacement |
 | MythicMobs | Mob compatibility |
 | MyPet | Pet compatibility |

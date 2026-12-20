@@ -6,9 +6,9 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.data.player.HeadRotation;
+import cn.aeth520.yuki.state.player.HeadAngle;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.vec.Vec2f;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -43,7 +43,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
 
     private boolean query = false;
 
-    public RotationOutlierRank(PlayerData player) {
+    public RotationOutlierRank(PlayerSession player) {
         super(player);
     }
 
@@ -74,8 +74,8 @@ public class RotationOutlierRank extends Check implements RotationCheck {
             return;
         }
 
-        final HeadRotation now = update.getTo();
-        final HeadRotation last = update.getFrom();
+        final HeadAngle now = update.getTo();
+        final HeadAngle last = update.getFrom();
         Vec2f delta = new Vec2f(now.getYaw() - last.getYaw(), now.getPitch() - last.getPitch());
         rawRotations.add(delta);
 
@@ -269,7 +269,7 @@ public class RotationOutlierRank extends Check implements RotationCheck {
                 ExemptType.SERVER_SENT_ROTATE,
                 ExemptType.ELYTRA_FLYING,
                 ExemptType.VEHICLE
-        ) || player.packetStateData.horseInteractCausedForcedRotation ||
+        ) || player.packetState.horseInteractCausedForcedRotation ||
                 player.getTarget().getType() != EntityTypes.PLAYER
                 || (player.getLastTarget() != null && !player.getTarget().getUuid().equals(player.getLastTarget().getUuid()));
     }

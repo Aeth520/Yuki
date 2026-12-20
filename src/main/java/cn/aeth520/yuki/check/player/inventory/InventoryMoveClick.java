@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.InventoryCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -31,18 +31,18 @@ import org.jetbrains.annotations.Nullable;
 )
 public final class InventoryMoveClick extends InventoryCheck {
     @Getter
-    private final EvictingQueue<Velocity> velocityData;
+    private final EvictingQueue<Velocity> velocityUpdate;
     private long lastFlag;
 
-    public InventoryMoveClick(PlayerData player) {
+    public InventoryMoveClick(PlayerSession player) {
         super(player);
-        velocityData = new EvictingQueue<>(100);
+        velocityUpdate = new EvictingQueue<>(100);
     }
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.CLICK_WINDOW) {
-            if (player.packetStateData.lastPacketWasOnePointSeventeenDuplicate ||
+            if (player.packetState.lastPacketWasOnePointSeventeenDuplicate ||
                     getHorizontalVelocity() > 0 ||
                     getVerticalVelocity() > 0 ||
                     player.getPredictedVelocity().isExplosion() ||
@@ -60,8 +60,8 @@ public final class InventoryMoveClick extends InventoryCheck {
                 return;
             }
 
-            if (player.getUncertaintyHandler().isSteppingOnIce
-                    || player.getUncertaintyHandler().isSteppingOnSlime) {
+            if (player.getUncertaintyWindow().isSteppingOnIce
+                    || player.getUncertaintyWindow().isSteppingOnSlime) {
                 return;
             }
 
@@ -93,7 +93,7 @@ public final class InventoryMoveClick extends InventoryCheck {
                 decayViolations();
             }
         } else if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
-            velocityData.removeIf(Velocity::isCompleted);
+            velocityUpdate.removeIf(Velocity::isCompleted);
         }
     }
 
@@ -116,7 +116,7 @@ public final class InventoryMoveClick extends InventoryCheck {
         double z = wrapper.getVelocity().getZ() / 8000d;
         short transaction = (short) (player.lastTransactionSent.get() + 1);
         player.sendTransaction();
-        velocityData.add(new Velocity(transaction, x, y, z));
+        velocityUpdate.add(new Velocity(transaction, x, y, z));
     }
 
     private void handleExplosion(PacketSendEvent event) {
@@ -155,46 +155,46 @@ public final class InventoryMoveClick extends InventoryCheck {
         }
         short transaction = (short) (player.lastTransactionSent.get() + 1);
         player.sendTransaction();
-        velocityData.add(new Velocity(transaction, x, y, z));
+        velocityUpdate.add(new Velocity(transaction, x, y, z));
     }
 
     public double getHorizontalVelocity() {
-        if (velocityData.isEmpty()) {
+        if (velocityUpdate.isEmpty()) {
             return 0;
         }
         double velocitySum = 0;
-        for (Velocity velocity : velocityData) {
+        for (Velocity velocity : velocityUpdate) {
             velocitySum += velocity.getHorizontalVelocity();
         }
         return velocitySum;
     }
 
     public double getVerticalVelocity() {
-        if (velocityData.isEmpty()) {
+        if (velocityUpdate.isEmpty()) {
             return 0;
         }
         double velocitySum = 0;
-        for (Velocity velocity : velocityData) {
+        for (Velocity velocity : velocityUpdate) {
             velocitySum += velocity.getVerticalVelocity();
         }
         return velocitySum;
     }
 
     public double getVelocityX() {
-        if (velocityData.isEmpty()) {
+        if (velocityUpdate.isEmpty()) {
             return 0;
         }
-        for (Velocity velocity : velocityData) {
+        for (Velocity velocity : velocityUpdate) {
             return velocity.getVelocityX();
         }
         return 0;
     }
 
     public double getVelocityZ() {
-        if (velocityData.isEmpty()) {
+        if (velocityUpdate.isEmpty()) {
             return 0;
         }
-        for (Velocity velocity : velocityData) {
+        for (Velocity velocity : velocityUpdate) {
             return velocity.getVelocityZ();
         }
         return 0;

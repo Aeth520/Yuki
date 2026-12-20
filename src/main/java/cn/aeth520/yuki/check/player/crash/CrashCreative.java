@@ -4,7 +4,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -20,7 +20,7 @@ import com.github.retrooper.packetevents.protocol.player.GameMode;
         description = "Spoofed Creative Packet"
 )
 public final class CrashCreative extends Check implements PacketCheck {
-    public CrashCreative(PlayerData player) {
+    public CrashCreative(PlayerSession player) {
         super(player);
     }
 

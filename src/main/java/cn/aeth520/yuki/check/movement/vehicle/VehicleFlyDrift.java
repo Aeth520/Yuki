@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.protocol.nms.PaperUtils;
 import cn.aeth520.yuki.util.location.PacketLocation;
 
@@ -31,7 +31,7 @@ import java.util.OptionalInt;
 public final class VehicleFlyDrift extends Check implements PacketCheck {
     private int leavingVehicleTick;
 
-    public VehicleFlyDrift(PlayerData player) {
+    public VehicleFlyDrift(PlayerSession player) {
         super(player);
     }
 
@@ -43,7 +43,7 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
             final double deltaY = player.deltaY;
             final double lastDeltaY = player.lastDeltaY;
             final double lastDeltaXZ = player.lastDeltaXZ;
-            final boolean shouldCheck = player.uncertaintyHandler.lastHardCollidingLerpingEntity.hasOccurredSince(3);
+            final boolean shouldCheck = player.uncertaintyWindow.lastHardCollidingLerpingEntity.hasOccurredSince(3);
             final boolean isVehicle = player.inVehicle();
             final boolean serverGround = player.isClientClaimsLastOnGround();
 
@@ -67,9 +67,9 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
                 return;
             }
 
-            final OptionalInt levitation = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
-            final OptionalInt speed = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.SPEED);
-            final OptionalInt jump = player.compensatedEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
+            final OptionalInt levitation = player.clientEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
+            final OptionalInt speed = player.clientEntities.getPotionLevelForPlayer(PotionTypes.SPEED);
+            final OptionalInt jump = player.clientEntities.getPotionLevelForPlayer(PotionTypes.JUMP_BOOST);
 
             if (speed.isPresent() && speed.getAsInt() < 2) {
                 return;
@@ -151,17 +151,17 @@ public final class VehicleFlyDrift extends Check implements PacketCheck {
     }
 
     private boolean exempt() {
-        return Collections.max(player.uncertaintyHandler.pistonX) != 0
-                || Collections.max(player.uncertaintyHandler.pistonY) != 0
-                || Collections.max(player.uncertaintyHandler.pistonZ) != 0
-                || player.uncertaintyHandler.isStepMovement
+        return Collections.max(player.uncertaintyWindow.pistonX) != 0
+                || Collections.max(player.uncertaintyWindow.pistonY) != 0
+                || Collections.max(player.uncertaintyWindow.pistonZ) != 0
+                || player.uncertaintyWindow.isStepMovement
                 || player.isFlying
                 || player.canFly
-                || player.uncertaintyHandler.isSteppingNearShulker
-                || player.uncertaintyHandler.isSteppingOnFence
-                || player.compensatedEntities.getSelf().isDead
+                || player.uncertaintyWindow.isSteppingNearShulker
+                || player.uncertaintyWindow.isSteppingOnFence
+                || player.clientEntities.getSelf().isDead
                 || player.isInBed
                 || player.lastInBed
-                || player.uncertaintyHandler.lastFlyingStatusChange.hasOccurredSince(30);
+                || player.uncertaintyWindow.lastFlyingStatusChange.hasOccurredSince(30);
     }
 }

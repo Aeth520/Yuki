@@ -3,7 +3,7 @@ package cn.aeth520.yuki.command.sub;
 import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.command.AbstractCommand;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -35,15 +35,15 @@ public final class Profile extends AbstractCommand {
             return;
         }
 
-        PlayerData playerData = PluginLoader.INSTANCE.getPlayerDataManager().getPlayer(target);
-        if (playerData == null) {
+        PlayerSession playerSession = PluginLoader.INSTANCE.getSessionRegistry().getPlayer(target);
+        if (playerSession == null) {
             sender.sendMessage(PluginLoader.INSTANCE.getLangManager().i18n(target, "not-data-user"));
             return;
         }
 
         String profileMessage = PluginLoader.INSTANCE.getLangManager().i18nWithoutPrefix("commands.profile.message");
-        profileMessage = HookInit.getPlaceholderAPIHook().setPlaceholders(playerData.getBukkitPlayer(), profileMessage);
-        String formattedMessage = PluginLoader.INSTANCE.getExternalAPI().replaceVariables(playerData, profileMessage, true);
+        profileMessage = HookInit.getPlaceholderAPIHook().setPlaceholders(playerSession.getBukkitPlayer(), profileMessage);
+        String formattedMessage = PluginLoader.INSTANCE.getExternalAPI().replaceVariables(playerSession, profileMessage, true);
         sender.sendMessage(formattedMessage);
     }
 

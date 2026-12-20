@@ -13,7 +13,7 @@ import cn.aeth520.yuki.check.combat.rotation.model.ProbabilityAggregator;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -37,7 +37,7 @@ public final class RotationModelInference extends Check implements RotationCheck
     private InferenceEngine engine;
     private ProbabilityAggregator aggregator;
 
-    public RotationModelInference(PlayerData player) {
+    public RotationModelInference(PlayerSession player) {
         super(player);
         rebuildPipeline();
     }
@@ -117,7 +117,7 @@ public final class RotationModelInference extends Check implements RotationCheck
     private boolean hasExemptions() {
         return isExempt(ExemptType.TELEPORT, ExemptType.SERVER_SENT_PULLBACK, ExemptType.SERVER_SENT_ROTATE,
                 ExemptType.ELYTRA_FLYING, ExemptType.VEHICLE)
-                || player.packetStateData.horseInteractCausedForcedRotation;
+                || player.packetState.horseInteractCausedForcedRotation;
     }
 
     @Override

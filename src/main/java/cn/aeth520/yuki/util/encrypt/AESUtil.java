@@ -3,6 +3,7 @@ package cn.aeth520.yuki.util.encrypt;
 import cn.aeth520.yuki.Yuki;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -67,7 +68,7 @@ public final class AESUtil {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             GCMParameterSpec spec = new GCMParameterSpec(TAG_SIZE, iv);
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, spec);
-            byte[] encrypted = cipher.doFinal(plainText.getBytes());
+            byte[] encrypted = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
 
             byte[] result = new byte[iv.length + encrypted.length];
             System.arraycopy(iv, 0, result, 0, iv.length);
@@ -98,7 +99,7 @@ public final class AESUtil {
             cipher.init(Cipher.DECRYPT_MODE, secretKey, spec);
             byte[] decrypted = cipher.doFinal(encrypted);
 
-            return new String(decrypted);
+            return new String(decrypted, StandardCharsets.UTF_8);
         } catch (Exception e) {
             throw new RuntimeException("Failed to decrypt", e);
         }

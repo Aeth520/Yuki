@@ -5,7 +5,7 @@ import cn.aeth520.yuki.api.enums.CheckType;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -25,7 +25,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUs
         description = "Invalid Dig/Placement"
 )
 public final class CrashSequence extends Check implements PacketCheck {
-    public CrashSequence(PlayerData player) {
+    public CrashSequence(PlayerSession player) {
         super(player);
     }
 

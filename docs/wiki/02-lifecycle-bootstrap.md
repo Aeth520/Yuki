@@ -54,9 +54,9 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 
 | 阶段 | 接口 | 注册项（按插入顺序执行） |
 |------|------|--------------------------|
-| `init()` | `Init` | `ExemptInit`、`LimiterInit`、`DatabaseInit`、`CommandInit`、`PacketListenerInit`、`ListenerInit`、`PluginChannelInit`、`SyncInit`、`LagTrackInit`、`FastInventoryInit`、`AntiCheatAPInit`、`TickInit`、（`AntiCheatUtil` 非空时）、（`SpectateManager` 非空时）、`ExperimentalWarnInit` |
+| `init()` | `Init` | `ExemptInit`、`LimiterInit`、`DatabaseInit`、`CommandInit`、`PacketListenerInit`、`ListenerInit`、`SyncInit`、`LagTrackInit`、`FastInventoryInit`、`AntiCheatAPInit`、`TickInit`、（`AntiCheatUtil` 非空时）、（`SpectateManager` 非空时）、`ExperimentalWarnInit` |
 | `hook()` / `unHook()` | `Hook` | `HookInit`（**同一个实例**，`unHook()` 逆序调用，不再重复实例化） |
-| `stop()` | `Stop` | `PluginChannelTerminate`、`DatabaseTerminate`、`LagTrackTerminate`、`FastInventoryTerminate`（注册顺序，执行时逆序） |
+| `stop()` | `Stop` | `DatabaseTerminate`、`LagTrackTerminate`、`FastInventoryTerminate`（注册顺序，执行时逆序） |
 
 ### 3.1 关键初始化器职责
 
@@ -68,7 +68,6 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 | `CommandInit` | 注册 `/yuki`（别名 `yk`/`gr`）主命令 |
 | `PacketListenerInit` | 注册 PacketEvents 监听器（见 [07](07-protocol-listeners.md)） |
 | `ListenerInit` | 注册 Bukkit 事件监听器（见 [07](07-protocol-listeners.md)） |
-| `PluginChannelInit` | 注册插件通道（含 Geyser 通道监听） |
 | `SyncInit` | 启动两个 **异步每 tick** 任务：`TickManager.tickSync()` 与 `tickAsync()` |
 | `LagTrackInit` | 启动延迟/卡顿追踪 |
 | `FastInventoryInit` | 快速背包同步 |
@@ -81,7 +80,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 `HookInit` 将 Hook 分为「必要」与「可选」：
 
 - 必要：`PacketEventsHook`、`RegistryHook` —— 失败则禁用插件。
-- 可选：`PlaceholderAPIHook`、`PaperMCHook`、`TABHook`、`MythicMobsHook`、`PayPluginHook`、`FloodgateHook`、`ViaPluginHook` —— 失败仅告警跳过。
+- 可选：`PlaceholderAPIHook`、`PaperMCHook`、`TABHook`、`MythicMobsHook`、`PayPluginHook`、`ViaPluginHook` —— 失败仅告警跳过。
 
 > 注：`HookInit` 中的实例是静态单例，`PacketListenerInit`/`ListenerInit` 会通过 `HookInit.getXxxHook()` 判断是否注册对应事件监听。
 

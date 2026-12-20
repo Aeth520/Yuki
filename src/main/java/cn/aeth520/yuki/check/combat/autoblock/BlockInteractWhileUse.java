@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -24,7 +24,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 public final class BlockInteractWhileUse extends Check implements PacketCheck {
     int lastInteractEntity;
 
-    public BlockInteractWhileUse(PlayerData player) {
+    public BlockInteractWhileUse(PlayerSession player) {
         super(player);
         lastInteractEntity = -1;
     }
@@ -40,9 +40,9 @@ public final class BlockInteractWhileUse extends Check implements PacketCheck {
             }
 
             if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (player.packetStateData.isSlowedByUsingItem()
-                        && player.packetStateData.lastSlotSelected
-                        == player.packetStateData.getSlowedByUsingItemSlot()) {
+                if (player.packetState.isSlowedByUsingItem()
+                        && player.packetState.lastSlotSelected
+                        == player.packetState.getSlowedByUsingItemSlot()) {
                     if (wrapper.getEntityId() != lastInteractEntity) {
                         if (buffer++ > 4) {
                             if (reportViolation()) {

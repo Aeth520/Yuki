@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 /**
@@ -29,7 +29,7 @@ public final class RotationModuloResidue extends Check implements RotationCheck 
     private static final int BUFFER_RESET_VALUE = 4;
     private double moduloCheckBuffer;
 
-    public RotationModuloResidue(PlayerData player) {
+    public RotationModuloResidue(PlayerSession player) {
         super(player);
     }
 

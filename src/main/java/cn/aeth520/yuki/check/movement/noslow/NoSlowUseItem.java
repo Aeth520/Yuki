@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.PredictionComplete;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -28,7 +28,7 @@ public final class NoSlowUseItem extends Check implements PostPredictionCheck {
     private boolean flaggedLastTick = false;
     private long lastFlag;
 
-    public NoSlowUseItem(PlayerData player) {
+    public NoSlowUseItem(PlayerSession player) {
         super(player);
     }
 
@@ -36,7 +36,7 @@ public final class NoSlowUseItem extends Check implements PostPredictionCheck {
     public void onPredictionComplete(PredictionComplete predictionComplete) {
         if (!predictionComplete.isChecked()) return;
 
-        if (!player.packetStateData.isSlowedByUsingItem()) {
+        if (!player.packetState.isSlowedByUsingItem()) {
             flaggedLastTick = false;
             return;
         }
@@ -46,7 +46,7 @@ public final class NoSlowUseItem extends Check implements PostPredictionCheck {
         // the food completes. In that race window sprint and use are both true and a flag would be a
         // false positive. This check keys on the sprint state (blocking) and food slowdown is covered
         // by the speed-analysis checks, so edible items are exempt here.
-        final ItemStack useItem = player.getInventory().getItemInHand(player.packetStateData.eatingHand);
+        final ItemStack useItem = player.getInventory().getItemInHand(player.packetState.eatingHand);
         if (useItem == null || useItem.getType().hasAttribute(ItemTypes.ItemAttribute.EDIBLE)
                 || useItem.getType() == ItemTypes.POTION
                 || useItem.getType() == ItemTypes.MILK_BUCKET

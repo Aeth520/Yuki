@@ -1,11 +1,11 @@
 package cn.aeth520.yuki.check.type;
 
-import cn.aeth520.yuki.block.collision.HitboxData;
-import cn.aeth520.yuki.block.collision.datatypes.CollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.ComplexCollisionBox;
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.BlockHitboxes;
+import cn.aeth520.yuki.block.collision.shape.VoxelShape;
+import cn.aeth520.yuki.block.collision.shape.CompositeShape;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
@@ -40,10 +40,10 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
         buggyBoxes.add(StateTypes.REDSTONE_WIRE);
     }
 
-    private final SimpleCollisionBox[] boxes = new SimpleCollisionBox[ComplexCollisionBox.DEFAULT_MAX_COLLISION_BOX_SIZE];
+    private final CuboidShape[] boxes = new CuboidShape[CompositeShape.DEFAULT_MAX_SHAPES];
     protected int cancelVL;
 
-    public BlockPlaceCheck(PlayerData player) {
+    public BlockPlaceCheck(PlayerSession player) {
         super(player);
     }
 
@@ -66,7 +66,7 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
                 || player.inVehicle()
                 || player.isCanFly()
                 || player.isFlying()) return false;
-        return player.getCompensatedWorld().getBlock(player.getLocationData().clone().subtract(0, 2.5, 0).toVector()).getType() == StateTypes.AIR
+        return player.getClientWorld().getBlock(player.getLocationData().clone().subtract(0, 2.5, 0).toVector()).getType() == StateTypes.AIR
                 && (player.pitch > 70 || player.lastPitch > 70)
                 && place.isFaceHorizontal();
     }
@@ -75,32 +75,32 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
         return cancelVL >= 0 && violations >= cancelVL;
     }
 
-    protected SimpleCollisionBox getCombinedBox(BlockPlace place) {
+    protected CuboidShape getCombinedBox(BlockPlace place) {
         Vector3i clicked = place.position;
-        CollisionBox placedOn = HitboxData.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), player.compensatedWorld.getBlock(clicked), true, clicked.getX(), clicked.getY(), clicked.getZ());
+        VoxelShape placedOn = BlockHitboxes.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), player.clientWorld.getBlock(clicked), true, clicked.getX(), clicked.getY(), clicked.getZ());
 
         int size = placedOn.downCast(boxes);
 
         placedOn.downCast(boxes);
 
-        SimpleCollisionBox combined = new SimpleCollisionBox(clicked.getX(), clicked.getY(), clicked.getZ());
+        CuboidShape combined = new CuboidShape(clicked.getX(), clicked.getY(), clicked.getZ());
         for (int i = 0; i < size; i++) {
-            SimpleCollisionBox box = boxes[i];
+            CuboidShape box = boxes[i];
             double minX = Math.max(box.minX, combined.minX);
             double minY = Math.max(box.minY, combined.minY);
             double minZ = Math.max(box.minZ, combined.minZ);
             double maxX = Math.min(box.maxX, combined.maxX);
             double maxY = Math.min(box.maxY, combined.maxY);
             double maxZ = Math.min(box.maxZ, combined.maxZ);
-            combined = new SimpleCollisionBox(minX, minY, minZ, maxX, maxY, maxZ);
+            combined = new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
         }
 
         if (weirdBoxes.contains(place.getPlacedAgainstMaterial())) {
-            combined = new SimpleCollisionBox(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
+            combined = new CuboidShape(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
         }
 
         if (buggyBoxes.contains(place.getPlacedAgainstMaterial())) {
-            combined = new SimpleCollisionBox(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
+            combined = new CuboidShape(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
         }
 
         return combined;

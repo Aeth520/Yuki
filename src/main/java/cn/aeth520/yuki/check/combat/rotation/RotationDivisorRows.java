@@ -6,7 +6,7 @@ import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.lists.EvictingQueue;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
@@ -30,7 +30,7 @@ public final class RotationDivisorRows extends Check implements RotationCheck {
     private int sampleSize;
     private int mitigateVL;
 
-    public RotationDivisorRows(PlayerData player) {
+    public RotationDivisorRows(PlayerSession player) {
         super(player);
     }
 
@@ -49,7 +49,7 @@ public final class RotationDivisorRows extends Check implements RotationCheck {
                     ExemptType.SERVER_SENT_PULLBACK,
                     ExemptType.SERVER_SENT_ROTATE,
                     ExemptType.ELYTRA_FLYING,
-                    ExemptType.VEHICLE) || player.packetStateData.horseInteractCausedForcedRotation
+                    ExemptType.VEHICLE) || player.packetState.horseInteractCausedForcedRotation
                     || !player.isMoving()) {
                 return;
             }

@@ -1,8 +1,8 @@
 package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
-import cn.aeth520.yuki.math.vector.Vector3dm;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.math.vector.Vec3d;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;
@@ -11,7 +11,7 @@ import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 public final class Riptide {
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
 
-    public static Vector3dm getRiptideVelocity(PlayerData player) {
+    public static Vec3d getRiptideVelocity(PlayerSession player) {
         ItemStack mainHandItem = player.getInventory().getHeldItem();
         ItemStack offHandItem = player.getInventory().getOffHand();
 
@@ -21,7 +21,7 @@ public final class Riptide {
         } else if (offHandItem.getType() == ItemTypes.TRIDENT) {
             riptideLevel = offHandItem.getEnchantmentLevel(EnchantmentTypes.RIPTIDE, Yuki.getInstance().getPacketEventsManager().getServerVersion().toClientVersion());
         } else {
-            return new Vector3dm();
+            return new Vec3d();
         }
 
         float yawRad = player.yaw * DEG_TO_RAD;
@@ -39,6 +39,6 @@ public final class Riptide {
         yComponent = yComponent * (speed / vectorLength);
         zComponent = zComponent * (speed / vectorLength);
 
-        return player.verticalCollision ? new Vector3dm(xComponent, 0, zComponent) : new Vector3dm(xComponent, yComponent, zComponent);
+        return player.verticalCollision ? new Vec3d(xComponent, 0, zComponent) : new Vec3d(xComponent, yComponent, zComponent);
     }
 }

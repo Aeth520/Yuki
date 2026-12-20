@@ -4,7 +4,7 @@ import cn.aeth520.yuki.PluginLoader;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.type.PacketCheck;
 import cn.aeth520.yuki.core.plugin.init.HookInit;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
@@ -24,7 +24,7 @@ public final class EquipmentHider extends Check implements PacketCheck {
             Enchantment.builder().type(EnchantmentTypes.UNBREAKING).level(3).build());
     boolean spoofEnchantments;
 
-    public EquipmentHider(PlayerData player) {
+    public EquipmentHider(PlayerSession player) {
         super(player);
     }
 

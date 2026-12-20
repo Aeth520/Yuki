@@ -5,7 +5,7 @@ import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.check.CheckData;
 import cn.aeth520.yuki.check.type.PostPredictionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 
@@ -23,7 +23,7 @@ public final class PacketVerticalDrift extends Check implements PostPredictionCh
     private double yMap;
     private double yDifference;
 
-    public PacketVerticalDrift(PlayerData player) {
+    public PacketVerticalDrift(PlayerSession player) {
         super(player);
     }
 

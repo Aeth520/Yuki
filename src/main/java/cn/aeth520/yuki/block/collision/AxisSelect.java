@@ -1,6 +1,6 @@
 package cn.aeth520.yuki.block.collision;
 
-import cn.aeth520.yuki.block.collision.datatypes.SimpleCollisionBox;
+import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import org.jetbrains.annotations.Contract;
@@ -8,37 +8,37 @@ import org.jetbrains.annotations.NotNull;
 
 public enum AxisSelect {
     EAST {
-        public SimpleCollisionBox modify(SimpleCollisionBox box) {
+        public CuboidShape modify(CuboidShape box) {
             box.maxX = 1;
             return box;
         }
     },
     WEST {
-        public SimpleCollisionBox modify(SimpleCollisionBox box) {
+        public CuboidShape modify(CuboidShape box) {
             box.minX = 0;
             return box;
         }
     },
     NORTH {
-        public SimpleCollisionBox modify(SimpleCollisionBox box) {
+        public CuboidShape modify(CuboidShape box) {
             box.minZ = 0;
             return box;
         }
     },
     SOUTH {
-        public SimpleCollisionBox modify(SimpleCollisionBox box) {
+        public CuboidShape modify(CuboidShape box) {
             box.maxZ = 1;
             return box;
         }
     },
     UP {
-        public SimpleCollisionBox modify(SimpleCollisionBox box) {
+        public CuboidShape modify(CuboidShape box) {
             box.minY = 0;
             return box;
         }
     },
     DOWN {
-        public SimpleCollisionBox modify(SimpleCollisionBox box) {
+        public CuboidShape modify(CuboidShape box) {
             box.maxY = 1;
             return box;
         }
@@ -56,5 +56,5 @@ public enum AxisSelect {
         };
     }
 
-    public abstract SimpleCollisionBox modify(SimpleCollisionBox box);
+    public abstract CuboidShape modify(CuboidShape box);
 }

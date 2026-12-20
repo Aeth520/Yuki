@@ -7,7 +7,7 @@ import cn.aeth520.yuki.check.type.RotationCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.check.util.processor.rotateprocessor.RotateProcessor;
 import cn.aeth520.yuki.math.MathUtil;
-import cn.aeth520.yuki.player.PlayerData;
+import cn.aeth520.yuki.player.PlayerSession;
 import cn.aeth520.yuki.util.update.RotationUpdate;
 
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
@@ -35,7 +35,7 @@ public class RotationConsistencyScore extends Check implements RotationCheck {
     private final Deque<Double> discreteScores = new ArrayDeque<>();
     private long lastFlag;
 
-    public RotationConsistencyScore(PlayerData player) {
+    public RotationConsistencyScore(PlayerSession player) {
         super(player);
     }
 
