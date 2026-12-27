@@ -23,7 +23,7 @@
     type = CheckType.NONE,         // 分类
     decay = 0.35,                  // VL 衰减
     setback = 40,                  // 回退阈值（VL）
-    experimental = false,          // 实验性（需 function.experimental=true）
+    experimental = false,          // 实验性（需 function.experimental=true 或 function.experimental-checks 列出本检查）
     utilityClass = false,          // 工具类（不注册权限、不计入列表）
     mitigation = MitigationStrategy.CAREFUL // 缓解策略
 )
@@ -87,7 +87,7 @@ flowchart TD
    - `data.bypass`、`!isEnabled()`、`noModifyPacketPermission`、`utilityClass`；
    - `maxTps > 0 && player.getTPS() < maxTps`；
 2. 本检查 `exempted` 权限位；
-3. 实验性检查且 `function.experimental=false`；
+3. 实验性检查且 `function.experimental=false`、检查名（`name` 或 `configName`）也不在 `function.experimental-checks` 中；
 4. `LagProbe.isLagging()` → 输出 lag-track 消息（可选堆栈）并拒绝标记。
 
 ## 5. 检查类型与管线
@@ -166,13 +166,13 @@ flowchart TD
 
 | 组 | 枚举 |
 |----|------|
-| 移动 | `ELYTRA, GROUNDSPOOF, NOSLOW, MOVEMENT_VALIDATION, SPRINT, VEHICLE` |
+| 移动 | `ELYTRA, GROUNDSPOOF, NOSLOW, MOVEMENT_VALIDATION, PHASE, SPRINT, VEHICLE` |
 | 战斗 | `AIM, ANALYSIS, AUTOBLOCK, KILLAURA, REACH, VELOCITY` |
 | 玩家 | `AIRPLACE, AUTOCLICKER, AUTOTOTEM, BADPACKETS, BARITONE, BLINK, BREAK, CRASH, ENTITY, EXPLOIT, IMPOSSIBLE, INTERACT, FASTPLACE, INVENTORY, PINGSPOOF, POST, SCAFFOLD, TIMER, XRAY, MULTIACTIONS` |
 | 杂项 | `CLIENT, SPAM, CHAT` |
 | 其它 | `NONE` |
 
-`check/` 下按域分层：combat 99、player 128、movement 30、misc 11、util 20、type 8、根 3（共 299 个类，含框架与工具类）。其中带 `@CheckData` 的类 256 个，去掉 9 个 `utilityClass` 后实际检测类 247 个，按域为 combat 84、player 127、movement 30、misc 6。
+`check/` 下按域分层：combat 99、player 128、movement 31、misc 11、util 20、type 8、根 3（共 300 个类，含框架与工具类）。其中带 `@CheckData` 的类 257 个，去掉 9 个 `utilityClass` 后实际检测类 248 个，按域为 combat 84、player 127、movement 31、misc 6。
 
 ## 7. 检查工具（`check/util`）
 

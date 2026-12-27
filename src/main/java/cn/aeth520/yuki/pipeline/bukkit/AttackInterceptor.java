@@ -226,9 +226,11 @@ public final class AttackInterceptor extends SessionEventBridge {
         try {
             return Enum.valueOf(enumClass, name.toUpperCase());
         } catch (IllegalArgumentException e) {
-            // Warn once per invalid name so repeated attacks cannot flood the console.
+            // Old/new material names coexist in the config on purpose (see AGENT.md rule 5):
+            // a name the running server version does not know is simply skipped. Keep the
+            // note on the debug channel only so normal consoles stay clean.
             if (warnedInvalid.add(typeName + ":" + name.toUpperCase())) {
-                Logs.console("&cInvalid " + typeName + " | " + name);
+                Logs.debug("Invalid " + typeName + " | " + name);
             }
             return null;
         }

@@ -110,8 +110,10 @@ Punishments:
 2. 遍历所有 `ViolationTracker.PunishGroup`，命中当前检查后取 VL。
 3. 遍历该组 `ViolationTracker.ParsedCommand`：
    - 用 `AlertCommands` 替换占位符，得到最终命令文本 `cmd`。
+   - `[alert]` / `[proxy]` 会展开成标准告警标题；写在标签后的自定义文案自动另起一行，
+     不再和 `failed <检查> (VL: ...)` 标题挤在同一行。
    - 构造 `TextComponent`：悬停显示 `output.hover` 渲染结果，点击执行 `commands.action`（默认观察玩家）。
-4. **详细模式**：若命令是 `[alert]` 且存在 verbose 订阅者，把消息发给开发者/订阅者；`output.verbose.console` 为真时同时输出控制台。
+4. **详细模式**：若命令是 `[alert]` 且存在 verbose 订阅者，把消息发给开发者/订阅者；`output.verbose.console` 为真时同时输出控制台。verbose 会收到每次违规的渲染结果；达到阈值后普通 `[alert]` 不再向已收到 verbose 副本的玩家重发，控制台也不会重复打印。
 5. **阈值判定**：`vl >= threshold` 且满足间隔条件时触发 `CommandExecuteEvent`；被取消则跳过。
 6. `[code] ` 前缀走 QLExpress 脚本，其余走标准动作。
 

@@ -44,7 +44,7 @@ public final class CheckMenu {
 
         CATEGORY_TYPES.put("movement", List.of(
                 CheckType.ELYTRA, CheckType.GROUNDSPOOF, CheckType.NOSLOW,
-                CheckType.MOVEMENT_VALIDATION, CheckType.SPRINT, CheckType.VEHICLE));
+                CheckType.MOVEMENT_VALIDATION, CheckType.PHASE, CheckType.SPRINT, CheckType.VEHICLE));
         CATEGORY_TYPES.put("combat", List.of(
                 CheckType.AIM, CheckType.ANALYSIS, CheckType.AUTOBLOCK,
                 CheckType.KILLAURA, CheckType.REACH, CheckType.VELOCITY));

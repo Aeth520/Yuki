@@ -243,7 +243,7 @@ class CheckRegistryDeclarationTest {
                 Map.entry("ROTATION", 34),
                 Map.entry("VEHICLE", 1),
                 Map.entry("PRE_VIA_POST_PREDICTION", 5),
-                Map.entry("POST_PREDICTION", 47),
+                Map.entry("POST_PREDICTION", 48),
                 Map.entry("BLOCK_PLACE", 17),
                 Map.entry("BLOCK_BREAK", 13));
 

@@ -113,7 +113,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
         }
 
         if (player.bukkitPlayer != null && player.bukkitPlayer.getAllowFlight() &&
-                !PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.flying-check.bukkit", false)) {
+                !PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.flying-check.bukkit", true)) {
             return;
         }
 
@@ -134,8 +134,14 @@ public final class MovementValidation extends Check implements PostPredictionChe
             boolean isSetback = advantageGained >= maxAdvantage || isImmediateSetback
                     || player.getSetbackTeleports().shouldAdvantageSetback();
             giveOffsetLenienceNextTick(currentOffset);
+            boolean violationSetbackSent = false;
             if (isSetback) {
-                player.getSetbackTeleports().executeViolationSetback();
+                // A setback that was actually sent consumes the accumulated advantage;
+                // otherwise every later flag would immediately setback again.
+                if (player.getSetbackTeleports().executeViolationSetback()) {
+                    advantageGained = 0;
+                    violationSetbackSent = true;
+                }
             }
 
             synchronized (FLAGS) {
@@ -151,6 +157,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
                         "\ng= " + player.clientClaimsLastOnGround + " | " + player.isServerOnGround() +
                         "\ncg= " + player.isOnGround() + " | " + player.isLastOnGround() +
                         "\nm= " + isSetback +
+                        "\nsb= " + player.getSetbackTeleports().getLastSetbackResult() +
                         "\nfm= " + !player.isVanillaMath() +
                         "\nd= " + player.worldChange +
                         "\nt= " + (silent ? -1 : String.format("%.3f", immediateSetbackThreshold).substring(0, 5)) +
@@ -168,7 +175,7 @@ public final class MovementValidation extends Check implements PostPredictionChe
                 if (!silent && currentOffset > 0.1535 && player.packetState.isSlowedByUsingItem() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
                     resetPlayerUseItem(player.bukkitPlayer);
                 }
-                if (!silent && currentOffset > 0.0845 && !player.isClientClaimsLastOnGround() && !player.isOnGround() && !strictness.contains("chaos") && !strictness.contains("lenient")) {
+                if (GroundCorrectionPolicy.shouldSend(violationSetbackSent, silent, currentOffset, player.isClientClaimsLastOnGround(), player.isOnGround(), strictness)) {
                     final GroundNoFall groundSpoof = player.getCheckIndex().getCheck(GroundNoFall.class);
                     groundSpoof.flipPlayerGroundStatus = true;
                     player.getSetbackTeleports().executeTeleport(player.getLocationData().clone().add(0, 0.5, 0));
@@ -339,9 +346,9 @@ public final class MovementValidation extends Check implements PostPredictionChe
         };
         maxCeiling = special ? 8.0 : switch (strictness) {
             case "strict" -> 2.5;
-            case "lenient" -> 6.75;
+            case "lenient" -> 7.0;
             case "chaos" -> 10.5;
-            default -> 4.0;
+            default -> 4.25;
         };
         threshold = special ? 1.001 : switch (strictness) {
             case "strict" -> 0.012;
@@ -394,9 +401,9 @@ public final class MovementValidation extends Check implements PostPredictionChe
         };
         maxCeiling = special ? 8.0 : switch (strictness) {
             case "strict" -> 2.5;
-            case "lenient" -> 6.75;
+            case "lenient" -> 7.0;
             case "chaos" -> 10.5;
-            default -> 4.0;
+            default -> 4.25;
         };
         joinWaitTime = getConfig().getIntElse("MovementValidation.join-wait-time", 5);
         refreshBlocks = getConfig().getBooleanElse("MovementValidation.refresh-blocks", false);

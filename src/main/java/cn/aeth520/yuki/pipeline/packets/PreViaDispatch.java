@@ -67,7 +67,10 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
             Vector3d position = VectorBounds.clampVector(flying.getLocation().getPosition());
 
-            teleportSnapshot = flying.hasPositionChanged() && flying.hasRotationChanged() ? player.getSetbackTeleports().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptance();
+            // A teleport confirmation is a position packet; it does not have to change yaw/pitch as well.
+            // Requiring both here leaves requiredSetBack incomplete forever after a same-angle teleport (common on join),
+            // which silently blocks every later setback via isPendingSetback().
+            teleportSnapshot = flying.hasPositionChanged() ? player.getSetbackTeleports().checkTeleportQueue(position.getX(), position.getY(), position.getZ()) : new TeleportAcceptance();
             player.packetState.lastPacketWasTeleport = teleportSnapshot.isTeleport();
 
             if (flying.hasRotationChanged() && !flying.hasPositionChanged() && !flying.isOnGround() && !flying.isHorizontalCollision()) {

@@ -191,8 +191,10 @@ public final class Penalties {
                 message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hover).create()));
                 message.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, hoverCMD));
 
+                boolean verboseCopySent = false;
                 if (!PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().isEmpty() && firstToken(command.getCommand()).equals("[alert]")) {
                     sentDebug = true;
+                    verboseCopySent = true;
                     for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                         if (PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose().contains(onlinePlayer.getUniqueId())) {
                             onlinePlayer.spigot().sendMessage(message);
@@ -215,7 +217,7 @@ public final class Penalties {
                     if (command.getCommand().startsWith("[code] ")) {
                         executeCodeCommand(command, cmd, vl, check, alertString, verbose);
                     } else {
-                        sentDebug |= executeStandardCommand(command, check, cmd, vl, verbose, message, testMode, sentDebug);
+                        sentDebug |= executeStandardCommand(command, check, cmd, vl, verbose, message, testMode, sentDebug, verboseCopySent);
                     }
 
                     // interval == 0 means "run once": increment after execution so that
@@ -284,7 +286,7 @@ public final class Penalties {
         }
     }
 
-    private boolean executeStandardCommand(ViolationTracker.ParsedCommand command, Check check, String cmd, int vl, String verbose, TextComponent message, boolean testMode, boolean sentDebug) {
+    private boolean executeStandardCommand(ViolationTracker.ParsedCommand command, Check check, String cmd, int vl, String verbose, TextComponent message, boolean testMode, boolean sentDebug, boolean verboseCopySent) {
         String rawCmd = command.getCommand();
         // Built-in actions are keyed on the first token: yml entries usually read
         // "[alert] &f%player% ...", so switching on the whole string sends every [alert] to the
@@ -292,7 +294,10 @@ public final class Penalties {
         switch (firstToken(rawCmd)) {
             case "[alert]" -> {
                 if (testMode) {
-                    player.user.sendMessage(cmd);
+                    // Verbose already delivered this rendered alert to its subscribers.
+                    if (!verboseCopySent || !PluginLoader.INSTANCE.getAlertManager().hasVerboseEnabled(player.getUniqueId())) {
+                        player.user.sendMessage(cmd);
+                    }
                     return sentDebug;
                 }
                 // Throttling covers the broadcast alone: repeated alerts inside the window are
@@ -302,10 +307,16 @@ public final class Penalties {
                     return sentDebug;
                 }
                 Bukkit.getScheduler().runTaskAsynchronously(Yuki.getInstance(), () -> {
+                    Set<UUID> verboseRecipients = PluginLoader.INSTANCE.getAlertManager().getEnabledVerbose();
                     Bukkit.getOnlinePlayers().stream().filter(onlinePlayer ->
                             PluginLoader.INSTANCE.getAlertManager().getEnabledAlerts().contains(onlinePlayer.getUniqueId())
+                                    && !verboseRecipients.contains(onlinePlayer.getUniqueId())
                     ).forEach(onlinePlayer -> onlinePlayer.spigot().sendMessage(message));
-                    if (PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.alerts.console", true)) {
+                    boolean verbosePrintedToConsole = verboseCopySent
+                            && PluginLoader.INSTANCE.getPluginSettings().getConfig()
+                            .getBooleanElse("output.verbose.console", false);
+                    if (!verbosePrintedToConsole
+                            && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("output.alerts.console", true)) {
                         Logs.console(cmd);
                     }
                 });

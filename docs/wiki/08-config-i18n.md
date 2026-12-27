@@ -76,7 +76,8 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 | 字段 | 配置键 | 说明 |
 |------|--------|------|
 | `maxPingTransaction` | `limit.transaction-timeout` | 事务超时（秒），夹紧 1–180 |
-| `experimentalChecks` | `function.experimental` | 是否启用实验性检查 |
+| `experimentalChecks` | `function.experimental` | 是否启用全部实验性检查 |
+| `experimentalCheckAllowlist` | `function.experimental-checks` | 逐项放行的实验性检查名；小写缓存，精确匹配 `name` / `configName`（`experimentalChecks` 为 true 时不生效） |
 | `ignoreDuplicatePacketRotation` | `mitigates.duplicate.ignore` | 1.17+ 重复包是否忽略旋转 |
 | `highPingKick` / `highPingThreshold` / `highPingDuration` | `function.transaction.kick-high-ping.*` | 高延迟踢出 |
 | `hookMythicMobs` | `hooks.mythicmobs` | |
@@ -92,7 +93,7 @@ config.addSource(Yuki.class, "checks",       checkConfigFile);
 | `language` | `zh` / `en` |
 | `output` | `alerts.console`、`verbose.console`、`client-brand.should-kick/ignores`、`spectators.*` |
 | `sync` | `enable`、`movement.*`、`vehicles.*` |
-| `function` | `transaction.*`、`lag-track.*`、`command-blocker.*`、`config-refresh.*`、`command-punish.*`、`placeholder.*`、`kick-broadcast`、`fix-duplicate-command-punish`、`ignore-elytra`、`knock-back.*`、`freeze.*`、`experimental`、`develop.*`、`limit.*`、`performance.*` |
+| `function` | `transaction.*`、`lag-track.*`、`command-blocker.*`、`config-refresh.*`、`command-punish.*`、`placeholder.*`、`kick-broadcast`、`fix-duplicate-command-punish`、`ignore-elytra`、`knock-back.*`、`freeze.*`、`experimental`、`experimental-checks`、`develop.*`、`limit.*`、`performance.*` |
 | `discord` | `enabled`、`webhook-url`、`username`、`avatar-url` |
 | `hooks` | `mythicmobs`、`7-pay`、`world-guard` |
 | `mitigates` | 各类缓解开关 |

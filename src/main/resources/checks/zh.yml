@@ -30,6 +30,21 @@ MovementValidation:
   # 默认值: 0.85
   decay: 0.85
 
+# Phase 检查：检测玩家在移动预测中撞进实心方块（穿墙 / NoClip）。
+Phase:
+  # ignore-ghost-block: 是否忽略幽灵方块。开启后即使玩家附近方块与服务端不同步也照常判定。
+  # 默认值: false
+  ignore-ghost-block: false
+  # ignore-vehicle: 是否忽略载具中的玩家。船/矿车会把人挤进方块，默认放行。
+  # 默认值: true
+  ignore-vehicle: true
+  # join-wait-time: 玩家加入后的等待时间，单位为秒。
+  # 默认值: 3
+  join-wait-time: 3
+  # decay: 衰减系数，用于缓冲分的衰减。
+  # 默认值: 0.005
+  decay: 0.005
+
 # NoSlowBlocking 检查：用于检测玩家无减速行为。
 NoSlowBlocking:
   # threshold: 检测阈值，低于该值可能触发检测。
@@ -480,7 +495,7 @@ Reach:
   tolerant-box-moving: false
   # ray-trace-blacklist: 在raytrace时忽略的方块，用于ReachE
   # 注意: Bukkit 的 Material 枚举随服务器版本变化, 必须同时包含旧版名(1.8-1.12)和现代名(1.13+),
-  # 各版本服务器只解析自己认识的条目, 不认识的仅警告一次后跳过, 无副作用
+  # 各版本服务器只解析自己认识的条目, 不认识的只在 debug 通道记一次后跳过, 无副作用
   ray-trace-blacklist:
     # --- 旧版名 (1.8-1.12 服务器) ---
     - FENCE

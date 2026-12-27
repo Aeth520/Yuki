@@ -31,12 +31,13 @@ public final class SessionRegistry {
     @Getter
     private final Map<UUID, PlayerSession> sessionMap = new ConcurrentHashMap<>();
 
+    @Nullable
     public PlayerSession getPlayer(@NotNull OfflinePlayer player) {
-        if (sessionMap.containsKey(player.getUniqueId())) {
-            return sessionMap.get(player.getUniqueId());
-        } else {
-            return sessionMap.get(new PlayerSession(createUser(player)));
-        }
+        // 没有会话就返回 null。这里绝不能 new PlayerSession：若调用方在主线程
+        // （例如 /yuki control 查一个被豁免、未注册会话的目标），构造函数里的
+        // Penalties.reload() 会同步触发 CheckToggleEvent，随后被异步事件守卫拒绝；
+        // 而这个临时对象也不是 sessionMap 里的值，查不到任何真实会话。
+        return sessionMap.get(player.getUniqueId());
     }
 
     @Nullable

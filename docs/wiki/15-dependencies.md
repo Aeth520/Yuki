@@ -129,12 +129,12 @@ if ("mongodb" in dbDrivers) implementation("org.mongodb:mongodb-driver-sync:5.3.
 
 | 依赖 | 版本 | 对应插件 | 代码侧接入 |
 |------|------|----------|------------|
-| `ViaVersion-5.10.1-SNAPSHOT.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaPipelineHook`、`PreViaDispatch` |
+| `ViaVersion-5.13.2.jar` | 本地 jar | ViaVersion / ViaBackwards / ViaRewind | `ViaPipelineHook`、`PreViaDispatch` |
 | `me.clip:placeholderapi` | 2.11.6 | PlaceholderAPI | 告警/消息变量 |
 | `io.lumine:Mythic-Dist` | 5.6.1 | MythicMobs | 实体来源判定 |
 | `MyPet`（无编译期依赖） | — | MyPet | 仅 `softdepend` 声明，运行时反射/存在性判断 |
 
-**本地 jar 说明**：`packetevents-spigot-2.15.1.jar` 与 `ViaVersion-5.10.1-SNAPSHOT.jar` 必须放在仓库根目录，`files(...)` 直接从磁盘解析，CI 环境需一并提交或下载。详见 [14-build-run-deploy.md](14-build-run-deploy.md#1-环境要求)。
+**本地 jar 说明**：`packetevents-spigot-2.15.1.jar` 与 `ViaVersion-5.13.2.jar` 必须放在仓库根目录，`files(...)` 直接从磁盘解析，CI 环境需一并提交或下载。详见 [14-build-run-deploy.md](14-build-run-deploy.md#1-环境要求)。
 
 **Via 管道优先级**：Via 存在时，数据包先经 `PreViaDispatch` 再进入主检查管线；Via 不存在时该监听器不会被注册，移动预测仍可工作，但跨版本协议差异检测会退化。
 
@@ -403,7 +403,7 @@ cn.aeth520.yuki
 | fastutil | 影响 `ClientWorld` 的 `Long2ObjectMap` 行为 | 锁版本，避免隐式升级 |
 | Manifold | 编译器与运行时 `-rt` 版本必须严格一致 | 四个坐标统一版本号 |
 | Paper API | 跨版本 API 增删 | 跟随服务端主版本，勿随意跳大版本 |
-| ViaVersion | 本地 jar，需与目标 Via 版本匹配 | 升级时同步替换根目录 jar |
+| ViaVersion | 本地 jar，需与目标 Via 版本匹配；`Via.getConfig()` 返回的 `ViaVersionConfig` 是接口，跨大版本可能增删方法 | 升级时同步替换根目录 jar，并重编译确认 `ViaPluginHook` 的 `is1_14HitboxFix()` / `fix1_21PlacementRotation()` 仍在 |
 
 ---
 
@@ -440,7 +440,7 @@ cn.aeth520.yuki
   org.jetbrains:annotations 24.1.0
 
 可选 Hook（compileOnly + softdepend）
-  ViaVersion-5.10.1-SNAPSHOT (local)
+  ViaVersion-5.13.2 (local)
   me.clip:placeholderapi 2.11.6
   io.lumine:Mythic-Dist 5.6.1
 

@@ -102,7 +102,7 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("org.jetbrains:annotations:24.1.0")
     compileOnly("io.netty:netty-all:4.1.85.Final")
-    compileOnly(files("ViaVersion-5.10.1-SNAPSHOT.jar"))
+    compileOnly(files("ViaVersion-5.13.2.jar"))
     // MythicMobs 通过反射接入（见 util/hook/MythicMobsReflect），不依赖其编译期 API，
     // 既避免 lumine 仓库不稳定导致的构建失败，也兼容 MythicMobs 4.x/5.x 的 API 差异。
     compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")

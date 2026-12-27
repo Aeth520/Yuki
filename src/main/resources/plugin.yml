@@ -17,7 +17,6 @@ permissions:
       yuki.brand: true
       yuki.exempt.cancel: true
       yuki.exempt.highpingkick: true
-      yuki.exempt.setback: true
       yuki.commands: true
       yuki.commands.alerts: true
       yuki.commands.freeze: true
@@ -208,7 +207,7 @@ permissions:
 
   yuki.exempt.setback:
     description: Disable setback
-    default: op
+    default: "false"
 
   yuki.nosetback:
     description: Make a player immune to /yuki setback
