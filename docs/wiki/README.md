@@ -44,6 +44,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | [13-utils-math.md](13-utils-math.md) | 工具库、数学/SIMD 向量、消息/日志/颜色 |
 | [14-build-run-deploy.md](14-build-run-deploy.md) | 构建、数据库驱动裁剪、部署与排障 |
 | [15-dependencies.md](15-dependencies.md) | 构建依赖、运行时 softdepend、Shadow 重定位表 |
+| [16-checks.md](16-checks.md) | 248 项检查的完整清单、分组与默认启用条件 |
 
 ---
 
