@@ -8,7 +8,7 @@
 - 服务器与客户端都是 **1.8 – 最新版本全范围**（ViaVersion/ViaBackwards 桥接客户端）。任意组合都可能出现在生产环境，混合版本人群是常态，**任何"服务器/客户端恒为某版本"的假设都不成立**。
 - `plugin.yml` 的 `api-version: 1.13` 是**跨版本正确写法，勿删**：1.8-1.12 服务器不认识该字段会直接忽略（实测可加载）；1.13+ 服务器据此走现代材质模式。只有声明值高于服务器版本（如 1.20 声明跑在 1.16 上）才会被拒绝。
 - 版本号见 `build.gradle.kts` 的 `version`；当前 `26.12.9`。
-- 有轻量单元测试（`src/test/java`，`./gradlew test`）：目前覆盖惩罚配置完整性、检查名匹配、注册表声明合法性、惩罚命令解析。**行为验证仍靠服务器实测**，单测只守住「配置与代码不脱节」这一层。
+- 有轻量单元测试（`src/test/java`，`./gradlew test`）：目前覆盖惩罚配置完整性、检查名匹配、注册表声明合法性、惩罚命令解析、Phase 碰撞判据、实验性检查放行门。**行为验证仍靠服务器实测**，单测只守住「配置与代码不脱节」这一层。
 
 ## 构建与部署
 
@@ -82,7 +82,7 @@ src/main/resources/
 2. **事件异步**：所有事件构造用 `super(true)`（Netty I/O 线程上下文）。同步事件与 PlayerSession 初始化线程冲突。
 3. **时间差**：必须用与上次采样的真实差值，禁止用绝对墙钟时间做帧间差。
 4. **发包顺序**：顺序类检查必须符合 vanilla tick 顺序（动作包先于 ENTITY_ACTION），否则站着吃东西、边跑边吃会误判。
-5. **材质名配置必须新旧双写**：Bukkit `Material` 枚举随服务器版本变化（1.8-1.12 认 `FENCE`/`GATE`，1.13+ 认 `OAK_FENCE` 等扁平化名）。配置里的材质列表要同时包含两套名字，各版本服务器只解析自己认识的条目（不认识的警告一次跳过，无副作用）。ray-trace-blacklist 是范例。代码内部统一用 packetevents 的 `StateTypes`（跨版本抽象），不要直接依赖 Bukkit Material 做版本敏感判断。
+5. **材质名配置必须新旧双写**：Bukkit `Material` 枚举随服务器版本变化（1.8-1.12 认 `FENCE`/`GATE`，1.13+ 认 `OAK_FENCE` 等扁平化名）。配置里的材质列表要同时包含两套名字，各版本服务器只解析自己认识的条目（不认识的只在 debug 通道记一次后跳过，无副作用）。ray-trace-blacklist 是范例。代码内部统一用 packetevents 的 `StateTypes`（跨版本抽象），不要直接依赖 Bukkit Material 做版本敏感判断。
 6. **调度 API**：`BukkitRunnable.runTaskTimerAsynchronously(Plugin, long, long)` 形式，跨版本安全。
 7. **区块更新**：`CompensatedWorld` 必须传 `blockVersion`（`serverVersion.toClientVersion()`），不可传 null。
 8. **配置解析**：结果缓存到字段（`reload()` 里读），不要在热路径（每攻击/每 tick）重读；无效配置名只警告一次。

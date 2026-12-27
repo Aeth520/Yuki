@@ -16,12 +16,12 @@ The idea is not complicated. Yuki re-runs the client's own movement, physics, fl
 
 Plain thresholds were the alternative, and they fail at both ends. A normal player who lags for a moment or takes knockback can briefly exceed a speed limit; a cheat client that stays just under the limit never trips it at all. Prediction asks a different question — is this position physically possible — which means fewer false positives, and alerts you can actually explain: which tick, by how much, and on which axis.
 
-Movement is the main event, but there are also combat, player-behaviour and misc checks. 247 in total.
+Movement is the main event, but there are also combat, player-behaviour and misc checks. 248 in total, though only 128 of them actually run under the default configuration — see "The checks" below.
 
 ## What's in it
 
 - A movement prediction engine covering walking, sprinting, jumping, elytra, vehicles and fluids
-- 247 checks across four domains: movement, combat, player, misc
+- 248 checks across four domains: movement, combat, player, misc (128 active by default)
 - Minecraft 1.8 through the latest version, with PacketEvents 2.15.1 bundled and ViaVersion-style protocol translation supported
 - Chinese and English language packs built in
 - SQLite, MySQL, H2 and MongoDB out of the box, plus a `BackendRegistry` for your own backend
@@ -106,22 +106,24 @@ Main command is `/yuki`, alias `/yk`.
 
 | Permission Node | Description | Default |
 |-----------------|-------------|---------|
-| `yuki.staff` | Staff (includes every sub-permission below) | op |
+| `yuki.staff` | Staff command permissions (excludes `yuki.exempt.setback`) | op |
 | `yuki.commands` | Basic command permission | op |
 | `yuki.exempt` | Exempt from all checks | op |
 | `yuki.exempt.cancel` | Exempt from event cancellation | op |
-| `yuki.exempt.setback` | Exempt from setback | op |
+| `yuki.exempt.setback` | Exempt from setback | false |
 | `yuki.exempt.highpingkick` | Exempt from high-ping kick | op |
 | `yuki.antiplugin` | Plugin list disguise | op |
 | `yuki.brand` | View client brand | op |
 
 ## The checks
 
-All 247, grouped by domain and sub-domain. The names below are `@CheckData(name=...)` — the config keys, and what `punishments` matches against under `checks:`. They match the class names except `PacketOrder`, whose class is `PacketPostOrder`.
+All 248, grouped by domain and sub-domain. The names below are `@CheckData(name=...)` — the config keys, and what `punishments` matches against under `checks:`. They match the class names except `PacketOrder`, whose class is `PacketPostOrder`.
 
-One thing worth knowing up front: a check that no group in `punishments.yml` references is disabled by default, so installing the plugin doesn't mean all of them are running. 32 checks are currently in that state; the list is in [docs/云服务器实测清单.md](./docs/云服务器实测清单.md).
+**Installing the plugin does not mean all of them run.** Of the 248 checks, 100 are marked `experimental = true`; among the other 148, 20 are not referenced by any punishment group in `punishments.yml`. The two gates are independent: a check with no punishment-group reference (32 in total, 12 of which are also experimental) needs one; an experimental check additionally needs either `function.experimental: true` or, preferably, its own name in `function.experimental-checks: ["RotationModelInference"]` (exact, case-insensitive, and still requires a punishment-group reference). Only when both are satisfied does it run, so **128 checks** are active under the default configuration. The full list and per-check trigger instructions are in [docs/云服务器实测清单.md](./docs/云服务器实测清单.md); the prioritized first-round test steps and feedback format are in [docs/首轮实测清单.md](./docs/首轮实测清单.md).
 
-### Movement (30)
+`Phase`, the movement-prediction intersection check added in 26.12, has not yet been measured on real client/server version combinations. It is marked experimental and off by default; opt in with `function.experimental-checks: ["Phase"]` for validation.
+
+### Movement (31)
 
 | Group | Count | Checks |
 |-------|-------|--------|
@@ -130,7 +132,7 @@ One thing worth knowing up front: a check that no group in `punishments.yml` ref
 | Sprint | 4 | `SprintBlindness`, `SprintGliding`, `SprintWall`, `SprintWater` |
 | Vehicle | 4 | `VehicleFlyDrift`, `VehicleFlyMotion`, `VehicleNoSaddle`, `VehicleSaddleState` |
 | Ground | 3 | `GroundMath`, `GroundNoFall`, `GroundStats` |
-| Movement validation | 1 | `MovementValidation` |
+| Movement validation | 2 | `MovementValidation`, `Phase` |
 
 ### Combat (84)
 
@@ -244,11 +246,11 @@ The bootstrap layer is a container, a composition root, a facade and an ordered 
 
 ## Credits
 
-Yuki stands on a few open-source projects, all of which are still being developed — worth following upstream for new detections and compatibility fixes:
+The projects Yuki references or builds on are listed below; following upstream is worthwhile for new detections and compatibility fixes:
 
 - [PacketEvents](https://github.com/retrooper/packetevents) — the packet event framework
 - [GrimAC](https://github.com/GrimAnticheat/Grim) — the prediction engine this one is built on, GPL-3.0 upstream
-- [Intave](https://github.com/intave/Intave) — a reference for detection ideas. It's a closed-source commercial plugin; the GitHub repo is only for issues and docs
+- [Intave](https://github.com/intave/Intave) — a reference for detection ideas. Its source is publicly readable, but it is licensed under [PolyForm Perimeter 1.0.0](https://polyformproject.org/licenses/perimeter/1.0.0), a non-open-source licence that restricts redistribution and embedding in other products; it is not a regular open-source dependency
 
 ## License
 

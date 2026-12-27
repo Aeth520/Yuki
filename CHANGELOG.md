@@ -9,12 +9,19 @@
 变化集中在包名、类名、内部结构与依赖构成。
 
 ### 安全
+- **`Phase` 改为默认关闭的实验性检查**：新加入的穿墙判据尚未经过真实客户端 / 服务端版本组合验证。
+  `@CheckData(experimental = true)` 后它不再随默认配置参与判定；可用
+  `function.experimental-checks: ["Phase"]` 单项放行，且仍须被惩罚组引用。
 - **移除 Bedrock 检测路径**：删除 `GeyserManager`、`FloodgateHook`、bedrock 插件通道、
   `PlayerData` 上的平台标记与 `BEDROCK` 检查类型；`BedrockFly` 一并删除（空壳实现）。
   软依赖列表不再提及 Geyser / Floodgate，未安装它们的服务端启动路径不变。
 - **收紧调试日志默认值**：`output.debug` 默认改为 `false`。
 
 ### 变更
+- **实验性检查可按名称单项放行**：新增 `settings.yml` 的 `function.experimental-checks`（默认空列表）。
+  `function.experimental: false` 时仅放行列表中的实验性检查（匹配 `@CheckData.name` 或 `configName`，
+  精确、不区分大小写），不会绕过 `punishments.yml` 的惩罚组引用门；`function.experimental: true`
+  保持原行为。控制台提示同步改为按实际开关状态显示，并给出单项验证方法。
 - **事件层监听器改按职责命名**：`pipeline/` 下 27 个 `*Listener` 不再以「玩家/服务端 + 事件名」
   命名，改为描述其实际动作的独立类名（如 `PlayerAttackListener` → `AttackInterceptor`、
   `CheckManagerListener` → `PacketDispatch`、`PlayerJoinQuitListener` → `SessionLifecycle`）。
@@ -100,6 +107,29 @@
   `ProtocolPathEntry`、`MappingData`、`PacketTracker` 签名逐个核对未变，无需改代码。
 
 ### 修复
+- **verbose 与 alerts 同时开启时同一条告警发两遍**：`[alert]` 会先通过 verbose 通道投递，
+  达到阈值时又作为普通告警广播一次，两处都是同一份渲染结果，看起来像「标题 + Movement Incorrect」
+  被拆开发送。现在普通告警会跳过已经收到 verbose 副本的玩家，控制台在 verbose 与 alerts 都开时
+  也只打印一次；只开 verbose 仍能看到所有违规，只开 alerts 仍在阈值触发。
+- **告警标题与附加文案挤在同一行**：`[alert]` / `[proxy]` 展开成标准告警后，其后的自定义文案现在
+  另起一行，例如 `Yuki » ⚠ Aeth520 failed MovementValidation (VL: 20/90)` 与
+  `Aeth520 Movement Incorrect` 分行显示；单独使用 `[alert]` 时不产生多余空行。
+- **违规 setback 被静默跳过**：`executeViolationSetback()` 在豁免或 `blockMovementsUntilResync()` 提前返回时
+  不再返回成功；`checkTeleportQueue()` 的传送确认改用 `>=` 判断 transaction，且客户端只改变位置的确认包
+  也会被接受（此前要求位置与朝向同时变化，导致同角度传送后 `requiredSetBack` 永远处于 pending）。
+  开启 `function.develop.enable` 后，跳过原因会通过 `Logs.setback()` 输出（TPS、权限、未确认传送等）。
+- **回弹刚发出就被地面修正传送覆盖**：`MovementValidation` 在同一 tick 发出违规回弹后，仍可能因
+  `GroundNoFall` 分支调用 `executeTeleport(当前位置 + 0.5)`，把客户端立刻传回被拒绝的位置；
+  现在本 tick 已成功发出违规回弹时会跳过该地面修正。
+- **回弹结果可追踪、其余覆盖点收口**：`MovementValidation` 告警新增 `sb=`（如 `sent` 已发送、
+  `confirmed` 已确认、`skipped:...` 被跳过）；`MotionRunner` 的超大位移分支不再在违规回弹后
+  追加一次基于被拒绝位置的原始传送。
+- **测试号 OP 默认豁免回弹**：`yuki.exempt.setback` 默认值从 `op` 改为 `false`，需要豁免的 staff
+  必须显式授予该节点；否则 OP 测试号设置 `development` 也看不到 `SetBack` 日志，也不会被拉回。
+- **回弹豁免读取过期权限**：回弹路径不再使用玩家进服时缓存的 `noSetbackPermission`，改为即时查询
+  `bukkitPlayer.hasPermission("yuki.exempt.setback")`， LuckPerms 在线改成 `false` 后立即生效。
+- **`yuki.staff` 不再自动授予回弹豁免**：移除该组里的 `yuki.exempt.setback: true`，
+  否则拥有员工组的测试号即使把该节点设为 `false`，仍可能被 `yuki.staff` 的继承权限豁免。
 - **`PayloadHandler` 品牌解析顺序**：先解码 brand 再做 forge / 客户端黑名单判断，原先判断基于
   占位值 `"Vanilla"` 永远不会命中；`parseBrand` 显式按 UTF-8 解码。
 - **`ClientPayload` 误报**：关闭 `check-for-meteor` 时不再对每个「原版」品牌玩家告警。
@@ -111,6 +141,9 @@
 - `checks/{zh,en}.yml` 删除自初始提交起就无人读取的 `AutoBlock` 孤儿段。
 
 ### 文档
+- **测试与统计口径校正**：按实际 `@CheckData` 统计修正 README、wiki、重写说明与云清单中的检测类数量
+  （248 个检测类、100 个实验性、默认配置 128 个参与判定），补上遗漏的 `Phase`；
+  新增 `docs/首轮实测清单.md`，给出逐项放行验证、默认配置回归与首轮实验性抽测顺序。
 - 新增 `docs/重写说明.md`（重写范围、逐项改动与复验日志）与 `docs/云服务器实测清单.md`
   （面向实际部署的自测清单）。
 - `docs/wiki` 16 篇架构文档按新包名、新启动结构、注册表实现同步改写。

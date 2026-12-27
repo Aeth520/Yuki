@@ -16,12 +16,12 @@ Yuki 是一个跑在服务端的反作弊插件，核心是一套移动预测引
 
 之所以不用单纯的阈值判断，是因为阈值这东西两头都不讨好。正常玩家卡顿一下、被击退一下，速度就可能短暂超标；反过来，作弊器只要把速度压在阈值以下，就能一直跑下去。预测引擎比的是「这个位置在物理上到底可不可能」，误判少一些，告警也更容易解释：哪一 tick、差了多少、差在哪个轴，都拿得出数。
 
-移动之外还有战斗、玩家行为、杂项几类检测，一共 247 项。
+移动之外还有战斗、玩家行为、杂项几类检测，源码里一共声明了 248 项；其中默认配置下真正参与判定的有 128 项，原因见下文「检查一览」。
 
 ## 主要功能
 
 - 移动预测引擎，覆盖行走、疾跑、跳跃、鞘翅、载具、流体等场景
-- 247 项检查，分移动、战斗、玩家、杂项四个域
+- 248 项检查（默认启用 128 项），分移动、战斗、玩家、杂项四个域
 - 支持 1.8 到最新版服务端（内置 PacketEvents 2.15.1，覆盖 1.8.8 ~ 26.4），兼容 ViaVersion 系列协议转换
 - 内置中英文语言包
 - 存储层支持 SQLite、MySQL、H2、MongoDB，也可以通过 `BackendRegistry` 接自己的后端
@@ -106,22 +106,24 @@ Paper 系（Paper、Purpur 这些分支）会挂上 TickEndEvent，计时更准�
 
 | 权限节点 | 说明 | 默认 |
 |----------|------|------|
-| `yuki.staff` | 员工权限（包含下列所有子权限） | op |
+| `yuki.staff` | 员工命令权限（不包含 `yuki.exempt.setback`） | op |
 | `yuki.commands` | 基础命令权限 | op |
 | `yuki.exempt` | 豁免所有检查 | op |
 | `yuki.exempt.cancel` | 豁免事件取消 | op |
-| `yuki.exempt.setback` | 豁免回弹 | op |
+| `yuki.exempt.setback` | 豁免回弹 | false |
 | `yuki.exempt.highpingkick` | 豁免高延迟踢出 | op |
 | `yuki.antiplugin` | 插件列表伪装 | op |
 | `yuki.brand` | 查看客户端品牌 | op |
 
 ## 检查一览
 
-下面按域和子域列出全部 247 项。表里的名字就是 `@CheckData(name=...)`，也是配置文件里的键名和 `punishments` 中 `checks:` 的匹配名。除了 `PacketOrder`（对应类 `PacketPostOrder`），其余都和类名一致。
+下面按域和子域列出全部 248 项。表里的名字就是 `@CheckData(name=...)`，也是配置文件里的键名和 `punishments` 中 `checks:` 的匹配名。除了 `PacketOrder`（对应类 `PacketPostOrder`），其余都和类名一致。
 
-需要留意一点：`punishments.yml` 里没有被任何组引用的检查默认是关着的，装上不等于全在跑。目前有 32 项属于这种情况，具体清单见 [docs/云服务器实测清单.md](./docs/云服务器实测清单.md)。
+**装上不等于全在跑。** 这 248 项里有 100 项标记了 `experimental = true`；其余 148 项里又有 20 项没有被 `punishments.yml` 的任何惩罚组引用。两项条件互相独立：未被惩罚组引用的检查（共 32 项，其中 12 项同时也是实验性检查）需要先被惩罚组引用；实验性检查还要求 `function.experimental: true`，或者更推荐地，把检查名单独写进 `function.experimental-checks: ["RotationModelInference"]`（精确匹配、不区分大小写，仍须被惩罚组引用）。两项都满足才会真正参与判定，所以默认配置下实际启用的是 **128 项**。完整名单和逐项触发方式见 [docs/云服务器实测清单.md](./docs/云服务器实测清单.md)；首轮按优先级排列的实测步骤与反馈格式见 [docs/首轮实测清单.md](./docs/首轮实测清单.md)。
 
-### 移动 30 项
+26.12 新加入的移动预测检查 `Phase` 还没有经过真实客户端与服务端版本的实测，已标为 experimental、默认关闭；验证时用 `function.experimental-checks: ["Phase"]` 单项放行。
+
+### 移动 31 项
 
 | 分组 | 数量 | 检查 |
 |------|------|------|
@@ -130,7 +132,7 @@ Paper 系（Paper、Purpur 这些分支）会挂上 TickEndEvent，计时更准�
 | 疾跑 | 4 | `SprintBlindness`、`SprintGliding`、`SprintWall`、`SprintWater` |
 | 载具 | 4 | `VehicleFlyDrift`、`VehicleFlyMotion`、`VehicleNoSaddle`、`VehicleSaddleState` |
 | 地面 | 3 | `GroundMath`、`GroundNoFall`、`GroundStats` |
-| 移动验证 | 1 | `MovementValidation` |
+| 移动验证 | 2 | `MovementValidation`、`Phase` |
 
 ### 战斗 84 项
 
@@ -244,11 +246,11 @@ Java 17 加 Gradle，打包用 Shadow。主要依赖是 PacketEvents 2.15.1（�
 
 ## 致谢
 
-Yuki 建立在几个开源项目之上，它们都在持续更新，建议一并关注上游的检测与兼容性修复：
+以下是 Yuki 参考或建立在之上的项目，建议一并关注上游的检测与兼容性修复：
 
 - [PacketEvents](https://github.com/retrooper/packetevents)：数据包事件框架
 - [GrimAC](https://github.com/GrimAnticheat/Grim)：预测引擎的基础架构，GPL-3.0 上游
-- [Intave](https://github.com/intave/Intave)：检测思路上的参考。这是个闭源商业插件，GitHub 仓库只用于 issue 和文档
+- [Intave](https://github.com/intave/Intave)：检测思路参考。源码公开可读，但采用 [PolyForm Perimeter 1.0.0](https://polyformproject.org/licenses/perimeter/1.0.0) 许可证（非开源许可证，限制再分发和并入其他产品），不是可以按开源依赖方式合并的代码
 
 ## 许可证
 
