@@ -13,6 +13,6 @@ public final class AntiCheatAPInit implements Init {
     @Override
     public void init() {
         Bukkit.getServicesManager().register(AbstractAPI.class, PluginLoader.INSTANCE.getExternalAPI(), Yuki.getInstance(), ServicePriority.Normal);
-        Logs.consolePrefixed("&aPlayerAPI Initialized!");
+        Logs.consolePrefixed("&a✦ PlayerAPI has opened its ledger.");
     }
 }

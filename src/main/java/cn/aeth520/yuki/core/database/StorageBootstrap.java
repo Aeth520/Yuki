@@ -33,8 +33,8 @@ public final class StorageBootstrap {
     }
 
     public void start() {
-        Logs.consolePrefixed("&aDetects that &b" + dataManagerType + "&a is being used as the database schema.");
-        Logs.consolePrefixed("&aInitialising &b" + dataManagerType + "&a in database...");
+        Logs.consolePrefixed("&a✦ Noted: &b" + dataManagerType + "&a is the database schema in use.");
+        Logs.consolePrefixed("&a✦ Opening the database drawers for &b" + dataManagerType + "&a...");
 
         BackendRegistry registry = BackendRegistry.getInstance();
         registry.clear();
@@ -62,7 +62,7 @@ public final class StorageBootstrap {
             }
         }
 
-        Logs.consolePrefixed("&aDatabase Initialized!");
+        Logs.consolePrefixed("&a✦ Database is up and keeping its memories safe.");
     }
 
     private String resolveType(String type) {

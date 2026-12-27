@@ -59,6 +59,6 @@ public final class ListenerInit implements Init {
             Logs.consolePrefixed("&c检查到您开启了World Guard的Hook,这可能会造成一些绕过!");
         }
 
-        Logs.consolePrefixed("&aBukkitListener Initialized!");
+        Logs.consolePrefixed("&a✦ BukkitListener is keeping an eye on the world.");
     }
 }

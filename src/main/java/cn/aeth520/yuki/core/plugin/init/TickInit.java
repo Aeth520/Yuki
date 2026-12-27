@@ -53,8 +53,8 @@ public final class TickInit implements Init, Listener {
             logUnsupportedCoreError();
         }
 
-        Logs.consolePrefixed("&aTickManager Initialized!");
-        Logs.consolePrefixed("&aAntiCheat Initialized!");
+        Logs.consolePrefixed("&a✦ TickManager has found its heartbeat.");
+        Logs.consolePrefixed("&a✦ AntiCheat is wide awake.");
     }
 
     private void onEndOfTick(PlayerSession player) {

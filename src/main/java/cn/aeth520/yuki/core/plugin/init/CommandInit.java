@@ -12,6 +12,6 @@ public final class CommandInit implements Init {
     public void init() {
         registerCommand(Yuki.getInstance(), new MainCommand(), "主命令", "yuki", "gr");
 
-        Logs.consolePrefixed("&aCommands Initialized!");
+        Logs.consolePrefixed("&a✦ Commands have found their voice.");
     }
 }

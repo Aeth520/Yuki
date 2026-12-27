@@ -15,15 +15,15 @@ public class ExperimentalWarnInit implements Init {
         boolean experimentalEnabled = PluginLoader.INSTANCE.getPluginSettings().isExperimentalChecks();
         Bukkit.getScheduler().runTaskLaterAsynchronously(Yuki.getInstance(), () -> {
             if (experimentalEnabled) {
-                Logs.consolePrefixed("&e已开启 function.experimental：所有被 punishments.yml 惩罚组引用的实验性检查都会参与判定。");
-                Logs.consolePrefixed("&e请确认已在测试服完成实测；生产环境更推荐保持默认关闭，再用 function.experimental-checks 逐项放行。");
+                Logs.consolePrefixed("&e✦ function.experimental 已亮起：凡是在 punishments.yml 惩罚组里被点名的实验性检查，都会加入判定。");
+                Logs.consolePrefixed("&e✦ 请先在测试服亲手验证它们；生产环境更建议让总开关继续歇着，再用 function.experimental-checks 一项一项放行。");
                 return;
             }
 
-            Logs.consolePrefixed("&7当前有 " + countExperimentalChecks()
-                    + " 项实验性检查默认关闭。它们需要同时通过实验性开关和惩罚组引用两道门才会启用。");
-            Logs.consolePrefixed("&7不要在生产环境一次性全开。验证单项：把检查名写进 settings.yml 的 function.experimental-checks 并 /yuki reload；");
-            Logs.consolePrefixed("&7该检查还必须在 punishments.yml 的某个惩罚组里，否则仍然不会启用。");
+            Logs.consolePrefixed("&7✦ 目前有 " + countExperimentalChecks()
+                    + " 项实验性检查在后台小憩（默认关闭）。想唤醒它们，得同时拿到两把钥匙：实验性开关，以及惩罚组的点名。");
+            Logs.consolePrefixed("&7✦ 别在生产环境一口气全叫醒。验证单项：把检查名写进 settings.yml 的 function.experimental-checks，再执行 /yuki reload；");
+            Logs.consolePrefixed("&7✦ 另外，它还必须出现在 punishments.yml 的某个惩罚组里，否则依然不会启用。");
         }, 20L);
     }
 

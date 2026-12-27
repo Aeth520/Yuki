@@ -61,6 +61,6 @@ public final class PacketListenerInit implements Init {
             PacketEvents.getAPI().getEventManager().registerListener(new BasePacketWorldReader());
         }
 
-        Logs.consolePrefixed("&aPacketManager Initialized!");
+        Logs.consolePrefixed("&a✦ PacketManager has its ear to the door.");
     }
 }

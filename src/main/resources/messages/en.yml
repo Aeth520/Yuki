@@ -11,14 +11,14 @@ anticheat-prefix: "&3Yuki &8» &f"
 # Error and Information Outputs
 ##############################################
 # Display corresponding error messages when commands or operations fail.
-only-player: "&c✘ Only players can execute this command!"   # Only players can execute this command!
-no-permission: "&c✘ You do not have permission!"              # You do not have permission to execute this command!
-unknown-command: "&c✘ Unknown command!"                # The entered command was not recognized!
-not-found: "&c✘ Player &f%player%&c does not exist"         # The specified player does not exist!
-not-online: "&c✘ Player &f%player%&c is not online!"       # The specified player is currently not online!
-not-data-user: "&c✘ Player &f%player%&c bypassed tracking or does not exist!"     # This player is not tracked due to permission bypass or does not exist!
-not-my-self: "&c✘ You cannot use this command on yourself!"             # Cannot execute this command on yourself!
-stop-chat: "&c✘ Stop talking, the server is dying..."
+only-player: "&c✘ Only a player can knock on this door!"   # Only players can execute this command!
+no-permission: "&c✘ The door stays shut — you don't have permission yet!"              # You do not have permission to execute this command!
+unknown-command: "&c✘ That incantation isn't in my book — unknown command!"                # The entered command was not recognized!
+not-found: "&c✘ I searched every page, but player &f%player%&c doesn't exist"         # The specified player does not exist!
+not-online: "&c✘ Player &f%player%&c has wandered offline for now!"       # The specified player is currently not online!
+not-data-user: "&c✘ Player &f%player%&c isn't on my ledger — they bypass tracking or do not exist!"     # This player is not tracked due to permission bypass or does not exist!
+not-my-self: "&c✘ Easy there — you can't point this command at yourself!"             # Cannot execute this command on yourself!
+stop-chat: "&c✘ Whoa, hold it! Any more of that and the server girl is going to keel over..."
 ##############################################
 # Message Output Formats
 ##############################################
@@ -28,7 +28,7 @@ output:
   ##############################################
   # Displays the client's brand and channel information when a player joins.
   client-brand:
-    format: "&f✦ Player &b%player% &fjoined with &b%brand% &fvia &7(&b%channel%&7)"
+    format: "&f✦ &b%player% &fwalked in wearing &b%brand% &fwith &7(&b%channel%&7)"
 
   ##############################################
   # Alerts
@@ -36,12 +36,12 @@ output:
   alerts:
     # Enable alert message: Text message displayed when all checks are enabled.
     # Alert message when all checks are enabled.
-    # Default: "&f                                                       &a&lAll CHECKS HAVE BEEN ENABLED"
-    enable: "&f                                                       &a&lAll CHECKS HAVE BEEN ENABLED"
+    # Default: "&fEvery ear is up and listening to the wind &a&lAll CHECKS HAVE BEEN ENABLED"
+    enable: "&fEvery ear is up and listening to the wind &a&lAll CHECKS HAVE BEEN ENABLED"
     # Disable alert message: Text indicating that monitoring has been disabled.
     # Alert message indicating that monitoring has been disabled.
-    # Default: "&eMonitoring stopped..."
-    disable: "&eMonitoring stopped..."
+    # Default: "&eThe watch is napping for now — radar tucked in..."
+    disable: "&eThe watch is napping for now — radar tucked in..."
     # Alert symbol: Marks experimental checks, shown right after the check name.
     # Default: "&c✱"
     expsymbol: "&c✱"
@@ -50,12 +50,12 @@ output:
     format:
       # Normal alert format: Alert message template for standard detections.
       # Normal alert format for standard detections.
-      # Default: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
-      normal: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      # Default: "&3⚠ &f%player% &7was caught by &3%check_name%%exp% &7in the act &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      normal: "&3⚠ &f%player% &7was caught by &3%check_name%%exp% &7in the act &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
       # Proxy alert format: Alert message template for proxy mode.
       # Proxy alert format for cases when proxy is used.
-      # Default: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
-      proxy: "&3⚠ &f%player% &7failed &3%check_name%%exp% &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      # Default: "&3⚠ &f%player% &7was caught by &3%check_name%%exp% &7in the act &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
+      proxy: "&3⚠ &f%player% &7was caught by &3%check_name%%exp% &7in the act &8(&7VL&8: &f%vl%&8/&f%max_vl%&8)"
 
   ##############################################
   # Verbose
@@ -63,12 +63,12 @@ output:
   verbose:
     # Enable verbose: Text displayed when verbose mode is activated.
     # Verbose enabled message when detailed mode is activated.
-    # Default: "&f                                                       &a&lVERBOSE HAVE BEEN ENABLED"
-    enable: "&f                                                       &a&lVERBOSE HAVE BEEN ENABLED"
+    # Default: "&fLet's pull the camera in closer &a&lVERBOSE HAVE BEEN ENABLED"
+    enable: "&fLet's pull the camera in closer &a&lVERBOSE HAVE BEEN ENABLED"
     # Disable verbose: Text used to stop displaying verbose information.
     # Verbose disabled message.
-    # Default: "&aStopped viewing verbose information!"
-    disable: "&aStopped viewing verbose information!"
+    # Default: "&aCamera pulled back — verbose details are tucked away!"
+    disable: "&aCamera pulled back — verbose details are tucked away!"
 
   ##############################################
   # Hover Text
@@ -79,13 +79,13 @@ output:
     &b✦ TPS: &f%tps% | &bWorld: &f%world%
     &b✦ VL: &f%vl%&8/&f%max_vl% &7(+&c%add%&7) | &bUUID: &f%uuid%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
-    &b✦ Check Description:
+    &b✦ What this check is about:
     &f%description%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
-    &b✦ Verbose Data:
+    &b✦ The fine print:
     &f%verbose%
     &7&m━━━━━━━━━━━━━━━━━━━━━━━━━━
-    &b✦ &eClick to spectate player &f%player%
+    &b✦ &eFollow the trail and spectate &f%player%
 
 ##############################################
 # Kick Broadcast Messages
@@ -93,7 +93,7 @@ output:
 broadcast: |-
   &7&m--------------------------------------------------
   &c&l✗ &b&l%anticheat% CHEAT DETECTION
-  &f%anticheat% &7has removed &f%player% &7from the network due to cheating
+  &f%anticheat% &7caught &f%player% &7cheating and escorted them off the network.
   &7&m--------------------------------------------------
 #  §7§m--------------------------------------------------
 #  §c§l✗ §b%anticheat% §bCHEAT DETECTION
@@ -106,10 +106,10 @@ broadcast: |-
 kick:
   # Invalid forge: Message when a player is kicked due to abnormal forge version.
   # Kick message for invalid packets.
-  invalid-forge: "&c✘ Client exception &7(FORGE:github.com/MinecraftForge/MinecraftForge/issues/9309)"
+  invalid-forge: "&c✘ Your client is throwing a little tantrum &7(FORGE:github.com/MinecraftForge/MinecraftForge/issues/9309)"
   # Packet exception prompt: Message when a player is kicked due to packet anomalies.
   # Kick message for invalid packets.
-  packet: "%prefix%&c✘ Packet exception"
+  packet: "%prefix%&c✘ A packet lost its footing along the way"
   # Exception prompt: Internal exception error message, usually caused by network errors.
   # Internal exception message typically caused by network errors.
   exception: "Internal Exception: io.netty.channel.unix.Errors$NativeIoException: readAddress(..) failed: Connection reset by peer (E)"
@@ -121,14 +121,14 @@ kick:
   default: "Internal Exception: io.netty.channel.unix.Errors$NativeIoException: readAddress(..) failed: Connection reset by peer (D)"
   # Illegal client kick prompt: Kicks the client with a client brand in the blacklist
   # Illegal client kicked out prompt: kicked out the client brand client in the blacklist
-  invalid-client: "&cYour client is abnormal &7(%brand%)"
+  invalid-client: "&c✘ Hmm, your client looks a little off &7(%brand%)"
   # Illegal ping kick: Kicks players whose ping exceeds a certain value for a period of time
   # Illegal ping Kick: Kick out a player whose ping exceeds a certain value and lasts for a period of time
-  invalid-ping: "&cYour ping is abnormally high and has lasted &f%duration% &7(%ping%)"
+  invalid-ping: "&c✘ Your ping is flying higher than a kite, and it lasted &f%duration% &7(%ping%)"
   # Maintenance kick: Message shown when the server is under maintenance.
-  maintenance: "Server maintenance, please try again later!"
+  maintenance: "The server is tidying up and taking a short break — please try again later!"
   # Loading kick: Message shown when the plugin is still loading.
-  loading: "Loading, please wait..."
+  loading: "We're still setting the stage — please wait a moment..."
 ##############################################
 # Command Blocker
 ##############################################
@@ -156,25 +156,25 @@ commands:
     usage: "&3✦ Usage: &f/yuki help"
     # Help message content: Multi-line text listing all available commands and their descriptions.
     message: |-
-      &7&m==============&b Yuki &7&m==============
-      &3❖ &f/yuki alerts &8-&7 Toggle alerts
-      &3❖ &f/yuki version &8-&7 View version
-      &3❖ &f/yuki log &7<page> &8-&7 View logs
-      &3❖ &f/yuki verbose &8-&7 Toggle verbose
-      &3❖ &f/yuki spectate &7<player> &8-&7 Spectate player
-      &3❖ &f/yuki stopspectating &8-&7 Stop spectating
-      &3❖ &f/yuki debug &7<mode> <player> &8-&7 Debug mode
-      &3❖ &f/yuki reload &8-&7 Reload config
-      &3❖ &f/yuki crash &7<player> <mode> &8-&7 Crash client
-      &3❖ &f/yuki setback &7<player> <mode> &8-&7 Setback player
-      &3❖ &f/yuki delay &7<seconds> <command> &8-&7 Delayed execution
-      &3❖ &f/yuki mitigate &7<player> <mode> &8-&7 Punish player
+      &7&m──────────────&b Yuki &7&m──────────────
+      &3❖ &f/yuki alerts &8-&7 Wake or hush the alerts
+      &3❖ &f/yuki version &8-&7 See what version Yuki is on
+      &3❖ &f/yuki log &7<page> &8-&7 Flip through old logs
+      &3❖ &f/yuki verbose &8-&7 Toggle the close-up view
+      &3❖ &f/yuki spectate &7<player> &8-&7 Quietly follow a player
+      &3❖ &f/yuki stopspectating &8-&7 Look away and stop spectating
+      &3❖ &f/yuki debug &7<mode> <player> &8-&7 Toggle debug mode
+      &3❖ &f/yuki reload &8-&7 Let the config take a fresh breath
+      &3❖ &f/yuki crash &7<player> <mode> &8-&7 Crash the client
+      &3❖ &f/yuki setback &7<player> <mode> &8-&7 Gently pull the player back
+      &3❖ &f/yuki delay &7<seconds> <command> &8-&7 Leave a command for later
+      &3❖ &f/yuki mitigate &7<player> <mode> &8-&7 Apply a punishment to the player
       &3❖ &f/yuki develop &8-&7 Toggle develop mode
-      &3❖ &f/yuki control &7<player> &8-&7 Toggle target player's checks
-      &3❖ &f/yuki controlcheck &7<check> &8-&7 Toggle target check
-      &3❖ &f/yuki hist&f/history &7<player> <page> &8-&7 History logs
-      &3❖ &f/yuki punish &7<player> &8-&7 Punish player
-      &7&m==============&b Yuki &7&m==============
+      &3❖ &f/yuki control &7<player> &8-&7 Toggle the target player's checks
+      &3❖ &f/yuki controlcheck &7<check> &8-&7 Toggle one check
+      &3❖ &f/yuki hist&f/history &7<player> <page> &8-&7 Browse the history book
+      &3❖ &f/yuki punish &7<player> &8-&7 Send punishment to the player
+      &7&m──────────────&b Yuki &7&m──────────────
 
   ##############################################
   # Player Profile Command
@@ -184,7 +184,7 @@ commands:
     usage: "&b✦ Usage: &f/yuki profile <player>"
     # Profile message: Displays detailed information such as ping, clicks, teleport status, client version, and sensitivity.
     message: |-
-      &7&m━━━━━━━&b %player% Profile &7&m━━━━━━━
+      &7&m━━━━━━━&b A sketch of %player% &7&m━━━━━━━
       &b✦ Ping: &f%mix_ping% &7(&c%lagging%&7 | &c%move_lagging%&7)
       &b✦ Clicks: &f%cps%/%last_cps% | &bTeleport: &f%teleporting%
       &b✦ Riding: &f%riding% | &bVersion: &f%version%
@@ -192,7 +192,7 @@ commands:
       &b✦ Sensitivity: &fHorizontal %h_sensitivity%% | Vertical %v_sensitivity%%
       &b✦ Overall Sensitivity: &f%wrapper_sensitivity%
       &b✦ Fast Math: &f%fast_math%
-      &7&m━━━━━━━&b %player% Profile &7&m━━━━━━━
+      &7&m━━━━━━━&b A sketch of %player% &7&m━━━━━━━
 
   ##############################################
   # Reload Command
@@ -200,10 +200,10 @@ commands:
   reload:
     # Reload failure prompt: Error message displayed when config reload fails.
     # Message displayed when plugin reload fails.
-    fail: "&c✘ Reload failed! &7(%reason%)"
+    fail: "&c✘ The reload tripped over the last step &7(%reason%)"
     # Reload success prompt: Message after config reload succeeds.
     # Message displayed when plugin reload succeeds.
-    success: "&a✔ Configuration reloaded"
+    success: "&a✔ Config has slipped into something fresh — reloaded!"
 
   ##############################################
   # Delay Command
@@ -212,9 +212,9 @@ commands:
     # Usage: Defines the format for delayed command execution; requires delay in seconds and the command to execute.
     usage: "&b✦ Usage: &f/yuki delay <seconds> <command>"
     # Invalid number prompt: Error message when a non-integer is entered.
-    invalid: "&c✘ Please enter an integer!"
+    invalid: "&c✘ Whole numbers only, please — an integer!"
     # Command delay prompt: Notifies the user that the specified command will execute after the delay.
-    message: "&a✦ Command &b%command% &awill execute in &e%delay%s"
+    message: "&a✦ Noted in my little book: &b%command% &awill set off in &e%delay%s"
 
   ##############################################
   # Setback Command
@@ -223,11 +223,11 @@ commands:
     # Usage: Command format to setback a player to a position.
     usage: "&b✦ Usage: &f/yuki setback <player>"
     # Setback success prompt: Message shown after successfully setting back a player, including the mode used.
-    message: "&a✦ Set back &e%player% &awith &b%mode% &amode"
+    message: "&a✦ Followed the &b%mode% &atrail and gently brought &e%player% &aback"
     # Player immune prompt: Message when the target player cannot be set back.
-    cannot: "&c✘ &f%player% &cis immune to setback!"
+    cannot: "&c✘ &f%player% &cis immune to setbacks — that one slipped through!"
     # Invalid setback mode prompt: Error when the entered setback mode does not exist.
-    no-type: "&c✘ Invalid setback mode!"
+    no-type: "&c✘ I don't know that setback mode!"
     # Default setback mode: The default mode used when none is specified.
     default-type: "normal"
 
@@ -241,14 +241,14 @@ commands:
     message: |-
       &7&m━━━━━━━━&b Yuki &7&m━━━━━━━━
       &b✦ Version: &f%version%
-      &b✦ Server Name: &f%server%
+      &b✦ Server: &f%server%
       &b✦ Server Version: &f%server_version%
-      &b✦ Advanced API Support: &f%support_adventure%
-      &b✦ Using VIA: &f%via%
-      &b✦ Memory Usage: &f%memory%
-      &b✦ Server System: &f%system%
-      &b✦ Java Version: &f%java%
-      &b✦ Packet Events Version: &f%packetevents%
+      &b✦ Advanced API: &f%support_adventure%
+      &b✦ Via: &f%via%
+      &b✦ Memory: &f%memory%
+      &b✦ System: &f%system%
+      &b✦ Java: &f%java%
+      &b✦ PacketEvents: &f%packetevents%
       &7&m━━━━━━━━&b Yuki &7&m━━━━━━━━
 
   ##############################################
@@ -271,13 +271,13 @@ commands:
     # Page count: Number of entries displayed per page for history logs.
     pages: 8
     # Pagination header format: Title line displaying pagination info.
-    header: "&b✦ Player &e%player% &7(&f%page%&8/&f%maxPages%&7)"
+    header: "&b✦ &e%player% &7's little memory book &8· &f%page%&8/&f%maxPages%"
     # Single history entry format: Text format for displaying each entry.
-    entry: "&8❖ &bID: &f%player% | &bType: %check_name% %exp% | &bVL: &f%vl% | &bTime: &f%timeago%"
+    entry: "&8❖ &bID: &f%player% &7| &bType: &f%check_name% %exp% &7| &bVL: &f%vl% &7| &bTime: &f%timeago%"
     # Delete all history prompt: Message when deleting all player history data.
-    clean-all: "&a✔ All player data has been cleared!"
+    clean-all: "&a✔ Every page of the old records is cleared — all player data is gone!"
     # Delete specific player history prompt: Message when deleting a specific player's data.
-    clean: "&a✔ Cleared &e%player%&a's data!"
+    clean: "&a✔ Gently tore out &e%player%&a's page — data cleared!"
 
   ##############################################
   # Debug Command
@@ -286,11 +286,11 @@ commands:
     # Usage: Command format to enable or disable prediction debug mode.
     usage: "&b✦ Usage: &f/yuki debug <type> <player>"
     # Enable debug prompt: Message displayed when prediction debug mode is enabled.
-    enable: "&a✦ &b%type% &fdebug mode &aenabled"
+    enable: "&a✦ Curtains up on &b%type% &fdebug mode"
     # Disable debug: Does not take effect when develop mode is off
-    no-develop: "&c✘ Please enable &bDevelop &cmode first!"
+    no-develop: "&c✘ Wake &bDevelop &cmode first, then we can talk debug!"
     # Disable debug prompt: Message displayed when prediction debug mode is disabled.
-    disable: "&c✦ &b%type% &fdebug mode &cdisabled"
+    disable: "&c✦ Curtains down — &b%type% &fdebug mode is off"
 
   ##############################################
   # Console Debug Command
@@ -299,11 +299,11 @@ commands:
     # Usage: Command format for enabling/disabling debug mode from the console. (Console only)
     usage: "&b✦ Usage: &f/yuki consoledebug <type> <player>"
     # Console-only prompt: If executed outside the console, prompts that this command is console-only.
-    only-console: "&c✘ Console only!"
+    only-console: "&c✘ Only the console's echo can hear this one!"
     # Enable console debug prompt: Message when console debug mode is enabled for a player.
-    enable: "&a✦ Enabled &b%type% &fdebug for &e%player%"
+    enable: "&a✦ Lit up &b%type% &fdebug for &e%player% &afrom the console"
     # Disable console debug prompt: Message when console debug mode is disabled for a player.
-    disable: "&c✦ Disabled &b%type% &fdebug for &e%player%"
+    disable: "&c✦ Dimmed &b%type% &fdebug for &e%player% &cfrom the console"
 
   ##############################################
   # Prediction Logs Command
@@ -312,17 +312,17 @@ commands:
     # Usage: Command format to view prediction logs by ID.
     usage: "&b✦ Usage: &f/yuki logs <ID>"
     # Invalid log ID prompt: Error message when an invalid log ID is entered.
-    invalid: "&c✘ Invalid value"
+    invalid: "&c✘ That number doesn't add up — invalid value"
     # Log not found prompt: Message when the specified log ID does not exist.
-    not-found: "&c✘ Log ID not found: &e%flagId%"
+    not-found: "&c✘ No page with log ID &e%flagId% &cwas found in the cabinet"
     # Log uploading prompt: Notifies the user that the log is uploading.
-    uploading: "&a✦ Uploading..."
+    uploading: "&a✦ Folding the log into a paper plane and sending it off..."
     # Log upload complete prompt: Displays the uploaded URL after upload completes.
-    uploadded: "&a✔ Upload complete &7URL: &f%url%"
+    uploadded: "&a✔ Paper plane delivered &7Link: &f%url%"
     # Log upload failure prompt: Error message when log upload fails.
-    uploadfail: "&c✘ Upload failed!"
+    uploadfail: "&c✘ The paper plane went down — upload failed!"
     # Log upload failure (with core info): Prompt with core info when upload fails.
-    uploadfail2: "&c✘ Upload failed &7(&f%core%&7)"
+    uploadfail2: "&c✘ The paper plane couldn't make it &7(&f%core%&7)"
 
   ##############################################
   # Spectate Command
@@ -331,11 +331,11 @@ commands:
     # Usage: Command format to start spectating a specified player.
     usage: "&b✦ Usage: &f/yuki spectate <player>"
     # Return prompt: Provides a return option to the previous spectate position (multi-line text).
-    return: "\n&e✦ Click to return to previous spectate position\n"
+    return: "\n&e✦ Click here to return to where your gaze began\n"
     # Spectate success prompt: Success message when spectate mode starts for a player.
-    message: "&a✦ Now spectating &e%player%"
+    message: "&a✦ Quietly following &e%player% &anow"
     # Stop spectate prompt: Message when spectate mode is stopped.
-    stop: "&a✦ Spectate mode stopped"
+    stop: "&a✦ Gaze withdrawn — spectating has stopped"
   ##############################################
   # Develop Command
   ##############################################
@@ -343,9 +343,9 @@ commands:
     # Usage: Command format used to quickly open development mode.
     usage: "&b✦ Usage: &f/yuki develop"
     # Successfully opened development mode: prompt indicating successful opening of development mode
-    enable: "&a✦ Development mode enabled!"
+    enable: "&a✦ Develop mode is lit — go tinker!"
     # Successfully closed development mode: prompt indicating successful closure of development mode
-    disable: "&a✦ Development mode disabled!"
+    disable: "&a✦ Develop mode lights out — back to business!"
 
   ##############################################
   # Crash Command
@@ -354,11 +354,11 @@ commands:
     # Usage: Command format to send a crash packet to a specified player.
     usage: "&b✦ Usage: &f/yuki crash <player> <mode>"
     # Invalid crash mode prompt: Error message when an invalid crash mode is specified.
-    invalid-type: "&c✘ Invalid crash mode!"
+    invalid-type: "&c✘ That crash mode is not in my repertoire!"
     # Default crash mode: The default value when no crash mode is specified.
     default-type: "explosion"
     # Crash success prompt: Message when a crash packet is successfully sent to a player.
-    message: "&a✦ Sent crash packet to &e%player%"
+    message: "&a✦ Crash packet sent; &e%player%&a's client is in for a dizzy spell"
 
   ##############################################
   # Mitigate Command
@@ -367,40 +367,40 @@ commands:
     # Usage: Command format to mitigate (punish) a specified player.
     usage: "&b✦ Usage: &f/yuki mitigate <player> <mode>"
     # Invalid mitigation type prompt: Error message when an invalid mitigation type is specified.
-    invalid-type: "&c✘ Invalid mitigation type: &e%type%"
+    invalid-type: "&c✘ &e%type% &cisn't in the punishment handbook"
     # Default mitigation mode: The default value when no mitigation mode is specified.
     default-type: "damage"
     types:
       damage:
         # Message for damage mitigation.
-        message: "&b✦ Enabled damage reduction for &e%player%"
+        message: "&b✦ &e%player% &bis wearing a little damage-reduction raincoat"
       reset-item:
         # Message for resetting item usage state.
-        message: "&b✦ Reset &e%player%&b's item state"
+        message: "&b✦ &e%player%&b's item use state has been set neatly back in place"
       knock-back:
         # Message for applying knockback.
-        message: "&b✦ Applied knockback to &e%player%"
+        message: "&b✦ A puff of wind gently nudged &e%player% &bback"
       rotate:
         # Message for randomizing the player's view.
-        message: "&b✦ Randomized &e%player%&b's view"
+        message: "&b✦ &e%player%&b's view just took a crooked little turn"
       shuffle:
         # Message for shuffling the player's main-hand inventory.
-        message: "&b✦ Shuffled &e%player%&b's main-hand items"
+        message: "&b✦ &e%player%&b's main-hand items have been reshuffled"
       food:
         # Message for temporarily resetting the player's food level.
-        message: "&b✦ Reset &e%player%&b's food level"
+        message: "&b✦ &e%player%&b's food level is back at square one"
       resync:
         # Message for re-synchronizing the player's posture.
-        message: "&b✦ Resynced &e%player%&b's posture"
+        message: "&b✦ &e%player%&b's posture is lined up again"
       killaura:
         # Message for teleporting the attacker behind the target player.
-        message: "&b✦ Teleported &e%player% &bbehind &e%target%"
+        message: "&b✦ Snuck &e%player% &bbehind &e%target%&b — right on cue"
         # Message when the player hasn't attacked any other player yet.
-        not-target: "&c✘ &e%player% &chas not attacked any player"
+        not-target: "&c✘ &e%player% &chasn't swung at another player yet"
         # Message for teleporting the player back to the original position.
-        pull-back: "&b✦ Teleported &e%player% &bback to original position"
+        pull-back: "&b✦ &e%player% &bis back where they started"
         # Message indicating the target player might be using KillAura.
-        attacked: "&c✦ Target appears to be using &4KillAura&c!"
+        attacked: "&c✦ Caught a whiff of &4KillAura&c — the target looks suspicious!"
         # Duration the player stays behind the target after teleportation (unit: tick).
         tick: 10
 
@@ -411,11 +411,11 @@ commands:
     # Usage: Command format to freeze a specified player, preventing movement.
     usage: "&b✦ Usage: &f/yuki freeze <player>"
     # Freeze success prompt: Message displayed after a player is frozen.
-    message: "&b✦ Frozen player &e%player%"
+    message: "&b✦ Time gently pressed pause on &e%player%"
     # Player already frozen prompt: Error message when the target player is already frozen.
-    already-frozen: "&c✘ &e%player% &cis already frozen!"
+    already-frozen: "&c✘ &e%player% &cis already held still by time"
     # Frozen target prompt: Message shown to a player when they are frozen, possibly including appeal instructions.
-    target-side: "&c❖ You have been frozen! Please contact support to appeal\n&c❖ Do not move or leave the game!"
+    target-side: "&c❖ Sorry, you have been frozen! Please contact support to appeal\n&c❖ Stay right where you are — do not move or leave the game!"
 
   ##############################################
   # Unfreeze Command
@@ -424,11 +424,11 @@ commands:
     # Usage: Command format to unfreeze a specified player.
     usage: "&b✦ Usage: &f/yuki unfreeze <player>"
     # Unfreeze success prompt: Message displayed after successfully unfreezing.
-    message: "&a✦ Unfroze &e%player%"
+    message: "&a✦ Time flows again — &e%player% &ais free"
     # Not frozen prompt: Error message when the target player is not frozen.
-    not-freeze: "&c✘ &e%player% &cis not frozen"
+    not-freeze: "&c✘ &e%player%&c's time was flowing all along — they aren't frozen"
     # Unfreeze target prompt: Message shown to a player when they have been unfrozen.
-    target-side: "&a✦ You have been unfrozen!"
+    target-side: "&a✦ Time is flowing for you again — unfrozen!"
 
   ##############################################
   # Control Command
@@ -437,9 +437,9 @@ commands:
     # Usage: Command format to toggle detection for a specified player.
     usage: "&b✦ Usage: &f/yuki control <player>"
     # Enable detection prompt: Message when detection is enabled for a player; executing again toggles the state.
-    enable: "&a✦ Enabled detection for &e%player% &7(execute again to disable)"
+    enable: "&a✦ Lit up &e%player%&a's detection eye &7(ring again to close it)"
     # Disable detection prompt: Message when detection is disabled for a player; executing again toggles the state.
-    disable: "&c✦ Disabled detection for &e%player% &7(execute again to enable)"
+    disable: "&c✦ Softly closed &e%player%&c's detection eye &7(ring again to open it)"
 
   ##############################################
   # Punish Command
@@ -448,7 +448,7 @@ commands:
     # Usage: Command format used to punish players.
     usage: "&b✦ Usage: &f/yuki punish <player>"
     # Send punish command: Send a penalty command to the target player
-    message: "&a✦ Sent punishment command to &e%player%&a!"
+    message: "&a✦ A punishment command has been handed to &e%player%!"
 
   ##############################################
   # Decrypt Command
@@ -457,9 +457,9 @@ commands:
     # Usage: Used to decrypt encrypted text
     usage: "&b✦ Usage: &f/yuki decrypt <encrypted text>"
     # Send final decrypted message: Display the decrypted result to the executor
-    message: "&a✦ Decrypted content is %message% !"
+    message: "&a✦ The riddle unwraps — the decrypted content is: %message%"
     # Decrypt failure: Error shown to the executor when the cipher text cannot be parsed
-    fail: "&c✘ Decryption failed! &7(%message%)"
+    fail: "&c✘ This cipher lock won't turn — decryption failed! &7(%message%)"
 
   ##############################################
   # Control-Check Command
@@ -468,8 +468,8 @@ commands:
     # Usage: Command format to toggle detection for a specified player.
     usage: "&b✦ Usage: &f/yuki controlcheck <check>"
     # Check not found: The corresponding check cannot be found
-    not-found: "&c✦ This check was not found!"
+    not-found: "&c✦ I turned every page and found no check by that name!"
     # Enable specific detection prompt: Enable corresponding detection
-    enable: "&a✦ &cEnabled &acheck &e%check_name%"
+    enable: "&a✦ Green light for check &e%check_name%"
     # Disable specific detection prompt: Disable corresponding detection
-    disable: "&c✦ Disabled check &e%check_name%"
+    disable: "&c✦ Red light — check &e%check_name% &cis taking a little rest"

@@ -62,7 +62,7 @@ public final class PacketEventsHook extends AbstractHook {
 
     @Override
     public void unhook() {
-        Logs.consolePrefixed("&fTerminate PacketEvent...");
+        Logs.consolePrefixed("&f✦ PacketEvent is folding its wings and heading home...");
 
         if (Bukkit.getOnlinePlayers().isEmpty()) {
             terminatePacketEvents();

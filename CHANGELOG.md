@@ -3,7 +3,7 @@
 本文件记录 Yuki 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号采用 `年.月.构建号`（例如 `26.12.1`）。
 
-## [Unreleased]
+## [26.12.10] - 2026-12-27
 
 自 `26.12.9` 起的重写批次。对外行为契约（配置键、权限节点、命令、事件）保持兼容，
 变化集中在包名、类名、内部结构与依赖构成。
@@ -105,6 +105,8 @@
   `ViaPluginHook` / `PlayerSession` / `BlockShapes` / `MovementTicker` 用到的
   `Via.getConfig()`、`ViaVersionConfig`、`UserConnection`、`ProtocolInfo`、`ProtocolManager`、
   `ProtocolPathEntry`、`MappingData`、`PacketTracker` 签名逐个核对未变，无需改代码。
+- **启动提示与交互文案焕新**：启动提示、控制台日志、命令反馈与 GUI 菜单文案整体改写为
+  更轻松、有温度的口吻，中英双语同步；键名、占位符、数值、颜色与功能行为均保持不变。
 
 ### 修复
 - **verbose 与 alerts 同时开启时同一条告警发两遍**：`[alert]` 会先通过 verbose 通道投递，

@@ -7,46 +7,46 @@
 
 main:
   # 主菜单标题
-  title: "&3Yuki &8» &f反作弊面板"
+  title: "&3Yuki &8» &f反作弊夜巡册"
   # 主菜单尺寸，必须是 9 的倍数，范围 9-54
   size: 27
   items:
     movement:
       slot: 10
       material: LEATHER_BOOTS
-      name: "&b移动检测"
+      name: "&b风之痕 &7· &b移动检测"
       lore:
-        - "&7覆盖飞行、加速、穿墙、冲刺等"
+        - "&7飞行、加速、穿墙、冲刺……每一步都会留下风的脚印"
         - ""
-        - "&7已启用 &a%enabled% &7/ &f%total%"
-        - "&e点击查看"
+        - "&7已醒来 &a%enabled% &7/ &f%total%"
+        - "&e轻点，翻开这一页"
     combat:
       slot: 12
       material: IRON_SWORD
-      name: "&c战斗检测"
+      name: "&c刃上霜 &7· &c战斗检测"
       lore:
-        - "&7覆盖瞄准、攻击距离、击退等"
+        - "&7瞄准、攻击距离、击退……每一次出手都会留下回声"
         - ""
-        - "&7已启用 &a%enabled% &7/ &f%total%"
-        - "&e点击查看"
+        - "&7已醒来 &a%enabled% &7/ &f%total%"
+        - "&e轻点，翻开这一页"
     player:
       slot: 14
       material: PLAYER_HEAD
-      name: "&e玩家检测"
+      name: "&e掌心砂 &7· &e玩家检测"
       lore:
-        - "&7覆盖自动点击、背包、计时等"
+        - "&7自动点击、背包、计时……藏在习惯里的小动作"
         - ""
-        - "&7已启用 &a%enabled% &7/ &f%total%"
-        - "&e点击查看"
+        - "&7已醒来 &a%enabled% &7/ &f%total%"
+        - "&e轻点，翻开这一页"
     misc:
       slot: 16
       material: BOOK
-      name: "&a杂项检测"
+      name: "&a拾遗录 &7· &a杂项检测"
       lore:
-        - "&7覆盖客户端、聊天、刷屏等"
+        - "&7客户端、聊天、刷屏……那些不按常理出牌的小动静"
         - ""
-        - "&7已启用 &a%enabled% &7/ &f%total%"
-        - "&e点击查看"
+        - "&7已醒来 &a%enabled% &7/ &f%total%"
+        - "&e轻点，翻开这一页"
 
 checks:
   # 分类页标题，可用变量：%category% %page% %pages%
@@ -61,23 +61,23 @@ checks:
     lore:
       - "&8%config_name%"
       - ""
-      - "&7类型 &f%type%"
-      - "&7状态 %status%"
+      - "&7流派 &f%type%"
+      - "&7此刻 %status%"
       - "&7违规值 &f%violations% &7/ &f%max_vl%"
-      - "&7缓冲 &f%buffer%"
+      - "&7缓冲余波 &f%buffer%"
       - ""
-      - "&e左键 &7切换该检查"
-      - "&e右键 &7重置违规值"
+      - "&e左键 &7让这项检查开/关"
+      - "&e右键 &7把违规值重新归零"
   controls:
     back:
       slot: 45
       material: ARROW
-      name: "&c返回"
+      name: "&c回到上一册"
     prev:
       slot: 48
       material: ARROW
-      name: "&e上一页"
+      name: "&e翻向上一页"
     next:
       slot: 50
       material: ARROW
-      name: "&e下一页"
+      name: "&e翻向下一页"

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "cn.aeth520.yuki"
-version = "26.12.9"
+version = "26.12.10"
 description = "A Minecraft AntiCheat Plugin"
 
 var devBuild = false

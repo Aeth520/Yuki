@@ -2,7 +2,7 @@
 
 Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「数据包驱动的世界镜像 + 客户端移动预测引擎 + 注解式检查注册」架构，覆盖移动、战斗、玩家行为、搭建/破坏、杂项等 260+ 个检查实现类。
 
-> 本 Wiki 基于仓库当前源码（`version = 26.12.9`）静态分析生成，只描述代码中真实存在的结构。
+> 本 Wiki 基于仓库当前源码（`version = 26.12.10`）静态分析生成，只描述代码中真实存在的结构。
 
 ---
 
@@ -11,7 +11,7 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 | 维度 | 事实 |
 |------|------|
 | 插件主类 | `cn.aeth520.yuki.Yuki`（`plugin.yml` 中 `main`） |
-| 插件名 / 版本 | `Yuki` / `26.12.9`（`build.gradle.kts` 的 `version`） |
+| 插件名 / 版本 | `Yuki` / `26.12.10`（`build.gradle.kts` 的 `version`） |
 | `api-version` | `1.13`（跨版本兼容写法，勿改） |
 | 加载阶段 | `load: POSTWORLD` |
 | 构建工具 | Gradle（Kotlin DSL）+ Shadow + Lombok + Manifold |
@@ -55,8 +55,8 @@ Yuki 是一款基于 **PacketEvents** 的 Minecraft 反作弊插件，采用「�
 .\gradlew.bat build -x test --console=plain -q
 
 # 产物
-# build/libs/Yuki-26.12.9.jar        （可部署的 shadowJar）
-# build/libs/Yuki-26.12.9-plain.jar  （未重定位的普通 jar）
+# build/libs/Yuki-26.12.10.jar        （可部署的 shadowJar）
+# build/libs/Yuki-26.12.10-plain.jar  （未重定位的普通 jar）
 ```
 
 打包额外数据库驱动：

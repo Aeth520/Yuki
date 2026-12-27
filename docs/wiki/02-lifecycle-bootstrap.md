@@ -9,7 +9,7 @@ plugin.yml (main: cn.aeth520.yuki.Yuki)
       ├─ enablePlugin = false
       ├─ platform = new BukkitPlatform(this)
       ├─ packetEngine = new PacketEngine(); load()
-      └─ log "PacketEvent Initialized!"
+      └─ log "PacketEvent has woken up and tuned in."
   └─ Yuki.onEnable()
       ├─ packetEngine.init()
       ├─ platform.checkJavaVersion()   // 低于 Java 17 → 60 tick 后禁用
@@ -42,7 +42,7 @@ Bukkit.getScheduler().runTask(Yuki.getInstance(), () -> {
 | 4 玩家上下文 | `playerContextPhase` | `SessionRegistry`、`CheckMenu` |
 | 5 运行时 | `runtimePhase` | `StartupSequence` → `init()` 全部初始化器 → `hook()` 全部 Hook；其 `stop()` 负责 `unHook()` + `stop()` |
 
-阶段 4 与阶段 5 之间输出启动 logo，阶段 5 之后由 `openRuntime()` 异步延迟 10 tick 输出「AntiCheat enabled (xx ms)」。
+阶段 4 与阶段 5 之间输出启动 logo，阶段 5 之后由 `openRuntime()` 异步延迟 10 tick 输出「AntiCheat is on watch (xx ms)」。
 
 关闭顺序是启动的逆序：`RootService.stop()` 先 `services.setDisable(true)`（此后所有 Tick/检查入口短路），再 `CrashPayloads.shutdown()`（看门狗不能在拆卸期间触发），然后倒序遍历 `started` 调用各阶段的 `stop()`，最后异步延迟 20 tick 取消插件所有任务并 `plugin.disablePlugin()`（踢出在线玩家并禁用插件）。
 

@@ -52,7 +52,7 @@ public final class Yuki extends JavaPlugin {
         packetEngine = new PacketEngine();
         packetEngine.load();
 
-        Logs.consolePrefixed("&aPacketEvent Initialized!");
+        Logs.consolePrefixed("&a✦ PacketEvent has woken up and tuned in.");
     }
 
     @Override

@@ -11,7 +11,7 @@ import org.bukkit.Bukkit;
 public final class LimiterInit implements Init {
     @Override
     public void init() {
-        Logs.consolePrefixed("&aPacketLimiter Initialized!");
+        Logs.consolePrefixed("&a✦ PacketLimiter has taken its post at the gate.");
         Bukkit.getScheduler().runTaskTimerAsynchronously(Yuki.getInstance(), () -> {
             for (PlayerSession player : PluginLoader.INSTANCE.getSessionRegistry().getEntries()) {
                 player.cancelledPackets.set(0);

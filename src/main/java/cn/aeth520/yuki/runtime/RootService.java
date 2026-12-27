@@ -167,7 +167,7 @@ public final class RootService {
 
     private void openRuntime() {
         Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, () -> {
-            Logs.consolePrefixed("&aAntiCheat enabled &7(&3" + (System.currentTimeMillis() - startTime) + "&7ms&a)");
+            Logs.consolePrefixed("&a✦ AntiCheat is on watch &7(&3" + (System.currentTimeMillis() - startTime) + "&7ms&a)");
         }, 10L);
     }
 
@@ -189,18 +189,18 @@ public final class RootService {
                 Bukkit.getScheduler().cancelTasks(plugin);
                 plugin.disablePlugin();
             }, 20L);
-            Logs.consolePrefixed("&cGoodbye!");
+            Logs.consolePrefixed("&c✦ Yuki is resting its eyes. Goodbye for now.");
         }
     }
 
     private String generateLogo() {
         String version = plugin.getDescription().getVersion();
         return "\n" +
-                "&3━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-                "&f  Yuki &7AntiCheat\n" +
+                "&3╭──────────────────────────────╮\n" +
+                "&f  Yuki &7· AntiCheat\n" +
                 "&7  Version &f" + version + "\n" +
-                "&7  Detection &fMovement / Combat / World / Player\n" +
-                "&7  Runtime &fPacketEvents + Prediction Engine\n" +
-                "&3━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
+                "&7  Watching over &fMovement / Combat / World / Player\n" +
+                "&7  Powered by &fPacketEvents + Prediction Engine\n" +
+                "&3╰──────────────────────────────╯";
     }
 }
