@@ -292,9 +292,11 @@ public class MotionRunner extends Check implements PositionCheck {
             final GroundNoFall groundCheck = player.getCheckIndex().getCheck(GroundNoFall.class);
             if (check != null) {
                 check.reportViolation("ds= " + Math.sqrt(distanceSquared) + "\ndx= " + deltaX + "\ndy= " + deltaY + "\ndz= " + deltaZ);
-                player.getSetbackTeleports().executeViolationSetback();
-                player.getSetbackTeleports().executeTeleport(player.getLastLocationData().clone().add(0, 1.0, 0));
-                if (groundCheck != null) groundCheck.flipPlayerGroundStatus = true;
+                // Do not send a raw teleport on top of the proper setback: it would overwrite
+                // the confirmed pending setback with a position derived from the rejected move.
+                if (player.getSetbackTeleports().executeViolationSetback() && groundCheck != null) {
+                    groundCheck.flipPlayerGroundStatus = true;
+                }
             }
         }
     }

@@ -83,6 +83,9 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
 
     @Getter
     private SetbackRecord requiredSetBack = null;
+    // Outcome of the latest setback attempt, exposed in validation alerts for diagnosis.
+    @Getter
+    private String lastSetbackResult = "not-requested";
     private long lastWorldResync = 0;
 
     public SetbackTeleports(PlayerSession player) {
@@ -147,8 +150,9 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
         if (lastKnownGoodPosition == null) {
             return;
         }
-        blockMovementsUntilResync(true, true);
-        Logs.setback("&b " + player.getName() + "&7 has been setback for player should resync &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        if (blockMovementsUntilResync(true, true)) {
+            Logs.setback("&b " + player.getName() + "&7 has been setback for player should resync &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        }
     }
 
     public void executeNonSimulatingSetback() {
@@ -159,15 +163,22 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
         if (lastKnownGoodPosition == null) {
             return;
         }
-        blockMovementsUntilResync(false, false);
-        Logs.setback("&b" + player.getName() + "&7 has been setback for normal setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        if (blockMovementsUntilResync(false, false)) {
+            Logs.setback("&b" + player.getName() + "&7 has been setback for normal setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
+        }
     }
 
     public boolean executeViolationSetback() {
-        if (isExempt()) {
+        lastSetbackResult = "requested";
+        String exemptionReason = getExemptionReason();
+        if (exemptionReason != null) {
+            lastSetbackResult = "skipped:" + exemptionReason;
+            Logs.setback("&b " + player.getName() + "&7 setback skipped &7(&b" + exemptionReason + "&7)");
             return false;
         }
-        blockMovementsUntilResync(true, false);
+        if (!blockMovementsUntilResync(true, false)) {
+            return false;
+        }
         Logs.setback("&b " + player.getName() + "&7 has been setback for violation setback &7(&b" + (getCheckName() != null ? getCheckName() : "Nulled" + "&7)"));
         return true;
     }
@@ -201,32 +212,41 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
         return executeTeleport(needLoc, requiredSetBack.getTeleportSnapshot().getFlags().getMask(), false);
     }
 
-    private boolean isExempt() {
+    private String getExemptionReason() {
         if (player.isFlying && !PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.flying-check.packet", false)) {
-            return true;
+            return "flying-check.packet=false";
         }
         if (player.getTPS() < PluginLoader.INSTANCE.getPluginSettings().getConfig().getDoubleElse("function.limit.max-tps", 19)) {
-            return true;
+            return String.format("TPS %.2f < max-tps", player.getTPS());
         }
         if (PluginLoader.INSTANCE.getLagProbe().isLagging(time()) && PluginLoader.INSTANCE.getPluginSettings().getConfig().getBooleanElse("function.lag-track.setback", false)) {
-            return true;
+            return "lag-track.setback";
         }
         if (player.getExemptions().isExempt(ExemptType.INVALID_GAMEMODE)) {
-            return true;
+            return "INVALID_GAMEMODE";
         }
         if (isExempt(ExemptType.GSIT_ACTION, ExemptType.BREWERRY_PUSH)) {
-            return true;
+            return "GSIT_ACTION/BREWERRY_PUSH";
         }
 
         if (lastKnownGoodPosition == null) {
-            return true;
+            return "no lastKnownGoodPosition";
         }
 
         if (player.bypass) {
-            return true;
+            return "bypass";
         }
 
-        return player.bukkitPlayer != null && player.noSetbackPermission;
+        // Query LuckPerms live instead of using the cached permission snapshot: permission
+        // edits while online are not pushed to PlayerSession#updatePermissions().
+        if (player.bukkitPlayer != null && player.bukkitPlayer.hasPermission("yuki.exempt.setback")) {
+            return "yuki.exempt.setback";
+        }
+        return null;
+    }
+
+    private boolean isExempt() {
+        return getExemptionReason() != null;
     }
 
     private void simulateFriction(Vec3d vector) {
@@ -248,11 +268,23 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
         new PredictionEngine().applyMovementThreshold(player, new HashSet<>(Collections.singletonList(new MovementFrame(vector, MovementFrame.FrameKind.BestVelPicked))));
     }
 
-    private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
-        if (requiredSetBack == null) return;
-        if (player.bukkitPlayer != null && player.noSetbackPermission) return;
+    private boolean blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+        if (requiredSetBack == null) {
+            lastSetbackResult = "skipped:no-requiredSetBack";
+            Logs.setback("&b " + player.getName() + "&7 setback skipped &7(&bno requiredSetBack&7)");
+            return false;
+        }
+        if (player.bukkitPlayer != null && player.bukkitPlayer.hasPermission("yuki.exempt.setback")) {
+            lastSetbackResult = "skipped:yuki.exempt.setback";
+            Logs.setback("&b " + player.getName() + "&7 setback skipped &7(&byuki.exempt.setback&7)");
+            return false;
+        }
+        if (isPendingSetback()) {
+            lastSetbackResult = "skipped:previous-unconfirmed";
+            Logs.setback("&b " + player.getName() + "&7 setback skipped &7(&bprevious teleport not confirmed&7)");
+            return false;
+        }
         requiredSetBack.setPlugin(false);
-        if (isPendingSetback()) return;
 
         if (System.currentTimeMillis() - lastWorldResync > 5 * 1000) {
             WorldResync.resyncPositions(player, player.boundingBox.copy().expand(1));
@@ -307,6 +339,7 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
 
         SetbackRecord data = new SetbackRecord(new TeleportSnapshot(position, new Vector3d(), new RelativeFlag(0b11000), player.lastTransactionSent.get(), 0), player.yaw, player.pitch, clientVel, player.inVehicle(), false);
         sendSetback(data);
+        return true;
     }
 
     private void sendSetback(SetbackRecord data) {
@@ -359,6 +392,7 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
             if (data.getVelocity() != null && data.getVelocity().lengthSquared() > 0) {
                 HookInit.getPacketEventsHook().sendPacket(player.getUser(), new WrapperPlayServerEntityVelocity(player.entityID, new Vector3d(data.getVelocity().getX(), data.getVelocity().getY(), data.getVelocity().getZ())));
             }
+            lastSetbackResult = "sent";
         } finally {
             isSendingSetback = false;
         }
@@ -378,10 +412,13 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
             double threshold = teleportPos.isRelativePos() ? player.getMovementThreshold() : 0;
             boolean closeEnoughY = Math.abs(clamped.getY() - y) <= 1e-7 + threshold;
 
-            if (player.lastTransactionReceived.get() == teleportPos.getTransaction() && Math.abs(clamped.getX() - x) <= threshold && closeEnoughY && Math.abs(clamped.getZ() - z) <= threshold) {
+            // 传送之后还会补发一个 transaction，客户端回包时 lastTransactionReceived 往往已经大于
+            // 该传送快照的 transaction；这里必须用 >= 判断“回执已到”，用 == 会导致传送永远无法确认。
+            if (player.lastTransactionReceived.get() >= teleportPos.getTransaction() && Math.abs(clamped.getX() - x) <= threshold && closeEnoughY && Math.abs(clamped.getZ() - z) <= threshold) {
                 pendingTeleports.poll();
                 hasAcceptedSpawnTeleport = true;
                 blockOffsets = false;
+                lastSetbackResult = "confirmed";
 
                 if (requiredSetBack != null && requiredSetBack.getTeleportSnapshot().getTransaction() == teleportPos.getTransaction()) {
                     teleportSnapshot.setSetback(requiredSetBack);
@@ -392,6 +429,7 @@ public final class SetbackTeleports extends Check implements PostPredictionCheck
                 teleportSnapshot.setTeleport(true);
                 break;
             } else if (player.lastTransactionReceived.get() > teleportPos.getTransaction()) {
+                lastSetbackResult = "unconfirmed-resend";
                 if (!player.uncertaintyWindow.lastVehicleSwitch.hasOccurredSince(3)) {
                     player.checkIndex.getCheck(PacketInteractSpoof.class).reportViolation("threshold= " + threshold);
                 }

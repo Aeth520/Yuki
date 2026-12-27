@@ -316,6 +316,11 @@ function:
   # 实验性功能：启用额外的功能和检测，但可能不够稳定。
   # 默认值: false
   experimental: false
+  # 实验性检查单项放行（精确匹配、不区分大小写；填 @CheckData 的 name 或 configName）：
+  # 只放行列表中的实验性检查，其余仍关闭。仍须被 punishments.yml 的惩罚组引用才会启用。
+  # function.experimental 为 true 时本列表无意义。默认空列表 = 全部实验性检查关闭。
+  # 例: ["RotationModelInference"]
+  experimental-checks: []
   # 飞行检测：检测玩家是否处于飞行状态。
   # 默认值:
   #   bukkit: true

@@ -497,7 +497,7 @@ Reach:
   # ray-trace-blacklist: Blocks ignored during raytrace, used for ReachRaytrace
   # Note: Bukkit Material enum differs per server version. Keep BOTH legacy names
   # (1.8-1.12) and modern names (1.13+); each server parses only the entries it
-  # knows, unknown ones warn once and are skipped harmlessly.
+  # knows, unknown ones are noted once on the debug channel and skipped harmlessly.
   ray-trace-blacklist:
     # --- Legacy names (1.8-1.12 servers) ---
     - FENCE

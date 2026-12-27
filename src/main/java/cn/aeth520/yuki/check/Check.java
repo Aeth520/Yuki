@@ -277,7 +277,8 @@ public class Check implements AbstractCheck {
 
         if (exempted) return false;
 
-        if (experimental && !PluginLoader.INSTANCE.getPluginSettings().isExperimentalChecks()) return false;
+        if (experimental && !PluginLoader.INSTANCE.getPluginSettings()
+                .isExperimentalCheckAllowed(checkName, configName)) return false;
 
         if (PluginLoader.INSTANCE.getLagProbe().isLagging()) {
             String message = PluginLoader.INSTANCE.getTranslations().i18n("function.lag-track.message")

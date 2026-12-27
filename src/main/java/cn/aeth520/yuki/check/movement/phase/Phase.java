@@ -39,7 +39,9 @@ import java.util.List;
         type = CheckType.PHASE,
         description = "Moved into a solid block during movement prediction",
         decay = 0.005,
-        setback = 1
+        setback = 1,
+        // 新检查尚未经过真实客户端 / 服务端版本组合验证：先默认关闭，用 experimental-checks 单项放行测试
+        experimental = true
 )
 public class Phase extends Check implements PostPredictionCheck {
 

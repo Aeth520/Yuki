@@ -319,6 +319,12 @@ function:
   # Experimental features: Enable additional functionalities and detection features, which might be unstable.
   # Default: false
   experimental: false
+  # Per-check experimental opt-in (exact, case-insensitive; use @CheckData name or configName).
+  # Allows only the listed experimental checks while the rest stay off. A listed check must
+  # still be referenced by a punishment group in punishments.yml to be enabled.
+  # Ignored when function.experimental is true. Empty list (default) = all experimental checks off.
+  # Example: ["RotationModelInference"]
+  experimental-checks: []
   # Flying Check: Detect if a player is flying.
   # Default:
   #   bukkit: true

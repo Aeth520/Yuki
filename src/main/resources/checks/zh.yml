@@ -495,7 +495,7 @@ Reach:
   tolerant-box-moving: false
   # ray-trace-blacklist: 在raytrace时忽略的方块，用于ReachE
   # 注意: Bukkit 的 Material 枚举随服务器版本变化, 必须同时包含旧版名(1.8-1.12)和现代名(1.13+),
-  # 各版本服务器只解析自己认识的条目, 不认识的仅警告一次后跳过, 无副作用
+  # 各版本服务器只解析自己认识的条目, 不认识的只在 debug 通道记一次后跳过, 无副作用
   ray-trace-blacklist:
     # --- 旧版名 (1.8-1.12 服务器) ---
     - FENCE

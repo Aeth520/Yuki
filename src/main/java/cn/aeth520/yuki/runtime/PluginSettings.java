@@ -11,8 +11,11 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -29,6 +32,7 @@ public final class PluginSettings {
 
     private int maxPingTransaction = 120;
     private boolean experimentalChecks, ignoreDuplicatePacketRotation, highPingKick;
+    private Set<String> experimentalCheckAllowlist = Set.of();
     private double highPingThreshold;
     private int highPingDuration;
 
@@ -126,6 +130,7 @@ public final class PluginSettings {
         }
 
         experimentalChecks = config.getBooleanElse("function.experimental", false);
+        experimentalCheckAllowlist = readExperimentalCheckAllowlist(config);
         ignoreDuplicatePacketRotation = config.getBooleanElse("mitigates.duplicate.ignore", false);
 
         highPingKick = config.getBooleanElse("function.transaction.kick-high-ping.enable", false);
@@ -167,6 +172,39 @@ public final class PluginSettings {
         performanceMode = config.getBooleanElse("function.performance.enable", false);
         performanceTolerance = Math.max(1.0, config.getDoubleElse("function.performance.tolerance", 1.5));
         performanceMaxEntities = Math.max(0, config.getIntElse("function.performance.max-entities", 80));
+    }
+
+    private static Set<String> readExperimentalCheckAllowlist(DynamicConfig config) {
+        return normalizeExperimentalCheckAllowlist(config.getStringListElse("function.experimental-checks", List.of()));
+    }
+
+    static Set<String> normalizeExperimentalCheckAllowlist(List<String> entries) {
+        Set<String> names = new HashSet<>();
+        if (entries == null) return Set.of();
+        for (String entry : entries) {
+            if (entry == null) continue;
+            String name = entry.trim();
+            if (!name.isEmpty()) names.add(name.toLowerCase(Locale.ROOT));
+        }
+        return Set.copyOf(names);
+    }
+
+    /**
+     * Whether an experimental check passes the experimental gate. Either the global
+     * {@code function.experimental} switch is on, or the check's name / config name is listed
+     * (exact, case-insensitive) in {@code function.experimental-checks}. Being allowed here
+     * does not bypass the punishment-group reference requirement.
+     */
+    public boolean isExperimentalCheckAllowed(String checkName, String configName) {
+        return isExperimentalCheckAllowed(experimentalChecks, experimentalCheckAllowlist, checkName, configName);
+    }
+
+    static boolean isExperimentalCheckAllowed(boolean experimentalChecks, Set<String> allowlist,
+                                              String checkName, String configName) {
+        if (experimentalChecks) return true;
+        if (allowlist == null || allowlist.isEmpty()) return false;
+        return (checkName != null && allowlist.contains(checkName.toLowerCase(Locale.ROOT)))
+                || (configName != null && allowlist.contains(configName.toLowerCase(Locale.ROOT)));
     }
 
     public boolean isIgnoredClient(String brand) {
