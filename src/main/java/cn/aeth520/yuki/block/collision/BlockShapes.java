@@ -890,9 +890,7 @@ public enum BlockShapes implements ShapeSource {
             return new CuboidShape(0, 0, 0, 1, 1, 1, true);
 
         if (player.fallDistance > 2.5) {
-            return player.getClientVersion() == ClientVersion.V_1_21_4 ?
-                    new CuboidShape(0, 0, 0, 1, 1, 1, true)
-                    : new CuboidShape(0.0, 0.0, 0.0, 1.0, 0.9, 1.0, false);
+            return new CuboidShape(0.0, 0.0, 0.0, 1.0, 0.9, 1.0, false);
         }
 
         ItemStack boots = player.getInventory().getBoots();

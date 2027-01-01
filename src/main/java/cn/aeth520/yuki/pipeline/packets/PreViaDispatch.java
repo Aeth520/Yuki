@@ -154,6 +154,8 @@ public class PreViaDispatch extends PacketListenerAbstract {
         player.checkIndex.onPreViaPacketReceive(event);
 
         if (event.getPacketType() == PacketType.Play.Client.CLIENT_TICK_END) {
+            player.lastTickYaw = player.yaw;
+            player.lastTickPitch = player.pitch;
             player.serverOpenedInventoryThisTick = false;
             if (!player.packetState.didSendMovementBeforeTickEnd) {
                 player.packetState.didLastLastMovementIncludePosition = player.packetState.didLastMovementIncludePosition;
@@ -209,8 +211,8 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
             if (!PluginLoader.INSTANCE.getPluginSettings().isIgnoreDuplicatePacketRotation()) {
                 if (player.yaw != location.getYaw() || player.pitch != location.getPitch()) {
-                    player.lastYaw = player.yaw;
-                    player.lastPitch = player.pitch;
+                    player.lastYaw = player.lastTickYaw = player.yaw;
+                    player.lastPitch = player.lastTickPitch = player.pitch;
                 }
 
                 player.yaw = location.getYaw();
@@ -226,6 +228,11 @@ public class PreViaDispatch extends PacketListenerAbstract {
     private void handleFlying(PlayerSession player, double x, double y, double z, float yaw, float pitch, boolean hasPosition, boolean hasLook, boolean onGround, TeleportAcceptance teleportSnapshot, PacketReceiveEvent event) {
         long now = System.currentTimeMillis();
 
+        if (!player.packetState.lastPacketWasOnePointSeventeenDuplicate) {
+            player.lastTickYaw = player.yaw;
+            player.lastTickPitch = player.pitch;
+        }
+
         if (!hasPosition) {
 
             player.uncertaintyWindow.lastPointThree.reset();
@@ -239,6 +246,7 @@ public class PreViaDispatch extends PacketListenerAbstract {
 
         PacketDispatch.handleQueuedPlaces(player, hasLook, pitch, yaw, now);
         PacketDispatch.handleQueuedBreaks(player, hasLook, pitch, yaw, now);
+        player.sneakOffset = player.packetState.lastPacketWasTeleport ? 0 : (player.isSneaking ? 0.2f : player.sneakOffset) * 0.4f;
 
         if (hasPosition) {
             player.packetState.lastClaimedPosition = new Vector3d(x, y, z);

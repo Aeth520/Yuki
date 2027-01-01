@@ -88,6 +88,7 @@ public final class TransactionPingWatch extends SessionPacketBridge {
                     data.packetState.lastServerTransWasValid = true;
                     data.transactionsSent.add(new Pair<>(id, System.nanoTime()));
                     data.lastTransactionSent.getAndIncrement();
+                    data.lastTransSent = System.currentTimeMillis();
                 }
             }
         }
@@ -105,6 +106,7 @@ public final class TransactionPingWatch extends SessionPacketBridge {
                     player.packetState.lastServerTransWasValid = true;
                     player.transactionsSent.add(new Pair<>(shortID, System.nanoTime()));
                     player.lastTransactionSent.getAndIncrement();
+                    player.lastTransSent = System.currentTimeMillis();
                 }
             }
         }

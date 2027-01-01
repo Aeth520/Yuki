@@ -378,7 +378,9 @@ public final class ClientInventory extends Check implements PacketCheck {
             if (items.getWindowId() == 0) {
                 player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     if (!isPacketInventoryActive) return;
-                    for (int i = 0; i < slots.size(); i++) {
+                    // 模组可在原版 46 格之后追加自己的槽位；SET_SLOT 同样会忽略它们
+                    int trackedSlots = Math.min(slots.size(), inventory.getSlots().size());
+                    for (int i = 0; i < trackedSlots; i++) {
                         inventory.getSlot(i).set(slots.get(i));
                     }
                     if (items.getCarriedItem().isPresent()) {
@@ -389,7 +391,8 @@ public final class ClientInventory extends Check implements PacketCheck {
                 player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     if (!isPacketInventoryActive) return;
                     if (items.getWindowId() == openWindowID) {
-                        for (int i = 0; i < slots.size(); i++) {
+                        int trackedSlots = Math.min(slots.size(), menu.getSlots().size());
+                        for (int i = 0; i < trackedSlots; i++) {
                             menu.getSlot(i).set(slots.get(i));
                         }
                     }

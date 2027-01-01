@@ -10,6 +10,7 @@ import cn.aeth520.yuki.check.movement.vehicle.VehicleSaddleState;
 import cn.aeth520.yuki.check.type.PositionCheck;
 import cn.aeth520.yuki.check.util.exempts.types.ExemptType;
 import cn.aeth520.yuki.state.movement.MovementFrame;
+import cn.aeth520.yuki.state.movement.TeleportSnapshot;
 import cn.aeth520.yuki.entity.*;
 import cn.aeth520.yuki.runtime.SetbackTeleports;
 import cn.aeth520.yuki.math.Maths;
@@ -99,6 +100,19 @@ public class MotionRunner extends Check implements PositionCheck {
             }
         }
 
+        TeleportSnapshot snapshot = update.getTeleportSnapshot();
+        boolean resetX = update.getSetback() != null || snapshot == null || !snapshot.keepsVelocityX(player);
+        boolean resetY = update.getSetback() != null || snapshot == null || !snapshot.keepsVelocityY(player);
+        boolean resetZ = update.getSetback() != null || snapshot == null || !snapshot.keepsVelocityZ(player);
+        player.checkIndex.getPostPredictionCheck(SneakingEstimator.class).onVelocityReset(resetX, resetZ);
+        if (resetY) {
+            player.uncertaintyWindow.onGroundUncertain = false;
+            player.uncertaintyWindow.lastPacketWasGroundPacket = false;
+        }
+        if (resetX && resetY && resetZ) {
+            player.uncertaintyWindow.lastHardCollidingLerpingEntity.clear();
+        }
+
         player.uncertaintyWindow.lastTeleportTicks.reset();
 
         player.checkIndex.getExplosion().forceExempt();
@@ -157,10 +171,11 @@ public class MotionRunner extends Check implements PositionCheck {
             Vec3d SE = Collisions.maybeBackOffFromEdge(new Vec3d(posX, 0, posZ), player, true);
             Vec3d SW = Collisions.maybeBackOffFromEdge(new Vec3d(negX, 0, posZ), player, true);
 
-            boolean isEast = NE.getX() != posX || SE.getX() != posX;
-            boolean isWest = NW.getX() != negX || SW.getX() != negX;
-            boolean isNorth = NE.getZ() != negZ || NW.getZ() != negZ;
-            boolean isSouth = SE.getZ() != posZ || SW.getZ() != posZ;
+            // 栅栏与墙之间只有 0.025 宽的缝，0.05 的探测会直接跨过去
+            boolean isEast = NE.getX() != posX || SE.getX() != posX || isEdge(posX - 0.025, 0);
+            boolean isWest = NW.getX() != negX || SW.getX() != negX || isEdge(negX + 0.025, 0);
+            boolean isNorth = NE.getZ() != negZ || NW.getZ() != negZ || isEdge(0, negZ + 0.025);
+            boolean isSouth = SE.getZ() != posZ || SW.getZ() != posZ || isEdge(0, posZ - 0.025);
 
             if (isEast) player.uncertaintyWindow.lastStuckEast.reset();
             if (isWest) player.uncertaintyWindow.lastStuckWest.reset();
@@ -171,6 +186,11 @@ public class MotionRunner extends Check implements PositionCheck {
                 player.uncertaintyWindow.stuckOnEdge.reset();
             }
         }
+    }
+
+    private boolean isEdge(double x, double z) {
+        Vec3d movement = new Vec3d(x, 0, z);
+        return !Collisions.maybeBackOffFromEdge(movement, player, true).equals(movement);
     }
 
     private boolean handleVehicleSwitch(PositionUpdate update) {
@@ -226,7 +246,6 @@ public class MotionRunner extends Check implements PositionCheck {
 
     private void setupPreMovementState() {
         if (!player.inVehicle()) {
-            player.speed = player.clientEntities.self.getAttributeValue(Attributes.MOVEMENT_SPEED);
             if (player.hasGravity != player.playerEntityHasGravity) {
                 player.pointThreeEstimator.updatePlayerGravity();
             }
@@ -302,9 +321,7 @@ public class MotionRunner extends Check implements PositionCheck {
     }
 
     private void trackStateChanges() {
-        if (player.isSprinting != player.lastSprinting) {
-            player.clientEntities.hasSprintingAttributeEnabled = player.isSprinting;
-        }
+        player.clientEntities.tickSprintingAttribute();
 
         player.lastJumping = player.isJumping;
         player.isJumping = player.packetState.inputSnapshot.jump();
@@ -324,13 +341,14 @@ public class MotionRunner extends Check implements PositionCheck {
                 player.isClimbing = false;
             }
         }
+
+        // 速度属性不再每 tick 被强制重置，属性更新和客户端自行冲刺的先后歧义由 ClientEntities 跟踪
+        if (!player.inVehicle()) {
+            player.speed = player.clientEntities.getPlayerSpeed(player.clientEntities.hasSprintingAttributeEnabled);
+        }
     }
 
     private void handleRiptide() {
-        if (!player.inVehicle()) {
-            player.speed += player.clientEntities.hasSprintingAttributeEnabled ? player.speed * 0.3f : 0;
-        }
-
         this.clientClaimsRiptide = player.packetState.tryingToRiptide;
         if (player.packetState.tryingToRiptide) {
             long currentTime = System.currentTimeMillis();
@@ -436,6 +454,10 @@ public class MotionRunner extends Check implements PositionCheck {
             player.gravity = 0;
             player.friction = 0.91f;
             PredictionEngineNormal.staticVectorEndOfTick(player, player.clientVelocity);
+            // 飞行分支不经过常规移动碰撞，落地前需要同步姿势和碰撞箱
+            if (this.riding == null) {
+                PlayerBaseTick.updatePlayerPose(player);
+            }
         } else if (this.riding == null) {
             this.wasChecked = true;
 

@@ -61,6 +61,18 @@ public class TeleportSnapshot {
         }
     }
 
+    public boolean keepsVelocityX(PlayerSession player) {
+        return player.supportsEndTick() ? velocity == null || isRelativeDeltaX() : isRelativeX();
+    }
+
+    public boolean keepsVelocityY(PlayerSession player) {
+        return player.supportsEndTick() ? velocity == null || isRelativeDeltaY() : isRelativeY();
+    }
+
+    public boolean keepsVelocityZ(PlayerSession player) {
+        return player.supportsEndTick() ? velocity == null || isRelativeDeltaZ() : isRelativeZ();
+    }
+
     public boolean isRelativeVelocity() {
         return isRelativeDeltaX() || isRelativeDeltaY() || isRelativeDeltaZ();
     }

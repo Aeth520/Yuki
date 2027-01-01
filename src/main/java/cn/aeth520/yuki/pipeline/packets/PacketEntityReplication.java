@@ -178,8 +178,12 @@ public class PacketEntityReplication extends Check implements PacketCheck {
 
             if (isDirectlyAffectingPlayer(player, entityID)) player.sendTransaction();
 
-            player.latencyTransactions.addRealTimeTask(player.lastTransactionSent.get(),
+            final int transaction = player.lastTransactionSent.get();
+            player.latencyTransactions.addRealTimeTask(transaction,
                     () -> player.clientEntities.updateAttributes(entityID, attributes.getProperties()));
+            if (entityID == player.entityID) {
+                player.latencyTransactions.addRealTimeTask(transaction + 1, player.clientEntities::confirmSpeedUpdate);
+            }
         } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_STATUS) {
             WrapperPlayServerEntityStatus status = new WrapperPlayServerEntityStatus(event);
 

@@ -258,7 +258,7 @@ public class BlockPlace {
             return state.getFacing() == bukkitFace;
         } else if (blockMaterial == StateTypes.COMPOSTER) {
             return face != BlockFace.UP;
-        } else if (blockMaterial == StateTypes.SOUL_SAND) {
+        } else if (blockMaterial == StateTypes.SOUL_SAND || blockMaterial == StateTypes.MUD) {
             return true;
         } else if (blockMaterial == StateTypes.LADDER) {
             return state.getFacing().getOppositeFace() == bukkitFace;

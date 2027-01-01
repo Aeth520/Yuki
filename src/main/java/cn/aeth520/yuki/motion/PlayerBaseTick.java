@@ -40,6 +40,9 @@ public final class PlayerBaseTick {
     public static void doBaseTick(PlayerSession player) {
         player.baseTickAddition = new Vec3d();
         player.baseTickWaterPushing = new Vec3d();
+        // 本 tick 的粉雪接触状态由移动碰撞重新收集，上一 tick 的结果留给 1.21.5+ 判断踩雪
+        player.wasInPowderSnow = player.isInPowderSnow;
+        player.isInPowderSnow = false;
 
         if (player.isFlying && player.isSneaking && !player.inVehicle()) {
             Vec3d flyingShift = new Vec3d(0, player.flySpeed * -3, 0);

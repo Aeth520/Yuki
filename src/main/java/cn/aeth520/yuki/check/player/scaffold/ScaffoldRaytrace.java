@@ -116,10 +116,12 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
 
     private boolean didRayTraceHit(BlockPlace place) {
         CuboidShape box = new CuboidShape(place.position);
+        // Up to 1.18.1 the client doesn't send movements under 0.03, so that's how far off its eyes can be
+        box.expand(player.getMovementThreshold());
 
         List<Vector3f> possibleLookDirs = new LinkedList<>(Arrays.asList(
                 new Vector3f(player.yaw, player.pitch, 0),
-                new Vector3f(player.lastYaw, player.pitch, 0)
+                new Vector3f(player.lastTickYaw, player.pitch, 0)
         ));
 
         final double[] possibleEyeHeights = player.getPossibleEyeHeights();
@@ -139,7 +141,7 @@ public final class ScaffoldRaytrace extends BlockPlaceCheck {
         }
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
-            possibleLookDirs.add(new Vector3f(player.lastYaw, player.lastPitch, 0));
+            possibleLookDirs.add(new Vector3f(player.lastTickYaw, player.lastTickPitch, 0));
         }
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_8)) {

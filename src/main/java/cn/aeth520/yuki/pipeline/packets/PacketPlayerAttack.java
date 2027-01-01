@@ -90,11 +90,13 @@ public class PacketPlayerAttack extends SessionPacketBridge {
 
                 ItemStack heldItem = player.getInventory().getHeldItem();
 
-                if (!entity.isLivingEntity
+                // 客户端攻击 Interaction 实体后不会进入减速阶段
+                if (entity.type != EntityTypes.INTERACTION
+                        && (!entity.isLivingEntity
                         || entity.type == EntityTypes.PLAYER
                         || entity.type == EntityTypes.PAINTING
                         || entity.type == EntityTypes.ENDER_DRAGON
-                        && player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2)) {
+                        && player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2))) {
                     int knockBackLevel = player.getClientVersion().isOlderThan(ClientVersion.V_1_21) && heldItem != null
                             ? heldItem.getEnchantmentLevel(EnchantmentTypes.KNOCKBACK, Yuki.getInstance().getPacketEngine().getServerVersion().toClientVersion())
                             : 0;

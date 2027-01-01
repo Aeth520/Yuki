@@ -27,6 +27,8 @@ import com.github.retrooper.packetevents.protocol.world.Direction;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import it.unimi.dsi.fastutil.floats.FloatList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -45,6 +47,14 @@ public final class ClientEntities {
     private final PlayerSession player;
     public Integer serverPlayerVehicle = null;
     public boolean hasSprintingAttributeEnabled = false;
+    // 在带加速效果的属性更新到达前再次冲刺，客户端可能仍处于有/无加速的任一状态
+    private boolean isSprintingAttributeUnknown;
+    private boolean wasSpeedUpdated;
+    private boolean didUpdateHaveBonus;
+    // 客户端可能在事务响应与属性更新落地的间隙完成 tick，这些是更新前可能仍在生效的速度
+    private final FloatList speedsBeforeUpdate = new FloatArrayList();
+    // 供 getPossiblePlayerSpeeds 复用
+    private final FloatList possibleSpeeds = new FloatArrayList();
     public EntitySnapshot selfTrackedEntity;
     @Getter
     public TrackedEntitySelf self;
@@ -104,6 +114,58 @@ public final class ClientEntities {
         return self.getRiding() != null ? self.getRiding() : self;
     }
 
+    // 客户端只有在自行切换冲刺状态时才下发这个属性，服务端改冲刺不会
+    public void setSprintingAttribute(boolean enabled) {
+        final boolean isChange = isSprintingAttributeUnknown || hasSprintingAttributeEnabled != enabled;
+        final boolean didServerChangeSprinting = player.lastSprinting != player.lastSprintingForSpeed;
+        // 尚未落地的属性更新也可能覆盖它
+        final boolean isUpdateDifferent = !speedsBeforeUpdate.isEmpty() && didUpdateHaveBonus != enabled;
+        isSprintingAttributeUnknown = isChange && didServerChangeSprinting || isUpdateDifferent;
+        hasSprintingAttributeEnabled = enabled;
+    }
+
+    public void removeSprintingAttribute() {
+        isSprintingAttributeUnknown = false;
+        hasSprintingAttributeEnabled = false;
+    }
+
+    public void tickSprintingAttribute() {
+        if (player.isSprinting != player.lastSprinting) {
+            setSprintingAttribute(player.isSprinting);
+        } else if (player.isSprinting != player.lastSprintingForSpeed) {
+            // 服务端改了冲刺，客户端保留原属性；只有收到无加速的属性更新才能确定
+            if (hasSprintingAttributeEnabled != player.isSprinting) {
+                isSprintingAttributeUnknown = true;
+            } else if (wasSpeedUpdated && !player.isSprinting) {
+                isSprintingAttributeUnknown = false;
+            }
+        }
+        wasSpeedUpdated = false;
+    }
+
+    public void confirmSpeedUpdate() {
+        speedsBeforeUpdate.clear();
+    }
+
+    public float getPlayerSpeed(boolean sprinting) {
+        // 直接乘 1.3 或 1.3f 会损失精度，必须按原版加 0.3 倍
+        final double speed = self.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        return (float) (sprinting ? speed + speed * 0.3F : speed);
+    }
+
+    // 仅在下次调用前有效
+    public FloatList getPossiblePlayerSpeeds() {
+        possibleSpeeds.clear();
+        possibleSpeeds.addAll(speedsBeforeUpdate);
+        addPossibleSpeed(getPlayerSpeed(hasSprintingAttributeEnabled));
+        if (isSprintingAttributeUnknown) addPossibleSpeed(getPlayerSpeed(!hasSprintingAttributeEnabled));
+        return possibleSpeeds;
+    }
+
+    private void addPossibleSpeed(float speed) {
+        if (!possibleSpeeds.contains(speed)) possibleSpeeds.add(speed);
+    }
+
     public void updateAttributes(int entityID, List<WrapperPlayServerUpdateAttributes.Property> objects) {
         if (entityID == player.entityID) {
             for (WrapperPlayServerUpdateAttributes.Property snapshotWrapper : objects) {
@@ -120,7 +182,13 @@ public final class ClientEntities {
                     }
                 }
 
+                final FloatList speeds = getPossiblePlayerSpeeds();
+                speedsBeforeUpdate.clear();
+                speedsBeforeUpdate.addAll(speeds);
                 hasSprintingAttributeEnabled = found;
+                isSprintingAttributeUnknown = found != player.isSprinting;
+                wasSpeedUpdated = true;
+                didUpdateHaveBonus = found;
                 break;
             }
         }

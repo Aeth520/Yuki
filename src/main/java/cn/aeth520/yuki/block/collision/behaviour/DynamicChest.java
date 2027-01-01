@@ -31,27 +31,18 @@ public final class DynamicChest implements ShapeSource {
             }
         }
 
-        if (chest.getFacing() == BlockFace.EAST || chest.getFacing() == BlockFace.WEST) {
-            WrappedBlockState westState = player.clientWorld.getBlock(x - 1, y, z);
-
-            if (westState.getType() == chest.getType()) {
-                return new SixteenthShape(0.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
-            }
-
-            WrappedBlockState eastState = player.clientWorld.getBlock(x + 1, y, z);
-            if (eastState.getType() == chest.getType()) {
-                return new SixteenthShape(1.0D, 0.0D, 1.0D, 16.0D, 14.0D, 15.0D);
-            }
-        } else {
-            WrappedBlockState northState = player.clientWorld.getBlock(x, y, z - 1);
-            if (northState.getType() == chest.getType()) {
-                return new SixteenthShape(1.0D, 0.0D, 0.0D, 15.0D, 14.0D, 15.0D);
-            }
-
-            WrappedBlockState southState = player.clientWorld.getBlock(x, y, z + 1);
-            if (southState.getType() == chest.getType()) {
-                return new SixteenthShape(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 16.0D);
-            }
+        // 旧客户端只有两个朝向布局，朝向属性不足以判断连接方向
+        if (player.clientWorld.getBlockType(x, y, z - 1) == chest.getType()) {
+            return new SixteenthShape(1.0D, 0.0D, 0.0D, 15.0D, 14.0D, 15.0D);
+        }
+        if (player.clientWorld.getBlockType(x, y, z + 1) == chest.getType()) {
+            return new SixteenthShape(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 16.0D);
+        }
+        if (player.clientWorld.getBlockType(x - 1, y, z) == chest.getType()) {
+            return new SixteenthShape(0.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
+        }
+        if (player.clientWorld.getBlockType(x + 1, y, z) == chest.getType()) {
+            return new SixteenthShape(1.0D, 0.0D, 1.0D, 16.0D, 14.0D, 15.0D);
         }
 
         return new SixteenthShape(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);

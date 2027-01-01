@@ -6,9 +6,13 @@ import cn.aeth520.yuki.block.collision.shape.CompositeShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
 import cn.aeth520.yuki.check.Check;
 import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.PluginLoader;
+import cn.aeth520.yuki.util.change.BlockModification;
+import cn.aeth520.yuki.util.materials.Materials;
 import cn.aeth520.yuki.util.update.BlockPlace;
 
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
+import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -77,7 +81,8 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
 
     protected CuboidShape getCombinedBox(BlockPlace place) {
         Vector3i clicked = place.position;
-        VoxelShape placedOn = BlockHitboxes.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), player.clientWorld.getBlock(clicked), true, clicked.getX(), clicked.getY(), clicked.getZ());
+        WrappedBlockState clickedBlock = getClickedBlock(place);
+        VoxelShape placedOn = BlockHitboxes.getBlockHitbox(player, place.getMaterial(), player.getClientVersion(), clickedBlock, true, clicked.getX(), clicked.getY(), clicked.getZ());
 
         int size = placedOn.downCast(boxes);
 
@@ -95,14 +100,28 @@ public class BlockPlaceCheck extends Check implements RotationCheck, PostPredict
             combined = new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
         }
 
-        if (weirdBoxes.contains(place.getPlacedAgainstMaterial())) {
+        if (weirdBoxes.contains(clickedBlock.getType())) {
             combined = new CuboidShape(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
         }
 
-        if (buggyBoxes.contains(place.getPlacedAgainstMaterial())) {
+        if (buggyBoxes.contains(clickedBlock.getType())) {
             combined = new CuboidShape(clicked.getX() + 1, clicked.getY() + 1, clicked.getZ() + 1, clicked.getX(), clicked.getY(), clicked.getZ());
         }
 
         return combined;
+    }
+
+    private WrappedBlockState getClickedBlock(BlockPlace place) {
+        WrappedBlockState block = player.clientWorld.getBlock(place.position);
+        if (block.getType().isAir() || Materials.isNoPlaceLiquid(block.getType())) {
+            int currentTick = PluginLoader.INSTANCE.getTickLoop().currentTick;
+            for (BlockModification modification : player.blockHistory.getRecentModifications((mod) ->
+                    currentTick - mod.tick() < 2
+                            && place.position.equals(mod.location())
+                            && mod.cause() == BlockModification.Cause.START_DIGGING)) {
+                block = modification.oldBlockContents();
+            }
+        }
+        return block;
     }
 }

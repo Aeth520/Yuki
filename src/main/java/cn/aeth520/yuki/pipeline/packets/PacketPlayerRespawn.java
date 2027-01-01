@@ -167,7 +167,7 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
                 if (player.getClientVersion().isOlderThan(ClientVersion.V_1_14)) {
                     player.isSprinting = false;
 
-                    player.clientEntities.hasSprintingAttributeEnabled = false;
+                    player.clientEntities.removeSprintingAttribute();
                 }
                 player.pose = Pose.STANDING;
                 player.clientVelocity = new Vec3d();
@@ -178,7 +178,7 @@ public class PacketPlayerRespawn extends SessionPacketBridge {
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && !this.hasFlag(respawn, KEEP_ATTRIBUTES)) {
                     player.clientEntities.self.resetAttributes();
-                    player.clientEntities.hasSprintingAttributeEnabled = false;
+                    player.clientEntities.removeSprintingAttribute();
                 }
             });
         }

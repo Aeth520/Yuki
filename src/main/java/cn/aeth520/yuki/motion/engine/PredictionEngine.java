@@ -56,6 +56,12 @@ public class PredictionEngine {
 
         doPredictions(player, possibleVelocities, speed);
 
+        player.preMoveY = player.clientVelocity.getY();
+        // 撞头时客户端会先把起跳速度压到 0，但慢速下落仍应按起跳前的 Y 判断
+        if (player.pointThreeEstimator.isHeadHitter() && player.actualMovement.getY() == 0) {
+            player.preMoveY = player.predictedVelocity.preUncertainty.vector.getY();
+        }
+
         new MovementTickerPlayer(player).move(player.clientVelocity.clone(), player.predictedVelocity.vector);
         endOfTick(player, player.gravity);
     }
@@ -63,7 +69,7 @@ public class PredictionEngine {
     private void doPredictions(PlayerSession player, List<MovementFrame> possibleVelocities, float speed) {
         possibleVelocities.sort((a, b) -> sortVectorData(a, b, player));
 
-        player.checkIndex.getPostPredictionCheck(SneakingEstimator.class).storePossibleVelocities(possibleVelocities);
+        player.checkIndex.getPostPredictionCheck(SneakingEstimator.class).storePossibleVelocities(possibleVelocities, speed);
 
         double bestInput = Double.MAX_VALUE;
 
@@ -220,7 +226,7 @@ public class PredictionEngine {
                 player.clientVelocity.getX(), 0, player.clientVelocity.getZ()).expand(0.5, -CuboidShape.COLLISION_EPSILON, 0.5)))) {
 
             Vec3d hackyClimbVector = new Vec3d(0, 0.2, 0);
-            PredictionEngineNormal.staticVectorEndOfTick(player, hackyClimbVector);
+            PredictionEngineNormal.staticVectorEndOfTick(player, hackyClimbVector, player.clientVelocity.getY());
 
             pointThreePossibilities.add(new MovementFrame(hackyClimbVector, MovementFrame.FrameKind.ZeroPointZeroThree));
         }
@@ -604,7 +610,7 @@ public class PredictionEngine {
         player.lastWasClimbing = 0;
     }
 
-    private void loopVectors(PlayerSession player, Set<MovementFrame> possibleVectors, float speed, List<MovementFrame> returnVectors) {
+    protected void loopVectors(PlayerSession player, Set<MovementFrame> possibleVectors, float speed, List<MovementFrame> returnVectors) {
 
         int forwardMin = player.isSprinting && !player.isSwimming ? 1 : -1;
         int forwardMax = 1;

@@ -2,6 +2,7 @@ package cn.aeth520.yuki.protocol.nms;
 
 import cn.aeth520.yuki.Yuki;
 import cn.aeth520.yuki.state.block.SupportBlock;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.entity.TrackedEntityHorse;
 import cn.aeth520.yuki.entity.TrackedEntityStrider;
 import cn.aeth520.yuki.math.Maths;
@@ -20,9 +21,24 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 
 public final class BlockProperties {
+    public static double getEffectiveGravity(PlayerSession player, double deltaMovementY) {
+        TrackedEntity entity = player.inVehicle() ? player.clientEntities.self.getRiding() : player.clientEntities.self;
+        double gravity = entity.getAttributeValue(Attributes.GRAVITY);
+
+        if (deltaMovementY <= 0.0 && player.clientEntities.getSlowFallingAmplifier().isPresent()) {
+            return player.getClientVersion().isOlderThan(ClientVersion.V_1_20_5) ? 0.01 : Math.min(gravity, 0.01);
+        }
+
+        return gravity;
+    }
+
     public static float getFrictionInfluencedSpeed(float f, PlayerSession player) {
+        return getFrictionInfluencedSpeed(f, player, (float) player.speed);
+    }
+
+    public static float getFrictionInfluencedSpeed(float f, PlayerSession player, float movementSpeed) {
         if (player.lastOnGround) {
-            return (float) (player.speed * (0.21600002f / (f * f * f)));
+            return (float) (movementSpeed * (0.21600002f / (f * f * f)));
         }
 
         if (player.inVehicle()) {

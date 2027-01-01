@@ -5,6 +5,7 @@ import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.JumpPower;
 
@@ -13,13 +14,41 @@ import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
+import it.unimi.dsi.fastutil.floats.FloatList;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
 
 public class PredictionEngineNormal extends PredictionEngine {
+    private final float blockFriction;
+
+    public PredictionEngineNormal() {
+        this(0.6F);
+    }
+
+    public PredictionEngineNormal(float blockFriction) {
+        this.blockFriction = blockFriction;
+    }
+
+    @Override
+    public List<MovementFrame> applyInputsToVelocityPossibilities(PlayerSession player, Set<MovementFrame> possibleVectors, float speed) {
+        final List<MovementFrame> velocities = super.applyInputsToVelocityPossibilities(player, possibleVectors, speed);
+        final FloatList possibleSpeeds = player.clientEntities.getPossiblePlayerSpeeds();
+        for (int i = 0; i < possibleSpeeds.size(); i++) {
+            final float other = BlockProperties.getFrictionInfluencedSpeed(blockFriction, player, possibleSpeeds.getFloat(i));
+            if (other != speed) loopVectors(player, possibleVectors, other, velocities);
+        }
+        return velocities;
+    }
+
     public static void staticVectorEndOfTick(PlayerSession player, Vec3d vector) {
+        staticVectorEndOfTick(player, vector, vector.getY());
+    }
+
+    // 1.21.2 之前，慢速下落按移动前的 Y 判断，而不是爬梯把 Y 改成 0.2 之后的值
+    public static void staticVectorEndOfTick(PlayerSession player, Vec3d vector, double fallingY) {
         double adjustedY = vector.getY();
         final OptionalInt levitation = player.clientEntities.getPotionLevelForPlayer(PotionTypes.LEVITATION);
         if (levitation.isPresent()) {
@@ -27,7 +56,7 @@ public class PredictionEngineNormal extends PredictionEngine {
 
             player.fallDistance = 0;
         } else if (player.hasGravity) {
-            adjustedY -= player.gravity;
+            adjustedY -= BlockProperties.getEffectiveGravity(player, fallingY);
         }
 
         vector.setX(vector.getX() * player.friction);
@@ -70,8 +99,10 @@ public class PredictionEngineNormal extends PredictionEngine {
 
         boolean walkingOnPowderSnow = false;
 
+        // 1.21.5+ 按上一 tick 是否接触细雪判断，而不是看当前脚格
+        boolean wasInPowderSnow = player.wasInPowderSnow && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5);
         if (!player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17) &&
-                player.clientWorld.getBlockType(player.x, player.y, player.z) == StateTypes.POWDER_SNOW) {
+                (wasInPowderSnow || player.clientWorld.getBlockType(player.x, player.y, player.z) == StateTypes.POWDER_SNOW)) {
             ItemStack boots = player.getInventory().getBoots();
             walkingOnPowderSnow = boots != null && boots.getType() == ItemTypes.LEATHER_BOOTS;
         }
@@ -82,13 +113,17 @@ public class PredictionEngineNormal extends PredictionEngine {
                 || !Collisions.isEmpty(player, player.boundingBox.copy().expand(
                 player.clientVelocity.getX(), 0, player.clientVelocity.getZ()).expand(0.5, -CuboidShape.COLLISION_EPSILON, 0.5))) || walkingOnPowderSnow) {
             Vec3d ladderVelocity = player.clientVelocity.clone().setY(0.2);
-            staticVectorEndOfTick(player, ladderVelocity);
+            staticVectorEndOfTick(player, ladderVelocity, slowFallingY(player, player.clientVelocity.getY()));
             player.lastWasClimbing = ladderVelocity.getY();
         }
 
         for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
-            staticVectorEndOfTick(player, vector.vector);
+            staticVectorEndOfTick(player, vector.vector, slowFallingY(player, vector.vector.getY()));
         }
+    }
+
+    private double slowFallingY(PlayerSession player, double afterMoveY) {
+        return player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2) && !Double.isNaN(player.preMoveY) ? player.preMoveY : afterMoveY;
     }
 
     @Override

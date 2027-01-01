@@ -48,6 +48,8 @@ public final class PacketServerTeleport extends SessionPacketBridge {
                 player.lastZ = teleport.getZ();
                 player.lastYaw = teleport.getYaw();
                 player.lastPitch = teleport.getPitch();
+                player.lastTickYaw = teleport.getYaw();
+                player.lastTickPitch = teleport.getPitch();
 
                 player.pollData();
             }

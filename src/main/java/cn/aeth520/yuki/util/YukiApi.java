@@ -30,6 +30,8 @@ import java.util.function.Function;
 
 @Getter
 public final class YukiApi implements AbstractAPI, Init {
+    private static final char PLACEHOLDER_ESCAPE_CHAR = '\u0000';
+
     private final Map<String, Function<PlayerAPI, String>> variableReplacements;
     private final Map<String, String> staticReplacements;
 
@@ -76,7 +78,7 @@ public final class YukiApi implements AbstractAPI, Init {
             final String key = entry.getKey();
             final String replacement = entry.getValue() == null ? "" : entry.getValue();
             if (key != null && !key.isEmpty()) {
-                result = result.replace(key, replacement);
+                result = result.replace(key, escapePlaceholderPercents(replacement));
             }
         }
 
@@ -93,7 +95,7 @@ public final class YukiApi implements AbstractAPI, Init {
                     replacement = "";
                 }
                 if (replacement == null) replacement = "";
-                result = result.replace(key, replacement);
+                result = result.replace(key, escapePlaceholderPercents(replacement));
             }
         } else {
             for (String key : variableReplacements.keySet()) {
@@ -101,10 +103,17 @@ public final class YukiApi implements AbstractAPI, Init {
             }
         }
 
+        // 替换值里的百分号不是模板占位符，不能参与后续解析
+        result = result.replace(PLACEHOLDER_ESCAPE_CHAR, '%');
+
         if (colors) {
             result = Colors.color(result);
         }
         return Colors.translateHexCodes(result);
+    }
+
+    private static String escapePlaceholderPercents(String value) {
+        return value.indexOf('%') == -1 ? value : value.replace('%', PLACEHOLDER_ESCAPE_CHAR);
     }
 
     @Override

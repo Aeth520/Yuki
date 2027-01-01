@@ -34,6 +34,7 @@ public final class PointThreeEstimator {
     public boolean isNearFluid = false;
     public boolean isNearNetherPortal = false;
 
+    @Getter
     private boolean headHitter = false;
 
     @Getter

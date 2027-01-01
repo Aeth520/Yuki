@@ -5,6 +5,7 @@ import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.math.Maths;
 import cn.aeth520.yuki.math.vector.Vec3d;
 import cn.aeth520.yuki.player.PlayerSession;
+import cn.aeth520.yuki.protocol.nms.BlockProperties;
 import cn.aeth520.yuki.protocol.nms.Collisions;
 import cn.aeth520.yuki.protocol.nms.FluidFallingAdjustedMovement;
 import cn.aeth520.yuki.protocol.nms.ReachGeometry;
@@ -75,8 +76,10 @@ public class PredictionEngineWater extends PredictionEngine {
     public void endOfTick(PlayerSession player, double playerGravity) {
         super.endOfTick(player, playerGravity);
 
+        boolean falling = player.preMoveY <= 0;
+        double gravity = BlockProperties.getEffectiveGravity(player, player.preMoveY);
         for (MovementFrame vector : player.getPossibleVelocitiesMinusKnockback()) {
-            staticVectorEndOfTick(player, vector.vector, swimmingFriction, playerGravity, isFalling);
+            staticVectorEndOfTick(player, vector.vector, swimmingFriction, gravity, falling);
         }
     }
 

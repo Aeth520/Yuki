@@ -153,12 +153,10 @@ public class MovementTicker {
             PlayerBaseTick.updateInWaterStateAndDoWaterCurrentPushing(player);
         }
 
-        if (player.onGround) {
-            player.fallDistance = 0;
-        } else if (collide.getY() < 0) {
-            player.fallDistance = (player.fallDistance) - collide.getY();
+        if (!player.onGround && collide.getY() < 0) {
             player.vehicleFrame.lastYd = collide.getY();
         }
+        Collisions.updateFallDistance(player, collide.getY());
 
         if (riding instanceof TrackedEntityStrider) {
             Collisions.handleInsideBlocks(player);
@@ -377,6 +375,8 @@ public class MovementTicker {
 
             player.friction = swimFriction;
             doWaterMove(swimSpeed, isFalling, swimFriction);
+            isFalling = player.preMoveY <= 0;
+            playerGravity = BlockProperties.getEffectiveGravity(player, player.preMoveY);
 
             player.isClimbing = Collisions.onClimbable(player, player.x, player.y, player.z);
 
@@ -389,6 +389,8 @@ public class MovementTicker {
                 player.friction = 0.5F;
 
                 doLavaMove();
+                isFalling = player.preMoveY <= 0;
+                playerGravity = BlockProperties.getEffectiveGravity(player, player.preMoveY);
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && player.slightlyTouchingLava) {
                     player.clientVelocity = player.clientVelocity.multiply(new Vec3d(0.5D, 0.800000011920929D, 0.5D));

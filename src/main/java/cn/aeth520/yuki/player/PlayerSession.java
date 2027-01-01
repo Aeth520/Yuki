@@ -169,11 +169,14 @@ public class PlayerSession implements PlayerAPI {
     public float pitch;
     public float lastYaw;
     public float lastPitch;
+    public float lastTickYaw;
+    public float lastTickPitch;
     public boolean serverOnGround;
     public boolean onGround;
     public boolean lastOnGround;
     public boolean isSneaking;
     public boolean wasSneaking;
+    public float sneakOffset;
     public boolean isSprinting;
     public boolean lastSprinting;
     public boolean isFlying;
@@ -231,6 +234,9 @@ public class PlayerSession implements PlayerAPI {
     public boolean verticalCollision;
     public boolean clientControlledVerticalCollision;
     public double fallDistance;
+    public double preMoveY = Double.NaN;
+    public boolean isInPowderSnow;
+    public boolean wasInPowderSnow;
     public boolean digging;
 
     public boolean skippedTickInActualMovement = false;
@@ -577,7 +583,6 @@ public class PlayerSession implements PlayerAPI {
 
         short transactionID = getTransactionID(strategy);
 
-        lastTransSent = System.currentTimeMillis();
         lastTransactionTime = currentTime;
 
         try {
@@ -678,6 +683,7 @@ public class PlayerSession implements PlayerAPI {
     }
 
     public double getEyeHeight() {
+        if (getClientVersion().isOlderThan(ClientVersion.V_1_8)) return 1.62f - sneakOffset;
         return getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9) ? pose.eyeHeight
                 : isSneaking ? 1.54f : 1.62f;
     }
@@ -689,7 +695,10 @@ public class PlayerSession implements PlayerAPI {
     public float getMaxUpStep() {
         final TrackedEntitySelf self = clientEntities.self;
         final TrackedEntity riding = self.getRiding();
-        if (riding == null) return (float) self.getAttributeValue(Attributes.STEP_HEIGHT);
+        if (riding == null) {
+            if (isSneaking && !lastOnGround && getClientVersion().isOlderThan(ClientVersion.V_1_8)) return 0f;
+            return (float) self.getAttributeValue(Attributes.STEP_HEIGHT);
+        }
 
         if (riding.isBoat) {
             return 0f;
@@ -947,7 +956,7 @@ public class PlayerSession implements PlayerAPI {
             if (getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_14) ||
                     (getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5)
                             && EntityTypes.MINECART == entityType)) {
-                clientEntities.hasSprintingAttributeEnabled = false;
+                clientEntities.removeSprintingAttribute();
             }
         });
     }

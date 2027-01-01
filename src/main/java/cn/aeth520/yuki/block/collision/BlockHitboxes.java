@@ -1,6 +1,7 @@
 package cn.aeth520.yuki.block.collision;
 
 import cn.aeth520.yuki.Yuki;
+import cn.aeth520.yuki.block.collision.behaviour.DynamicChorusPlant;
 import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxFence;
 import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxPane;
 import cn.aeth520.yuki.block.collision.behaviour.connecting.DynamicHitboxWall;
@@ -21,6 +22,13 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateValue;
 import java.util.*;
 
 public enum BlockHitboxes implements HitboxResolver {
+    CHORUS_PLANT((player, item, version, data, isTargetBlock, x, y, z) -> {
+        if (version.isNewerThanOrEquals(ClientVersion.V_1_9) && version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
+            return DynamicChorusPlant.getLegacyHitbox(player, version, x, y, z);
+        }
+        return new DynamicChorusPlant().fetch(player, version, data, x, y, z);
+    }, StateTypes.CHORUS_PLANT),
+
     VINE((player, item, version, data, isTargetBlock, x, y, z) -> {
         CompositeShape boxes = new CompositeShape(5);
 

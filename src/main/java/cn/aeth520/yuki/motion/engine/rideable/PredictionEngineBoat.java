@@ -239,7 +239,6 @@ public class PredictionEngineBoat extends PredictionEngine {
             friction = 0.9F;
         } else if (player.vehicleFrame.status == BoatEntityStatus.ON_LAND) {
             friction = player.vehicleFrame.landFriction;
-            player.vehicleFrame.landFriction /= 2.0F;
         }
 
         vector.setX(vector.getX() * friction);

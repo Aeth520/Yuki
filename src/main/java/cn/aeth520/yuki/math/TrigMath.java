@@ -31,12 +31,19 @@ public class TrigMath {
     }
 
     public Vec3d getFastMathMovement(Vec3d wantedMovement, float divisor, float yaw) {
-        float sinYaw = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)
-                ? OptifineFastMath.sin(Maths.radians(yaw))
-                : LegacyFastMath.sin(Maths.radians(yaw));
-        float cosYaw = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)
-                ? OptifineFastMath.cos(Maths.radians(yaw))
-                : LegacyFastMath.cos(Maths.radians(yaw));
+        float radians = Maths.radians(yaw);
+        float sinYaw;
+        float cosYaw;
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_11)) {
+            sinYaw = V1_21_11OptifineFastMath.sin(radians);
+            cosYaw = V1_21_11OptifineFastMath.cos(radians);
+        } else if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
+            sinYaw = OptifineFastMath.sin(radians);
+            cosYaw = OptifineFastMath.cos(radians);
+        } else {
+            sinYaw = LegacyFastMath.sin(radians);
+            cosYaw = LegacyFastMath.cos(radians);
+        }
 
         float rotatedX = (float) (sinYaw * wantedMovement.getZ() + cosYaw * wantedMovement.getX()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
         float rotatedZ = (float) (-sinYaw * wantedMovement.getX() + cosYaw * wantedMovement.getZ()) / (sinYaw * sinYaw + cosYaw * cosYaw) / divisor;
@@ -80,10 +87,22 @@ public class TrigMath {
     }
 
     public float sin(float f) {
-        return isVanillaMath ? VanillaMath.sin(f) : (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8) ? OptifineFastMath.sin(f) : LegacyFastMath.sin(f));
+        if (isVanillaMath) {
+            return VanillaMath.sin(f);
+        }
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_11)) {
+            return V1_21_11OptifineFastMath.sin(f);
+        }
+        return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8) ? OptifineFastMath.sin(f) : LegacyFastMath.sin(f);
     }
 
     public float cos(float f) {
-        return isVanillaMath ? VanillaMath.cos(f) : (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8) ? OptifineFastMath.cos(f) : LegacyFastMath.cos(f));
+        if (isVanillaMath) {
+            return VanillaMath.cos(f);
+        }
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_11)) {
+            return V1_21_11OptifineFastMath.cos(f);
+        }
+        return player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8) ? OptifineFastMath.cos(f) : LegacyFastMath.cos(f);
     }
 }

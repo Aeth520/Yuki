@@ -129,9 +129,14 @@ public final class PacketPlayerSteer extends SessionPacketBridge {
             player.z = (vehiclePos.minZ + vehiclePos.maxZ) / 2;
 
             if (player.isSprinting != player.lastSprinting) {
-                player.clientEntities.hasSprintingAttributeEnabled = player.isSprinting;
+                player.clientEntities.setSprintingAttribute(player.isSprinting);
             }
             player.lastSprinting = player.isSprinting;
+
+            // 1.21.5+ 载具内冲刺属性会再次与服务端脱节
+            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_5)) {
+                player.clientEntities.removeSprintingAttribute();
+            }
         }
 
         player.packetState.receivedSteerVehicle = true;

@@ -5,6 +5,7 @@ import cn.aeth520.yuki.block.chunk.Column;
 import cn.aeth520.yuki.block.collision.BlockShapes;
 import cn.aeth520.yuki.block.collision.shape.VoxelShape;
 import cn.aeth520.yuki.block.collision.shape.CuboidShape;
+import cn.aeth520.yuki.entity.TrackedEntity;
 import cn.aeth520.yuki.state.movement.MovementFrame;
 import cn.aeth520.yuki.state.util.Pair;
 import cn.aeth520.yuki.entity.tag.SyncedTags;
@@ -481,9 +482,17 @@ public final class Collisions {
             player.stuckSpeedMultiplier = new Vec3d(0.8f, 0.75, 0.8f);
         }
 
-        if (blockType == StateTypes.POWDER_SNOW && blockX == Math.floor(player.x) && blockY == Math.floor(player.y) && blockZ == Math.floor(player.z)
-                && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)) {
-            player.stuckSpeedMultiplier = new Vec3d(0.9f, 1.5, 0.9f);
+        if (blockType == StateTypes.POWDER_SNOW && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)
+                // 1.21.5+ 长时间下落后细雪碰撞箱只有 0.9 高，贴着它的底部也算进入
+                && (player.getClientVersion().isOlderThan(ClientVersion.V_1_21_5)
+                || player.fallDistance <= 2.5 || player.y + 1.0E-5 < blockY + 0.9)) {
+            player.isInPowderSnow = true;
+            // 自身或生物坐骑只认脚格；船里的玩家碰到任意一格细雪就会被减速
+            TrackedEntity riding = player.clientEntities.self.getRiding();
+            boolean stuckEntityIsLiving = riding == null || riding.isLivingEntity;
+            if (!stuckEntityIsLiving || player.clientWorld.getBlockType(player.x, player.y, player.z) == StateTypes.POWDER_SNOW) {
+                player.stuckSpeedMultiplier = new Vec3d(0.9f, 1.5, 0.9f);
+            }
         }
 
         if (blockType == StateTypes.SOUL_SAND && player.getClientVersion().isOlderThan(ClientVersion.V_1_15)) {
@@ -581,6 +590,17 @@ public final class Collisions {
         }
 
         player.visitedBlocks.clear();
+    }
+
+    /**
+     * 服务端按碰撞后的位移累计摔落距离；1.21.4 在骑乘或自己移动时都不累计自身摔落距离。
+     */
+    public static void updateFallDistance(PlayerSession player, double y) {
+        if (player.onGround) {
+            player.fallDistance = 0;
+        } else if (y < 0 && player.getClientVersion() != ClientVersion.V_1_21_4) {
+            player.fallDistance -= y;
+        }
     }
 
     public static void checkInsideBlocks(PlayerSession player, Vector3d from, Vector3d to) {
@@ -819,6 +839,8 @@ public final class Collisions {
 
     public static boolean checkStuckSpeed(PlayerSession player, double expand) {
         CuboidShape aABB = GetBoundingBox.getCollisionBoxForPlayer(player, player.x, player.y, player.z).expand(expand);
+        TrackedEntity riding = player.clientEntities.self.getRiding();
+        boolean stuckEntityIsLiving = riding == null || riding.isLivingEntity;
 
         Location blockPos = new Location(null, aABB.minX, aABB.minY, aABB.minZ);
         Location maxBlockPos = new Location(null, aABB.maxX, aABB.maxY, aABB.maxZ);
@@ -840,7 +862,8 @@ public final class Collisions {
                         return true;
                     }
 
-                    if (blockType == StateTypes.POWDER_SNOW && i == Math.floor(player.x) && j == Math.floor(player.y) && k == Math.floor(player.z) && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)) {
+                    if (blockType == StateTypes.POWDER_SNOW && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_17)
+                            && (!stuckEntityIsLiving || i == Math.floor(player.x) && j == Math.floor(player.y) && k == Math.floor(player.z))) {
                         return true;
                     }
                 }

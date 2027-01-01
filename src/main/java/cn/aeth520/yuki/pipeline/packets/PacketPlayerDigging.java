@@ -202,6 +202,7 @@ public final class PacketPlayerDigging extends SessionPacketBridge {
                     }
                 }
                 case CANCELLED_DIGGING -> {
+                    player.digging = false;
                     player.basicDigging = false;
                     player.finishDigging = false;
                     player.dropItem = false;

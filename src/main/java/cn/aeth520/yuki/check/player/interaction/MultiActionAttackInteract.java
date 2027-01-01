@@ -21,9 +21,11 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
         description = "Attack + Interact same tick"
 )
 public final class MultiActionAttackInteract extends Check implements PacketCheck {
-    private long tickCount = 0;
-    private long lastAttackTick = -1;
-    private long lastInteractTick = -1;
+    private int lastEntity;
+    private boolean lastSneaking;
+    private boolean hasInteracted;
+    // 攻击包不携带潜行状态，只有交互包明确携带时才更新它
+    private boolean hasInteractedWithSneak;
 
     public MultiActionAttackInteract(PlayerSession player) {
         super(player);
@@ -31,28 +33,35 @@ public final class MultiActionAttackInteract extends Check implements PacketChec
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
-            tickCount++;
+        if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())
+                || event.getPacketType() == PacketType.Play.Client.CLIENT_TICK_END) {
+            hasInteracted = false;
+            hasInteractedWithSneak = false;
             return;
         }
 
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
-            // Attacking an entity makes the client send INTERACT_ENTITY(ATTACK) and ANIMATION (arm swing)
-            // together, so attack and interaction must be told apart inside INTERACT_ENTITY by action;
-            // ANIMATION cannot be used to detect an attack.
             WrapperPlayClientInteractEntity wrapper = new WrapperPlayClientInteractEntity(event);
-            if (wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                if (lastInteractTick == tickCount) {
-                    reportViolation("attack+interact");
-                }
-                lastAttackTick = tickCount;
-            } else {
-                // INTERACT / INTERACT_AT = right-click interaction with an entity
-                if (lastAttackTick == tickCount) {
-                    reportViolation("attack+interact");
-                }
-                lastInteractTick = tickCount;
-            }
+            Boolean sneaking = wrapper.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK
+                    ? null
+                    : wrapper.isSneaking().orElse(null);
+            onInteract(wrapper.getEntityId(), sneaking);
         }
+    }
+
+    private void onInteract(int entity, Boolean sneaking) {
+        boolean isSneaking = hasInteractedWithSneak && sneaking != null ? sneaking : lastSneaking;
+
+        if (hasInteracted && (entity != lastEntity || isSneaking != lastSneaking)) {
+            reportViolation("lastEntity=" + lastEntity + ", entity=" + entity
+                    + ", lastSneaking=" + lastSneaking + ", sneaking=" + isSneaking);
+        }
+
+        lastEntity = entity;
+        if (sneaking != null) {
+            lastSneaking = sneaking;
+            hasInteractedWithSneak = true;
+        }
+        hasInteracted = true;
     }
 }

@@ -58,13 +58,11 @@ public final class DynamicChorusPlant implements ShapeSource {
         if (version.isOlderThanOrEquals(ClientVersion.V_1_8))
             return new CuboidShape(0, 0, 0, 1, 1, 1, true);
 
-        if (version.isOlderThanOrEquals(ClientVersion.V_1_12_2)) {
-            return getLegacyBoundingBox(player, version, x, y, z);
-        }
-
         Set<BlockFace> directions;
 
-        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
+        // 1.9–1.12.2 客户端的碰撞箱仍是各分支，只有目标选中箱使用整块包围盒
+        if (Yuki.getInstance().getPacketEngine().getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)
+                && version.isNewerThanOrEquals(ClientVersion.V_1_13)) {
             directions = new HashSet<>();
             if (block.getWest() == West.TRUE) directions.add(BlockFace.WEST);
             if (block.getEast() == East.TRUE) directions.add(BlockFace.EAST);
@@ -79,7 +77,7 @@ public final class DynamicChorusPlant implements ShapeSource {
         return modernShapes[getAABBIndex(directions)].copy();
     }
 
-    public VoxelShape getLegacyBoundingBox(PlayerSession player, ClientVersion version, int x, int y, int z) {
+    public static VoxelShape getLegacyHitbox(PlayerSession player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = getLegacyStates(player, version, x, y, z);
 
         float minX = faces.contains(BlockFace.WEST) ? 0.0F : 0.1875F;
@@ -92,7 +90,7 @@ public final class DynamicChorusPlant implements ShapeSource {
         return new CuboidShape(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public Set<BlockFace> getLegacyStates(PlayerSession player, ClientVersion version, int x, int y, int z) {
+    public static Set<BlockFace> getLegacyStates(PlayerSession player, ClientVersion version, int x, int y, int z) {
         Set<BlockFace> faces = new HashSet<>();
 
         StateType versionFlower = version.isOlderThanOrEquals(ClientVersion.V_1_12_2) ? StateTypes.CHORUS_FLOWER : null;
@@ -112,16 +110,16 @@ public final class DynamicChorusPlant implements ShapeSource {
             faces.add(BlockFace.UP);
         }
         if (northBlock == StateTypes.CHORUS_PLANT || northBlock == versionFlower) {
-            faces.add(BlockFace.EAST);
+            faces.add(BlockFace.NORTH);
         }
         if (eastBlock == StateTypes.CHORUS_PLANT || eastBlock == versionFlower) {
             faces.add(BlockFace.EAST);
         }
         if (southBlock == StateTypes.CHORUS_PLANT || southBlock == versionFlower) {
-            faces.add(BlockFace.NORTH);
+            faces.add(BlockFace.SOUTH);
         }
         if (westBlock == StateTypes.CHORUS_PLANT || westBlock == versionFlower) {
-            faces.add(BlockFace.NORTH);
+            faces.add(BlockFace.WEST);
         }
 
         return faces;

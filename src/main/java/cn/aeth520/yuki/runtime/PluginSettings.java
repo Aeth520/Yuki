@@ -125,7 +125,7 @@ public final class PluginSettings {
             try {
                 ignoredClientPatterns.add(Pattern.compile(string));
             } catch (PatternSyntaxException e) {
-                throw new RuntimeException("编译客户端品牌正则表达式失败", e);
+                Yuki.getInstance().getLogger().warning("检测到无效的客户端品牌正则表达式，已跳过 \"" + string + "\": " + e.getDescription());
             }
         }
 

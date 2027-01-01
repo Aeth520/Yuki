@@ -205,10 +205,10 @@ public final class ReachDistance extends Check implements PacketCheck {
         List<Vec3d> possibleLookDirs = new ArrayList<>(Collections.singletonList(ReachGeometry.getLook(player, player.yaw, player.pitch)));
 
         if (!isPrediction) {
-            possibleLookDirs.add(ReachGeometry.getLook(player, player.lastYaw, player.pitch));
+            possibleLookDirs.add(ReachGeometry.getLook(player, player.lastTickYaw, player.pitch));
 
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
-                possibleLookDirs.add(ReachGeometry.getLook(player, player.lastYaw, player.lastPitch));
+                possibleLookDirs.add(ReachGeometry.getLook(player, player.lastTickYaw, player.lastTickPitch));
             }
 
             if (player.getClientVersion().isOlderThan(ClientVersion.V_1_8)) {

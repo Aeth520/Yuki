@@ -17,6 +17,10 @@ public final class InstanceStamp {
         instanceStamp = 0;
     }
 
+    public void clear() {
+        instanceStamp = 100;
+    }
+
     public void tick() {
 
         if (instanceStamp == Integer.MAX_VALUE) instanceStamp = 100;
